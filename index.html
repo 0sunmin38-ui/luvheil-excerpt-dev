@@ -309,6 +309,11 @@ input:focus-visible,textarea:focus-visible,select:focus-visible,
    :where() 는 무게가 0 이라 «무엇을 뺄 것인가» 만 남고 힘은 안 실린다. 앞으로 뺄 것이
    더 늘어도 이 규칙은 무거워지지 않는다. */
 .canvas > :not(:where(.cv-bg, .cv-frame)){position:relative;z-index:1}
+.canvas > .theme-decor-image{
+  position:absolute;z-index:2;overflow:hidden;pointer-events:none;
+  flex:none;margin:0;box-sizing:border-box;
+}
+.theme-decor-image img{display:block;width:100%;height:100%;object-fit:cover}
 .canvas.is-empty{align-items:center;justify-content:center}
 .canvas-empty{color:var(--c-text-tertiary);font-size:12px;text-align:center;line-height:1.7}
 
@@ -520,17 +525,21 @@ input:focus-visible,textarea:focus-visible,select:focus-visible,
 .canvas.foot-pinned{padding-bottom:calc(var(--cv-pb,32px) + var(--foot-h,0px))}
 .canvas .canvas-signature.foot-pin{
   position:absolute;margin:0;
-  left:var(--cv-pl,32px);right:var(--cv-pr,32px);bottom:var(--sign-edge,16px);
+  left:var(--sign-side-l,16px);right:var(--sign-side-r,16px);bottom:var(--sign-edge,16px);
 }
 .canvas.fit-footer{padding-bottom:var(--sign-edge,16px)}
-.canvas.fit-footer > .canvas-signature{margin-top:calc(var(--cv-pb,32px) - var(--cv-gap,10px))}
+.canvas.fit-footer > .canvas-signature{
+  margin-top:calc(var(--cv-pb,32px) - var(--cv-gap,10px));
+  margin-left:calc(var(--sign-side-l,16px) - var(--cv-pl,32px));
+  margin-right:calc(var(--sign-side-r,16px) - var(--cv-pr,32px));
+}
 /* WebKit 다단에서 column-span 요소의 위 여백은 본문도 함께 옮긴다.
    서명만 아래로 옮기고 캔버스 높이를 같은 양 늘려 하단 위치를 유지한다. */
 .canvas.fit-footer.has-cols{padding-bottom:calc(var(--sign-edge,16px) + var(--cv-pb,32px))}
 .canvas.fit-footer.has-cols > .canvas-signature{margin-top:0;transform:translateY(var(--cv-pb,32px))}
 .canvas > .foot-ghost{
   position:absolute;margin:0;pointer-events:none;
-  left:var(--cv-pl,32px);right:var(--cv-pr,32px);
+  left:var(--sign-side-l,16px);right:var(--sign-side-r,16px);
 }
 .blk mark{padding:0 2px;border-radius:0}
 
@@ -554,7 +563,7 @@ input:focus-visible,textarea:focus-visible,select:focus-visible,
   -webkit-user-select:none;user-select:none;
   margin:calc(var(--cv-pt,32px) * -1) calc(var(--cv-pr,32px) * -1)
          calc(var(--cv-pt,32px) - var(--cv-gap,10px)) calc(var(--cv-pl,32px) * -1);
-  padding:0 var(--cv-pr,32px) 0 var(--cv-pl,32px);
+  padding:0 var(--cv-decor-pr,0px) 0 var(--cv-decor-pl,0px);
 }
 .cv-head.head-sized{padding-top:0;padding-bottom:0}
 .cv-head.head-sized.hd-imessage{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto minmax(0,1fr) 1px}
@@ -1033,10 +1042,10 @@ input:focus-visible,textarea:focus-visible,select:focus-visible,
 /* Article을 페이지 전체에 놓으면 제목 다음부터 본문이 단으로 흐른다. */
 .canvas.paper-page-head.has-cols > .cv-head.hd-paper{column-span:all;width:100%}
 .canvas.paper-page-head.has-colpage > .cv-head.hd-paper.head-pin{
-  left:var(--cv-pl,32px);right:var(--cv-pr,32px);top:var(--cv-pt,32px);width:auto;
+  left:var(--cv-decor-pl,0px);right:var(--cv-decor-pr,0px);top:var(--cv-decor-pt,0px);width:auto;
 }
 .canvas.paper-page-head.has-colpage > .cv-head.hd-paper.head-ghost{
-  left:var(--cv-pl,32px);right:var(--cv-pr,32px);width:auto;
+  left:var(--cv-decor-pl,0px);right:var(--cv-decor-pr,0px);width:auto;
 }
 
 /* 프로필 이미지를 말풍선의 어느 높이에 세울지는 렌더가 정한다(av-top/av-mid/av-bottom).
@@ -2069,6 +2078,16 @@ button:disabled:not(.tgl-text button){opacity:0.5;cursor:default}
 .image-editor .crop-ratios button,.bg-image-settings .crop-ratios button{background:transparent;min-height:34px;font-size:11px}
 .image-editor .crop-ratios button.on,.bg-image-settings .crop-ratios button.on{background:var(--c-primary-muted);border-color:var(--c-primary);color:var(--c-primary-text)}
 .image-editor .crop-ratios button{font-size:10px;padding-inline:2px}
+.theme-decor-settings .crop-ratios{margin:0;gap:4px;padding:4px;border-radius:var(--r-sm);background:var(--c-surface)}
+.theme-decor-settings .crop-ratios button{margin:0;min-height:34px;background:transparent;font-size:11px}
+.theme-decor-settings .crop-ratios button.on{background:var(--c-primary-muted);border-color:var(--c-primary);color:var(--c-primary-text)}
+.theme-decor-image-actions{position:absolute;right:8px;bottom:8px;z-index:4;display:flex;gap:6px}
+.theme-decor-image-actions button{width:32px;height:32px;padding:0;display:grid;place-items:center;box-shadow:var(--shadow-pop)}
+.theme-decor-image-actions svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:2}
+.theme-decor-settings > .field > .lab{font-size:11px;font-weight:600;color:var(--c-text-secondary);margin:0 0 6px}
+.theme-decor-settings > .setting-group{border-top:1px solid var(--c-divider);padding-top:12px}
+.theme-decor-settings > .setting-group .setting-title{font-size:11px;font-weight:700}
+.theme-decor-warning{padding:9px 10px;border:1px solid var(--c-border);border-radius:var(--r-sm);background:var(--c-surface);font-size:11px;color:var(--c-text-secondary)}
 .image-placement-options,.image-side-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
 .image-placement-options button,.image-side-options button{display:flex;align-items:center;gap:7px;min-width:0;min-height:43px;padding:7px;border:1px solid var(--c-border);border-radius:var(--r-sm);background:var(--c-surface);color:var(--c-text-secondary);font-size:11px;font-weight:600;text-align:left}
 .image-placement-options button.on,.image-side-options button.on{border-color:var(--c-primary);background:var(--c-primary-muted);color:var(--c-primary-text)}
@@ -3050,6 +3069,7 @@ function hsvToHex(h, s, v) {
 const DEF_THEME = () => ({
   id: uid(), name: '기본',
   bg: '#FFFFFF', fg: '#1A1A1A', bubbleBg: '#EDEDF0', bubbleFg: '#1A1A1A',
+  bgMode: 'color',
   /* [원본 bgImgSize·Rotation·X·Y·Blur·OverlayOpacity] */
   bgImage: '', bgSize: 100, bgRotation: 0, bgX: 50, bgY: 50, bgBlur: 0, bgOverlay: 0, bgOverlayColor: '#000000',
   /* 종이결 — 배경색 위에 얹는 결의 세기 [.cv-tex]. 0 이 «없음» 이다. */
@@ -6092,10 +6112,61 @@ const framePad = () => {
    글만 그만큼 안으로 들어온다. 프레임이 없으면 framePad 가 0 이라 예전 그대로다.
    (껍데기 두께에는 이미 «숨 쉴 자리» 가 들어 있으므로 [FRAME_PAD] 여백을 0 으로 두어도
    첫 줄이 창틀에 닿지 않는다 — 더 주고 싶을 때만 주면 된다.) */
-const padT = () => (canvas().mt || 0) + framePad().t;
-const padR = () => (canvas().mr || 0) + framePad().r;
-const padB = () => (canvas().mb || 0) + framePad().b;
-const padL = () => (canvas().ml || 0) + framePad().l;
+/* 장식 이미지의 네 여백은 프레임 안쪽에서 먼저 차지한다. 본문 여백은
+   이미지가 남긴 영역에 더해져 말풍선·꼬리의 실제 폭 계산에도 반영된다. */
+function themeDecorImageLayoutIssue(th = theme(), image = th.decorImage, measuredHeight = 0) {
+  if (!image?.src) return '';
+  const pos = image.position || 'top', side = pos === 'left' || pos === 'right';
+  const m = image.margin || {}, fp = framePad();
+  const width = canvasW(), height = measuredHeight || Math.round(width / (RATIOS[ratioKey()] || 1));
+  const head = headKind(th) === 'none' ? 0 : headerHeightPx(th);
+  const availableH = height - fp.t - fp.b - head - (Number(m.t) || 0) - (Number(m.b) || 0);
+  const availableW = width - fp.l - fp.r - (Number(m.l) || 0) - (Number(m.r) || 0);
+  const ar = image.ratio === 'original' ? (Number(image.naturalRatio) || Number(image.crop?.ratio) || 1)
+    : arOf(image.ratio || '4:3');
+  const imageW = side ? Math.round(availableH * ar) : availableW;
+  const imageH = side ? availableH : Math.round(availableW / Math.max(.1, ar));
+  const bodyW = width - fp.l - fp.r - (Number(m.l) || 0) - (Number(m.r) || 0)
+    - imageW - (th.canvas?.ml || 0) - (th.canvas?.mr || 0);
+  const minBodyW = Math.max(120, fmt().size * 8 * colCount());
+  if (side && (availableH <= 0 || bodyW < minBodyW))
+    return '선택한 이미지 비율로 좌우를 채우면 본문 공간이 부족합니다. 더 세로로 긴 비율을 선택하거나 이미지 여백을 줄여주세요.';
+  const minBodyH = Math.max(64, fmt().size * 3);
+  if (!side && (availableW <= 0 || imageH + head + fp.t + fp.b + (Number(m.t) || 0) + (Number(m.b) || 0)
+    + (th.canvas?.mt || 0) + (th.canvas?.mb || 0) + minBodyH > height))
+    return '선택한 이미지 비율로 가로를 채우면 본문 공간이 부족합니다. 더 가로로 긴 비율을 선택하거나 이미지 여백을 줄여주세요.';
+  return '';
+}
+function themeDecorImageMetrics(th = theme()) {
+  const d = th.decorImage;
+  if (!d?.src) return null;
+  const m = d.margin || {}, margin = {
+    t: clamp(Number(m.t) || 0, 0, 160), r: clamp(Number(m.r) || 0, 0, 160),
+    b: clamp(Number(m.b) || 0, 0, 160), l: clamp(Number(m.l) || 0, 0, 160)
+  };
+  const pos = ['top', 'bottom', 'left', 'right'].includes(d.position) ? d.position : 'top';
+  const fp = framePad(), width = canvasW(), height = Math.round(width / (RATIOS[ratioKey()] || 1));
+  const innerW = Math.max(80, width - fp.l - fp.r - margin.l - margin.r);
+  const ar = d.ratio === 'original' ? (Number(d.naturalRatio) || Number(d.crop?.ratio) || 1)
+    : arOf(d.ratio || '4:3');
+  const side = pos === 'left' || pos === 'right';
+  const issue = themeDecorImageLayoutIssue(th, d);
+  const availableH = Math.max(1, height - fp.t - fp.b
+    - (headKind(th) === 'none' ? 0 : headerHeightPx(th)) - margin.t - margin.b);
+  /* 정상 설정에서는 선택 비율이 최종 틀의 비율이다. 예전 저장 값 중 배치가
+     불가능한 것은 기존 모양으로 표시하고, 편집 화면에서 수정 안내를 띄운다. */
+  const w = side ? (issue ? Math.round(innerW * .34) : Math.round(availableH * ar)) : Math.round(innerW);
+  const h = side ? availableH : Math.round(issue ? Math.min(w / Math.max(.1, ar), Math.max(70, height * .38)) : w / Math.max(.1, ar));
+  const reserve = { t: 0, r: 0, b: 0, l: 0 };
+  reserve[pos[0]] = pos === 'top' || pos === 'bottom'
+    ? margin.t + h + margin.b : margin.l + w + margin.r;
+  return { d, pos, margin, w, h, reserve, issue };
+}
+const imageReserve = edge => themeDecorImageMetrics()?.reserve[edge] || 0;
+const padT = () => (canvas().mt || 0) + framePad().t + imageReserve('t');
+const padR = () => (canvas().mr || 0) + framePad().r + imageReserve('r');
+const padB = () => (canvas().mb || 0) + framePad().b + imageReserve('b');
+const padL = () => (canvas().ml || 0) + framePad().l + imageReserve('l');
 
 /* 껍데기 안의 작은 그림. 글꼴에 딸린 문자를 쓰면 기기마다 다른 그림이 나오므로 직접 그린다. */
 const FR_ICON = {
@@ -6225,6 +6296,19 @@ function frameNode(th) {
 const RATIOS = { '9:16': 9 / 16, '3:4': 3 / 4, '1:1': 1, '4:3': 4 / 3, '16:9': 16 / 9 };
 /* 서명의 하단 위치는 사용자가 조절하는 본문 아래 여백과 분리한다. */
 const SIGNATURE_EDGE = 16;
+const signatureEdge = () => clamp(Number(theme().signEdge ?? SIGNATURE_EDGE) || 0, 0, 80);
+const signatureSide = value => {
+  const n = Number(value ?? SIGNATURE_EDGE);
+  return Number.isFinite(n) ? clamp(n, 0, 80) : SIGNATURE_EDGE;
+};
+const signatureInset = th => signatureSide(th.signSide ?? th.signSideL ?? th.signSideR);
+const signatureSideL = () => framePad().l + signatureInset(theme());
+const signatureSideR = () => framePad().r + signatureInset(theme());
+
+function themeBackgroundMode(th) {
+  if (th.bgMode === 'html' || th.bgMode === 'image' || th.bgMode === 'color') return th.bgMode;
+  return th.bgHtml ? 'html' : th.bgImage ? 'image' : 'color';
+}
 
 function themeGradient(th) {
   const settings = th.bgGradient || {};
@@ -6327,7 +6411,12 @@ function renderCanvas() {
      프레임을 함께 셈한다. */
   cv.style.setProperty('--cv-pt', padT() + 'px');
   cv.style.setProperty('--cv-pb', padB() + 'px');
-  cv.style.setProperty('--sign-edge', SIGNATURE_EDGE + 'px');
+  cv.style.setProperty('--cv-decor-pt', framePad().t + 'px');
+  cv.style.setProperty('--cv-decor-pl', framePad().l + 'px');
+  cv.style.setProperty('--cv-decor-pr', framePad().r + 'px');
+  cv.style.setProperty('--sign-edge', signatureEdge() + 'px');
+  cv.style.setProperty('--sign-side-l', signatureSideL() + 'px');
+  cv.style.setProperty('--sign-side-r', signatureSideR() + 'px');
   cv.style.setProperty('--cv-pl', padL() + 'px');
   cv.style.setProperty('--title-body-inset', (3 * (headerDecorPx(th) ?? f.size) / 14) + 'px');
   cv.style.setProperty('--cv-pr', padR() + 'px');
@@ -6389,7 +6478,7 @@ function renderCanvas() {
   cv.innerHTML = '';
   cv.classList.toggle('bulk', !!S.ui.bulk);
 
-  if (th.bgMode === 'html') {
+  if (themeBackgroundMode(th) === 'html') {
     if (typeof th.bgHtml === 'string' && th.bgHtml.trim()) {
       const layer = el('div', 'cv-bg cv-html-base');
       const image = el('img');
@@ -6397,7 +6486,7 @@ function renderCanvas() {
       layer.appendChild(image);
       cv.appendChild(layer);
     }
-  } else if (th.bgImage) {
+  } else if (themeBackgroundMode(th) === 'image' && th.bgImage) {
     const layer = el('div', 'cv-bg');
     const i = el('i'), u = el('u');
     i.style.setProperty('--bgi', `url("${th.bgImage}")`);
@@ -6419,7 +6508,7 @@ function renderCanvas() {
     u.style.setProperty('--bgo', String((th.bgOverlay ?? 0) / 100));
     layer.append(i, u); cv.appendChild(layer);
   }
-  if (th.bgColorMode === 'gradient') {
+  if (themeBackgroundMode(th) === 'color' && th.bgColorMode === 'gradient') {
     const layer = cv.querySelector(':scope > .cv-bg') || cv.appendChild(el('div', 'cv-bg'));
     const gradient = themeGradient(th);
     layer.style.backgroundImage = gradientCss(gradient);
@@ -6443,6 +6532,7 @@ function renderCanvas() {
   if (peer) {
     buddyPeerExtra = Math.max(0, peer.offsetHeight - 22);
     cv.style.setProperty('--cv-pt', padT() + 'px');
+    cv.style.setProperty('--cv-decor-pt', framePad().t + 'px');
   }
 
   if (!blocks.length) {
@@ -6504,7 +6594,12 @@ function renderCanvas() {
   if (isFit()) {
     /* 내용에 맞춤 — 폭만 사람이 정하고 높이는 쓴 만큼 따라온다. 나눌 장도 없다. */
     cv.style.setProperty('--canvas-w', canvasW() + 'px');
-    cv.style.aspectRatio = 'auto'; cv.style.height = 'auto'; cv.style.minHeight = '0';
+    cv.style.aspectRatio = 'auto'; cv.style.height = 'auto';
+    const decorImage = themeDecorImageMetrics(th);
+    const sideImageHeight = decorImage && ['left', 'right'].includes(decorImage.pos)
+      ? framePad().t + decorImage.margin.t + decorImage.h + decorImage.margin.b + framePad().b
+      : 0;
+    cv.style.minHeight = sideImageHeight + 'px';
   } else {
     /* 비율 지정 — 미리보기는 '나올 그림' 그 자체여야 한다.
        height:auto 로 두면 글자를 한 줄 칠 때마다 캔버스가 조금씩 늘었다 줄었다 해서
@@ -6520,6 +6615,7 @@ function renderCanvas() {
   groupSidePages(cv, blocks);
   const pages = renderPageMarks();
   if (isFit() && cols > 1 && columnRatio() !== '1:1') layoutFitColumns(cv);
+  renderThemeDecorImage(cv, Math.max(1, pages || 1));
   positionFillImages(cv);
   if (!isFit()) {
     const h = pageBox().h * Math.max(1, pages || 1);
@@ -6543,6 +6639,37 @@ function renderCanvas() {
   }
   ensureCanvasFonts();
   diag('render:done', { blocks: S.blocks.length, ms: Math.round(performance.now() - renderAt) });
+}
+
+/* 장식 이미지는 흐름 행이 아니다. 각 장에 같은 자리에 놓고 본문은 padT/R/B/L의
+   예약 영역 안에서만 조판한다. 저장 때 사본은 제거되고 첫 장 원본을 재사용한다. */
+function renderThemeDecorImage(cv, pages) {
+  const met = themeDecorImageMetrics();
+  if (!met) return;
+  const { d, pos, margin: m, w, h } = met;
+  const fp = framePad(), H = isFit() ? cv.offsetHeight : pageBox().h;
+  const head = cv.querySelector('.cv-head:not(.head-ghost)');
+  const headH = head ? head.offsetHeight : 0;
+  const side = pos === 'left' || pos === 'right';
+  const imageH = side ? Math.max(1, H - fp.t - fp.b - headH - m.t - m.b) : h;
+  const actualIssue = side && isFit() ? themeDecorImageLayoutIssue(theme(), d, H) : met.issue;
+  const imageW = side && !actualIssue ? Math.round(imageH * (w / Math.max(1, h))) : w;
+  const x = pos === 'left' ? fp.l + m.l
+    : pos === 'right' ? canvasW() - fp.r - m.r - imageW
+    : fp.l + m.l + Math.max(0, (canvasW() - fp.l - fp.r - m.l - m.r - w) / 2);
+  const y = pos === 'bottom' ? H - fp.b - m.b - imageH : fp.t + headH + m.t;
+  const node = el('div', 'theme-decor-image');
+  node.style.cssText = `left:${Math.round(x)}px;top:${Math.max(0, Math.round(y))}px;width:${imageW}px;height:${imageH}px;border-radius:${d.round === false ? 0 : 10}px`;
+  node._fillCrop = d.crop || null;
+  const image = el('img'); image.src = d.src; image.alt = '';
+  node.appendChild(image); cv.appendChild(node);
+  for (let i = 1; i < pages; i++) {
+    const ghost = node.cloneNode(true);
+    ghost.classList.add('theme-decor-ghost');
+    ghost.style.top = Math.max(0, Math.round(y + i * H)) + 'px';
+    ghost._fillCrop = d.crop || null;
+    cv.appendChild(ghost);
+  }
 }
 
 /* 렌더·저장 모두 같은 글자 마스크를 쓴다. DPR 2로 얇은 윤곽 안쪽도 매끄럽게 유지한다.
@@ -8547,10 +8674,10 @@ function layoutFitColumns(cv) {
   const contentH = Math.max(...positions);
   const footerGap = foot ? padB() : 0;
   const dmFoot = cv.querySelector('.cv-foot-insta-dm:not(.eb-foot-ghost)');
-  const bottomInset = foot ? SIGNATURE_EDGE : padB() + (dmFoot?.offsetHeight || 0);
+  const bottomInset = foot ? signatureEdge() : padB() + (dmFoot?.offsetHeight || 0);
   if (foot) {
-    foot.style.position = 'absolute'; foot.style.left = padL() + 'px';
-    foot.style.right = padR() + 'px'; foot.style.top = (top + contentH + footerGap) + 'px';
+    foot.style.position = 'absolute'; foot.style.left = signatureSideL() + 'px';
+    foot.style.right = signatureSideR() + 'px'; foot.style.top = (top + contentH + footerGap) + 'px';
     cv.style.height = Math.ceil(foot.offsetTop + foot.offsetHeight + bottomInset) + 'px';
   } else {
     cv.style.height = Math.ceil(top + contentH + bottomInset) + 'px';
@@ -8806,7 +8933,7 @@ function pageRanges(hold = pageRangeHold) {
 function renderPageMarks() {
   const cv = $('#canvas');
   delete cv.dataset.paginationOverflow;
-  cv.querySelectorAll('.pagemark, .foot-ghost, .head-ghost, .frame-ghost, .eb-foot-ghost, .bg-ghost').forEach(n => n.remove());
+  cv.querySelectorAll('.pagemark, .foot-ghost, .head-ghost, .frame-ghost, .eb-foot-ghost, .bg-ghost, .theme-decor-ghost').forEach(n => n.remove());
   cv.querySelectorAll('.foot-pin, .head-pin, .head-flow, .eb-foot-pin').forEach(n => n.classList.remove('foot-pin', 'head-pin', 'head-flow', 'eb-foot-pin'));
   /* 프레임 높이는 아래에서 «한 장» 으로 못 박는다 — CSS 의 100% 는 여러 장이면 쌓아 올린
      전체 높이라, 창이 장 수만큼 늘어난 한 덩어리로 그려진다. */
@@ -8844,7 +8971,10 @@ function renderPageMarks() {
   }
   /* 화면머리는 한 장이든 여러 장이든 늘 맨 위다 — 비율 지정이면 언제나 못 박는다.
      Article의 단 안 배치만 본문과 함께 이동한다. */
-  const isFlowHead = head && decoration.role === 'content-title' && !paperPageHead;
+  /* 장식 이미지가 있으면 종이 제목도 장의 고정 장식으로 세운다.
+     그래야 이미지가 제목보다 앞서거나 제목을 덮지 않고, 다음 장에도 같은 순서로 반복된다. */
+  const isFlowHead = head && decoration.role === 'content-title' && !paperPageHead
+    && !themeDecorImageMetrics();
   if (head && !isFlowHead) {
     /* 화면머리는 위 여백을 안 쓴다 — 캔버스 맨 위 가장자리부터 그린다 [.cv-head].
        위 여백은 그 «다음» 부터다. 캔버스가 이미 위 여백만큼 안쪽 여백을 두고 있으므로
@@ -8860,7 +8990,7 @@ function renderPageMarks() {
     head.classList.add('head-flow');
   }
   /* DM은 서명을 입력창에 담으므로 하단 장식 높이만 예약한다. */
-  const footReserve = dmFoot ? dmh : foot ? fh + SIGNATURE_EDGE : decorFootHeight ? decorFootHeight + gap : 0;
+  const footReserve = dmFoot ? dmh : foot ? fh + signatureEdge() : decorFootHeight ? decorFootHeight + gap : 0;
   const hold = headHold + footReserve;
   pageRangeHold = hold;
   /* 긴 서술 자동 분할은 임시 중지했다. 원래는 장을 세기 전에 글을 쪼갰다. */
@@ -8939,7 +9069,7 @@ function renderPageMarks() {
       const g = foot.cloneNode(true);
       g.className = 'foot-ghost';
       g.removeAttribute('data-id');
-      g.style.top = ((i + 1) * H - fh - SIGNATURE_EDGE) + 'px';
+      g.style.top = ((i + 1) * H - fh - signatureEdge()) + 'px';
       cv.appendChild(g);
     }
     /* 하단 장식은 마지막 장에 진짜가 있고, 앞 장에 사본을 깐다. */
@@ -10238,7 +10368,7 @@ function imageFillHeight(cv, sidePage = false) {
   const headH = head && !(sidePage && flowHead) ? head.offsetHeight : 0;
   const footH = foot ? foot.offsetHeight : 0;
   return Math.max(1, box.inner - headH - footH - (headH && flowHead && !sidePage ? gap : 0)
-    - (foot ? SIGNATURE_EDGE : 0) - (dmFoot ? dmFoot.offsetHeight : 0));
+    - (foot ? signatureEdge() : 0) - (dmFoot ? dmFoot.offsetHeight : 0));
 }
 function sizeFillImages(cv) {
   if (!cv.querySelector('.image-fill')) return;
@@ -10307,7 +10437,7 @@ function groupSidePages(cv, blocks) {
   });
 }
 function positionFillImages(cv) {
-  cv.querySelectorAll('.image-fill,.image-side-view').forEach(view => {
+  cv.querySelectorAll('.image-fill,.image-side-view,.theme-decor-image').forEach(view => {
     const img = view.querySelector('img'), crop = view._fillCrop;
     if (!img || !crop || !view.offsetWidth || !view.offsetHeight ||
       ![crop.x, crop.y, crop.width, crop.height, crop.ratio].every(Number.isFinite) ||
@@ -10408,24 +10538,58 @@ function cropField(src, ratio, options = {}) {
     requestAnimationFrame(refit);
   };
 
+  const pointers = new Map();
+  let pinch = null;
+  const pair = () => [...pointers.values()].slice(0, 2);
+  const distance = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
   box.addEventListener('pointerdown', e => {
     if (!img) return;
-    e.preventDefault(); st.drag = true; st.pid = e.pointerId;
-    st.sx = e.clientX; st.sy = e.clientY; st.ox = st.x; st.oy = st.y;
-    box.classList.add('grab');
+    e.preventDefault();
+    pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
     try { box.setPointerCapture(e.pointerId); } catch (_) { }
+    if (pointers.size >= 2) {
+      const [a, b] = pair(), rect = box.getBoundingClientRect();
+      pinch = { distance: Math.max(1, distance(a, b)), scale: st.scale,
+        x: st.x, y: st.y, mx: (a.x + b.x) / 2 - rect.left,
+        my: (a.y + b.y) / 2 - rect.top };
+      st.drag = false;
+    } else {
+      st.drag = true; st.pid = e.pointerId;
+      st.sx = e.clientX; st.sy = e.clientY; st.ox = st.x; st.oy = st.y;
+    }
+    box.classList.add('grab');
   });
   box.addEventListener('pointermove', e => {
-    if (!st.drag || e.pointerId !== st.pid) return;
+    if (!pointers.has(e.pointerId)) return;
     e.preventDefault();
+    pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (pinch && pointers.size >= 2) {
+      const [a, b] = pair(), rect = box.getBoundingClientRect();
+      const next = clamp(pinch.scale * distance(a, b) / pinch.distance, st.base, st.base * 8);
+      const mx = (a.x + b.x) / 2 - rect.left, my = (a.y + b.y) / 2 - rect.top;
+      const factor = next / pinch.scale;
+      st.x = mx - (pinch.mx - pinch.x) * factor;
+      st.y = my - (pinch.my - pinch.y) * factor;
+      st.scale = next; st.touched = true;
+      clampPos(); apply(); changed();
+      if (box._onScale) box._onScale(st.base, st.scale);
+      return;
+    }
+    if (!st.drag || e.pointerId !== st.pid) return;
     st.touched = true;
     st.x = st.ox + (e.clientX - st.sx); st.y = st.oy + (e.clientY - st.sy);
-    clampPos(); apply();
-    changed();
+    clampPos(); apply(); changed();
   });
   const end = e => {
-    if (!st.drag || (e && e.pointerId !== st.pid)) return;
-    st.drag = false; st.pid = null; box.classList.remove('grab');
+    pointers.delete(e.pointerId);
+    pinch = null;
+    const remaining = pointers.entries().next().value;
+    if (remaining) {
+      st.drag = true; st.pid = remaining[0];
+      st.sx = remaining[1].x; st.sy = remaining[1].y; st.ox = st.x; st.oy = st.y;
+    } else {
+      st.drag = false; st.pid = null; box.classList.remove('grab');
+    }
   };
   box.addEventListener('pointerup', end);
   box.addEventListener('pointercancel', end);
@@ -10701,9 +10865,9 @@ function buildImageEditor(host, block, initialSrc) {
     round: source ? source.round !== false : true,
     imageAlign: source && ['left', 'center', 'right'].includes(source.imageAlign) ? source.imageAlign : 'center',
     ratio: source ? imageRatioChoice(source) : 'fill',
-    placement: source?.imagePlacement === 'side' ? 'side' : 'inline',
+    placement: 'inline',
     side: source?.imageSide === 'right' ? 'right' : 'left',
-    inlineCrop: source?.imageCrop || null,
+    inlineCrop: source?.imageCrop || source?.sideCrop || null,
     sideCrop: source?.sideCrop || null
   };
   fillPreviewRatio *= draft.size / 100;
@@ -10929,7 +11093,7 @@ function buildImageEditor(host, block, initialSrc) {
   syncSizeFields();
 
   crop.style.borderRadius = draft.round ? '10px' : '0';
-  wrap.append(roundToggle, body, placementField, sideField, ratioField, sizeField, alignField);
+  wrap.append(roundToggle, body, ratioField, sizeField, alignField);
   host.appendChild(wrap);
   applySize();
 
@@ -12280,8 +12444,9 @@ function renderThemeGridV2() {
   const COPY_SVG = '<svg viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>';
   const previewFor = t => {
     const preview = el('div', 'preview');
-    const base = t.bgColorMode === 'gradient' ? gradientCss(themeGradient(t)) : t.bg;
-    preview.style.background = t.bgMode !== 'html' && t.bgImage ? `url("${t.bgImage}") center/cover, ${base}` : base;
+    const base = themeBackgroundMode(t) === 'color' && t.bgColorMode === 'gradient'
+      ? gradientCss(themeGradient(t)) : t.bg;
+    preview.style.background = themeBackgroundMode(t) === 'image' && t.bgImage ? `url("${t.bgImage}") center/cover, ${base}` : base;
     if (!t.bubbleStyle || t.bubbleStyle === 'bubble') {
       preview.classList.add('is-dialog-preview');
       const left = el('div', 'bubble-preview has-tail-left', '왼쪽');
@@ -12585,6 +12750,161 @@ function restoreThemeForm(container, state, id) {
   $('#sheetBody').scrollTop = state.outer;
 }
 
+/* 본문 블록과 별개인 테마 장식 이미지. 본문 이미지의 cropField를 그대로 쓴다. */
+function themeDecorImageControls(t, up, rerender) {
+  const group = settingGroup('이미지 추가');
+  group.classList.add('theme-decor-settings');
+  const d = t.decorImage;
+  const setImage = async raw => {
+    const src = await shrinkImage(raw, 1024);
+    if (!group.isConnected) return;
+    t.decorImage = { ...(t.decorImage || {}), src,
+      position: t.decorImage?.position || 'top', ratio: t.decorImage?.ratio || 'original',
+      round: t.decorImage?.round !== false, margin: t.decorImage?.margin || { t: 0, r: 0, b: 0, l: 0 },
+      crop: null };
+    rerender();
+  };
+  const pick = () => pickImage(setImage);
+  if (!d?.src) {
+    const select = el('button', 'btn btn-quiet', '이미지 선택');
+    select.style.width = '100%';
+    select.onclick = pick;
+    group.appendChild(select);
+    return group;
+  }
+  const crop = cropField(d.src, d.ratio || 'original', { preserve: true, crop: d.crop || null });
+  crop.style.borderRadius = d.round === false ? '0' : '10px';
+  const refresh = () => { up(); requestAnimationFrame(checkOverlap); };
+  crop._onChange = () => {
+    d.crop = crop._snapshot();
+    if (crop._state.natW && crop._state.natH) d.naturalRatio = crop._state.natW / crop._state.natH;
+    refresh();
+  };
+  const rounded = toggleRow('모서리 둥글게', '', d.round !== false, value => {
+    d.round = value; crop.style.borderRadius = value ? '10px' : '0'; refresh();
+  });
+  rounded.querySelector('.tgl')?.classList.add('tgl-sm');
+  const stage = el('div', 'crop-stage decoration-photo-stage');
+  stage.style.position = 'relative';
+  const actions = el('div', 'theme-decor-image-actions');
+  const change = el('button', 'btn btn-quiet');
+  change.type = 'button';
+  change.title = '이미지 변경';
+  change.setAttribute('aria-label', '이미지 변경');
+  change.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 3a2.85 2.85 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg>';
+  change.onclick = event => { event.stopPropagation(); pick(); };
+  const remove = el('button', 'btn btn-danger btn-fill');
+  remove.type = 'button';
+  remove.title = '이미지 삭제';
+  remove.setAttribute('aria-label', '이미지 삭제');
+  remove.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>';
+  remove.onclick = event => { event.stopPropagation(); delete t.decorImage; rerender(); };
+  actions.append(change, remove);
+  stage.append(crop, actions);
+  crop._onPick = setImage;
+  const ratioField = el('div', 'field');
+  ratioField.appendChild(el('span', 'lab', '이미지 크기'));
+  const ratios = el('div', 'crop-ratios');
+  IMAGE_RATIOS.filter(r => r !== 'fill').forEach(r => {
+    const button = el('button', d.ratio === r ? 'on' : '', r === 'original' ? '원본' : r);
+    button.type = 'button';
+    button.onclick = () => {
+      const issue = themeDecorImageLayoutIssue(t, { ...d, ratio: r });
+      if (issue) { toast(issue, 3600); return; }
+      d.ratio = r; d.crop = null; crop._setRatio(r, true);
+      [...ratios.children].forEach(item => item.classList.toggle('on', item === button)); refresh(); };
+    ratios.appendChild(button);
+  });
+  ratioField.appendChild(ratios);
+  const positionField = el('div', 'field');
+  positionField.appendChild(el('span', 'lab', '이미지 위치'));
+  positionField.appendChild(segment([
+    ['top', '글 상단'], ['bottom', '글 하단'], ['left', '좌측'], ['right', '우측']
+  ], d.position || 'top', value => {
+    let issue = themeDecorImageLayoutIssue(t, { ...d, position: value });
+    if (issue && (value === 'left' || value === 'right')) {
+      const narrow = { ...d, position: value, ratio: '6:19' };
+      if (!themeDecorImageLayoutIssue(t, narrow)) {
+        d.ratio = '6:19'; d.crop = null;
+        toast('좌우를 채울 수 있도록 이미지 비율을 6:19로 변경했습니다.', 3600);
+        issue = '';
+      }
+    }
+    if (issue) { toast(issue, 3600); rerender(); return; }
+    d.position = value; rerender();
+  }));
+  const marginGroup = settingGroup();
+  const marginHead = el('div', 'setting-head');
+  marginHead.appendChild(el('span', 'lab setting-title', '이미지 여백'));
+  const marginLinkWrap = el('div', 'setting-assist');
+  marginLinkWrap.appendChild(el('span', 'lab', '상하·좌우 함께'));
+  if (d.marginLink == null) d.marginLink = true;
+  const marginLink = el('button', 'tgl tgl-sm' + (d.marginLink ? ' is-on' : ''));
+  marginLink.type = 'button';
+  marginLink.setAttribute('aria-label', '이미지 여백 상하·좌우 함께');
+  marginLink.setAttribute('aria-pressed', String(d.marginLink));
+  marginLink.onclick = () => {
+    d.marginLink = !d.marginLink;
+    marginLink.classList.toggle('is-on', d.marginLink);
+    marginLink.setAttribute('aria-pressed', String(d.marginLink));
+    marginLink.setAttribute('aria-checked', String(d.marginLink));
+  };
+  marginLinkWrap.appendChild(marginLink);
+  marginHead.appendChild(marginLinkWrap);
+  marginGroup.appendChild(marginHead);
+  const marginGrid = el('div', 'setting-grid');
+  d.margin ||= { t: 0, r: 0, b: 0, l: 0 };
+  const marginControls = {};
+  [['위', 't'], ['아래', 'b'], ['좌측', 'l'], ['우측', 'r']].forEach(([label, key]) => {
+    const paired = { t: 'b', b: 't', l: 'r', r: 'l' }[key];
+    const control = stepH(label, d.margin[key] || 0, 0, 80, 2, value => {
+      d.margin[key] = value;
+      if (d.marginLink) {
+        d.margin[paired] = value;
+        marginControls[paired].querySelector('input').value = String(value);
+      }
+      refresh();
+    });
+    marginControls[key] = control;
+    marginGrid.appendChild(control);
+  });
+  marginGroup.appendChild(marginGrid);
+  const overlap = el('div', 'theme-decor-warning');
+  overlap.setAttribute('role', 'status');
+  overlap.hidden = true;
+  const layoutNotice = el('div', 'theme-decor-warning');
+  layoutNotice.setAttribute('role', 'alert');
+  const checkLayout = () => {
+    const measuredHeight = isFit() ? $('#canvas')?.offsetHeight : 0;
+    const issue = themeDecorImageLayoutIssue(t, t.decorImage, measuredHeight);
+    layoutNotice.hidden = !issue;
+    layoutNotice.textContent = issue;
+  };
+  const checkOverlap = () => {
+    checkLayout();
+    const cv = $('#canvas');
+    const images = [...cv.querySelectorAll('.theme-decor-image')];
+    const others = [...cv.querySelectorAll('.canvas-signature .blk-footer,.foot-ghost .blk-footer,.cv-head,.cv-foot-insta-dm')];
+    const collides = images.some(image => {
+      const a = image.getBoundingClientRect();
+      return others.some(item => {
+        let b = item.getBoundingClientRect();
+        if (item.classList.contains('blk-footer') && item.textContent.trim()) {
+          const text = document.createRange();
+          text.selectNodeContents(item);
+          b = text.getBoundingClientRect();
+        }
+        return a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top;
+      });
+    });
+    overlap.hidden = !collides;
+    overlap.textContent = collides ? '이미지와 다른 장식이 겹칩니다. 미리보기에서 위치를 확인하세요.' : '';
+  };
+  requestAnimationFrame(checkOverlap);
+  group.append(rounded, stage, cropZoomSlider(crop), ratioField, positionField, layoutNotice, overlap, marginGroup);
+  return group;
+}
+
 /* 테마 편집 폼 렌더링 (v2 퍼블리싱 스타일) */
 function syncThemeEditFormV2() {
   const container = $('#themeEditContent');
@@ -12842,7 +13162,7 @@ function syncThemeEditFormV2() {
   /* 여백 설정 (함께 토글 + 상하좌우) */
   const marginGroup = settingGroup();
   const marginHead = el('div', 'setting-head');
-  marginHead.appendChild(el('span', 'lab setting-title', '여백'));
+  marginHead.appendChild(el('span', 'lab setting-title', '본문 여백'));
   const marginLinkWrap = el('div', 'setting-assist');
   marginLinkWrap.appendChild(el('span', 'lab', '상하·좌우 함께'));
   if (c.marginLink == null) c.marginLink = true;
@@ -12870,17 +13190,15 @@ function syncThemeEditFormV2() {
   marginGrid.appendChild(mkMargin('좌측', 'ml', 'mr'));
   marginGrid.appendChild(mkMargin('우측', 'mr', 'ml'));
   marginGroup.appendChild(marginGrid);
-  canvasBody.appendChild(marginGroup);
 
   /* 정렬 — 비율 판형 안에서 내용의 세로 위치 */
+  let vAlignField = null;
   if (!isFit()) {
-    const vAlignField = el('div', 'field');
-
-    vAlignField.appendChild(el('label', 'lab', '정렬'));
+    vAlignField = el('div', 'field');
+    vAlignField.appendChild(el('label', 'lab', '본문 정렬'));
     if (!t.fmt) t.fmt = Object.assign({}, S.format);
     vAlignField.appendChild(alignmentSegment(t.fmt.vAlign || 'center',
-      v => { t.fmt.vAlign = v; rerender(); }, { vertical: true, name: '캔버스 세로 정렬' }));
-    canvasBody.appendChild(vAlignField);
+      v => { t.fmt.vAlign = v; rerender(); }, { vertical: true, name: '본문 정렬' }));
   }
 
   canvasSection.appendChild(canvasBody);
@@ -12897,9 +13215,9 @@ function syncThemeEditFormV2() {
   };
   bgSection.appendChild(bgHeader);
   const bgBody = el('div', 'section-body settings-flow theme-background-settings');
-  const backgroundTabs = segment([['image', '색·이미지'], ['html', 'HTML']], t.bgMode === 'html' ? 'html' : 'image', mode => {
-    if (mode === 'html') t.bgMode = mode;
-    else delete t.bgMode;
+  const bgMode = themeBackgroundMode(t);
+  const backgroundTabs = segment([['color', '색'], ['image', '이미지'], ['html', 'HTML']], bgMode, mode => {
+    t.bgMode = mode;
     rerender();
   });
   backgroundTabs.setAttribute('role', 'group');
@@ -12915,8 +13233,13 @@ function syncThemeEditFormV2() {
   });
   colorTabs.setAttribute('role', 'group');
   colorTabs.setAttribute('aria-label', '배경색 방식');
-  bgBody.append(backgroundTabs, colorTabs);
+  const modeGroup = settingGroup();
+  modeGroup.classList.add('theme-background-mode');
+  modeGroup.appendChild(backgroundTabs);
+  bgBody.appendChild(modeGroup);
 
+  if (bgMode === 'color') {
+    modeGroup.appendChild(colorTabs);
   if (gradientOn) {
     const gradient = themeGradient(t);
     const updateGradient = (key, value) => {
@@ -12933,17 +13256,17 @@ function syncThemeEditFormV2() {
     });
     typeTabs.setAttribute('role', 'group');
     typeTabs.setAttribute('aria-label', '그라데이션 형태');
-    bgBody.append(stops, typeTabs);
-    if (gradient.type === 'linear') bgBody.appendChild(sliderH('방향', gradient.angle, 0, 360, 5,
+    modeGroup.append(stops, typeTabs);
+    if (gradient.type === 'linear') modeGroup.appendChild(sliderH('방향', gradient.angle, 0, 360, 5,
       value => updateGradient('angle', value), '°'));
-    bgBody.appendChild(colorField('글자색', t.fg, value => { t.fg = value; up(); }));
+    modeGroup.appendChild(colorField('글자색', t.fg, value => { t.fg = value; up(); }));
   } else {
     const bgGrid = el('div', 'setting-grid');
     bgGrid.append(colorField('배경색', t.bg, value => { t.bg = value; up(); }),
       colorField('글자색', t.fg, value => { t.fg = value; up(); }));
-    bgBody.appendChild(bgGrid);
+    modeGroup.appendChild(bgGrid);
   }
-  if (t.bgMode === 'html') {
+  } else if (bgMode === 'html') {
     const field = settingGroup();
     field.classList.add('theme-bg-source');
     const label = el('label', 'lab', '배경 HTML');
@@ -12959,8 +13282,8 @@ function syncThemeEditFormV2() {
       timer = setTimeout(() => { if (input.isConnected) up(); }, 300);
     };
     field.append(label, input);
-    bgBody.appendChild(field);
-  } else if (frKind === 'none') {
+    modeGroup.appendChild(field);
+  } else {
     const bgiField = el('div', 'setting-group theme-bg-source');
     bgiField.appendChild(el('label', 'lab', '배경 이미지'));
     const pickBtn = el('button', 'btn btn-quiet', t.bgImage ? '이미지 변경' : '이미지 선택');
@@ -12971,12 +13294,9 @@ function syncThemeEditFormV2() {
       rerender();
     }, t);
     bgiField.appendChild(pickBtn);
-    bgBody.appendChild(bgiField);
-  } else {
-    const bgNote = el('div', 'lab-sub');
-    bgNote.textContent = (FRAMES.find(f => f[0] === frKind) || [, ''])[1] + "은 배경 이미지 설정이 불가합니다.";
-    bgBody.appendChild(bgNote);
+    modeGroup.appendChild(bgiField);
   }
+  bgBody.appendChild(themeDecorImageControls(t, up, rerender));
   bgSection.appendChild(bgBody);
   body.appendChild(bgSection);
 
@@ -13253,26 +13573,29 @@ function syncThemeEditFormV2() {
   textHeader.innerHTML = '<h3>서식</h3><svg class="caret" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>';
   textHeader.onclick = () => { openSec.text = !openSec.text; textSection.classList.toggle('open'); };
   textSection.appendChild(textHeader);
-  const textBody = el('div', 'section-body');
+  const textBody = el('div', 'section-body settings-flow');
   if (!t.fmt) t.fmt = Object.assign({}, S.format);
   t.useFont = true;
 
   /* 단 지정 */
+  const colGroup = settingGroup('단 구성');
   const colField = el('div', 'field');
-  colField.appendChild(el('label', 'lab', '단 수'));
-  colField.appendChild(segment([[1, '1단'], [2, '2단']], Math.min(2, t.fmt.columns || 1),
-    v => { t.fmt.columns = +v; rerender(); }));
-  textBody.appendChild(colField);
+  const colSegment = segment([[1, '1단'], [2, '2단']], Math.min(2, t.fmt.columns || 1),
+    v => { t.fmt.columns = +v; rerender(); });
+  colSegment.setAttribute('role', 'group');
+  colSegment.setAttribute('aria-label', '단 구성');
+  colField.appendChild(colSegment);
+  colGroup.appendChild(colField);
   if ((t.fmt.columns || 1) > 1) {
     const gapField = el('div', 'field');
-    gapField.style.marginTop = 'var(--sp-md)';
     gapField.appendChild(stepH('단 간격', t.fmt.columnGap ?? 24, 0, 80, 2, v => { t.fmt.columnGap = v; up(); }));
-    textBody.appendChild(gapField);
+    colGroup.appendChild(gapField);
   }
+  textBody.append(colGroup, marginGroup);
+  if (vAlignField) textBody.appendChild(vAlignField);
 
   /* 글꼴 컨트롤 */
   const fontCtl = fontControls(t.fmt, rerender, up);
-  fontCtl.style.marginTop = 'var(--sp-lg)';
   textBody.appendChild(fontCtl);
 
   if (S.blocks.some(b => b.type === 'music')) {
@@ -13352,6 +13675,18 @@ function syncThemeEditFormV2() {
       alignField.appendChild(alignmentSegment(t.signAlign || 'right',
         v => { t.signAlign = v; rerender(); }, { name: '서명 정렬' }));
       signDetails.appendChild(alignField);
+
+      const signMargin = settingGroup('서명 여백');
+      const signMarginGrid = el('div', 'setting-grid');
+      signMarginGrid.appendChild(stepH('측면', signatureInset(t), 0, 80, 2, value => {
+        t.signSide = value;
+        delete t.signSideL; delete t.signSideR; delete t.signSideLink;
+        up();
+      }));
+      signMarginGrid.appendChild(stepH('하단', t.signEdge ?? SIGNATURE_EDGE, 0, 80, 2,
+        value => { t.signEdge = value; up(); }));
+      signMargin.appendChild(signMarginGrid);
+      signDetails.appendChild(signMargin);
     }
     const formatGrid = el('div', 'setting-grid');
     const separatorField = el('div', 'field');
@@ -13379,6 +13714,9 @@ function syncThemeEditFormV2() {
 function saveThemeEditV2() {
   const t = S.ui.themeDraft;
   if (!t) return;
+  const imageIssue = themeDecorImageLayoutIssue(t, t.decorImage,
+    isFit() ? $('#canvas')?.offsetHeight : 0);
+  if (imageIssue) { toast(imageIssue, 3600); return; }
 
   const idx = S.themes.findIndex(x => x.id === t.id);
   if (idx >= 0 && presetOf(S.themes[idx])) return;
@@ -15509,7 +15847,7 @@ async function buildPNG() {
     /* 미리보기용 표시만 걷어 낸다 — 못 박은 화면머리·서명(.head-pin/.foot-pin)과 그 자리
        (--head-h/--foot-h)는 저장할 그림 자체이므로 그대로 둔다. 구분선·사본·장마다 앉힌
        여백은 장을 이어 붙여 보여 주려던 것이고, 저장은 장마다 캔버스를 새로 세우므로 없어야 한다. */
-    cv.querySelectorAll('.pagemark, .foot-ghost, .head-ghost, .frame-ghost, .eb-foot-ghost, .bg-ghost').forEach(n => n.remove());
+    cv.querySelectorAll('.pagemark, .foot-ghost, .head-ghost, .frame-ghost, .eb-foot-ghost, .bg-ghost, .theme-decor-ghost').forEach(n => n.remove());
     clearPageOffsets(cv);
     const hti = await loadHTI();
     /* fonts.ready 만으로는 부족하다 — 쓰인 글자·굵기의 서브셋을 강제로 받아 둔다 */
@@ -15554,7 +15892,7 @@ async function buildPNG() {
     renderCanvas();
     await waitForImages(cv);
     await raf2();
-    cv.querySelectorAll('.pagemark, .foot-ghost, .head-ghost, .frame-ghost, .eb-foot-ghost, .bg-ghost').forEach(n => n.remove());
+    cv.querySelectorAll('.pagemark, .foot-ghost, .head-ghost, .frame-ghost, .eb-foot-ghost, .bg-ghost, .theme-decor-ghost').forEach(n => n.remove());
     clearPageOffsets(cv);
     if (cv.dataset.paginationOverflow) throw new Error('긴 서술을 페이지 안에 배치하지 못했습니다. 글자 크기·여백·판형을 조정하거나 내용 맞춤을 선택해주세요');
     const bg = theme().bg;
