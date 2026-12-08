@@ -15354,7 +15354,8 @@ function installExportFontCSS(css) {
   return st;
 }
 
-function waitForImages(root) {
+async function waitForImages(root) {
+  if (root._glassReady) await root._glassReady;
   return Promise.all(exportImageNodes(root).map(async img => {
     img.loading = 'eager';
     await decodeExportImage(img);
