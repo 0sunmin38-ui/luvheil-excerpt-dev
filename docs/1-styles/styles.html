@@ -23,10 +23,10 @@ h2 {
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.05em;
-  color: #8A9F7A;
+  color: #356344;
   margin: 48px 0 16px;
   padding-bottom: 8px;
-  border-bottom: 2px solid #8A9F7A;
+  border-bottom: 2px solid #356344;
 }
 h2:first-of-type { margin-top: 0; }
 
@@ -99,13 +99,13 @@ code {
 }
 .visual-bar {
   height: 8px;
-  background: linear-gradient(90deg, #8A9F7A, #F8E29D);
+  background: linear-gradient(90deg, #84BF93, #F3EEB6);
   border-radius: 4px;
 }
 .radius-demo {
   width: 48px;
   height: 48px;
-  background: #8A9F7A;
+  background: #84BF93;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -150,668 +150,234 @@ code {
   font-size: 10px;
   font-weight: 600;
 }
-.badge-primary { background: rgba(138, 159, 122, 0.15); color: #627052; }
-.badge-secondary { background: rgba(248, 226, 157, 0.3); color: #9A8545; }
+.badge-primary { background: rgba(132,191,147,0.18); color: #356344; }
+.badge-secondary { background: rgba(243,238,182,0.35); color: #625D30; }
+.unused { color: #AEAEB2; }
+.unused code { color: #AEAEB2; }
+.tag { display:inline-block; margin-left:6px; padding:1px 6px; border-radius:4px; font-size:10px; font-weight:600; background:#F2F2F7; color:#636366; }
 </style>
 </head>
 <body>
 
 <div class="container">
   <h1>v2 디자인 토큰</h1>
-  <p class="subtitle">채팅 발췌기 v2의 모든 디자인 변수 정리</p>
+  <p class="subtitle">채팅 발췌기 v2 디자인 변수 정리. 기준은 <code>index.html</code>의 <code>:root</code>이며, 이 문서는 그 값을 옮긴 것이다. 팔레트: Mint + Pear.</p>
 
-  <!-- ═══════════════════════════════════════════════════════════════ -->
   <h2>1. 색상 (Color)</h2>
 
-  <h3 style="font-size: 12px; color: #636366; margin: 16px 0 12px;">Primary & Secondary</h3>
+  <h3 style="font-size: 12px; color: #636366; margin: 16px 0 12px;">Primary (Mint)</h3>
   <table>
-    <tr>
-      <th style="width: 180px;">변수</th>
-      <th>색상</th>
-      <th style="width: 200px;">용도</th>
-    </tr>
-    <tr>
-      <td><code>--c-primary</code></td>
-      <td>
-        <div class="color-row">
-          <div class="swatch" style="background: #8A9F7A;"></div>
-          <div class="color-info">
-            <span class="color-name">Matcha</span>
-            <span class="color-hex">#8A9F7A</span>
-          </div>
-        </div>
-      </td>
-      <td>메인 버튼, 강조</td>
-    </tr>
-    <tr>
-      <td><code>--c-primary-hover</code></td>
-      <td>
-        <div class="color-row">
-          <div class="swatch" style="background: #728563;"></div>
-          <div class="color-info">
-            <span class="color-name">Matcha Dark</span>
-            <span class="color-hex">#728563</span>
-          </div>
-        </div>
-      </td>
-      <td>호버 상태</td>
-    </tr>
-    <tr>
-      <td><code>--c-primary-muted</code></td>
-      <td>
-        <div class="color-row">
-          <div class="swatch" style="background: rgba(138, 159, 122, 0.15);"></div>
-          <div class="color-info">
-            <span class="color-name">Matcha Light</span>
-            <span class="color-hex">rgba(138, 159, 122, 0.15)</span>
-          </div>
-        </div>
-      </td>
-      <td>배경, 선택 상태</td>
-    </tr>
-    <tr>
-      <td><code>--c-secondary</code></td>
-      <td>
-        <div class="color-row">
-          <div class="swatch" style="background: #F8E29D;"></div>
-          <div class="color-info">
-            <span class="color-name">Butter</span>
-            <span class="color-hex">#F8E29D</span>
-          </div>
-        </div>
-      </td>
-      <td>보조 강조, 구분</td>
-    </tr>
-    <tr>
-      <td><code>--c-secondary-hover</code></td>
-      <td>
-        <div class="color-row">
-          <div class="swatch" style="background: #E5CF8A;"></div>
-          <div class="color-info">
-            <span class="color-name">Butter Dark</span>
-            <span class="color-hex">#E5CF8A</span>
-          </div>
-        </div>
-      </td>
-      <td>호버 상태</td>
-    </tr>
-    <tr>
-      <td><code>--c-secondary-muted</code></td>
-      <td>
-        <div class="color-row">
-          <div class="swatch" style="background: rgba(248, 226, 157, 0.25);"></div>
-          <div class="color-info">
-            <span class="color-name">Butter Light</span>
-            <span class="color-hex">rgba(248, 226, 157, 0.25)</span>
-          </div>
-        </div>
-      </td>
-      <td>배경, 선택 상태</td>
-    </tr>
+    <tr><th style="width: 180px;">변수</th><th>색상</th><th style="width: 220px;">용도</th></tr>
+    <tr><td><code>--c-primary</code></td><td><div class="color-row"><div class="swatch" style="background: #84BF93;"></div><div class="color-info"><span class="color-name">Mint</span><span class="color-hex">#84BF93</span></div></div></td><td>강조 선, 장식, 테두리 강조. 흰 글자 배경으로 쓰지 않는다 (대비 2.13)</td></tr>
+    <tr><td><code>--c-primary-hover</code></td><td><div class="color-row"><div class="swatch" style="background: #6AA87A;"></div><div class="color-info"><span class="color-name">Mint Dark</span><span class="color-hex">#6AA87A</span></div></div></td><td>호버, 포커스 테두리</td></tr>
+    <tr><td><code>--c-primary-muted</code></td><td><div class="color-row"><div class="swatch" style="background: rgba(132,191,147,0.18);"></div><div class="color-info"><span class="color-name">Mint Light</span><span class="color-hex">rgba(132,191,147,0.18)</span></div></div></td><td>선택 상태 배경, 호버 배경</td></tr>
+    <tr><td><code>--c-primary-text</code></td><td><div class="color-row"><div class="swatch" style="background: #356344;"></div><div class="color-info"><span class="color-name">Mint Ink</span><span class="color-hex">#356344</span></div></div></td><td>선택 상태 글자, 강조 글자</td></tr>
+    <tr><td><code>--c-primary-fill</code></td><td><div class="color-row"><div class="swatch" style="background: #356344;"></div><div class="color-info"><span class="color-name">Mint Fill</span><span class="color-hex">#356344</span></div></div></td><td>채운 버튼·켜진 토글 배경 (흰 글자 대비 6.95)</td></tr>
+    <tr><td><code>--c-primary-fill-hover</code></td><td><div class="color-row"><div class="swatch" style="background: #284E35;"></div><div class="color-info"><span class="color-name">Mint Fill Dark</span><span class="color-hex">#284E35</span></div></div></td><td>채운 버튼 호버</td></tr>
+    <tr><td><code>--c-primary-ink</code></td><td><div class="color-row"><div class="swatch" style="background: #FFFFFF;"></div><div class="color-info"><span class="color-name">White</span><span class="color-hex">#FFFFFF</span></div></div></td><td>채운 버튼 위 글자</td></tr>
   </table>
-
+  <h3 style="font-size: 12px; color: #636366; margin: 24px 0 12px;">Secondary (Pear)</h3>
+  <table>
+    <tr><th style="width: 180px;">변수</th><th>색상</th><th style="width: 220px;">용도</th></tr>
+    <tr><td><code>--c-secondary</code></td><td><div class="color-row"><div class="swatch" style="background: #F3EEB6;"></div><div class="color-info"><span class="color-name">Pear</span><span class="color-hex">#F3EEB6</span></div></div></td><td>보조 강조, 구분</td></tr>
+    <tr><td><code>--c-secondary-hover</code></td><td><div class="color-row"><div class="swatch" style="background: #E5E0A3;"></div><div class="color-info"><span class="color-name">Pear Dark</span><span class="color-hex">#E5E0A3</span></div></div></td><td>호버</td></tr>
+    <tr><td><code>--c-secondary-muted</code></td><td><div class="color-row"><div class="swatch" style="background: rgba(243,238,182,0.35);"></div><div class="color-info"><span class="color-name">Pear Light</span><span class="color-hex">rgba(243,238,182,0.35)</span></div></div></td><td>혼합(mixed) 상태 배경</td></tr>
+    <tr><td><code>--c-secondary-text</code></td><td><div class="color-row"><div class="swatch" style="background: #625D30;"></div><div class="color-info"><span class="color-name">Pear Ink</span><span class="color-hex">#625D30</span></div></div></td><td>혼합 상태 글자·테두리</td></tr>
+  </table>
   <h3 style="font-size: 12px; color: #636366; margin: 24px 0 12px;">Surface (배경)</h3>
   <table>
-    <tr>
-      <th style="width: 180px;">변수</th>
-      <th>색상</th>
-      <th style="width: 200px;">용도</th>
-    </tr>
-    <tr>
-      <td><code>--c-surface</code></td>
-      <td>
-        <div class="color-row">
-          <div class="swatch" style="background: #FFFFFF; border: 1px solid #E5E5EA;"></div>
-          <div class="color-info">
-            <span class="color-name">White</span>
-            <span class="color-hex">#FFFFFF</span>
-          </div>
-        </div>
-      </td>
-      <td>카드, 시트, 모달</td>
-    </tr>
-    <tr>
-      <td><code>--c-surface-raised</code></td>
-      <td>
-        <div class="color-row">
-          <div class="swatch" style="background: #FAFAFA;"></div>
-          <div class="color-info">
-            <span class="color-name">Off White</span>
-            <span class="color-hex">#FAFAFA</span>
-          </div>
-        </div>
-      </td>
-      <td>테이블 헤더</td>
-    </tr>
-    <tr>
-      <td><code>--c-surface-sunken</code></td>
-      <td>
-        <div class="color-row">
-          <div class="swatch" style="background: #F2F2F7;"></div>
-          <div class="color-info">
-            <span class="color-name">Gray 50</span>
-            <span class="color-hex">#F2F2F7</span>
-          </div>
-        </div>
-      </td>
-      <td>앱 배경, 입력창 배경</td>
-    </tr>
-    <tr>
-      <td><code>--c-surface-overlay</code></td>
-      <td>
-        <div class="color-row">
-          <div class="swatch" style="background: rgba(0, 0, 0, 0.5);"></div>
-          <div class="color-info">
-            <span class="color-name">Overlay</span>
-            <span class="color-hex">rgba(0, 0, 0, 0.5)</span>
-          </div>
-        </div>
-      </td>
-      <td>모달 딤드 배경</td>
-    </tr>
+    <tr><th style="width: 180px;">변수</th><th>색상</th><th style="width: 220px;">용도</th></tr>
+    <tr><td><code>--c-surface</code></td><td><div class="color-row"><div class="swatch" style="background: #FFFFFF;"></div><div class="color-info"><span class="color-name">White</span><span class="color-hex">#FFFFFF</span></div></div></td><td>카드, 시트, 모달</td></tr>
+    <tr><td><code>--c-surface-raised</code></td><td><div class="color-row"><div class="swatch" style="background: #FAFAFA;"></div><div class="color-info"><span class="color-name">Off White</span><span class="color-hex">#FAFAFA</span></div></div></td><td>테이블 헤더</td></tr>
+    <tr><td><code>--c-surface-sunken</code></td><td><div class="color-row"><div class="swatch" style="background: #F2F2F7;"></div><div class="color-info"><span class="color-name">Gray 50</span><span class="color-hex">#F2F2F7</span></div></div></td><td>입력창 배경, 눌린 영역</td></tr>
+    <tr><td><code>--c-surface-drop</code></td><td><div class="color-row"><div class="swatch" style="background: #F8F8FA;"></div><div class="color-info"><span class="color-name">Drop</span><span class="color-hex">#F8F8FA</span></div></div></td><td>끌어다 놓기 영역</td></tr>
+    <tr><td><code>--c-surface-overlay</code></td><td><div class="color-row"><div class="swatch" style="background: rgba(0,0,0,0.5);"></div><div class="color-info"><span class="color-name">Overlay</span><span class="color-hex">rgba(0,0,0,0.5)</span></div></div></td><td>모달 딤드 배경</td></tr>
   </table>
-
   <h3 style="font-size: 12px; color: #636366; margin: 24px 0 12px;">Text (글자)</h3>
   <table>
-    <tr>
-      <th style="width: 180px;">변수</th>
-      <th>색상</th>
-      <th style="width: 200px;">용도</th>
-    </tr>
-    <tr>
-      <td><code>--c-text</code></td>
-      <td>
-        <div class="color-row">
-          <div class="swatch" style="background: #1C1C1E;"></div>
-          <div class="color-info">
-            <span class="color-name">Black</span>
-            <span class="color-hex">#1C1C1E</span>
-          </div>
-        </div>
-      </td>
-      <td>본문, 제목</td>
-    </tr>
-    <tr>
-      <td><code>--c-text-secondary</code></td>
-      <td>
-        <div class="color-row">
-          <div class="swatch" style="background: #636366;"></div>
-          <div class="color-info">
-            <span class="color-name">Gray 600</span>
-            <span class="color-hex">#636366</span>
-          </div>
-        </div>
-      </td>
-      <td>보조 텍스트, 레이블</td>
-    </tr>
-    <tr>
-      <td><code>--c-text-tertiary</code></td>
-      <td>
-        <div class="color-row">
-          <div class="swatch" style="background: #AEAEB2;"></div>
-          <div class="color-info">
-            <span class="color-name">Gray 400</span>
-            <span class="color-hex">#AEAEB2</span>
-          </div>
-        </div>
-      </td>
-      <td>힌트, 플레이스홀더</td>
-    </tr>
-    <tr>
-      <td><code>--c-text-inverse</code></td>
-      <td>
-        <div class="color-row">
-          <div class="swatch" style="background: #FFFFFF; border: 1px solid #E5E5EA;"></div>
-          <div class="color-info">
-            <span class="color-name">White</span>
-            <span class="color-hex">#FFFFFF</span>
-          </div>
-        </div>
-      </td>
-      <td>어두운 배경 위 텍스트</td>
-    </tr>
+    <tr><th style="width: 180px;">변수</th><th>색상</th><th style="width: 220px;">용도</th></tr>
+    <tr><td><code>--c-text</code></td><td><div class="color-row"><div class="swatch" style="background: #1C1C1E;"></div><div class="color-info"><span class="color-name">Black</span><span class="color-hex">#1C1C1E</span></div></div></td><td>본문, 제목</td></tr>
+    <tr><td><code>--c-text-secondary</code></td><td><div class="color-row"><div class="swatch" style="background: #636366;"></div><div class="color-info"><span class="color-name">Gray 600</span><span class="color-hex">#636366</span></div></div></td><td>보조 텍스트, 레이블</td></tr>
+    <tr><td><code>--c-text-tertiary</code></td><td><div class="color-row"><div class="swatch" style="background: #AEAEB2;"></div><div class="color-info"><span class="color-name">Gray 400</span><span class="color-hex">#AEAEB2</span></div></div></td><td>플레이스홀더, 비활성 아이콘. 흰 배경 대비 2.21이라 읽어야 하는 글자에는 쓰지 않는다</td></tr>
+    <tr><td><code>--c-text-inverse</code></td><td><div class="color-row"><div class="swatch" style="background: #FFFFFF;"></div><div class="color-info"><span class="color-name">White</span><span class="color-hex">#FFFFFF</span></div></div></td><td>어두운 배경 위 텍스트</td></tr>
   </table>
-
   <h3 style="font-size: 12px; color: #636366; margin: 24px 0 12px;">Semantic (의미)</h3>
   <table>
-    <tr>
-      <th style="width: 180px;">변수</th>
-      <th>색상</th>
-      <th style="width: 200px;">용도</th>
-    </tr>
-    <tr>
-      <td><code>--c-success</code></td>
-      <td>
-        <div class="color-row">
-          <div class="swatch" style="background: #4A9B8E;"></div>
-          <div class="color-info">
-            <span class="color-name">Teal</span>
-            <span class="color-hex">#4A9B8E</span>
-          </div>
-        </div>
-      </td>
-      <td>성공, 완료</td>
-    </tr>
-    <tr>
-      <td><code>--c-warning</code></td>
-      <td>
-        <div class="color-row">
-          <div class="swatch" style="background: #D4954A;"></div>
-          <div class="color-info">
-            <span class="color-name">Amber</span>
-            <span class="color-hex">#D4954A</span>
-          </div>
-        </div>
-      </td>
-      <td>경고, 주의</td>
-    </tr>
-    <tr>
-      <td><code>--c-danger</code></td>
-      <td>
-        <div class="color-row">
-          <div class="swatch" style="background: #C75B58;"></div>
-          <div class="color-info">
-            <span class="color-name">Terracotta</span>
-            <span class="color-hex">#C75B58</span>
-          </div>
-        </div>
-      </td>
-      <td>오류, 삭제</td>
-    </tr>
+    <tr><th style="width: 180px;">변수</th><th>색상</th><th style="width: 220px;">용도</th></tr>
+    <tr><td><code>--c-success</code></td><td><div class="color-row"><div class="swatch" style="background: #4A9B8E;"></div><div class="color-info"><span class="color-name">Teal</span><span class="color-hex">#4A9B8E</span></div></div></td><td>성공, 완료</td></tr>
+    <tr><td><code>--c-warning</code></td><td><div class="color-row"><div class="swatch" style="background: #D4954A;"></div><div class="color-info"><span class="color-name">Amber</span><span class="color-hex">#D4954A</span></div></div></td><td>경고, 주의</td></tr>
+    <tr><td><code>--c-danger</code></td><td><div class="color-row"><div class="swatch" style="background: #C75B58;"></div><div class="color-info"><span class="color-name">Terracotta</span><span class="color-hex">#C75B58</span></div></div></td><td>오류, 삭제</td></tr>
+    <tr><td><code>--c-danger-bg</code></td><td><div class="color-row"><div class="swatch" style="background: rgba(199,91,88,0.12);"></div><div class="color-info"><span class="color-name">Terracotta Light</span><span class="color-hex">rgba(199,91,88,0.12)</span></div></div></td><td>삭제 버튼 배경</td></tr>
+    <tr><td><code>--c-danger-bg-hover</code></td><td><div class="color-row"><div class="swatch" style="background: rgba(199,91,88,0.2);"></div><div class="color-info"><span class="color-name">Terracotta Light Hover</span><span class="color-hex">rgba(199,91,88,0.2)</span></div></div></td><td>삭제 버튼 호버</td></tr>
+    <tr><td><code>--c-danger-hover</code></td><td><div class="color-row"><div class="swatch" style="background: #B54A47;"></div><div class="color-info"><span class="color-name">Terracotta Dark</span><span class="color-hex">#B54A47</span></div></div></td><td>채운 삭제 버튼 호버</td></tr>
+  </table>
+  <h3 style="font-size: 12px; color: #636366; margin: 24px 0 12px;">편집기 표면 (시트·패널)</h3>
+  <table>
+    <tr><th style="width: 180px;">변수</th><th>색상</th><th style="width: 220px;">용도</th></tr>
+    <tr><td><code>--editor-well</code></td><td><div class="color-row"><div class="swatch" style="background: #F1F5F1;"></div><div class="color-info"><span class="color-name">Well</span><span class="color-hex">#F1F5F1</span></div></div></td><td>시트 바탕, 세그먼트 바탕</td></tr>
+    <tr><td><code>--editor-surface</code></td><td><div class="color-row"><div class="swatch" style="background: #F9FBF9;"></div><div class="color-info"><span class="color-name">Surface</span><span class="color-hex">#F9FBF9</span></div></div></td><td>PC 시트 본문·도구 패널 바탕</td></tr>
+    <tr><td><code>--editor-line</code></td><td><div class="color-row"><div class="swatch" style="background: #DCE7DE;"></div><div class="color-info"><span class="color-name">Line</span><span class="color-hex">#DCE7DE</span></div></div></td><td>시트 안 테두리</td></tr>
+    <tr><td><code>--editor-control-line</code></td><td><div class="color-row"><div class="swatch" style="background: #A9BCAF;"></div><div class="color-info"><span class="color-name">Control Line</span><span class="color-hex">#A9BCAF</span></div></div></td><td>서식 도구 컨트롤 테두리</td></tr>
+    <tr><td><code>--editor-active</code></td><td><code>= --c-primary-text</code></td><td>켜진 탭·세그먼트 글자, 키보드 포커스 링 (흰 배경 대비 6.95)</td></tr>
+    <tr><td><code>--editor-focus</code></td><td><code>0 0 0 3px rgba(106,168,122,.22)</code></td><td>입력 포커스 링</td></tr>
+    <tr><td><code>--editor-lift</code></td><td><code>0 1px 2px rgba(30,55,38,.06), 0 8px 20px -12px rgba(30,55,38,.24)</code></td><td>컴포저·카드 띄움 그림자</td></tr>
+    <tr><td><code>--editor-ctl-shadow</code></td><td><code>0 1px 2px rgba(30,55,38,.08)</code></td><td>서식 셀렉트</td></tr>
+    <tr><td><code>--editor-ctl-shadow-on</code></td><td><code>0 1px 3px rgba(30,55,38,.12)</code></td><td>켜진 세그먼트 버튼</td></tr>
+    <tr><td><code>--editor-ctl-shadow-hover</code></td><td><code>0 2px 5px rgba(30,55,38,.15)</code></td><td>서식 버튼 호버 (PC)</td></tr>
+  </table>
+  <h3 style="font-size: 12px; color: #636366; margin: 24px 0 12px;">호환 별칭 (기존 변수 → v2 토큰)</h3>
+  <table>
+    <tr><th style="width: 180px;">변수</th><th>값</th><th style="width: 220px;">비고</th></tr>
+    <tr><td><code>--green-500 / 050 / 600 / 700</code></td><td><code>--c-primary / -muted / -hover / -text</code></td><td>새 코드에서는 v2 이름을 쓴다</td></tr>
+    <tr><td><code>--surface / --surface-sunken</code></td><td><code>--c-surface / --c-surface-sunken</code></td><td></td></tr>
+    <tr><td><code>--border / --border-strong</code></td><td><code>--c-border / --c-border-strong</code></td><td></td></tr>
+    <tr><td><code>--text-strong / --text-muted / --text-hint</code></td><td><code>--c-text / -secondary / -tertiary</code></td><td></td></tr>
+    <tr><td><code>--danger / --danger-bg</code></td><td><code>--c-danger / --c-danger-bg</code></td><td></td></tr>
+    <tr><td><code>--surface-app</code></td><td><div class="color-row"><div class="swatch" style="background: #EFEFF1;"></div><div class="color-info"><span class="color-name">App</span><span class="color-hex">#EFEFF1</span></div></div></td><td>앱 바탕 (별칭 아님, 고유값)</td></tr>
+    <tr><td><code>--text</code></td><td><div class="color-row"><div class="swatch" style="background: #333333;"></div><div class="color-info"><span class="color-name">Text</span><span class="color-hex">#333333</span></div></div></td><td>고유값, 1곳 사용</td></tr>
+    <tr><td><code>--slate</code></td><td><div class="color-row"><div class="swatch" style="background: #6C7A89;"></div><div class="color-info"><span class="color-name">Slate</span><span class="color-hex">#6C7A89</span></div></div></td><td>기본 아바타 배경</td></tr>
+    <tr class="unused"><td><code>--green-100 / --green-200</code></td><td><code>#DAEDDF / #BEDDC7</code></td><td>참조 없음 <span class="tag">미사용</span></td></tr>
   </table>
 
-  <!-- ═══════════════════════════════════════════════════════════════ -->
   <h2>2. 글자 (Typography)</h2>
 
   <h3 style="font-size: 12px; color: #636366; margin: 16px 0 12px;">Font Family</h3>
   <table>
-    <tr>
-      <th style="width: 180px;">변수</th>
-      <th>값</th>
-    </tr>
-    <tr>
-      <td><code>--font-base</code></td>
-      <td style="font-family: Pretendard, sans-serif;">
-        "Pretendard", -apple-system, BlinkMacSystemFont, system-ui, sans-serif
-      </td>
-    </tr>
+    <tr><th style="width: 180px;">변수</th><th>값</th></tr>
+    <tr><td><code>--font</code></td><td>"Pretendard", -apple-system, BlinkMacSystemFont, system-ui, "Apple SD Gothic Neo", sans-serif</td></tr>
   </table>
-
-  <h3 style="font-size: 12px; color: #636366; margin: 24px 0 12px;">Font Size</h3>
+  <h3 style="font-size: 12px; color: #636366; margin: 24px 0 12px;">Font Size (5단계 + 예비)</h3>
   <table>
-    <tr>
-      <th style="width: 180px;">변수</th>
-      <th style="width: 80px;">값</th>
-      <th>샘플</th>
-      <th style="width: 200px;">용도</th>
-    </tr>
-    <tr>
-      <td><code>--fs-xs</code></td>
-      <td>10px</td>
-      <td><span style="font-size: 10px;">채팅 발췌기 ABC 123</span></td>
-      <td>힌트, 레이블, 캡션</td>
-    </tr>
-    <tr>
-      <td><code>--fs-sm</code></td>
-      <td>12px</td>
-      <td><span style="font-size: 12px;">채팅 발췌기 ABC 123</span></td>
-      <td>보조 텍스트, 레이블</td>
-    </tr>
-    <tr>
-      <td><code>--fs-md</code></td>
-      <td>14px</td>
-      <td><span style="font-size: 14px;">채팅 발췌기 ABC 123</span></td>
-      <td>본문 (기본)</td>
-    </tr>
-    <tr>
-      <td><code>--fs-lg</code></td>
-      <td>16px</td>
-      <td><span style="font-size: 16px;">채팅 발췌기 ABC 123</span></td>
-      <td>소제목, 강조</td>
-    </tr>
-    <tr>
-      <td><code>--fs-xl</code></td>
-      <td>18px</td>
-      <td><span style="font-size: 18px;">채팅 발췌기 ABC 123</span></td>
-      <td>제목</td>
-    </tr>
+    <tr><th style="width: 180px;">변수</th><th style="width: 80px;">값</th><th>샘플</th><th style="width: 220px;">용도</th></tr>
+    <tr><td><code>--fs-xs</code></td><td>10px</td><td><span style="font-size: 10px; font-weight: 400;">채팅 발췌기 ABC 123</span></td><td>힌트, 보조 설명, 작은 부제</td></tr>
+    <tr><td><code>--fs-ctl</code></td><td>11px</td><td><span style="font-size: 11px; font-weight: 400;">채팅 발췌기 ABC 123</span></td><td>컨트롤 글자: 세그먼트, 비율 버튼, 기본 레이블</td></tr>
+    <tr><td><code>--fs-sm</code></td><td>12px</td><td><span style="font-size: 12px; font-weight: 400;">채팅 발췌기 ABC 123</span></td><td>본문, 설정 제목, 버튼, 탭</td></tr>
+    <tr><td><code>--fs-md</code></td><td>14px</td><td><span style="font-size: 14px; font-weight: 400;">채팅 발췌기 ABC 123</span></td><td>섹션·편집 제목, 브랜드, 컴포저 입력, 모달 버튼</td></tr>
+    <tr><td><code>--fs-lg</code></td><td>16px</td><td><span style="font-size: 16px; font-weight: 400;">채팅 발췌기 ABC 123</span></td><td>모달·저장 시트 제목, 입력창 (iOS 확대 방지)</td></tr>
+    <tr><td><code>--fs-xl</code></td><td>18px</td><td><span style="font-size: 18px; font-weight: 400;">채팅 발췌기 ABC 123</span></td><td>예비 (UI에서 아직 안 씀)</td></tr>
   </table>
-
-  <h3 style="font-size: 12px; color: #636366; margin: 24px 0 12px;">Font Weight</h3>
+  <div class="note"><strong>규칙:</strong> 9, 9.5, 10.5, 11.5, 12.5, 13, 15px처럼 단계 사이 값은 쓰지 않는다. 예외는 아이콘 글리프, 테마 카드 미리보기, em으로 적는 상대 크기(캔버스·편집기 본문)뿐이다.</div>
+  <h3 style="font-size: 12px; color: #636366; margin: 24px 0 12px;">Font Weight (4단계)</h3>
   <table>
-    <tr>
-      <th style="width: 180px;">변수</th>
-      <th style="width: 80px;">값</th>
-      <th>샘플</th>
-      <th style="width: 200px;">용도</th>
-    </tr>
-    <tr>
-      <td><code>--fw-normal</code></td>
-      <td>400</td>
-      <td><span style="font-weight: 400; font-size: 16px;">채팅 발췌기 Regular</span></td>
-      <td>본문</td>
-    </tr>
-    <tr>
-      <td><code>--fw-medium</code></td>
-      <td>500</td>
-      <td><span style="font-weight: 500; font-size: 16px;">채팅 발췌기 Medium</span></td>
-      <td>버튼, 탭, 레이블</td>
-    </tr>
-    <tr>
-      <td><code>--fw-bold</code></td>
-      <td>700</td>
-      <td><span style="font-weight: 700; font-size: 16px;">채팅 발췌기 Bold</span></td>
-      <td>제목, 강조</td>
-    </tr>
+    <tr><th style="width: 180px;">변수</th><th style="width: 80px;">값</th><th>샘플</th><th style="width: 220px;">용도</th></tr>
+    <tr><td><code>--fw-normal</code></td><td>400</td><td><span style="font-size: 14px; font-weight: 400;">채팅 발췌기 ABC 123</span></td><td>본문, 힌트</td></tr>
+    <tr><td><code>--fw-medium</code></td><td>500</td><td><span style="font-size: 14px; font-weight: 500;">채팅 발췌기 ABC 123</span></td><td>버튼, 꺼진 탭, 기본 레이블</td></tr>
+    <tr><td><code>--fw-bold</code></td><td>700</td><td><span style="font-size: 14px; font-weight: 700;">채팅 발췌기 ABC 123</span></td><td>설정 제목, 필드 레이블, 세그먼트 버튼</td></tr>
+    <tr><td><code>--fw-heavy</code></td><td>800</td><td><span style="font-size: 14px; font-weight: 800;">채팅 발췌기 ABC 123</span></td><td>제목, 브랜드, 켜진 탭</td></tr>
   </table>
-
+  <div class="note"><strong>규칙:</strong> 600, 650은 쓰지 않는다. 탭은 꺼짐 500 / 켜짐 800으로 두 단계 차이를 둔다.</div>
   <h3 style="font-size: 12px; color: #636366; margin: 24px 0 12px;">Line Height</h3>
   <table>
-    <tr>
-      <th style="width: 180px;">변수</th>
-      <th style="width: 80px;">값</th>
-      <th>샘플</th>
-      <th style="width: 200px;">용도</th>
-    </tr>
-    <tr>
-      <td><code>--lh-body</code></td>
-      <td>1.5</td>
-      <td><span style="line-height: 1.5; display: inline-block; max-width: 200px;">본문 텍스트는 이렇게 여러 줄로 작성했을 때 읽기 좋은 간격이 필요합니다.</span></td>
-      <td>본문, 설명</td>
-    </tr>
-    <tr>
-      <td><code>--lh-tight</code></td>
-      <td>1.25</td>
-      <td><span style="line-height: 1.25; display: inline-block; max-width: 200px;">제목이나 버튼처럼 짧은 텍스트는 촘촘하게 배치합니다.</span></td>
-      <td>제목, 버튼, 탭</td>
-    </tr>
+    <tr><th style="width: 180px;">변수</th><th style="width: 80px;">값</th><th>샘플</th><th style="width: 220px;">용도</th></tr>
+    <tr><td><code>--lh-body</code></td><td>1.5</td><td><span style="line-height:1.5">본문 텍스트는 여러 줄일 때 읽기 좋은 간격이 필요합니다.</span></td><td>본문, 설명</td></tr>
+    <tr><td><code>--lh-tight</code></td><td>1.25</td><td><span style="line-height:1.25">제목이나 버튼처럼 짧은 텍스트는 촘촘하게 둡니다.</span></td><td>제목, 버튼, 탭</td></tr>
   </table>
-
-  <h3 style="font-size: 12px; color: #636366; margin: 24px 0 12px;">Typography 조합 예시</h3>
+  <h3 style="font-size: 12px; color: #636366; margin: 24px 0 12px;">위계 조합</h3>
   <table>
-    <tr>
-      <th>용도</th>
-      <th>크기</th>
-      <th>굵기</th>
-      <th>색상</th>
-      <th>샘플</th>
-    </tr>
-    <tr>
-      <td>페이지 제목</td>
-      <td>18px</td>
-      <td>700</td>
-      <td>--c-text</td>
-      <td><span style="font-size: 18px; font-weight: 700; color: #1C1C1E;">채팅 발췌기</span></td>
-    </tr>
-    <tr>
-      <td>섹션 제목</td>
-      <td>12px</td>
-      <td>700</td>
-      <td>--c-text</td>
-      <td><span style="font-size: 12px; font-weight: 700; color: #1C1C1E;">캐릭터</span></td>
-    </tr>
-    <tr>
-      <td>본문</td>
-      <td>14px</td>
-      <td>400</td>
-      <td>--c-text</td>
-      <td><span style="font-size: 14px; font-weight: 400; color: #1C1C1E;">대화를 입력하세요</span></td>
-    </tr>
-    <tr>
-      <td>버튼</td>
-      <td>14px</td>
-      <td>500</td>
-      <td>--c-text-inverse</td>
-      <td><span style="font-size: 14px; font-weight: 500; color: #1C1C1E;">저장하기</span></td>
-    </tr>
-    <tr>
-      <td>레이블</td>
-      <td>12px</td>
-      <td>500</td>
-      <td>--c-text-secondary</td>
-      <td><span style="font-size: 12px; font-weight: 500; color: #636366;">배경색</span></td>
-    </tr>
-    <tr>
-      <td>힌트</td>
-      <td>10px</td>
-      <td>400</td>
-      <td>--c-text-tertiary</td>
-      <td><span style="font-size: 10px; font-weight: 400; color: #AEAEB2;">선택사항</span></td>
-    </tr>
+    <tr><th>역할</th><th>크기</th><th>굵기</th><th>색상</th><th>샘플</th></tr>
+    <tr><td>모달·저장 시트 제목</td><td>16px</td><td>800</td><td>--c-text</td><td><span style="font-size: 16px; font-weight: 800; color: #1C1C1E;">이미지로 저장</span></td></tr>
+    <tr><td>섹션·편집 제목, 브랜드</td><td>14px</td><td>800</td><td>--c-text</td><td><span style="font-size: 14px; font-weight: 800; color: #1C1C1E;">캔버스</span></td></tr>
+    <tr><td>켜진 탭</td><td>12px</td><td>800</td><td>--editor-active</td><td><span style="font-size: 12px; font-weight: 800; color: #356344;">테마</span></td></tr>
+    <tr><td>꺼진 탭</td><td>12px</td><td>500</td><td>--c-text-secondary</td><td><span style="font-size: 12px; font-weight: 500; color: #636366;">서명</span></td></tr>
+    <tr><td>설정 제목·필드 레이블</td><td>12px</td><td>700</td><td>--c-text</td><td><span style="font-size: 12px; font-weight: 700; color: #1C1C1E;">배경색</span></td></tr>
+    <tr><td>버튼</td><td>12px</td><td>500</td><td>--c-text</td><td><span style="font-size: 12px; font-weight: 500; color: #1C1C1E;">초기화</span></td></tr>
+    <tr><td>세그먼트·컨트롤</td><td>11px</td><td>700</td><td>--c-text-secondary</td><td><span style="font-size: 11px; font-weight: 700; color: #636366;">왼쪽</span></td></tr>
+    <tr><td>기본 레이블</td><td>11px</td><td>500</td><td>--c-text-secondary</td><td><span style="font-size: 11px; font-weight: 500; color: #636366;">유형</span></td></tr>
+    <tr><td>컴포저 입력</td><td>14px</td><td>400</td><td>--c-text</td><td><span style="font-size: 14px; font-weight: 400; color: #1C1C1E;">대화를 입력하세요</span></td></tr>
+    <tr><td>힌트</td><td>10px</td><td>400</td><td>--c-text-secondary</td><td><span style="font-size: 10px; font-weight: 400; color: #636366;">선택사항</span></td></tr>
   </table>
 
-  <!-- ═══════════════════════════════════════════════════════════════ -->
   <h2>3. 둥글기 (Border Radius)</h2>
 
   <table>
-    <tr>
-      <th style="width: 180px;">변수</th>
-      <th style="width: 80px;">값</th>
-      <th>미리보기</th>
-      <th style="width: 200px;">용도</th>
-    </tr>
-    <tr>
-      <td><code>--r-sm</code></td>
-      <td>6px</td>
-      <td><div class="radius-demo" style="border-radius: 6px;">6</div></td>
-      <td>아이콘 배경, 작은 요소</td>
-    </tr>
-    <tr>
-      <td><code>--r-md</code></td>
-      <td>10px</td>
-      <td><div class="radius-demo" style="border-radius: 10px;">10</div></td>
-      <td>버튼, 입력창</td>
-    </tr>
-    <tr>
-      <td><code>--r-lg</code></td>
-      <td>14px</td>
-      <td><div class="radius-demo" style="border-radius: 14px;">14</div></td>
-      <td>카드, 섹션</td>
-    </tr>
-    <tr>
-      <td><code>--r-xl</code></td>
-      <td>20px</td>
-      <td><div class="radius-demo" style="border-radius: 20px;">20</div></td>
-      <td>시트, 모달</td>
-    </tr>
-    <tr>
-      <td><code>--r-full</code></td>
-      <td>9999px</td>
-      <td><div class="radius-demo" style="border-radius: 9999px; width: 48px;">∞</div></td>
-      <td>칩, 필, 아바타</td>
-    </tr>
+    <tr><th style="width: 180px;">변수</th><th style="width: 80px;">값</th><th>미리보기</th><th style="width: 220px;">용도</th></tr>
+    <tr><td><code>--r-xs</code></td><td>4px</td><td><div class="radius-demo" style="border-radius: 4px;">4</div></td><td>세그먼트 안쪽 버튼, 색 견본</td></tr>
+    <tr><td><code>--r-sm</code></td><td>8px</td><td><div class="radius-demo" style="border-radius: 8px;">8</div></td><td>버튼, 입력창, 세그먼트 바깥</td></tr>
+    <tr><td><code>--r-md</code></td><td>12px</td><td><div class="radius-demo" style="border-radius: 12px;">12</div></td><td>패널, PC 삽입 탭 묶음</td></tr>
+    <tr><td><code>--r-lg</code></td><td>16px</td><td><div class="radius-demo" style="border-radius: 16px;">16</div></td><td>시트 안 컴포저 입력 그룹</td></tr>
+    <tr><td><code>--r-xl</code></td><td>24px</td><td><div class="radius-demo" style="border-radius: 24px;">24</div></td><td>컴포저 입력 그룹</td></tr>
+    <tr><td><code>--r-full</code></td><td>9999px</td><td><div class="radius-demo" style="border-radius: 9999px;">∞</div></td><td>칩, 필, 아바타, 미니 버튼</td></tr>
+    <tr><td><code>--r-card</code></td><td>14px</td><td><div class="radius-demo" style="border-radius: 14px;">14</div></td><td>캐릭터·테마 카드, PC 서식 패널</td></tr>
+    <tr><td><code>--r-sheet</code></td><td>24px</td><td><div class="radius-demo" style="border-radius: 24px;">24</div></td><td>바텀 시트 위 모서리</td></tr>
   </table>
+  <div class="note"><strong>원칙:</strong> 칩·아바타는 필(r-full), 버튼·입력은 r-sm, 카드는 r-card, 시트는 r-sheet.<br><strong>알려진 불일치:</strong> 시트 밖 컴포넌트(팝오버·모달·저장 시트 등)에 직접 적은 둥글기 값이 남아 있다.</div>
 
-  <div class="note">
-    <strong>참고:</strong> 컴포넌트 성격에 따라 Mixed 방식 적용 예정<br>
-    • 카드/시트: 둥글게 (r-lg, r-xl)<br>
-    • 버튼/입력: 적당히 (r-md)<br>
-    • 칩/태그: 필 (r-full)
-  </div>
-
-  <!-- ═══════════════════════════════════════════════════════════════ -->
   <h2>4. 간격 (Spacing)</h2>
 
   <table>
-    <tr>
-      <th style="width: 180px;">변수</th>
-      <th style="width: 80px;">값</th>
-      <th>시각화</th>
-      <th style="width: 200px;">용도</th>
-    </tr>
-    <tr>
-      <td><code>--sp-xs</code></td>
-      <td>4px</td>
-      <td><div class="visual-bar" style="width: 4px;"></div></td>
-      <td>아이콘 내부, 미세 조정</td>
-    </tr>
-    <tr>
-      <td><code>--sp-sm</code></td>
-      <td>8px</td>
-      <td><div class="visual-bar" style="width: 8px;"></div></td>
-      <td>요소 간 좁은 간격</td>
-    </tr>
-    <tr>
-      <td><code>--sp-md</code></td>
-      <td>12px</td>
-      <td><div class="visual-bar" style="width: 12px;"></div></td>
-      <td>기본 간격</td>
-    </tr>
-    <tr>
-      <td><code>--sp-lg</code></td>
-      <td>16px</td>
-      <td><div class="visual-bar" style="width: 16px;"></div></td>
-      <td>섹션 내부 패딩</td>
-    </tr>
-    <tr>
-      <td><code>--sp-xl</code></td>
-      <td>24px</td>
-      <td><div class="visual-bar" style="width: 24px;"></div></td>
-      <td>섹션 간 간격</td>
-    </tr>
-    <tr>
-      <td><code>--sp-2xl</code></td>
-      <td>32px</td>
-      <td><div class="visual-bar" style="width: 32px;"></div></td>
-      <td>큰 영역 간격</td>
-    </tr>
+    <tr><th style="width: 180px;">변수</th><th style="width: 80px;">값</th><th>시각화</th><th style="width: 220px;">용도</th></tr>
+    <tr><td><code>--sp-xs</code></td><td>4px</td><td><div style="width:4px; height:12px; background:#84BF93; border-radius:2px;"></div></td><td>아이콘 내부, 미세 조정</td></tr>
+    <tr><td><code>--sp-sm</code></td><td>8px</td><td><div style="width:8px; height:12px; background:#84BF93; border-radius:2px;"></div></td><td>요소 사이 좁은 간격</td></tr>
+    <tr><td><code>--sp-md</code></td><td>12px</td><td><div style="width:12px; height:12px; background:#84BF93; border-radius:2px;"></div></td><td>기본 간격</td></tr>
+    <tr><td><code>--sp-lg</code></td><td>16px</td><td><div style="width:16px; height:12px; background:#84BF93; border-radius:2px;"></div></td><td>섹션 내부 패딩</td></tr>
+    <tr><td><code>--sp-xl</code></td><td>24px</td><td><div style="width:24px; height:12px; background:#84BF93; border-radius:2px;"></div></td><td>섹션 사이 간격</td></tr>
+    <tr><td><code>--sp-2xl</code></td><td>32px</td><td><div style="width:32px; height:12px; background:#84BF93; border-radius:2px;"></div></td><td>큰 영역 간격</td></tr>
   </table>
 
-  <!-- ═══════════════════════════════════════════════════════════════ -->
   <h2>5. 그림자 (Shadow)</h2>
 
   <table>
-    <tr>
-      <th style="width: 180px;">변수</th>
-      <th>값</th>
-      <th>미리보기</th>
-      <th style="width: 200px;">용도</th>
-    </tr>
-    <tr>
-      <td><code>--shadow-sm</code></td>
-      <td>0 1px 2px rgba(0,0,0,0.05)</td>
-      <td><div class="shadow-demo" style="box-shadow: 0 1px 2px rgba(0,0,0,0.05);">SM</div></td>
-      <td>서브탭 활성</td>
-    </tr>
-    <tr>
-      <td><code>--shadow-md</code></td>
-      <td>0 4px 12px rgba(0,0,0,0.08)</td>
-      <td><div class="shadow-demo" style="box-shadow: 0 4px 12px rgba(0,0,0,0.08);">MD</div></td>
-      <td>카드, 드롭다운</td>
-    </tr>
-    <tr>
-      <td><code>--shadow-lg</code></td>
-      <td>0 8px 24px rgba(0,0,0,0.12)</td>
-      <td><div class="shadow-demo" style="box-shadow: 0 8px 24px rgba(0,0,0,0.12);">LG</div></td>
-      <td>캔버스, 모달</td>
-    </tr>
-    <tr>
-      <td><code>--shadow-sheet</code></td>
-      <td>0 -4px 24px rgba(0,0,0,0.08)</td>
-      <td><div class="shadow-demo" style="box-shadow: 0 -4px 24px rgba(0,0,0,0.08);">Sheet</div></td>
-      <td>바텀 시트</td>
-    </tr>
+    <tr><th style="width: 180px;">변수</th><th>값</th><th>미리보기</th><th style="width: 220px;">용도</th></tr>
+    <tr><td><code>--shadow-sm</code></td><td>0 1px 2px rgba(0,0,0,0.05)</td><td><div class="shadow-demo" style="box-shadow: 0 1px 2px rgba(0,0,0,0.05);">SM</div></td><td>서브탭 활성</td></tr>
+    <tr><td><code>--shadow-md</code></td><td>0 4px 12px rgba(0,0,0,0.08)</td><td><div class="shadow-demo" style="box-shadow: 0 4px 12px rgba(0,0,0,0.08);">MD</div></td><td>카드, 드롭다운</td></tr>
+    <tr><td><code>--shadow-lg</code></td><td>0 8px 24px rgba(0,0,0,0.12)</td><td><div class="shadow-demo" style="box-shadow: 0 8px 24px rgba(0,0,0,0.12);">LG</div></td><td>캔버스, 모달</td></tr>
+    <tr><td><code>--shadow-pop</code></td><td>0 6px 24px rgba(0,0,0,.14)</td><td><div class="shadow-demo" style="box-shadow: 0 6px 24px rgba(0,0,0,.14);">POP</div></td><td>팝오버, 액션 메뉴</td></tr>
+    <tr><td><code>--shadow-sheet</code></td><td>0 -4px 24px rgba(0,0,0,0.08)</td><td><div class="shadow-demo" style="box-shadow: 0 -4px 24px rgba(0,0,0,0.08);">Sheet</div></td><td>바텀 시트</td></tr>
   </table>
 
-  <!-- ═══════════════════════════════════════════════════════════════ -->
   <h2>6. 외곽선 (Border)</h2>
 
   <table>
-    <tr>
-      <th style="width: 180px;">변수</th>
-      <th>색상</th>
-      <th>미리보기</th>
-      <th style="width: 200px;">용도</th>
-    </tr>
-    <tr>
-      <td><code>--c-border</code></td>
-      <td>
-        <div class="color-row">
-          <div class="swatch" style="background: #E5E5EA;"></div>
-          <span class="color-hex">#E5E5EA</span>
-        </div>
-      </td>
-      <td><div class="border-demo" style="border: 1px solid #E5E5EA;">1px</div></td>
-      <td>기본 테두리</td>
-    </tr>
-    <tr>
-      <td><code>--c-border-strong</code></td>
-      <td>
-        <div class="color-row">
-          <div class="swatch" style="background: #D1D1D6;"></div>
-          <span class="color-hex">#D1D1D6</span>
-        </div>
-      </td>
-      <td><div class="border-demo" style="border: 1px solid #D1D1D6;">1px</div></td>
-      <td>강조 테두리, 호버</td>
-    </tr>
-    <tr>
-      <td><code>--c-divider</code></td>
-      <td>
-        <div class="color-row">
-          <div class="swatch" style="background: #EBEBF0;"></div>
-          <span class="color-hex">#EBEBF0</span>
-        </div>
-      </td>
-      <td><div class="border-demo" style="border-bottom: 1px solid #EBEBF0; border-radius: 0;">1px</div></td>
-      <td>구분선</td>
-    </tr>
+    <tr><th style="width: 180px;">변수</th><th>색상</th><th>미리보기</th><th style="width: 220px;">용도</th></tr>
+    <tr><td><code>--c-border</code></td><td><div class="color-row"><div class="swatch" style="background: #E5E5EA;"></div><span class="color-hex">#E5E5EA</span></div></td><td><div class="border-demo" style="border: 1px solid #E5E5EA;">1px</div></td><td>기본 테두리</td></tr>
+    <tr><td><code>--c-border-strong</code></td><td><div class="color-row"><div class="swatch" style="background: #D1D1D6;"></div><span class="color-hex">#D1D1D6</span></div></td><td><div class="border-demo" style="border: 1px solid #D1D1D6;">1px</div></td><td>강조 테두리, 슬라이더 트랙</td></tr>
+    <tr><td><code>--c-divider</code></td><td><div class="color-row"><div class="swatch" style="background: #EBEBF0;"></div><span class="color-hex">#EBEBF0</span></div></td><td><div class="border-demo" style="border: 1px solid #EBEBF0;">1px</div></td><td>구분선</td></tr>
   </table>
+  <div class="note">테두리 두께는 기본 1px.</div>
 
-  <div class="note">
-    <strong>테두리 두께:</strong> 기본 1px 사용
-  </div>
-
-  <!-- ═══════════════════════════════════════════════════════════════ -->
-  <h2>7. 전환 (Transition)</h2>
+  <h2>7. 전환·조작 (Transition)</h2>
 
   <table>
-    <tr>
-      <th style="width: 180px;">변수</th>
-      <th>값</th>
-      <th style="width: 200px;">용도</th>
-    </tr>
-    <tr>
-      <td><code>--ease-out</code></td>
-      <td>cubic-bezier(0.22, 0.61, 0.36, 1)</td>
-      <td>부드러운 감속</td>
-    </tr>
-    <tr>
-      <td><code>--dur-fast</code></td>
-      <td>0.15s</td>
-      <td>호버, 작은 변화</td>
-    </tr>
-    <tr>
-      <td><code>--dur-normal</code></td>
-      <td>0.25s</td>
-      <td>시트 열기, 탭 전환</td>
-    </tr>
+    <tr><th style="width: 180px;">변수</th><th>값</th><th style="width: 220px;">용도</th></tr>
+    <tr><td><code>--ease-out</code></td><td>cubic-bezier(0.22, 0.61, 0.36, 1)</td><td>부드러운 감속</td></tr>
+    <tr><td><code>--dur-fast</code></td><td>0.15s</td><td>호버, 작은 변화</td></tr>
+    <tr><td><code>--dur-normal</code></td><td>0.25s</td><td>시트 열기, 탭 전환</td></tr>
+    <tr><td><code>--control-hover-scale</code></td><td>1.1</td><td>아이콘 호버 확대 (hover 가능한 기기만)</td></tr>
+    <tr><td><code>--control-press-scale</code></td><td>.94</td><td>아이콘 누름 축소</td></tr>
+    <tr><td><code>--thumb-hover-scale</code></td><td>1.12</td><td>슬라이더 손잡이 호버</td></tr>
+    <tr><td><code>--thumb-press-scale</code></td><td>.88</td><td>슬라이더 손잡이 누름</td></tr>
+    <tr><td><code>--tr-ctl</code></td><td>배경·테두리·글자색·그림자·투명도 --dur-fast, transform --dur-fast --ease-out</td><td>컨트롤 공통 전환. <code>transition: all</code> 대신 쓴다</td></tr>
   </table>
+  <h3 style="font-size: 12px; color: #636366; margin: 24px 0 12px;">인터랙션 규칙</h3>
+  <table>
+    <tr><th style="width: 120px;">상태</th><th>규칙</th><th style="width: 220px;">적용</th></tr>
+    <tr><td>호버</td><td><code>@media (hover:hover) and (pointer:fine)</code> 안에서만 쓴다. 터치 기기에서 hover가 눌린 채 남지 않게 한다.</td><td>모든 :hover</td></tr>
+    <tr><td>호버 색</td><td>중립 버튼은 한 단계 어두운 면(sunken → border), 강조 버튼은 *-hover 토큰, 텍스트 헤더는 --editor-active로 글자색만 바꾼다. 투명도로 호버를 표현하지 않는다.</td><td>.btn, .btn-mini, .icb, .section-header</td></tr>
+    <tr><td>키보드 포커스</td><td><code>:focus-visible</code>에 2px --editor-active 외곽선, 간격 2px. 탭처럼 붙어 있는 요소만 안쪽(-4px).</td><td>버튼·링크·탭 전체</td></tr>
+    <tr><td>입력 포커스</td><td>테두리 --c-primary-hover + --editor-focus 링. 외곽선은 쓰지 않는다.</td><td>.inp, .sel, .step input</td></tr>
+    <tr><td>누름</td><td>버튼류는 1px 내려앉음, 아이콘은 --control-press-scale, 슬라이더 손잡이는 --thumb-press-scale.</td><td>.btn, .btn-mini, .seg button / 아이콘 / .rng</td></tr>
+    <tr><td>비활성</td><td>opacity .5, cursor default, 호버·누름 없음.</td><td>:disabled, .is-disabled, aria-disabled</td></tr>
+    <tr><td>동작 줄이기</td><td><code>prefers-reduced-motion: reduce</code>에서 transform 피드백과 전환을 끈다.</td><td>전체</td></tr>
+  </table>
+  <div class="note"><strong>규칙:</strong> 전환 시간은 --dur-fast(작은 상태 변화)와 --dur-normal(시트·패널·토스트처럼 영역이 움직이는 것) 두 개만 쓴다.</div>
 
-  <!-- ═══════════════════════════════════════════════════════════════ -->
   <h2>8. 레이아웃 (Layout)</h2>
 
   <table>
-    <tr>
-      <th style="width: 180px;">변수</th>
-      <th style="width: 80px;">값</th>
-      <th style="width: 200px;">용도</th>
-    </tr>
-    <tr>
-      <td><code>--topbar-h</code></td>
-      <td>52px</td>
-      <td>상단바 높이</td>
-    </tr>
-    <tr>
-      <td><code>--tab-h</code></td>
-      <td>44px</td>
-      <td>탭 높이</td>
-    </tr>
-    <tr>
-      <td><code>--sheet-max-h</code></td>
-      <td>70vh</td>
-      <td>시트 최대 높이</td>
-    </tr>
+    <tr><th style="width: 180px;">변수</th><th style="width: 120px;">값</th><th style="width: 220px;">용도</th></tr>
+    <tr><td><code>--topbar-h</code></td><td>52px</td><td>상단바 높이</td></tr>
+    <tr><td><code>--tab-h</code></td><td>44px</td><td>탭 높이</td></tr>
+    <tr><td><code>--ctl</code></td><td>40px (좁은 화면 38px)</td><td>기본 컨트롤 높이</td></tr>
+    <tr><td><code>--ctl-sm</code></td><td>32px</td><td>작은 컨트롤 높이 (.btn)</td></tr>
+    <tr><td><code>--pad</code></td><td>16px (좁은 화면 13px)</td><td>시트 좌우 여백</td></tr>
+    <tr><td><code>--canvas-w</code></td><td>560px</td><td>캔버스 폭</td></tr>
+    <tr><td><code>--av-size</code></td><td>28px</td><td>아바타 크기</td></tr>
+    <tr><td><code>--sheet-w</code></td><td>clamp(400px, 34vw, 496px) / 넓은 화면 clamp(790px, 52vw, 960px)</td><td>PC 시트 폭 (미디어쿼리에서 정의)</td></tr>
+    <tr><td><code>--sheet-format-h</code></td><td>40dvh</td><td>서식 시트 높이</td></tr>
+    <tr><td><code>--sheet-tools-h</code></td><td>62dvh</td><td>도구 시트 높이</td></tr>
+    <tr><td><code>--sheet-settings-h</code></td><td>55dvh</td><td>설정 시트 높이</td></tr>
+    <tr class="unused"><td><code>--fab</code></td><td>= --ctl</td><td>참조 없음 <span class="tag">미사용</span></td></tr>
+    <tr class="unused"><td><code>--sheet-base-h</code></td><td>80px</td><td>참조 없음 <span class="tag">미사용</span></td></tr>
   </table>
 
 </div>
