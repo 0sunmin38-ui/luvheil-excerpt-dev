@@ -17,8 +17,8 @@
   --c-primary-hover:#6AA87A;
   --c-primary-muted:rgba(132,191,147,0.18);
   --c-primary-text:#356344;
-  --c-primary-fill:#356344;
-  --c-primary-fill-hover:#284E35;
+  --c-primary-fill:#48805A;
+  --c-primary-fill-hover:#3F724F;
   --c-primary-ink:#FFFFFF;
 
   --c-secondary:#F3EEB6;
@@ -51,9 +51,10 @@
   --c-danger-hover:#B54A47;
 
   /* ── 편집기 표면 (시트·패널) ── */
-  --editor-well:#F1F5F1;
+  --editor-well:#EFF5F0;
   --editor-surface:#F9FBF9;
   --editor-line:#DCE7DE;
+  --editor-flow-gap:10px;
   --editor-control-line:#A9BCAF;
   --editor-active:var(--c-primary-text);
   --editor-focus:0 0 0 3px rgba(106,168,122,.22);
@@ -139,11 +140,27 @@ input:focus-visible,textarea:focus-visible,select:focus-visible,
    셸
    ═══════════════════════════════════════════════════════════════ */
 /* 헤더가 생기면서 높이의 주인이 .app 에서 .shell 로 옮겨졌다.
-   .app 은 남은 높이를 받아 쓰고, PC 에서는 그 안이 가로 2단이 된다. */
-.shell{display:flex;flex-direction:column;height:100vh;height:var(--app-vh,100dvh);min-height:100vh;overflow:hidden;
-  --app-shadow-color:color-mix(in srgb,var(--c-secondary-hover) 70%,transparent);
-  background-color:var(--surface-app);
-  background-image:linear-gradient(135deg,color-mix(in srgb,var(--c-primary) 27%,#fffff8) 0%,#f8fbef 52%,color-mix(in srgb,var(--c-secondary) 48%,#fffff8) 100%);
+   .app 은 남은 높이를 받아 쓰고, PC 에서는 미리보기와 편집 패널을 나란히 둔다. */
+.shell{position:relative;isolation:isolate;display:flex;flex-direction:column;height:100vh;height:var(--app-vh,100dvh);min-height:100vh;overflow:hidden;
+  --app-shadow-color:color-mix(in srgb,var(--c-primary-text) 13%,transparent);
+  background-color:#fff;
+  background-image:
+    radial-gradient(ellipse 52% 62% at 1% 4%,color-mix(in srgb,var(--c-primary) 8%,white),transparent 80%),
+    radial-gradient(ellipse 56% 59% at 100% 100%,color-mix(in srgb,var(--c-primary) 6%,white),transparent 82%),
+    linear-gradient(135deg,#fff 0%,#fff 45%,color-mix(in srgb,var(--c-primary) 2%,white) 100%);
+}
+/* 참고 프레임의 모서리 하프톤을 작은 고정 크기 점으로 옮긴다.
+   점의 크기와 간격은 유지하고 농도만 모서리에서 안쪽으로 사라지게 한다. */
+.shell::before{
+  content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
+  background:radial-gradient(circle at center,color-mix(in srgb,var(--c-primary-text) 13%,transparent) 0 .75px,transparent 1px) 0 0/8px 8px;
+  -webkit-mask-image:
+    radial-gradient(ellipse 44% 48% at 0 0,#000,transparent),
+    radial-gradient(ellipse 47% 49% at 100% 100%,#000,transparent);
+  mask-image:
+    radial-gradient(ellipse 44% 48% at 0 0,#000,transparent),
+    radial-gradient(ellipse 47% 49% at 100% 100%,#000,transparent);
+  opacity:.7;
 }
 .app{display:flex;flex-direction:column;flex:1;min-height:0;overflow:hidden}
 
@@ -181,15 +198,17 @@ input:focus-visible,textarea:focus-visible,select:focus-visible,
 .canvas-fit{position:relative;overflow:visible}
 .canvas-fit > .canvas{box-shadow:0 2px 12px var(--app-shadow-color)}
 .preview-corner{
-  position:absolute;width:10px;height:10px;pointer-events:none;
-  color:color-mix(in srgb,var(--c-primary-text) 40%,var(--c-surface));
-  background:linear-gradient(currentColor,currentColor) center/100% 1px no-repeat,
-    linear-gradient(currentColor,currentColor) center/1px 100% no-repeat;
+  position:absolute;pointer-events:none;
+  width:calc(13px * var(--preview-mark-scale,1));height:calc(13px * var(--preview-mark-scale,1));
+  display:grid;place-items:center;font-family:system-ui,sans-serif;
+  font-size:calc(13px * var(--preview-mark-scale,1));line-height:1;
+  color:var(--c-primary);
 }
-.preview-corner.is-top{top:-9px}
-.preview-corner.is-bottom{bottom:-9px}
-.preview-corner.is-left{left:-9px}
-.preview-corner.is-right{right:-9px}
+.preview-corner::before{content:"✦";transform:rotate(45deg)}
+.preview-corner.is-top{top:calc(-17px * var(--preview-mark-scale,1))}
+.preview-corner.is-bottom{bottom:calc(-17px * var(--preview-mark-scale,1))}
+.preview-corner.is-left{left:calc(-17px * var(--preview-mark-scale,1))}
+.preview-corner.is-right{right:calc(-17px * var(--preview-mark-scale,1))}
 .stage .canvas [data-decoration-edit]{
   pointer-events:auto;cursor:pointer;transform-origin:var(--decoration-hover-origin,50% 50%)
 }
@@ -232,13 +251,23 @@ input:focus-visible,textarea:focus-visible,select:focus-visible,
   position:fixed;top:calc(env(safe-area-inset-top) + 54px);left:calc((100vw - var(--sheet-w,0px))/2);
   transform:translateX(-50%);z-index:var(--z-float);display:flex;flex-direction:column;align-items:center;gap:6px;
 }
-/* 선택 삭제 막대 — 네모 버튼, 투명 배경, 좌우 너비 맞춤 */
+/* 선택 삭제 막대 — 선택 수와 작업을 한 장의 작은 플로팅 바에 묶는다. */
 .preview-controls .bulk-row-top{
-  display:flex;gap:8px;align-items:center;padding:var(--sp-sm) var(--pad);background:transparent;
-  width:calc(100vw - var(--sheet-w,0px) - 32px);max-width:400px;
+  display:flex;gap:6px;align-items:center;padding:6px;background:var(--c-surface-float);
+  width:min(300px,calc(100vw - var(--sheet-w,0px) - 32px));
+  border:1px solid color-mix(in srgb,var(--editor-line) 65%,transparent);border-radius:var(--r-lg);
+  box-shadow:0 8px 22px -10px rgba(30,55,38,.18);
+  backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
 }
 .preview-controls .bulk-row-top[hidden]{display:none}
-.preview-controls .bulk-row-top .btn{height:var(--ctl);flex:1;font-size:var(--fs-sm)}
+.preview-controls .bulk-row-top .bulk-count{
+  flex:1;min-width:0;padding-inline:8px 2px;white-space:nowrap;
+  color:var(--c-text-secondary);font-size:var(--fs-sm);font-weight:var(--fw-bold);
+}
+.preview-controls .bulk-row-top .btn{height:36px;flex:0 0 auto;padding-inline:10px;font-size:var(--fs-sm)}
+.preview-controls .bulk-row-top .btn:disabled{
+  opacity:1;background:var(--c-surface-sunken);border-color:transparent;color:var(--c-text-tertiary);
+}
 .preview-controls .bulk-row-top .btn-danger.btn-fill{border-radius:var(--r-sm);background:var(--c-danger);border-color:var(--c-danger);color:var(--c-text-inverse)}
 .preview-zoom{
   position:fixed;bottom:calc(12px + env(safe-area-inset-bottom));left:calc((100vw - var(--sheet-w,0px))/2);
@@ -257,7 +286,8 @@ input:focus-visible,textarea:focus-visible,select:focus-visible,
 /* 좁은 화면: 줌 컨트롤만 숨기고 벌크 바는 유지, 상단바 아래에 배치 */
 @media (max-width:899.98px){
   .preview-controls{position:fixed;top:calc(env(safe-area-inset-top) + 54px);left:0;right:0;width:100%;padding:0 var(--pad);transform:none;}
-  .preview-controls .bulk-row-top{width:100%;max-width:none;}
+  .preview-controls .bulk-row-top{width:min(300px,100%)}
+  .preview-controls .bulk-row-top .btn{height:40px}
   .preview-zoom{display:none}
 }
 /* 배경을 끌어서도 옮길 수 있다 — 손가락은 그냥 쓸어도 스크롤되지만
@@ -1175,15 +1205,16 @@ input:focus-visible,textarea:focus-visible,select:focus-visible,
 .blk-bubble.x-row .sns-header{display:flex;align-items:center;width:100%;gap:6px}
 .blk-bubble.x-row .sns-header .who{flex:1;font-size:1em !important;font-weight:700 !important;opacity:1 !important;padding:0 !important;margin:0 !important}
 .blk-bubble.x-row .sns-header .sns-more{opacity:0.5;flex-shrink:0}
-.blk-bubble.x-row .sns-header .sns-more svg{width:18px;height:18px;fill:currentColor}
+.blk-bubble.x-row .sns-header .sns-more svg{display:block;width:1.25em;height:1.25em;fill:currentColor}
 /* SNS 본문 */
 .blk-bubble .bub.as-sns{background:transparent !important;border-radius:0 !important;padding:0 !important;margin:0 !important;width:100%}
 /* SNS 액션 아이콘 */
-.blk-bubble .bub.as-sns .sns-actions{display:flex;align-items:center;gap:40px;margin-top:8px}
+/* X 앱처럼 왼쪽 네 아이콘과 오른쪽 묶음을 같은 간격으로 편다. */
+.blk-bubble .bub.as-sns .sns-actions{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:8px}
 .blk-bubble .bub.as-sns .sns-action{opacity:0.5}
-.blk-bubble .bub.as-sns .sns-action svg{display:block;width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.8}
+.blk-bubble .bub.as-sns .sns-action svg{display:block;width:1.25em;height:1.25em;stroke:currentColor;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 /* SNS 우측 액션 (북마크, 공유) */
-.blk-bubble .bub.as-sns .sns-actions-right{display:flex;gap:12px;margin-left:auto}
+.blk-bubble .bub.as-sns .sns-actions-right{display:flex;gap:12px}
 /* SNS 대사 묶기 — 간격 좁히고 구분선 추가 */
 .is-run > .blk-bubble.x-row{margin-top:0;border-top:1px solid rgba(128,128,128,0.12)}
 /* 글자를 상자 한가운데 앉히기 ─────────────────────────────────────
@@ -1381,6 +1412,8 @@ input:focus-visible,textarea:focus-visible,select:focus-visible,
    ═══════════════════════════════════════════════════════════════ */
 .sheet{
   position:fixed; left:0; right:0; bottom:0; z-index:var(--z-sheet);
+  --settings-nav-surface:var(--editor-well);
+  --settings-content-surface:var(--editor-surface);
   background:var(--c-surface); border-radius:var(--r-sheet) var(--r-sheet) 0 0;
   box-shadow:var(--shadow-sheet);
   display:flex; flex-direction:column; max-height:92vh; max-height:min(92dvh,var(--app-vh,100dvh));
@@ -1481,7 +1514,7 @@ input:focus-visible,textarea:focus-visible,select:focus-visible,
   cursor:pointer;
   transition:var(--tr-ctl);
 }
-.btn-mini svg{width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.btn-mini svg{width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 .header-number{-moz-appearance:textfield;appearance:textfield}
 .header-number::-webkit-inner-spin-button,.header-number::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
 @media (hover:hover) and (pointer:fine){ .btn-mini:hover{background:var(--c-surface-sunken)} }
@@ -1561,6 +1594,7 @@ input:focus-visible,textarea:focus-visible,select:focus-visible,
    v2 컴포넌트: 설정 패널
    ═══════════════════════════════════════════════════════════════ */
 .settings-panel{overflow:clip;max-height:0;transition:max-height var(--dur-normal) var(--ease-out)}
+.settings-panel > .tabs-line{background:var(--settings-nav-surface);border-color:var(--editor-line)}
 .settings-panel.is-open{max-height:var(--sheet-settings-h,55dvh)}
 .tab-slider{display:flex;transition:transform var(--dur-normal) var(--ease-out)}
 #charListView{order:0}#charEditView{order:1}
@@ -1575,6 +1609,7 @@ input:focus-visible,textarea:focus-visible,select:focus-visible,
 .settings-content{
   flex:0 0 100%;min-width:0;padding:var(--sp-md);overflow-y:auto;
   max-height:calc(var(--sheet-settings-h,55dvh) - 60px);
+  background:var(--settings-content-surface);
 }
 /* 복제 시 슬라이드 애니메이션 */
 @keyframes slide-copy{
@@ -1634,13 +1669,13 @@ body:has(.sheet.is-settling) .stage{transition:none}
    ═══════════════════════════════════════════════════════════════ */
 .edit-header{
   display:flex;align-items:center;gap:var(--sp-sm);
-  padding:var(--sp-xs) 0 var(--sp-sm);border-bottom:1px solid var(--c-divider,#EBEBF0);margin-bottom:var(--sp-md);
+  padding:var(--sp-xs) 0 var(--sp-sm);margin-bottom:var(--sp-md);
 }
 #themeEditContent > .edit-header{
   position:sticky;top:calc(-1 * var(--sp-md));z-index:5;
   margin:calc(-1 * var(--sp-md)) calc(-1 * var(--sp-md)) 0;
   padding:calc(var(--sp-md) + var(--sp-xs)) var(--sp-md) calc(var(--sp-sm) + var(--sp-md));
-  background:var(--c-surface,#fff);
+  background:var(--settings-content-surface);
 }
 #formatWrap .edit-header{
   position:sticky;top:0;z-index:5;background:var(--block-editor-surface,var(--c-surface));
@@ -1657,6 +1692,8 @@ body:has(.sheet.is-settling) .stage{transition:none}
 }
 #formatWrap > .sec:has(> .edit-header){padding-top:0}
 #formatWrap .edit-header:has(+ .text-kind-tabs){margin-bottom:0}
+#formatWrap .edit-header:has(+ .block-editor-content),
+#charEditView > .edit-header{margin-bottom:0}
 .desktop-tools-toggle,#desktopInsertTabs{display:none}
 .desktop-tools-pane{display:contents}
 .block-editor-content{display:flex;flex-direction:column;gap:var(--sp-md);padding:var(--sp-md);min-width:0}
@@ -1789,7 +1826,7 @@ body:has(.sheet.is-settling) .stage{transition:none}
 .theme-card.is-on{border-color:var(--c-primary,#84BF93)}
 .theme-card.is-custom{background:color-mix(in srgb,var(--c-primary) 7%,transparent)}
 .theme-card.is-custom .nm::before{content:'●';font-size:6px;color:var(--c-primary,#84BF93);margin-right:4px;vertical-align:2px}
-.theme-list-pinned{position:sticky;top:-12px;z-index:5;background:var(--c-surface,#fff);margin:-12px -12px 12px;padding:12px 12px 4px}
+.theme-list-pinned{position:sticky;top:-12px;z-index:5;background:var(--settings-content-surface);margin:-12px -12px 12px;padding:12px 12px 4px}
 .theme-list-pinned .io-row{display:flex;gap:6px;justify-content:flex-end;padding:0 0 8px}
 .theme-card.is-current{
   display:grid;grid-template-columns:64px minmax(0,1fr);align-items:center;
@@ -2133,8 +2170,10 @@ button:disabled:not(.tgl-text button){opacity:0.5;cursor:default}
 }
 .divider{height:1px;background:var(--c-border);margin:12px 0}
 
-.tool-line{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:10px var(--pad)}
+.tool-line{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:var(--editor-flow-gap) var(--pad)}
 .tool-line + .tool-line{border-top:1px solid var(--c-border)}
+#formatWrap .fmt-section .tool-line + .tool-line{border-top:0}
+.char-section{display:flex;flex-direction:column;gap:var(--sp-sm);padding:var(--sp-md)}
 /* 말풍선에 딸린 줄들(출력 여부 · 발화자 · 좌우)은 한 덩어리로 읽혀야 한다 —
    사이 선을 지우고 줄 높이를 맞춰 «설정 묶음» 하나처럼 보이게 한다.
    프로필 칩이 44px 이라 그대로 두면 그 줄만 혼자 높다 — 이 묶음 안에서만 조금 줄인다. */
@@ -2370,12 +2409,17 @@ button:disabled:not(.tgl-text button){opacity:0.5;cursor:default}
 @media (min-width:900px){
   .app{flex-direction:row}
   .stage{padding:32px 32px calc(64px + env(safe-area-inset-bottom))}
+  .topbar{background:transparent;border-bottom:0;box-shadow:none}
+  .topbar-actions .btn{box-shadow:0 5px 14px -6px rgba(30,55,38,.25)}
+  @media (hover:hover) and (pointer:fine){
+    .topbar-actions .btn:hover:not(:disabled){box-shadow:0 7px 18px -6px rgba(30,55,38,.28)}
+  }
   /* 미리보기는 창 크기나 옆 막대에 따라 커졌다 작아졌다 하면 안 된다 — 한 값으로 못 박는다.
      캔버스 폭은 화면과 무관하게 :root 의 --canvas-w 하나로만 정해진다. */
-  :root{--sheet-w:clamp(400px,34vw,496px)}
+  :root{--sheet-w:clamp(400px,34vw,560px)}
   .sheet{
     position:relative;inset:auto;flex:0 0 var(--sheet-w);width:var(--sheet-w);max-height:none;height:100%;
-    border-radius:0;border-left:1px solid var(--c-border);box-shadow:none;padding-top:14px;
+    border-radius:0;border:0;box-shadow:none;padding-top:14px;
   }
   .sheet.is-format,.sheet.is-tools{max-height:none}
   .sheet.is-format,.sheet.is-tools,.sheet.is-full{height:100%;max-height:none}
@@ -2403,7 +2447,7 @@ button:disabled:not(.tgl-text button){opacity:0.5;cursor:default}
   .tab-slider{flex:1 1 auto;min-height:0}
   .settings-content{max-height:none;height:100%;overscroll-behavior:contain}
 
-  /* 화면은 넓어도 시트는 400px(2단이면 360px)짜리 좁은 기둥이다.
+  /* 화면은 넓어도 시트는 400~560px짜리 기둥이다.
      접는 기준을 화면 폭으로만 잡아 두면 여기서는 영영 안 접혀 칩과 탭이 줄을 넘긴다.
      휴대폭과 같은 폭이니 같은 규칙을 그대로 건다. */
   .sheet .grid2{grid-template-columns:1fr}
@@ -2411,28 +2455,6 @@ button:disabled:not(.tgl-text button){opacity:0.5;cursor:default}
   .sheet{--ctl:36px}
   .seg button{min-width:0}
 }
-
-/* ── 아주 넓은 화면 — 세로로 쌓지 않고 독 두 개로 가른다 ──────────
-   한 기둥에 넷을 쌓으면 각자 몫이 얇아져 스크롤만 늘어난다. 자리가 남으면
-   «쓰는 곳(삽입 메뉴 + 작성창 + 블록 서식)» 과 «설정하는 곳(도구)» 을 좌우로 벌린다. */
-@media (min-width:1500px){
-  :root{--sheet-w:clamp(790px,52vw,960px)}
-  .sheet{
-    display:grid;grid-template-columns:minmax(420px,1.15fr) minmax(0,1fr);grid-template-rows:minmax(0,1fr);
-    padding-top:0;
-  }
-  /* 칸 사이 선은 배경색을 깔아 만들지 않는다 — 한쪽이 비면 그 배경이 그대로 회색 덩어리로 보인다.
-     테두리로 그으면 비어 있어도 흰 바탕이 이어진다. */
-  .dock{grid-column:1;grid-row:1;min-height:0;max-height:none}
-  .sheet-head{padding-top:14px}
-  #formatWrap{overflow-y:auto}
-  /* 여기서는 좌우로 갈라지므로 «가르는 선» 도 위가 아니라 옆이다 [한 기둥 배치의 border-top] */
-  .sheet-body{grid-column:2;grid-row:1;border-top:0;border-left:1px solid var(--c-border);
-    display:flex;flex-direction:column;min-height:0;overflow:clip}
-  .savesheet{z-index:var(--z-savesheet)}
-}
-
-
 
 /* 좁아지면 삽입 칩의 이름을 접는다. */
 @media (max-width:480px){
@@ -2480,10 +2502,17 @@ button:disabled:not(.tgl-text button){opacity:0.5;cursor:default}
    U03/U04 손잡이와 정착 모션, U12 설정 본문의 단일 스크롤을 유지한다. */
 @media (max-width:899.98px){
   html,body{overflow:hidden}
+  .topbar{
+    background:linear-gradient(180deg,color-mix(in srgb,var(--c-primary) 15%,white),rgba(255,255,255,0));
+    border-bottom:0;box-shadow:0 9px 22px -12px rgba(30,55,38,.16);
+  }
   .shell{position:fixed;top:0;left:0;right:0;
     height:var(--app-vh,100dvh);min-height:0}
   .stage{padding-bottom:20px;margin-bottom:var(--sheet-visible-h,150px);transition:none}
-  .sheet{bottom:0;max-height:var(--sheet-limit,92dvh);overflow:clip}
+  .sheet{
+    --settings-nav-surface:var(--c-surface);
+    bottom:0;max-height:var(--sheet-limit,92dvh);overflow:clip;
+  }
   .sheet.is-format,.sheet.is-tools,.sheet.is-full,.sheet.is-normal-writing{
     max-height:min(var(--sheet-limit,92dvh),calc(var(--app-vh,100dvh) * .70))}
   .sheet.has-snap:not(.is-compact){max-height:var(--sheet-limit,92dvh)}
@@ -2512,6 +2541,8 @@ button:disabled:not(.tgl-text button){opacity:0.5;cursor:default}
 .sheet .inp-group:focus-within{
   border-color:var(--c-primary-hover);box-shadow:var(--editor-focus),var(--editor-lift);
 }
+.sheet .block-editor-content .inp-group{box-shadow:none}
+.sheet .block-editor-content .inp-group:focus-within{box-shadow:var(--editor-focus)}
 .sheet .composer-ta{font-size:var(--fs-md)}
 .sheet .tab-line{font-weight:var(--fw-medium);letter-spacing:-.015em}
 .sheet .tab-line.is-on{color:var(--editor-active);font-weight:var(--fw-heavy)}
@@ -2620,11 +2651,18 @@ button:disabled:not(.tgl-text button){opacity:0.5;cursor:default}
   transform:scale(var(--control-press-scale));
 }
 @media (min-width:900px){
-  .sheet{--block-editor-surface:var(--editor-well);background:var(--editor-well);border-color:var(--editor-line);padding-top:0}
+  .sheet{
+    --block-editor-surface:var(--editor-well);
+    --desktop-panel-shadow:0 10px 24px -10px rgba(30,55,38,.18);
+    --desktop-panel-line:color-mix(in srgb,var(--editor-line) 62%,transparent);
+    background:radial-gradient(ellipse 90% 80% at 100% 34%,color-mix(in srgb,var(--c-primary) 20%,transparent),transparent 80%);
+    padding-top:0;
+  }
   #btnSettings,#btnAdd{display:none}
   #desktopInsertTabs{
     display:flex;flex:0 0 auto;gap:4px;margin:12px 8px 10px;padding:4px;
     border:1px solid var(--editor-line);border-radius:var(--r-md);background:var(--c-surface);
+    box-shadow:var(--desktop-panel-shadow);
   }
   #desktopInsertTabs .tab-line{
     height:36px;gap:4px;border:1px solid transparent;border-radius:var(--r-sm);font-size:var(--fs-ctl);font-weight:var(--fw-medium);white-space:nowrap;
@@ -2639,8 +2677,9 @@ button:disabled:not(.tgl-text button){opacity:0.5;cursor:default}
   }
   #desktopBlockIntro .edit-header{justify-content:space-between;margin:0;padding:10px var(--pad)}
   .sheet.desktop-text-editor .sheet-head{
-    margin:0 8px;padding:8px 0 10px;background:var(--c-surface);border-inline:1px solid var(--editor-line);
+    margin:0 8px;padding:var(--editor-flow-gap) 0;background:var(--c-surface);border-inline:1px solid var(--editor-line);
   }
+  .sheet.desktop-text-editor .sheet-head:has(+ #desktopSpeakerChips:not([hidden])){padding-bottom:0}
   #desktopSpeakerChips,.sheet.desktop-text-editor .sheet-head:has(+ #desktopSpeakerChips[hidden]){
     margin:0 8px 12px;background:var(--c-surface);border:1px solid var(--editor-line);
     border-top:0;border-radius:0 0 var(--r-card) var(--r-card);
@@ -2650,13 +2689,12 @@ button:disabled:not(.tgl-text button){opacity:0.5;cursor:default}
   .sheet.desktop-text-editor .inp-group:focus-within{box-shadow:var(--editor-focus)}
   .sheet.desktop-text-editor #ta{min-height:64px;max-height:min(26vh,240px);line-height:1.6}
   .sheet:not(.desktop-text-editor) .sheet-head{display:none}
-  .sheet .sheet-body{background:var(--editor-surface);border-color:var(--editor-line)}
-  .sheet .settings-panel > .tabs-line{background:var(--editor-surface);border-color:var(--editor-line)}
+  .sheet .sheet-body{background:transparent;border-color:var(--editor-line)}
   .sheet .settings-content > .settings-list{gap:10px}
   .theme-edit-fields > .section + .section{margin-top:8px}
   .theme-edit-fields > .section{
     padding-inline:12px;border:1px solid var(--editor-line);border-radius:var(--r-md);
-    background:var(--c-surface);box-shadow:var(--editor-lift);
+    background:var(--c-surface);
   }
   .sheet .char-card:not(.is-reordering):not(.drop-before):not(.drop-after),
   .sheet .theme-card:not(.is-add):not(.is-reordering):not(.drop-before):not(.drop-after){
@@ -2666,6 +2704,7 @@ button:disabled:not(.tgl-text button){opacity:0.5;cursor:default}
   #formatWrap{
     flex:1;margin:0 8px 12px;padding-top:0;background:var(--c-surface);
     border:1px solid var(--editor-line);border-radius:var(--r-card);scrollbar-width:none;
+    box-shadow:var(--desktop-panel-shadow);
   }
   #formatWrap::-webkit-scrollbar{display:none}
   #desktopBlockIntro:not([hidden]) + #formatWrap{border-top:0;border-radius:0 0 var(--r-card) var(--r-card)}
@@ -2678,7 +2717,6 @@ button:disabled:not(.tgl-text button){opacity:0.5;cursor:default}
   #formatWrap:has(.block-editor-content) > .sec{padding:0 var(--pad);min-width:0}
   #formatWrap .block-editor-content{width:100%;min-width:0;margin-inline:auto;padding-inline:0}
   #formatWrap .block-editor-content .inp-group{width:100%;min-width:0}
-  #formatWrap .fmt-section .tool-line{padding-block:var(--sp-md)}
   #formatWrap .fmt-section .lab{font-size:var(--fs-sm);font-weight:var(--fw-bold)}
   #formatWrap :is(.fmt-section .icb,.subtitle-action,.quote-action){
     transition:background-color var(--dur-fast),border-color var(--dur-fast),box-shadow var(--dur-fast);
@@ -2688,24 +2726,33 @@ button:disabled:not(.tgl-text button){opacity:0.5;cursor:default}
     #themeEditContent .grid2{grid-template-columns:repeat(2,minmax(0,1fr))}
   }
 }
-@media (900px <= width < 1500px){
+@media (min-width:900px){
   .sheet .dock{flex:1 1 auto;max-height:100%;padding-bottom:56px}
   .sheet.is-tools :is(#desktopBlockIntro,.sheet-head,#formatWrap,#desktopSpeakerChips){display:none}
   .desktop-tools-pane{
     position:absolute;inset-inline:8px;bottom:8px;z-index:7;display:flex;flex-direction:column;
-    height:48px;min-height:48px;overflow:hidden;border:1px solid var(--editor-line);border-radius:var(--r-md);
-    background:var(--editor-surface);transition:height var(--dur-normal) var(--ease-out);
+    height:48px;min-height:48px;overflow:hidden;border:0;border-radius:var(--r-md);
+    background:transparent;transition:height var(--dur-normal) var(--ease-out);
   }
-  .sheet.is-tools .desktop-tools-pane{height:calc(100% - 76px)}
+  .sheet.is-tools .desktop-tools-pane{
+    height:calc(100% - 76px);background:var(--settings-content-surface);
+    border:1px solid var(--editor-line);box-shadow:var(--desktop-panel-shadow);
+  }
   .desktop-tools-pane .sheet-body{
     flex:1;min-height:0;margin:0;border:0;overflow:clip;transition:none;
   }
   .desktop-tools-toggle{
     display:flex;flex:0 0 46px;justify-content:space-between;align-items:center;
-    padding:10px var(--pad);background:var(--c-surface);
+    padding:10px var(--pad);background:var(--settings-nav-surface);border:1px solid var(--editor-line);border-radius:var(--r-md);
     color:var(--editor-active);font-size:var(--fs-md);font-weight:var(--fw-heavy);
+    box-shadow:var(--desktop-panel-shadow);
   }
-  .desktop-tools-toggle[aria-expanded="true"]{background:var(--editor-surface)}
+  .sheet.is-tools .desktop-tools-toggle{
+    border:0;border-radius:0;box-shadow:none;
+  }
+  #desktopInsertTabs,#formatWrap,#desktopBlockIntro,#desktopSpeakerChips,
+  .sheet.desktop-text-editor .sheet-head,.desktop-tools-toggle,
+  .sheet.is-tools :is(.desktop-tools-pane,.desktop-tools-toggle){border-color:var(--desktop-panel-line)}
   .desktop-tools-toggle svg{
     width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;
     transition:transform var(--dur-fast) var(--ease-out);
@@ -2975,7 +3022,6 @@ const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 /* 넓은 화면에서는 시트가 오른쪽 기둥이 되어 세로로 자리가 남는다 —
    도구·서식·작성창을 번갈아 띄우지 않고 한꺼번에 세워 둔다(CSS 의 min-width:900px 와 짝). */
 const isWide = () => !!(window.matchMedia && window.matchMedia('(min-width:900px)').matches);
-const is2Panel = () => !!(window.matchMedia && window.matchMedia('(min-width:1500px)').matches);
 /* v2: 인풋 그룹 버튼들 */
 const BTN_SETTINGS = document.getElementById('btnSettings');
 const DESKTOP_TOOLS = document.getElementById('desktopToolsToggle');
@@ -3545,80 +3591,6 @@ const PRESET_THEMES = [
       "marginDetail": false,
       "marginLink": true
     }
-  },
-  {
-    "presetId": "ios",
-    "name": "IPhone 잠금",
-    "bg": "#FFFFFF",
-    "fg": "#404040",
-    "bubbleBg": "#EDEDF0",
-    "bubbleFg": "#1A1A1A",
-    "bgImage": "",
-    "bgSize": 100,
-    "bgRotation": 0,
-    "bgX": 50,
-    "bgY": 0,
-    "bgBlur": 0,
-    "bgOverlay": 10,
-    "bgOverlayColor": "#000000",
-    "paper": 0,
-    "showName": true,
-    "showAvatar": true,
-    "myName": false,
-    "myAvatar": false,
-    "roundAvatar": true,
-    "myBubbleBg": "#424448",
-    "myBubbleFg": "#FFFFFF",
-    "highlight": "#FFE79A",
-    "bubbleStyle": "notif",
-    "showTail": true,
-    "tailShape": "curve",
-    "bubbleRadius": 12,
-    "brDetail": false,
-    "brTL": 12,
-    "brTR": 12,
-    "brBR": 12,
-    "brBL": 12,
-    "header": "lock-clock",
-    "headerTitle": "",
-    "headerAvatar": "",
-    "headerBg": "",
-    "headerMark": "",
-    "frame": "none",
-    "frameMood": "",
-    "signShow": true,
-    "signAlign": "right",
-    "signSep": "/",
-    "groupRuns": true,
-    "lockDate": "12월 25일 (금)",
-    "lockTime": "3:08",
-    "notifBg": "rgba(26,26,26,0)",
-    "lockGlass": true,
-    "lockFg": "#1E88E5",
-    "fmt": {
-      "align": "justify",
-      "weight": 400,
-      "font": "Pretendard",
-      "size": 13,
-      "lineHeight": 1.9,
-      "letterSpacing": -0.02,
-      "blockGap": 40,
-      "vAlign": "top",
-      "columns": 1,
-      "columnGap": 24
-    },
-    "canvas": {
-      "mode": "fit",
-      "ratio": "3:4",
-      "width": 560,
-      "mt": 0,
-      "mb": 40,
-      "ml": 64,
-      "mr": 64,
-      "marginDetail": false,
-      "marginLink": true
-    },
-    "useFont": true
   },
   {
     "presetId": "buddy",
@@ -4208,7 +4180,7 @@ addEventListener('unhandledrejection', e => diag('window:unhandledrejection', {
   message: String(e && e.reason && (e.reason.message || e.reason) || '').slice(0, 180)
 }));
 /* 기본값을 바꾸면 올린다. 저장본의 판이 낮으면 내용은 지키고 기본값만 새로 잡는다. */
-const SCHEMA = 27;
+const SCHEMA = 28;
 const SIGNATURE_SCHEMA = 17;
 /* 저장이 조용히 실패하면 안 된다 — 특히 캐릭터 이미지처럼 큰 값을 넣은 직후에
    용량이 넘치면, 화면에는 멀쩡히 보이는데 새로고침하면 사라져 원인을 알 수 없다. */
@@ -4611,6 +4583,13 @@ function load() {
       const replacement = oldActive.presetId === 'newspapers' ? 'chapter' : DEFAULT_PRESET_ID;
       S.activeThemeId = builtins.find(t => t.presetId === replacement)?.id;
     }
+  }
+  /* v28: IPhone 잠금 프리셋을 뺐다. 제공 테마는 편집할 수 없으니 저장본도 지운다.
+     사본은 presetId 가 없어 사용자 테마로 남는다. */
+  if (loaded && (loaded.v || 0) < 28) {
+    const wasActive = S.themes.some(t => t.id === S.activeThemeId && t.presetId === 'ios');
+    S.themes = S.themes.filter(t => t.presetId !== 'ios');
+    if (wasActive) S.activeThemeId = S.themes.find(t => t.presetId === DEFAULT_PRESET_ID)?.id ?? S.themes[0]?.id ?? null;
   }
   syncBuiltinThemes();
   validateState();
@@ -5938,7 +5917,6 @@ function initComposerV2() {
   if (!BTN_SETTINGS || !BTN_ADD || !ACTION_MENU) return;
 
   const toggleTools = () => {
-    if (is2Panel()) return;
     if (S.ui.stage === 'tools') setStage('composer');
     else {
       setStage('tools');
@@ -5959,10 +5937,10 @@ function initComposerV2() {
 
   /* 전송할 글이 없을 때만 요소 메뉴를 토글한다. */
   bindStickyTap(BTN_ADD, function toggleAddMenu() {
-    if (S.ui.stage === 'tools' && !is2Panel() && confirmDiscardSettingsDraft(toggleAddMenu)) return;
+    if (S.ui.stage === 'tools' && confirmDiscardSettingsDraft(toggleAddMenu)) return;
     syncBtnAddState();
     if (BTN_ADD.classList.contains('is-send')) {
-      if (S.ui.stage === 'tools' && !is2Panel()) setStage('composer');
+      if (S.ui.stage === 'tools') setStage('composer');
       commitWithCleanup();
       return;
     }
@@ -5983,7 +5961,7 @@ function initComposerV2() {
 
   $('#ta').addEventListener('focus', () => {
     if (S.ui.stage === 'format') return;
-    if (S.ui.stage === 'tools' && !is2Panel()) setStage('composer');
+    if (S.ui.stage === 'tools') setStage('composer');
     else closeActionMenu();
   });
 
@@ -6203,6 +6181,39 @@ const padT = () => (canvas().mt || 0) + framePad().t + imageReserve('t');
 const padR = () => (canvas().mr || 0) + framePad().r + imageReserve('r');
 const padB = () => (canvas().mb || 0) + framePad().b + imageReserve('b');
 const padL = () => (canvas().ml || 0) + framePad().l + imageReserve('l');
+
+/* 본문 여백의 상한은 고정 px 값이 아니라, 현재 판형에서 읽을 수 있는 본문 칸이
+   남는 지점이다. 두 단이면 더 좁은 단을 기준으로, 장식 이미지는 차지한 자리를 뺀다. */
+function bodyMarginMax(key, linked = canvas().marginLink !== false) {
+  const th = theme(), c = canvas(), f = fmt(), fp = framePad();
+  const width = canvasW();
+  const size = Number(f.size) || 15;
+  const columns = colCount(), gap = columns > 1 ? (f.columnGap ?? 24) : 0;
+  const narrowShare = columns > 1 && ['1:2', '2:1'].includes(f.columnRatio) ? 1 / 3 : 1 / columns;
+  const minBodyW = columns > 1
+    ? Math.ceil(Math.max(96, size * 8) / narrowShare + gap)
+    : Math.max(120, size * 8);
+  const reserve = { t: 0, r: 0, b: 0, l: 0 };
+  if (frameKind(th) !== 'cyworld' && th.decorImage?.src) {
+    const image = themeDecorImageBox(th);
+    const edge = image.pos[0];
+    reserve[edge] = image.side
+      ? image.margin.l + image.w + image.margin.r
+      : image.margin.t + image.h + image.margin.b;
+  }
+  const vertical = key === 'mt' || key === 'mb';
+  const room = vertical
+    ? (isFit() ? Infinity : Math.round(width / (RATIOS[ratioKey()] || 1)))
+      - fp.t - fp.b - reserve.t - reserve.b
+      - (headKind(th) === 'none' ? 0 : headerHeightPx(th))
+    : width - fp.l - fp.r - reserve.l - reserve.r;
+  const otherKey = { mt: 'mb', mb: 'mt', ml: 'mr', mr: 'ml' }[key];
+  const other = linked ? 0 : Math.max(0, Number(c[otherKey]) || 0);
+  const minimum = vertical ? Math.max(64, size * 3) : minBodyW;
+  /* 내용 맞춤은 높이가 늘어나므로 세로에 기하학적 한계가 없다.
+     한 변의 여백이 캔버스 폭을 넘지 않게 UI 범위만 묶는다. */
+  return clamp(Math.floor((room - minimum - other) / (linked ? 2 : 1)), 0, width);
+}
 
 /* 껍데기 안의 작은 그림. 글꼴에 딸린 문자를 쓰면 기기마다 다른 그림이 나오므로 직접 그린다. */
 const FR_ICON = {
@@ -7245,6 +7256,8 @@ function fitCanvas() {
   const zoom = clamp(Number(S.ui.previewZoom) || 1, PREVIEW_ZOOMS[0], PREVIEW_ZOOMS[PREVIEW_ZOOMS.length - 1]);
   const k = Math.min(4, fit * zoom);
   cv.style.transform = Math.abs(k - 1) > .001 ? `scale(${k})` : 'none';
+  /* 모서리 장식은 캔버스 바깥에 있어 transform 을 받지 않는다. 축소할 때만 같은 비율로 줄인다. */
+  box.style.setProperty('--preview-mark-scale', String(Math.min(1, k)));
   box.style.width = Math.round(w * k) + 'px';
   box.style.height = Math.round(h * k) + 'px';
   stage.style.alignItems = w * k > avail + 1 ? 'flex-start' : 'center';
@@ -7523,7 +7536,7 @@ function renderBlock(b, th, f, prev, next) {
         const header = el('div', 'sns-header');
         header.appendChild(nameEl);
         const more = el('div', 'sns-more');
-        more.innerHTML = '<svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>';
+        more.innerHTML = '<svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.35"/><circle cx="12" cy="12" r="1.35"/><circle cx="19" cy="12" r="1.35"/></svg>';
         header.appendChild(more);
         col.appendChild(header);
       }
@@ -7571,10 +7584,11 @@ function renderBlock(b, th, f, prev, next) {
     /* SNS 스타일은 액션 아이콘을 추가 (댓글, 리트윗, 좋아요 + 북마크, 공유) */
     if (bs === 'sns') {
       const actions = el('div', 'sns-actions');
-      /* 좌측 액션: 댓글, 리트윗, 좋아요 */
-      ['M12 3C6.5 3 2 6.6 2 11c0 2.2 1.1 4.2 2.8 5.6L3 21l5-2.5c1.2.4 2.6.5 4 .5 5.5 0 10-3.6 10-8s-4.5-8-10-8z',
-       'M17 2l4 4-4 4M3 11v-1a4 4 0 014-4h14M7 22l-4-4 4-4M21 13v1a4 4 0 01-4 4H3',
-       'M12 21l-1.5-1.3C5.4 15.2 2 12 2 8.2 2 5.3 4.3 3 7.2 3c1.7 0 3.4.9 4.8 2.3C13.4 3.9 15.1 3 16.8 3 19.7 3 22 5.3 22 8.2c0 3.8-3.4 7-8.5 11.5L12 21z'
+      /* 좌측 액션: 댓글, 리트윗, 좋아요, 조회수 — X 앱처럼 둥근 획으로 그린다 */
+      ['M10 4.5h4a6.5 6.5 0 0 1 0 13h-1.6L8 20.6v-3.3A6.5 6.5 0 0 1 10 4.5z',
+       'M1.9 7.7 5 4.6l3.1 3.1M5 4.9V15a3 3 0 0 0 3 3h5M22.1 16.3 19 19.4l-3.1-3.1M19 19.1V9a3 3 0 0 0-3-3h-5',
+       'M12 20.2s-7.6-4.5-8.9-9.4C2.3 7.6 4.3 4.6 7.4 4.6c2 0 3.4 1.2 4.6 3 1.2-1.8 2.6-3 4.6-3 3.1 0 5.1 3 4.3 6.2C19.6 15.7 12 20.2 12 20.2z',
+       'M5 20v-7M10 20V5M15 20v-9.5M20 20v-4.5'
       ].forEach(d => {
         const act = el('div', 'sns-action');
         act.innerHTML = `<svg viewBox="0 0 24 24"><path d="${d}"/></svg>`;
@@ -7583,10 +7597,10 @@ function renderBlock(b, th, f, prev, next) {
       /* 우측 액션: 북마크, 공유 */
       const rightActions = el('div', 'sns-actions-right');
       const bookmark = el('div', 'sns-action');
-      bookmark.innerHTML = '<svg viewBox="0 0 24 24"><path d="M5 4a1 1 0 011-1h12a1 1 0 011 1v17l-7-4-7 4V4z"/></svg>';
+      bookmark.innerHTML = '<svg viewBox="0 0 24 24"><path d="M7.5 3.5h9a2 2 0 0 1 2 2v15L12 16.4l-6.5 4.1v-15a2 2 0 0 1 2-2z"/></svg>';
       rightActions.appendChild(bookmark);
       const share = el('div', 'sns-action');
-      share.innerHTML = '<svg viewBox="0 0 24 24"><path d="M4 12v8a2 2 0 002 2h12a2 2 0 002-2v-8M16 6l-4-4-4 4M12 2v13"/></svg>';
+      share.innerHTML = '<svg viewBox="0 0 24 24"><path d="M12 15.5V3.8M7.6 8.2 12 3.8l4.4 4.4M4.5 14.5v4a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2v-4"/></svg>';
       rightActions.appendChild(share);
       actions.appendChild(rightActions);
       bub.appendChild(actions);
@@ -8041,7 +8055,7 @@ function activateCanvasEdit(target) {
   if (!signatureId) { openDecorationEditor(); return; }
   if (S.ui.bulk || exportBusy || activeOverlay()) return;
   const open = () => {
-    if (!is2Panel() && S.ui.stage !== 'tools') setStage('tools');
+    if (S.ui.stage !== 'tools') setStage('tools');
     if (S.ui.editingSignId !== signatureId || !S.ui.signDraft) {
       clearSettingsDrafts();
       renderCanvas();
@@ -9168,7 +9182,7 @@ function stashDesktopText() {
 }
 function setStage(st) {
   const previous = S.ui.stage;
-  const closesTools = st !== 'tools' && previous === 'tools' && !is2Panel();
+  const closesTools = st !== 'tools' && previous === 'tools';
   if (closesTools && confirmDiscardSettingsDraft(() => setStage(st))) return false;
   stashDesktopText();
   closeActionMenu();
@@ -9191,8 +9205,8 @@ function setStage(st) {
     if (isWide() && previous !== 'composer') $('#ta').value = desktopTextDraft.text;
   }
   if (st === 'tools') S.ui.bulk = false;
-  /* v2: 도구 단계 진입/이탈 시 설정 패널 토글 — 2패널에서는 항상 열림 */
-  toggleSettingsPanel(st === 'tools' || is2Panel());
+  /* 도구 단계 진입/이탈 시 설정 패널을 연다/닫는다. */
+  toggleSettingsPanel(st === 'tools');
   render();
   return true;
 }
@@ -9335,16 +9349,15 @@ const measureSheet = () => {
   placeActionMenu();
 };
 /* 좁음↔넓음을 넘나들면 무엇을 띄울지가 통째로 달라진다 — 그 경계에서만 다시 그린다 */
-let _wasWide = isWide(), _wasTwoPanel = is2Panel();
+let _wasWide = isWide();
 window.addEventListener('resize', () => {
   const now = isWide();
-  const twoPanel = is2Panel();
-  if (now === _wasWide && twoPanel === _wasTwoPanel) return;
-  _wasWide = now; _wasTwoPanel = twoPanel;
-  if (!twoPanel && S.ui.stage !== 'tools' && (themeDraftDirty() || charDraftDirty() || signDraftDirty())) {
+  if (now === _wasWide) return;
+  _wasWide = now;
+  if (S.ui.stage !== 'tools' && (themeDraftDirty() || charDraftDirty() || signDraftDirty())) {
     setStage('tools'); return;
   }
-  toggleSettingsPanel(S.ui.stage === 'tools' || twoPanel);
+  toggleSettingsPanel(S.ui.stage === 'tools');
   render();
 });
 window.addEventListener('resize', syncViewportVars);
@@ -9846,6 +9859,7 @@ function toggleBulk(on) {
   /* 상단바의 X 버튼 활성 상태 표시 */
   $('#btnBulkDel').classList.toggle('is-on', on);
   /* 선택 삭제를 시작하면 작성 중이던 편집 상태를 닫는다. */
+  if (on && S.ui.stage === 'format') { setStage('composer'); return; }
   if (on) { endEdit(); S.ui.insertMode = null; }
   render();
 }
@@ -9857,13 +9871,19 @@ function renderBulkBar() {
   if (!S.ui.bulk) return;
   const bar = row;
   const n = S.ui.picked ? S.ui.picked.size : 0;
-  const all = el('button', 'btn btn-quiet', n === S.blocks.length ? '전체 해제' : '전체 선택');
+  const allSelected = S.blocks.length > 0 && n === S.blocks.length;
+  bar.setAttribute('role', 'group');
+  bar.setAttribute('aria-label', '블록 선택 삭제');
+  bar.appendChild(el('span', 'bulk-count', `선택 ${n}개`));
+  const all = el('button', 'btn btn-quiet', allSelected ? '전체 해제' : '전체 선택');
+  all.disabled = S.blocks.length === 0;
   all.onclick = () => {
-    S.ui.picked = n === S.blocks.length ? new Set() : new Set(S.blocks.map(b => b.id));
+    S.ui.picked = allSelected ? new Set() : new Set(S.blocks.map(b => b.id));
     render();
   };
-  const del = el('button', 'btn btn-danger btn-fill', n ? `${n}개 삭제` : '0개 선택');
-  del.disabled = !n; del.style.opacity = n ? 1 : .5;
+  const del = el('button', n ? 'btn btn-danger btn-fill' : 'btn btn-quiet', '삭제');
+  del.disabled = !n;
+  del.setAttribute('aria-label', n ? `선택한 ${n}개 삭제` : '삭제할 항목 없음');
   del.onclick = () => {
     if (!n) return;
     S.blocks = S.blocks.filter(b => !S.ui.picked.has(b.id));
@@ -10240,7 +10260,7 @@ function leaveOverlay(root) {
   overlayFocus.delete(root);
   syncOverlayLocks();
   if (previous?.isConnected && !previous.closest('[inert],[hidden]')) previous.focus({ preventScroll: true });
-  else if (!activeOverlay()) (is2Panel() ? $('#desktopInsertTabs .is-on') : isWide() ? DESKTOP_TOOLS : BTN_SETTINGS)?.focus({ preventScroll: true });
+  else if (!activeOverlay()) (isWide() ? DESKTOP_TOOLS : BTN_SETTINGS)?.focus({ preventScroll: true });
 }
 function closeModal(skipCancel = false) {
   const root = $('#modalRoot');
@@ -10410,13 +10430,14 @@ async function clearCacheAndReload(draft) {
 }
 /* 자르기 틀 [원본 msgCropState / clampMsgCrop / onMsgCropZoom] */
 const arOf = r => { const q = String(r || 1).split(':').map(Number); return (q[1] ? q[0] / q[1] : q[0]) || 1; };
-const IMAGE_RATIOS = ['fill', 'original', '19:6', '4:3', '1:1', '3:4', '6:19'];
+const IMAGE_RATIOS = ['original', '19:6', '4:3', '1:1', '3:4', '6:19'];
 const SIDE_IMAGE_WIDTH = .32, SIDE_IMAGE_GAP = 12;
 function canSideLayout() {
   const inner = canvasW() - padL() - padR();
   return !isFit() && colCount() === 1 && inner * (1 - SIDE_IMAGE_WIDTH) - SIDE_IMAGE_GAP >= fmt().size * 8;
 }
 const imageRatioChoice = b => {
+  if (b?.imageRatio === 'fill') return 'fill'; /* 저장된 이미지의 기존 표시를 유지한다. */
   if (IMAGE_RATIOS.includes(b?.imageRatio)) return b.imageRatio;
   const ar = Number(b?.imageCrop?.ratio);
   if (!Number.isFinite(ar) || ar <= 0) return '3:4';
@@ -10542,6 +10563,7 @@ function sideEditorRatio() {
 
 function cropField(src, ratio, options = {}) {
   const box = el('div', 'crop');
+  box.title = '드래그: 이동 · Shift+드래그 또는 두 손가락 스와이프: 확대';
   /* 비율은 CSS 변수로도 내려 준다 — 높이 제한(max-width)이 이 값을 곱해 쓴다 */
   const setAR = r => { box.style.aspectRatio = String(r).replace(':', '/'); box.style.setProperty('--ar', arOf(r)); };
   let currentRatio = ratio || 1;
@@ -10582,7 +10604,7 @@ function cropField(src, ratio, options = {}) {
     }
     lastW = fw; lastH = fh;
     clampPos(); apply();
-    if (box._onScale) box._onScale(st.base, st.scale);
+    if (box._onScale) box._onScale(st.base, st.scale, true);
     changed();
   };
   const setSrc = s => {
@@ -10612,6 +10634,17 @@ function cropField(src, ratio, options = {}) {
     requestAnimationFrame(refit);
   };
 
+  /* 확대는 포인터가 가리키는 사진 지점을 고정한 채 배율만 바꾼다. */
+  const zoomAt = (next, cx, cy) => {
+    const scale = clamp(next, st.base, st.base * 8);
+    if (!Number.isFinite(scale) || Math.abs(scale - st.scale) < 0.000001) return;
+    const factor = scale / st.scale;
+    st.x = cx - (cx - st.x) * factor;
+    st.y = cy - (cy - st.y) * factor;
+    st.scale = scale; st.touched = true;
+    clampPos(); apply(); changed();
+    if (box._onScale) box._onScale(st.base, st.scale);
+  };
   const pointers = new Map();
   let pinch = null;
   const pair = () => [...pointers.values()].slice(0, 2);
@@ -10626,10 +10659,14 @@ function cropField(src, ratio, options = {}) {
       pinch = { distance: Math.max(1, distance(a, b)), scale: st.scale,
         x: st.x, y: st.y, mx: (a.x + b.x) / 2 - rect.left,
         my: (a.y + b.y) / 2 - rect.top };
-      st.drag = false;
+      st.drag = false; st.zoomDrag = false;
     } else {
       st.drag = true; st.pid = e.pointerId;
       st.sx = e.clientX; st.sy = e.clientY; st.ox = st.x; st.oy = st.y;
+      st.zoomDrag = e.shiftKey;
+      st.zoomStart = st.scale;
+      const rect = box.getBoundingClientRect();
+      st.zoomX = e.clientX - rect.left; st.zoomY = e.clientY - rect.top;
     }
     box.classList.add('grab');
   });
@@ -10650,6 +10687,10 @@ function cropField(src, ratio, options = {}) {
       return;
     }
     if (!st.drag || e.pointerId !== st.pid) return;
+    if (st.zoomDrag) {
+      zoomAt(st.zoomStart * Math.exp((st.sy - e.clientY) * .012), st.zoomX, st.zoomY);
+      return;
+    }
     st.touched = true;
     st.x = st.ox + (e.clientX - st.sx); st.y = st.oy + (e.clientY - st.sy);
     clampPos(); apply(); changed();
@@ -10661,21 +10702,24 @@ function cropField(src, ratio, options = {}) {
     if (remaining) {
       st.drag = true; st.pid = remaining[0];
       st.sx = remaining[1].x; st.sy = remaining[1].y; st.ox = st.x; st.oy = st.y;
+      st.zoomDrag = false;
     } else {
-      st.drag = false; st.pid = null; box.classList.remove('grab');
+      st.drag = false; st.pid = null; st.zoomDrag = false; box.classList.remove('grab');
     }
   };
   box.addEventListener('pointerup', end);
   box.addEventListener('pointercancel', end);
+  /* 트랙패드 두 손가락 스와이프와 핀치(브라우저의 ctrl+wheel)를 모두 받는다. */
+  box.addEventListener('wheel', e => {
+    if (!img || !st.natW) return;
+    e.preventDefault();
+    const unit = e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? box.clientHeight : 1;
+    const rect = box.getBoundingClientRect();
+    zoomAt(st.scale * Math.exp(-e.deltaY * unit * .002), e.clientX - rect.left, e.clientY - rect.top);
+  }, { passive: false });
 
   /* 틀 한가운데를 기준으로 확대해야 보고 있던 지점이 그대로 남는다 [원본] */
-  box._zoom = next => {
-    st.touched = true;
-    const prev = st.scale, cx = box.clientWidth / 2, cy = box.clientHeight / 2, k = next / prev;
-    st.x = cx - (cx - st.x) * k; st.y = cy - (cy - st.y) * k;
-    st.scale = next; clampPos(); apply();
-    changed();
-  };
+  box._zoom = next => zoomAt(next, box.clientWidth / 2, box.clientHeight / 2);
   /* 틀 한가운데에 놓는다. 꽉 채우고 남는 쪽을 어디에 흘릴지를 refit 은 «왼쪽 위» 로 두는데,
      배경 이미지처럼 캔버스가 «가운데 정렬(50% 50%)» 로 그리는 자리는 첫 화면이 그와 같아야
      열자마자 다른 그림이 보이지 않는다 [openBgImageModal].
@@ -10938,7 +10982,7 @@ function buildImageEditor(host, block, initialSrc) {
     imageSizeMode: source ? (source.imageSizeMode === 'height' ? 'width' : source.imageSizeMode || 'custom') : 'width',
     round: source ? source.round !== false : true,
     imageAlign: source && ['left', 'center', 'right'].includes(source.imageAlign) ? source.imageAlign : 'center',
-    ratio: source ? imageRatioChoice(source) : 'fill',
+    ratio: source ? imageRatioChoice(source) : 'original',
     placement: 'inline',
     side: source?.imageSide === 'right' ? 'right' : 'left',
     inlineCrop: source?.imageCrop || source?.sideCrop || null,
@@ -11072,9 +11116,10 @@ function buildImageEditor(host, block, initialSrc) {
   sideField.appendChild(sideChoices);
 
   const ratios = el('div', 'crop-ratios');
-  IMAGE_RATIOS.forEach(r => {
+  /* 이전에 저장한 채우기 이미지는 편집할 때만 기존 비율을 유지할 수 있다. */
+  (draft.ratio === 'fill' ? ['fill', ...IMAGE_RATIOS] : IMAGE_RATIOS).forEach(r => {
     const b = el('button', draft.ratio === r ? 'on' : '');
-    b.textContent = r === 'fill' ? '채우기' : r === 'original' ? '원본' : r;
+    b.textContent = r === 'fill' ? '기존 채우기' : r === 'original' ? '원본' : r;
     b.onclick = () => {
       draft.ratio = r;
       [...ratios.children].forEach(x => x.classList.toggle('on', x === b));
@@ -11395,7 +11440,6 @@ function buildTextEditor(host, block, intro, isDraft, desktopChips) {
 
   /* ═══ 캐릭터 선택 (대사일 때만 표시) ═══ */
   const charSection = el('div', 'char-section');
-  charSection.style.cssText = 'padding:var(--sp-md) var(--sp-md) var(--sp-sm);display:flex;flex-direction:column;gap:var(--sp-sm);';
   charSection.hidden = !block.asBubble;
 
   /* 위치 선택은 말풍선 방향이 있는 테마의 캐릭터 칩에 둔다. */
@@ -11571,7 +11615,7 @@ function openAvatarModal(cur, onDone, opts) {
      미니홈피 대문 사진은 4:3 이고 캔버스에서 훨씬 크게 나온다. 자르는 «일» 은 같으므로
      창을 새로 만들지 않고 이 둘만 받는다. */
   const R = o.ratio || '1:1', MAX = o.maxPx || 256;
-  const p = modal(o.title || '캐릭터 이미지', '끌어서 위치를 맞추세요.');
+  const p = modal(o.title || '캐릭터 이미지', '드래그로 이동 · Shift+드래그나 두 손가락 스와이프로 확대');
   const crop = cropField(cur, R);
   let pickedNewImage = false;
   crop._maxPx = MAX;
@@ -11655,7 +11699,8 @@ function openBgImageModal(cur, onDone, t) {
   if (t) {
     /* ══ CSS 기반 미리보기 (캔버스와 동일한 렌더링) ══ */
     const stage = el('div', 'crop-stage bg-image-preview');
-    stage.style.cssText = 'position:relative;overflow:hidden;border-radius:var(--r-md)';
+    stage.style.cssText = 'position:relative;overflow:hidden;border-radius:var(--r-md);touch-action:none';
+    stage.title = '드래그: 이동 · Shift+드래그 또는 두 손가락 스와이프: 확대';
     stage.style.background = t.bgColorMode === 'gradient' ? gradientCss(themeGradient(t)) : (t.bg || '#fff');
     const sizePreview = () => {
       const [w, h] = String(c.ratio || '9:16').split(':').map(Number);
@@ -11723,19 +11768,59 @@ function openBgImageModal(cur, onDone, t) {
     stage.append(imgLayer, overlayLayer, imgBtns);
     syncPreview();
 
-    /* 드래그로 위치 조정 */
+    /* 배경 사진의 위치·확대를 미리보기에서 직접 조절한다. */
     stage.style.cursor = 'grab';
+    let zoomSlider = null;
+    let gestureSize = t.bgSize ?? 100;
+    const zoomBg = next => {
+      gestureSize = clamp(next, 50, 200);
+      const size = Math.round(gestureSize);
+      if (!currentSrc || !Number.isFinite(size) || size === (t.bgSize ?? 100)) return;
+      t.bgSize = size;
+      zoomSlider?._setValue(size);
+      syncPreview(); up();
+    };
+    const pointers = new Map();
+    const distance = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
+    const pair = () => [...pointers.values()].slice(0, 2);
     let dragState = null;
+    let pinch = null;
     stage.addEventListener('pointerdown', e => {
-      if (e.target.closest('button')) return; /* 버튼 클릭은 무시 */
+      if (!currentSrc || e.target.closest('button')) return; /* 버튼 클릭은 무시 */
       e.preventDefault();
       stage.style.cursor = 'grabbing';
-      dragState = { startX: e.clientX, startY: e.clientY, startBgX: t.bgX ?? 50, startBgY: t.bgY ?? 50 };
+      pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
       try { stage.setPointerCapture(e.pointerId); } catch (_) {}
+      if (pointers.size >= 2) {
+        const [a, b] = pair();
+        pinch = { distance: Math.max(1, distance(a, b)), size: t.bgSize ?? 100,
+          x: (a.x + b.x) / 2, y: (a.y + b.y) / 2, bgX: t.bgX ?? 50, bgY: t.bgY ?? 50 };
+        dragState = null;
+      } else {
+        dragState = { id: e.pointerId, startX: e.clientX, startY: e.clientY,
+          startBgX: t.bgX ?? 50, startBgY: t.bgY ?? 50,
+          startSize: t.bgSize ?? 100, zoom: e.shiftKey };
+      }
     });
     stage.addEventListener('pointermove', e => {
-      if (!dragState) return;
+      if (!pointers.has(e.pointerId)) return;
       e.preventDefault();
+      pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      if (pinch && pointers.size >= 2) {
+        const [a, b] = pair();
+        const mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2;
+        t.bgX = clamp(pinch.bgX - (mx - pinch.x) / stage.clientWidth * 100, 0, 100);
+        t.bgY = clamp(pinch.bgY - (my - pinch.y) / stage.clientHeight * 100, 0, 100);
+        const beforeSize = t.bgSize ?? 100;
+        zoomBg(pinch.size * distance(a, b) / pinch.distance);
+        if ((t.bgSize ?? 100) === beforeSize) { syncPreview(); up(); }
+        return;
+      }
+      if (!dragState || e.pointerId !== dragState.id) return;
+      if (dragState.zoom) {
+        zoomBg(dragState.startSize * Math.exp((dragState.startY - e.clientY) * .012));
+        return;
+      }
       const dx = e.clientX - dragState.startX;
       const dy = e.clientY - dragState.startY;
       /* 픽셀 이동을 % 로 변환 (스테이지 크기 기준) */
@@ -11747,9 +11832,24 @@ function openBgImageModal(cur, onDone, t) {
       syncPreview();
       up();
     });
-    const endDrag = () => { dragState = null; stage.style.cursor = 'grab'; };
+    const endDrag = e => {
+      if (!pointers.has(e.pointerId)) return;
+      pointers.delete(e.pointerId);
+      pinch = null;
+      const remaining = pointers.entries().next().value;
+      dragState = remaining ? { id: remaining[0], startX: remaining[1].x,
+        startY: remaining[1].y, startBgX: t.bgX ?? 50, startBgY: t.bgY ?? 50,
+        startSize: t.bgSize ?? 100, zoom: false } : null;
+      if (!remaining) stage.style.cursor = 'grab';
+    };
     stage.addEventListener('pointerup', endDrag);
     stage.addEventListener('pointercancel', endDrag);
+    stage.addEventListener('wheel', e => {
+      if (!currentSrc || e.target.closest('button')) return;
+      e.preventDefault();
+      const unit = e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? stage.clientHeight : 1;
+      zoomBg(gestureSize * Math.exp(-e.deltaY * unit * .002));
+    }, { passive: false });
 
     /* 비율 선택 */
     const ratios = el('div', 'crop-ratios');
@@ -11773,8 +11873,9 @@ function openBgImageModal(cur, onDone, t) {
     body.append(ratioGroup, imageGroup);
     previewEl = { syncPreview };
 
-    imageGroup.appendChild(sliderH('확대', t.bgSize ?? 100, 50, 200, 5,
-      v => { t.bgSize = v; syncPreview(); up(); }, '%'));
+    zoomSlider = sliderH('확대', t.bgSize ?? 100, 50, 200, 1,
+      v => { gestureSize = t.bgSize = v; syncPreview(); up(); }, '%');
+    imageGroup.appendChild(zoomSlider);
 
     const additional = settingGroup('추가 설정');
     const columns = el('div', 'setting-grid bg-additional-grid');
@@ -11963,7 +12064,7 @@ function fontControls(g, up, light) {
 /* 설정 패널 열기/닫기 */
 function syncSettingsViews() {
   const panel = $('#settingsPanel'), slider = $('#tabSlider');
-  const visible = is2Panel() || panel.classList.contains('is-open');
+  const visible = panel.classList.contains('is-open');
   const cyworldBackground = panel.querySelector('.cyworld-background-settings');
   if (cyworldBackground) enhanceControls(cyworldBackground);
   const returnFocus = !visible && panel.contains(document.activeElement);
@@ -12149,17 +12250,8 @@ function clearSettingsDrafts() {
   S.ui.editingSignId = null; S.ui.signDraft = null;
 }
 function openCharacterFromBlock() {
-  if (!is2Panel()) {
-    setStage('tools');
-    openCharEditV2('new');
-    return;
-  }
-  if (S.ui.editingCharacterId !== 'new' || $('#tabSlider').dataset.active !== '1') {
-    if (confirmDiscardSettingsDraft(openCharacterFromBlock)) return;
-    clearSettingsDrafts();
-    openCharEditV2('new');
-  }
-  $('#charNameV2').focus({ preventScroll: true });
+  setStage('tools');
+  openCharEditV2('new');
 }
 
 /* 탭 이동도 편집기 이탈이다 — 같은 탭을 다시 눌러 목록으로 갈 때도 초안을 확인한다. */
@@ -12481,7 +12573,6 @@ function saveCharEditV2() {
   resetSettingsTabUI();
   renderCharListV2();
   renderCanvas();
-  if (is2Panel() && selBlock()) renderFormat();
 }
 
 /* 캐릭터 삭제 */
@@ -12501,7 +12592,6 @@ function deleteCharEditV2() {
       resetSettingsTabUI();
       renderCharListV2();
       renderCanvas();
-      if (is2Panel() && selBlock()) renderFormat();
     }
   });
 }
@@ -13228,6 +13318,7 @@ function syncThemeEditFormV2() {
       const widthSlider = sliderH('너비', c.width ?? 560, 300, 1000, 10, value => {
         c.width = value;
         up();
+        updateMarginLimits();
       }, 'px');
       widthSlider.querySelector('.rng').onchange = save;
       widthField.appendChild(widthSlider);
@@ -13258,29 +13349,58 @@ function syncThemeEditFormV2() {
   marginLinkWrap.appendChild(el('span', 'lab', '상하·좌우 함께'));
   if (c.marginLink == null) c.marginLink = true;
   const linkTgl = el('div', 'tgl tgl-sm' + (c.marginLink ? ' is-on' : ''));
-  linkTgl.onclick = () => { c.marginLink = !c.marginLink; linkTgl.classList.toggle('is-on'); };
+  linkTgl.onclick = () => {
+    c.marginLink = !c.marginLink;
+    linkTgl.classList.toggle('is-on', c.marginLink);
+    updateMarginLimits();
+  };
   marginLinkWrap.appendChild(linkTgl);
   marginHead.appendChild(marginLinkWrap);
   marginGroup.appendChild(marginHead);
 
   const marginGrid = el('div', 'setting-grid');
+  const marginControls = {};
+  const marginLimit = el('div', 'lab-sub');
+  marginLimit.style.marginTop = '6px';
+  const updateMarginLimits = () => {
+    const names = { mt: '위', mb: '아래', ml: '좌측', mr: '우측' };
+    const limits = Object.fromEntries(Object.keys(names).map(key => [key, bodyMarginMax(key, c.marginLink)]));
+    for (const [key, control] of Object.entries(marginControls)) {
+      const input = control.querySelector('input');
+      input.title = `${names[key]} 여백 최대 ${limits[key]}px`;
+      input.setAttribute('aria-label', `${names[key]} 여백, 현재 판형 최대 ${limits[key]}px`);
+    }
+    marginLimit.textContent = c.marginLink
+      ? `현재 판형 최대 · 상하 ${limits.mt}px · 좌우 ${limits.ml}px`
+      : `현재 판형 최대 · 위 ${limits.mt} · 아래 ${limits.mb} · 좌 ${limits.ml} · 우 ${limits.mr}px`;
+    const exceeded = Object.keys(names).some(key => (Number(c[key]) || 0) > limits[key]);
+    if (exceeded) marginLimit.textContent += ' · 현재 값이 상한을 넘습니다';
+    marginLimit.style.color = exceeded ? 'var(--c-danger)' : '';
+  };
   const mkMargin = (lab, key, linked) => {
+    let control;
     const sync = v => {
-      c[key] = v;
+      const next = Math.min(v, bodyMarginMax(key, c.marginLink));
+      c[key] = next;
+      control.querySelector('input').value = String(next);
       if (c.marginLink && linked) {
-        c[linked] = v;
-        rerender(); /* 연동된 값도 UI에 반영 */
-        return;
+        c[linked] = next;
+        marginControls[linked].querySelector('input').value = String(next);
       }
+      updateMarginLimits();
       up();
     };
-    return stepH(lab, c[key] ?? 16, 0, 80, 2, sync);
+    control = stepH(lab, c[key] ?? 16, 0, Math.max(canvasW(), Number(c[key]) || 0), 2, sync);
+    marginControls[key] = control;
+    return control;
   };
   marginGrid.appendChild(mkMargin('위', 'mt', 'mb'));
   marginGrid.appendChild(mkMargin('아래', 'mb', 'mt'));
   marginGrid.appendChild(mkMargin('좌측', 'ml', 'mr'));
   marginGrid.appendChild(mkMargin('우측', 'mr', 'ml'));
   marginGroup.appendChild(marginGrid);
+  marginGroup.appendChild(marginLimit);
+  updateMarginLimits();
 
   /* 정렬 — 비율 판형 안에서 내용의 세로 위치 */
   let vAlignField = null;
@@ -13679,14 +13799,14 @@ function syncThemeEditFormV2() {
   colGroup.appendChild(colField);
   if ((t.fmt.columns || 1) > 1) {
     const gapField = el('div', 'field');
-    gapField.appendChild(stepH('단 간격', t.fmt.columnGap ?? 24, 0, 80, 2, v => { t.fmt.columnGap = v; up(); }));
+    gapField.appendChild(stepH('단 간격', t.fmt.columnGap ?? 24, 0, 80, 2, v => { t.fmt.columnGap = v; up(); updateMarginLimits(); }));
     colGroup.appendChild(gapField);
   }
   textBody.append(colGroup, marginGroup);
   if (vAlignField) textBody.appendChild(vAlignField);
 
   /* 글꼴 컨트롤 */
-  const fontCtl = fontControls(t.fmt, rerender, up);
+  const fontCtl = fontControls(t.fmt, rerender, () => { up(); updateMarginLimits(); });
   textBody.appendChild(fontCtl);
 
   if (S.blocks.some(b => b.type === 'music')) {
@@ -14393,12 +14513,12 @@ function cropZoomSlider(crop, onScale) {
   const row = sliderH('확대', 1, 1, 3, 'any', value => crop._zoom(value), '%',
     value => Math.round(value / base * 100));
   const input = row.querySelector('.rng');
-  crop._onScale = (min, current = min) => {
+  crop._onScale = (min, current = min, refit = false) => {
     base = min;
     input.min = min;
-    input.max = Math.max(min * 3, current);
+    input.max = Math.max(min * 8, current);
     row._setValue(current);
-    onScale?.();
+    if (refit) onScale?.();
   };
   return row;
 }
@@ -16323,7 +16443,7 @@ $('#settingsPick').onchange = e => {
    setStage 는 '자리를 옮기면 하던 것을 접는다' 는 뜻이라 이 값을 지운다 —
    그러니 자리를 먼저 옮기고 나서 세워야 한다. 순서를 바꾸면 세우자마자 지워진다. */
 function startNew(kind, src) {
-  if (!is2Panel() && S.ui.stage === 'tools' && confirmDiscardSettingsDraft(() => startNew(kind, src))) return;
+  if (S.ui.stage === 'tools' && confirmDiscardSettingsDraft(() => startNew(kind, src))) return;
   stashDesktopText();
   if (selBlock()) endEdit();
   setStage('format');
@@ -16519,7 +16639,7 @@ function revealEditedBlock() {
   stage.scrollTop += r.top - target;
 }
 function editCanvasBlock(id, sourcePosition = 0) {
-  if (!is2Panel() && S.ui.stage === 'tools' && confirmDiscardSettingsDraft(() => editCanvasBlock(id, sourcePosition))) return false;
+  if (S.ui.stage === 'tools' && confirmDiscardSettingsDraft(() => editCanvasBlock(id, sourcePosition))) return false;
   const block = S.blocks.find(item => item.id === id);
   if (!block) return false;
   stashDesktopText();
@@ -16939,7 +17059,7 @@ document.addEventListener('keydown', e => {
     else if ($('#modalRoot').firstChild) closeModal();
     else if ($('#popRoot').firstChild) closePop();
     else if (!ACTION_MENU.hidden) closeActionMenu();
-    else if (S.ui.stage !== 'composer' && !(is2Panel() && e.target.closest?.('#settingsPanel'))) setStage('composer');
+    else if (S.ui.stage !== 'composer') setStage('composer');
   }
 });
 
@@ -17075,8 +17195,6 @@ const controlObserver = new MutationObserver(records => {
 window.matchMedia('(min-width:900px)').addEventListener('change', syncSettingsViews);
 syncCanvasKeyboard();
 new MutationObserver(syncCanvasKeyboard).observe($('#canvas'), { childList: true });
-/* 2패널에서는 설정 패널을 처음부터 연다 */
-if (is2Panel()) toggleSettingsPanel(true);
 /* 캐시를 비우며 맡아 둔 «치던 글» 을 돌려준다 [clearCacheAndReload]. render() 뒤라야 한다 —
    앞에 두면 render 가 작성창을 제 손으로 비우며 함께 지운다. */
 try {
