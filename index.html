@@ -145,15 +145,15 @@ input:focus-visible,textarea:focus-visible,select:focus-visible,
   --app-shadow-color:color-mix(in srgb,var(--c-primary-text) 13%,transparent);
   background-color:#fff;
   background-image:
-    radial-gradient(ellipse 52% 62% at 1% 4%,color-mix(in srgb,var(--c-primary) 8%,white),transparent 80%),
-    radial-gradient(ellipse 56% 59% at 100% 100%,color-mix(in srgb,var(--c-primary) 6%,white),transparent 82%),
+    radial-gradient(ellipse 52% 62% at 1% 4%,color-mix(in srgb,var(--c-primary) 14%,white),transparent 80%),
+    radial-gradient(ellipse 56% 59% at 100% 100%,color-mix(in srgb,var(--c-primary) 12%,white),transparent 82%),
     linear-gradient(135deg,#fff 0%,#fff 45%,color-mix(in srgb,var(--c-primary) 2%,white) 100%);
 }
 /* 참고 프레임의 모서리 하프톤을 작은 고정 크기 점으로 옮긴다.
    점의 크기와 간격은 유지하고 농도만 모서리에서 안쪽으로 사라지게 한다. */
 .shell::before{
   content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
-  background:radial-gradient(circle at center,color-mix(in srgb,var(--c-primary-text) 13%,transparent) 0 .75px,transparent 1px) 0 0/8px 8px;
+  background:radial-gradient(circle at center,color-mix(in srgb,var(--c-primary-text) 18%,transparent) 0 .75px,transparent 1px) 0 0/8px 8px;
   -webkit-mask-image:
     radial-gradient(ellipse 44% 48% at 0 0,#000,transparent),
     radial-gradient(ellipse 47% 49% at 100% 100%,#000,transparent);
@@ -2513,8 +2513,7 @@ button:disabled:not(.tgl-text button){opacity:0.5;cursor:default}
 @media (max-width:899.98px){
   html,body{overflow:hidden}
   .topbar{
-    background:linear-gradient(180deg,color-mix(in srgb,var(--c-primary) 15%,white),rgba(255,255,255,0));
-    border-bottom:0;box-shadow:0 9px 22px -12px rgba(30,55,38,.16);
+    background:transparent;border-bottom:0;box-shadow:none;
   }
   .shell{position:fixed;top:0;left:0;right:0;
     height:var(--app-vh,100dvh);min-height:0}
@@ -13527,6 +13526,7 @@ function syncThemeEditFormV2() {
     bgiField.appendChild(pickBtn);
     modeGroup.appendChild(bgiField);
   }
+  if (bgMode !== 'color') modeGroup.appendChild(colorField('글자색', t.fg, value => { t.fg = value; up(); }));
   if (frKind !== 'cyworld') bgBody.appendChild(themeDecorImageControls(t, up, rerender));
   bgSection.appendChild(bgBody);
   body.appendChild(bgSection);
