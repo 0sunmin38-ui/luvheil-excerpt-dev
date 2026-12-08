@@ -6115,53 +6115,75 @@ const framePad = () => {
    첫 줄이 창틀에 닿지 않는다 — 더 주고 싶을 때만 주면 된다.) */
 /* 장식 이미지의 네 여백은 프레임 안쪽에서 먼저 차지한다. 본문 여백은
    이미지가 남긴 영역에 더해져 말풍선·꼬리의 실제 폭 계산에도 반영된다. */
+/* 장식 이미지 크기 — 붙는 변은 이미지 여백만 빼고 채우고, 나머지 변은 캔버스 안쪽의
+   몇 분의 몇이다. 상단·하단은 높이 = 안쪽 높이 × 크기, 좌측·우측은 폭 = 안쪽 폭 × 크기.
+   그래서 어느 캔버스 비율에서도 같은 크기가 같은 몫을 차지한다. size 가 없는 예전 테마는
+   저장된 ratio(19:6·원본 등)로 그리던 모양을 유지하고, 편집기를 열 때 가까운 크기로 옮긴다. */
+const DECOR_SIZES = [['1/4', 1 / 4], ['1/3', 1 / 3], ['1/2', 1 / 2]];
+const decorSizeFraction = size => (DECOR_SIZES.find(([key]) => key === size) || [])[1] || 0;
+function themeDecorImageBox(th = theme(), image = th.decorImage, measuredHeight = 0) {
+  const m = image?.margin || {}, margin = {
+    t: clamp(Number(m.t) || 0, 0, 160), r: clamp(Number(m.r) || 0, 0, 160),
+    b: clamp(Number(m.b) || 0, 0, 160), l: clamp(Number(m.l) || 0, 0, 160)
+  };
+  const pos = ['top', 'bottom', 'left', 'right'].includes(image?.position) ? image.position : 'top';
+  const side = pos === 'left' || pos === 'right';
+  const fp = framePad(), width = canvasW();
+  const nominalH = Math.round(width / (RATIOS[ratioKey()] || 1));
+  const height = measuredHeight || nominalH;
+  const head = headKind(th) === 'none' ? 0 : headerHeightPx(th);
+  const roomW = width - fp.l - fp.r, roomH = nominalH - fp.t - fp.b - head;
+  const fillW = roomW - margin.l - margin.r;
+  const fillH = height - fp.t - fp.b - head - margin.t - margin.b;
+  const fraction = decorSizeFraction(image?.size);
+  /* 예전 비율은 사진 모양을 지킨다(fixedRatio). 크기 지정은 폭/높이 몫을 지킨다. */
+  const ar = image?.size === 'original' || (!fraction && image?.ratio === 'original')
+    ? (Number(image?.naturalRatio) || Number(image?.crop?.ratio) || 1)
+    : arOf(image?.ratio || '4:3');
+  const w = side ? (fraction ? Math.round(roomW * fraction) : Math.round(fillH * ar)) : fillW;
+  const h = side ? fillH : (fraction ? Math.round(roomH * fraction) : Math.round(fillW / Math.max(.1, ar)));
+  return { pos, side, margin, width, height, head, fp, fillW, fillH, w, h, fixedRatio: !fraction };
+}
+/* 크기 단계 중 지금 모양에 가장 가까운 것. 예전 비율(ratio)이나 원본으로 저장된 테마를
+   편집기에 열 때 쓴다. */
+function themeDecorNearestSize(th, image) {
+  const box = themeDecorImageBox(th, { ...image, size: undefined,
+    ratio: image?.size === 'original' ? 'original' : image?.ratio });
+  const share = box.side ? box.w / Math.max(1, box.width - box.fp.l - box.fp.r)
+    : box.h / Math.max(1, Math.round(box.width / (RATIOS[ratioKey()] || 1)) - box.fp.t - box.fp.b - box.head);
+  return DECOR_SIZES.reduce((best, [key, f]) =>
+    Math.abs(Math.log(share / f)) < Math.abs(Math.log(share / decorSizeFraction(best))) ? key : best, '1/3');
+}
+/* 장식 이미지의 네 여백은 프레임 안쪽에서 먼저 차지한다. 본문 여백은
+   이미지가 남긴 영역에 더해져 말풍선·꼬리의 실제 폭 계산에도 반영된다. */
 function themeDecorImageLayoutIssue(th = theme(), image = th.decorImage, measuredHeight = 0) {
   if (!image?.src) return '';
-  const pos = image.position || 'top', side = pos === 'left' || pos === 'right';
-  const m = image.margin || {}, fp = framePad();
-  const width = canvasW(), height = measuredHeight || Math.round(width / (RATIOS[ratioKey()] || 1));
-  const head = headKind(th) === 'none' ? 0 : headerHeightPx(th);
-  const availableH = height - fp.t - fp.b - head - (Number(m.t) || 0) - (Number(m.b) || 0);
-  const availableW = width - fp.l - fp.r - (Number(m.l) || 0) - (Number(m.r) || 0);
-  const ar = image.ratio === 'original' ? (Number(image.naturalRatio) || Number(image.crop?.ratio) || 1)
-    : arOf(image.ratio || '4:3');
-  const imageW = side ? Math.round(availableH * ar) : availableW;
-  const imageH = side ? availableH : Math.round(availableW / Math.max(.1, ar));
-  const bodyW = width - fp.l - fp.r - (Number(m.l) || 0) - (Number(m.r) || 0)
-    - imageW - (th.canvas?.ml || 0) - (th.canvas?.mr || 0);
+  const b = themeDecorImageBox(th, image, measuredHeight), m = b.margin, fp = b.fp;
+  const bodyW = b.width - fp.l - fp.r - m.l - m.r - b.w - (th.canvas?.ml || 0) - (th.canvas?.mr || 0);
   const minBodyW = Math.max(120, fmt().size * 8 * colCount());
-  if (side && (availableH <= 0 || bodyW < minBodyW))
-    return '선택한 이미지 비율로 좌우를 채우면 본문 공간이 부족합니다. 더 세로로 긴 비율을 선택하거나 이미지 여백을 줄여주세요.';
+  if (b.side && (b.fillH <= 0 || bodyW < minBodyW))
+    return '선택한 크기로 좌우를 채우면 본문 공간이 부족합니다. 더 작은 크기를 선택하거나 이미지 여백을 줄여주세요.';
   const minBodyH = Math.max(64, fmt().size * 3);
-  if (!side && (availableW <= 0 || imageH + head + fp.t + fp.b + (Number(m.t) || 0) + (Number(m.b) || 0)
-    + (th.canvas?.mt || 0) + (th.canvas?.mb || 0) + minBodyH > height))
-    return '선택한 이미지 비율로 가로를 채우면 본문 공간이 부족합니다. 더 가로로 긴 비율을 선택하거나 이미지 여백을 줄여주세요.';
+  if (!b.side && (b.fillW <= 0 || b.h + b.head + fp.t + fp.b + m.t + m.b
+    + (th.canvas?.mt || 0) + (th.canvas?.mb || 0) + minBodyH > b.height))
+    return '선택한 크기로 가로를 채우면 본문 공간이 부족합니다. 더 작은 크기를 선택하거나 이미지 여백을 줄여주세요.';
   return '';
 }
 function themeDecorImageMetrics(th = theme()) {
   const d = th.decorImage;
   if (!d?.src) return null;
-  const m = d.margin || {}, margin = {
-    t: clamp(Number(m.t) || 0, 0, 160), r: clamp(Number(m.r) || 0, 0, 160),
-    b: clamp(Number(m.b) || 0, 0, 160), l: clamp(Number(m.l) || 0, 0, 160)
-  };
-  const pos = ['top', 'bottom', 'left', 'right'].includes(d.position) ? d.position : 'top';
-  const fp = framePad(), width = canvasW(), height = Math.round(width / (RATIOS[ratioKey()] || 1));
-  const innerW = Math.max(80, width - fp.l - fp.r - margin.l - margin.r);
-  const ar = d.ratio === 'original' ? (Number(d.naturalRatio) || Number(d.crop?.ratio) || 1)
-    : arOf(d.ratio || '4:3');
-  const side = pos === 'left' || pos === 'right';
+  const b = themeDecorImageBox(th, d), { pos, side, margin } = b;
+  const innerW = Math.max(80, b.fillW);
   const issue = themeDecorImageLayoutIssue(th, d);
-  const availableH = Math.max(1, height - fp.t - fp.b
-    - (headKind(th) === 'none' ? 0 : headerHeightPx(th)) - margin.t - margin.b);
-  /* 정상 설정에서는 선택 비율이 최종 틀의 비율이다. 예전 저장 값 중 배치가
+  /* 정상 설정에서는 계산한 틀이 최종 틀이다. 예전 저장 값 중 배치가
      불가능한 것은 기존 모양으로 표시하고, 편집 화면에서 수정 안내를 띄운다. */
-  const w = side ? (issue ? Math.round(innerW * .34) : Math.round(availableH * ar)) : Math.round(innerW);
-  const h = side ? availableH : Math.round(issue ? Math.min(w / Math.max(.1, ar), Math.max(70, height * .38)) : w / Math.max(.1, ar));
+  const w = side ? (issue ? Math.round(innerW * .34) : b.w) : Math.round(innerW);
+  const h = side ? Math.max(1, b.fillH)
+    : Math.round(issue ? Math.min(b.h, Math.max(70, b.height * .38)) : b.h);
   const reserve = { t: 0, r: 0, b: 0, l: 0 };
   reserve[pos[0]] = pos === 'top' || pos === 'bottom'
     ? margin.t + h + margin.b : margin.l + w + margin.r;
-  return { d, pos, margin, w, h, reserve, issue };
+  return { d, pos, margin, w, h, reserve, issue, fixedRatio: b.fixedRatio };
 }
 const imageReserve = edge => themeDecorImageMetrics()?.reserve[edge] || 0;
 const padT = () => (canvas().mt || 0) + framePad().t + imageReserve('t');
@@ -6654,7 +6676,8 @@ function renderThemeDecorImage(cv, pages) {
   const side = pos === 'left' || pos === 'right';
   const imageH = side ? Math.max(1, H - fp.t - fp.b - headH - m.t - m.b) : h;
   const actualIssue = side && isFit() ? themeDecorImageLayoutIssue(theme(), d, H) : met.issue;
-  const imageW = side && !actualIssue ? Math.round(imageH * (w / Math.max(1, h))) : w;
+  /* 원본·예전 비율은 실제 높이에 맞춰 폭을 다시 잡고, 크기 지정은 폭 몫을 그대로 둔다 */
+  const imageW = side && !actualIssue && met.fixedRatio ? Math.round(imageH * (w / Math.max(1, h))) : w;
   const x = pos === 'left' ? fp.l + m.l
     : pos === 'right' ? canvasW() - fp.r - m.r - imageW
     : fp.l + m.l + Math.max(0, (canvasW() - fp.l - fp.r - m.l - m.r - w) / 2);
@@ -10532,8 +10555,9 @@ function cropField(src, ratio, options = {}) {
     box.append(img, grid);
   };
   /* [원본 setMsgCropRatio] 비율을 바꾸면 틀만 바뀌고 이미지는 다시 꽉 차게 맞춘다 */
-  box._setRatio = (r, reset = false) => {
-    if (reset || r !== currentRatio) { lastW = lastH = 0; pendingCrop = null; }
+  /* keep: 틀 비율만 따라가고 지금 자른 위치는 유지한다(장식 이미지 여백 조절) */
+  box._setRatio = (r, reset = false, keep = false) => {
+    if (reset || (r !== currentRatio && !keep)) { lastW = lastH = 0; pendingCrop = null; }
     currentRatio = r;
     setAR(r === 'original' && st.natW ? st.natW / st.natH : (r === 'original' ? 1 : r));
     requestAnimationFrame(refit);
@@ -12760,9 +12784,10 @@ function themeDecorImageControls(t, up, rerender) {
     const src = await shrinkImage(raw, 1024);
     if (!group.isConnected) return;
     t.decorImage = { ...(t.decorImage || {}), src,
-      position: t.decorImage?.position || 'top', ratio: t.decorImage?.ratio || 'original',
+      position: t.decorImage?.position || 'top', size: t.decorImage?.size || '1/3',
       round: t.decorImage?.round !== false, margin: t.decorImage?.margin || { t: 0, r: 0, b: 0, l: 0 },
       crop: null };
+    delete t.decorImage.ratio;
     rerender();
   };
   const pick = () => pickImage(setImage);
@@ -12773,9 +12798,23 @@ function themeDecorImageControls(t, up, rerender) {
     group.appendChild(select);
     return group;
   }
-  const crop = cropField(d.src, d.ratio || 'original', { preserve: true, crop: d.crop || null });
+  /* 예전 테마(ratio·원본 저장)는 열 때 가장 가까운 크기로 옮긴다 */
+  if (!decorSizeFraction(d.size)) { d.size = themeDecorNearestSize(t, d); delete d.ratio; }
+  const cropRatio = () => {
+    const box = themeDecorImageBox(t, d);
+    return Math.max(.05, box.w / Math.max(1, box.h));
+  };
+  const crop = cropField(d.src, cropRatio(), { preserve: true, crop: d.crop || null });
   crop.style.borderRadius = d.round === false ? '0' : '10px';
-  const refresh = () => { up(); requestAnimationFrame(checkOverlap); };
+  /* 여백을 바꾸면 틀 비율이 달라진다. 실제로 달라졌을 때만 맞춘다 —
+     틀을 다시 맞추면 _onChange 가 refresh 를 다시 부르기 때문이다. */
+  let appliedRatio = cropRatio();
+  const syncCropRatio = () => {
+    const r = cropRatio();
+    if (Math.abs(r - appliedRatio) < .001) return;
+    appliedRatio = r; crop._setRatio(r, false, true);
+  };
+  const refresh = () => { syncCropRatio(); up(); requestAnimationFrame(checkOverlap); };
   crop._onChange = () => {
     d.crop = crop._snapshot();
     if (crop._state.natW && crop._state.natH) d.naturalRatio = crop._state.natW / crop._state.natH;
@@ -12803,17 +12842,26 @@ function themeDecorImageControls(t, up, rerender) {
   actions.append(change, remove);
   stage.append(crop, actions);
   crop._onPick = setImage;
+  /* 크기 — 상단·하단은 캔버스 높이, 좌측·우측은 캔버스 폭의 몇 분의 몇 */
   const ratioField = el('div', 'field');
   ratioField.appendChild(el('span', 'lab', '이미지 크기'));
   const ratios = el('div', 'crop-ratios');
-  IMAGE_RATIOS.filter(r => r !== 'fill').forEach(r => {
-    const button = el('button', d.ratio === r ? 'on' : '', r === 'original' ? '원본' : r);
+  ratios.setAttribute('role', 'group');
+  ratios.setAttribute('aria-label', '이미지 크기');
+  DECOR_SIZES.forEach(([key]) => {
+    const button = el('button', d.size === key ? 'on' : '', key);
     button.type = 'button';
+    button.setAttribute('aria-pressed', String(d.size === key));
     button.onclick = () => {
-      const issue = themeDecorImageLayoutIssue(t, { ...d, ratio: r });
+      const issue = themeDecorImageLayoutIssue(t, { ...d, size: key });
       if (issue) { toast(issue, 3600); return; }
-      d.ratio = r; d.crop = null; crop._setRatio(r, true);
-      [...ratios.children].forEach(item => item.classList.toggle('on', item === button)); refresh(); };
+      d.size = key; d.crop = null; appliedRatio = cropRatio(); crop._setRatio(appliedRatio, true);
+      [...ratios.children].forEach(item => {
+        item.classList.toggle('on', item === button);
+        item.setAttribute('aria-pressed', String(item === button));
+      });
+      refresh();
+    };
     ratios.appendChild(button);
   });
   ratioField.appendChild(ratios);
@@ -12822,15 +12870,8 @@ function themeDecorImageControls(t, up, rerender) {
   positionField.appendChild(segment([
     ['top', '글 상단'], ['bottom', '글 하단'], ['left', '좌측'], ['right', '우측']
   ], d.position || 'top', value => {
-    let issue = themeDecorImageLayoutIssue(t, { ...d, position: value });
-    if (issue && (value === 'left' || value === 'right')) {
-      const narrow = { ...d, position: value, ratio: '6:19' };
-      if (!themeDecorImageLayoutIssue(t, narrow)) {
-        d.ratio = '6:19'; d.crop = null;
-        toast('좌우를 채울 수 있도록 이미지 비율을 6:19로 변경했습니다.', 3600);
-        issue = '';
-      }
-    }
+    /* 크기는 위치를 바꿔도 유지한다 — 상하는 높이, 좌우는 폭의 같은 몫 */
+    const issue = themeDecorImageLayoutIssue(t, { ...d, position: value });
     if (issue) { toast(issue, 3600); rerender(); return; }
     d.position = value; rerender();
   }));

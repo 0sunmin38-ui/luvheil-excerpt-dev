@@ -38,38 +38,63 @@
       results.push(position + ': ' + pageCount + '장');
     }
     t.header = 'none'; t.signShow = false;
-    t.decorImage = { src: image, position: 'left', ratio: '6:19',
+    t.decorImage = { src: image, position: 'left', size: '1/4',
       margin: { t: 0, r: 0, b: 0, l: 0 }, round: true };
+    const roomW = () => canvasW() - framePad().l - framePad().r;
     for (const side of ['left', 'right']) {
       t.decorImage.position = side; renderCanvas();
       const exactSide = document.querySelector('#canvas .theme-decor-image');
-      assert(Math.abs(exactSide.offsetWidth / exactSide.offsetHeight - 6 / 19) < .003,
-        side + ': 최종 이미지 틀이 선택 비율과 다릅니다');
+      assert(Math.abs(exactSide.offsetWidth - Math.round(roomW() / 4)) <= 1,
+        side + ': 이미지 폭이 캔버스 폭의 1/4이 아닙니다');
       assert(exactSide.offsetTop === 0 && Math.abs(exactSide.offsetHeight - pageBox().h) <= 1,
         side + ': 이미지가 캔버스 세로를 채우지 못했습니다');
       assert(!overlaps(exactSide.getBoundingClientRect(), document.querySelector('#canvas .bub').getBoundingClientRect()),
-        side + ': 선택 비율의 이미지가 말풍선을 덮었습니다');
+        side + ': 이미지가 말풍선을 덮었습니다');
     }
-    t.decorImage.position = 'left'; renderCanvas();
-    assert(themeDecorImageLayoutIssue(t, { ...t.decorImage, ratio: '4:3' }),
-      '본문을 밀어내는 비율에 대한 안내가 없습니다');
+    t.decorImage.position = 'top'; t.decorImage.size = '1/3';
+    t.decorImage.margin = { t: 0, r: 12, b: 0, l: 12 }; renderCanvas();
+    const exactTop = document.querySelector('#canvas .theme-decor-image');
+    assert(exactTop.offsetLeft === 12 && Math.abs(exactTop.offsetWidth - (roomW() - 24)) <= 1
+      && Math.abs(exactTop.offsetHeight - Math.round(pageBox().h / 3)) <= 1,
+      '상단 이미지가 좌우 채움 − 여백, 높이 1/3이 아닙니다');
+    const savedRatio = t.canvas.ratio, failed = [];
+    for (const ratio of Object.keys(RATIOS)) {
+      t.canvas.ratio = ratio;
+      for (const position of ['top', 'bottom', 'left', 'right']) for (const [size] of DECOR_SIZES)
+        if (themeDecorImageLayoutIssue(t, { src: image, position, size, margin: { t: 0, r: 0, b: 0, l: 0 } }))
+          failed.push(ratio + ' ' + position + ' ' + size);
+    }
+    t.canvas.ratio = savedRatio;
+    assert(!failed.length, '들어가지 않는 크기가 있습니다: ' + failed.join(', '));
+    t.decorImage = { src: image, position: 'left', ratio: '6:19',
+      margin: { t: 0, r: 0, b: 0, l: 0 }, round: true };
+    renderCanvas();
     syncThemeEditFormV2();
     const decorSettings = document.querySelector('.theme-decor-settings');
     assert(decorSettings.querySelectorAll('.theme-decor-image-actions button[aria-label]').length === 2,
       '이미지 미리보기의 변경·삭제 SVG 버튼이 없습니다');
-    const wideRatio = [...decorSettings.querySelectorAll('.crop-ratios button')]
-      .find(button => button.textContent === '4:3');
-    wideRatio.click();
-    assert(t.decorImage.ratio === '6:19', '본문을 밀어내는 비율이 적용되었습니다');
-    t.decorImage.ratio = '4:3';
+    assert(DECOR_SIZES.some(([key]) => key === t.decorImage.size) && !('ratio' in t.decorImage),
+      '예전 비율이 가장 가까운 크기로 옮겨지지 않았습니다');
+    const sizeButtons = [...decorSettings.querySelectorAll('.crop-ratios button')];
+    assert(sizeButtons.map(button => button.textContent).join(',') === '1/4,1/3,1/2',
+      '이미지 크기 선택지가 1/4·1/3·1/2이 아닙니다');
+    t.decorImage.size = 'original'; t.decorImage.naturalRatio = 4 / 3;
+    syncThemeEditFormV2();
+    assert(DECOR_SIZES.some(([key]) => key === t.decorImage.size),
+      '원본으로 저장된 값이 크기로 옮겨지지 않았습니다');
+    const sizeButtonsAfter = [...document.querySelectorAll('.theme-decor-settings .crop-ratios button')];
+    sizeButtonsAfter[0].click();
+    assert(t.decorImage.size === '1/4' && sizeButtonsAfter[0].getAttribute('aria-pressed') === 'true',
+      '크기 버튼이 적용되지 않았습니다');
+    t.decorImage.size = '1/2'; t.decorImage.margin = { t: 0, r: 80, b: 0, l: 80 };
     syncThemeEditFormV2();
     await new Promise(resolve => requestAnimationFrame(resolve));
     const ratioNotice = document.querySelector('.theme-decor-settings [role="alert"]');
     assert(!ratioNotice.hidden && ratioNotice.textContent.includes('본문 공간'),
-      '기존 저장값의 잘못된 이미지 비율 안내가 보이지 않습니다');
+      '본문 공간이 부족한 크기 안내가 보이지 않습니다');
     saveThemeEditV2();
     assert(S.ui.themeDraft === t, '본문 공간이 부족한 이미지 설정이 저장되었습니다');
-    results.push('좌측 이미지 최종 비율·경고·저장 차단');
+    results.push('장식 이미지 크기·안내·저장 차단');
     t.decorImage.position = 'left';
     t.decorImage.src = 'data:image/svg+xml,' + encodeURIComponent(
       '<svg xmlns="http://www.w3.org/2000/svg" width="40" height="30"><rect width="40" height="30" fill="red"/></svg>');
@@ -86,24 +111,24 @@
     assert(Math.abs(flushCanvas.querySelector('.theme-decor-image').offsetHeight - pageBox().h) <= 1,
       '서명이 들어오면 좌측 이미지 아래에 빈 공간이 생깁니다');
     t.signShow = false;
-    t.decorImage.position = 'top'; t.decorImage.ratio = '6:19';
+    t.decorImage.position = 'top'; t.decorImage.size = '1/2';
     renderCanvas();
     const fullWidthImage = flushCanvas.querySelector('.theme-decor-image');
     assert(fullWidthImage.offsetLeft === 0 && fullWidthImage.offsetWidth === flushCanvas.offsetWidth,
-      '세로 비율 상단 이미지의 좌우가 비어 있습니다');
+      '상단 이미지의 좌우가 비어 있습니다');
     t.decorImage.position = 'bottom'; renderCanvas();
     const bottomImage = flushCanvas.querySelector('.theme-decor-image');
     assert(bottomImage.offsetLeft === 0 && bottomImage.offsetWidth === flushCanvas.offsetWidth
       && Math.abs(bottomImage.offsetTop + bottomImage.offsetHeight - pageBox().h) <= 1,
       '하단 이미지의 좌우 또는 아래쪽이 비어 있습니다');
-    t.decorImage.position = 'right'; t.decorImage.ratio = '4:3'; t.signShow = true;
+    t.decorImage.position = 'right'; t.decorImage.size = '1/3'; t.signShow = true;
     renderCanvas();
     const rightImage = flushCanvas.querySelector('.theme-decor-image');
     assert(rightImage.offsetTop === 0 && rightImage.offsetLeft + rightImage.offsetWidth === flushCanvas.offsetWidth
       && Math.abs(rightImage.offsetHeight - pageBox().h) <= 1,
       '우측 이미지의 상하 또는 오른쪽이 비어 있습니다');
     t.header = 'kakao'; t.signShow = true;
-    t.decorImage.position = 'left'; t.decorImage.ratio = '4:3';
+    t.decorImage.position = 'left'; t.decorImage.size = '1/4';
     t.decorImage.src = image;
     t.decorImage.margin = { t: 8, r: 8, b: 8, l: 8 };
     renderCanvas();
