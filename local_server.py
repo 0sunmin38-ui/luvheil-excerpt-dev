@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Serve only the app and its bundled web fonts for local device testing."""
+"""Serve only the app, app icons and bundled web fonts for local device testing."""
 
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -9,6 +9,15 @@ import sys
 
 ROOT = Path(__file__).resolve().parent
 FONT_ROOT = (ROOT / "font" / "web").resolve()
+BRANDING_PATHS = {
+    "/manifest.webmanifest",
+    "/icons/favicon.svg",
+    "/icons/favicon.png",
+    "/icons/apple-touch-icon.png",
+    "/icons/icon-192.png",
+    "/icons/icon-512.png",
+    "/icons/icon-maskable-512.png",
+}
 
 
 class AppHandler(SimpleHTTPRequestHandler):
@@ -16,6 +25,8 @@ class AppHandler(SimpleHTTPRequestHandler):
         request_path = unquote(urlsplit(self.path).path)
         if request_path in ("/", "/index.html"):
             target = ROOT / "index.html"
+        elif request_path in BRANDING_PATHS:
+            target = ROOT / request_path.lstrip("/")
         elif request_path.startswith("/font/web/"):
             target = (ROOT / request_path.lstrip("/")).resolve()
             if not target.is_relative_to(FONT_ROOT) or target.suffix not in (".css", ".woff2"):
