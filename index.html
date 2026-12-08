@@ -6137,7 +6137,9 @@ function themeDecorImageBox(th = theme(), image = th.decorImage, measuredHeight 
   const fp = framePad(), width = canvasW();
   const nominalH = Math.round(width / (RATIOS[ratioKey()] || 1));
   const height = measuredHeight || nominalH;
-  const head = headKind(th) === 'none' ? 0 : headerHeightPx(th);
+  /* 내용 맞춤의 종이 제목은 본문 흐름에 있으므로 이미지 뒤에 온다. */
+  const flowingTitle = isFit() && decorationLayout(th).role === 'content-title';
+  const head = headKind(th) === 'none' || flowingTitle ? 0 : headerHeightPx(th);
   const roomW = width - fp.l - fp.r, roomH = nominalH - fp.t - fp.b - head;
   const fillW = roomW - margin.l - margin.r;
   const fillH = height - fp.t - fp.b - head - margin.t - margin.b;
@@ -6163,10 +6165,15 @@ function themeDecorNearestSize(th, image) {
 /* 장식 이미지의 네 여백은 프레임 안쪽에서 먼저 차지한다. 본문 여백은
    이미지가 남긴 영역에 더해져 말풍선·꼬리의 실제 폭 계산에도 반영된다. */
 function themeDecorImageLayoutIssue(th = theme(), image = th.decorImage, measuredHeight = 0) {
-  if (!image?.src) return '';
+  if (frameKind(th) === 'cyworld' || !image?.src) return '';
   const b = themeDecorImageBox(th, image, measuredHeight), m = b.margin, fp = b.fp;
   const bodyW = b.width - fp.l - fp.r - m.l - m.r - b.w - (th.canvas?.ml || 0) - (th.canvas?.mr || 0);
-  const minBodyW = Math.max(120, fmt().size * 8 * colCount());
+  const columns = Math.max(1, Math.min(2, th.fmt?.columns || fmt().columns || 1));
+  const gap = columns > 1 ? (th.fmt?.columnGap ?? fmt().columnGap ?? 24) : 0;
+  const narrowShare = columns > 1 && ['1:2', '2:1'].includes(th.fmt?.columnRatio) ? 1 / 3 : 1 / columns;
+  const minBodyW = columns > 1
+    ? Math.ceil(Math.max(96, (th.fmt?.size || fmt().size) * 8) / narrowShare + gap)
+    : Math.max(120, (th.fmt?.size || fmt().size) * 8);
   if (b.side && (b.fillH <= 0 || bodyW < minBodyW))
     return '선택한 크기로 좌우를 채우면 본문 공간이 부족합니다. 더 작은 크기를 선택하거나 이미지 여백을 줄여주세요.';
   const minBodyH = Math.max(64, fmt().size * 3);
@@ -6177,7 +6184,7 @@ function themeDecorImageLayoutIssue(th = theme(), image = th.decorImage, measure
 }
 function themeDecorImageMetrics(th = theme()) {
   const d = th.decorImage;
-  if (!d?.src) return null;
+  if (frameKind(th) === 'cyworld' || !d?.src) return null;
   const b = themeDecorImageBox(th, d), { pos, side, margin } = b;
   const innerW = Math.max(80, b.fillW);
   const issue = themeDecorImageLayoutIssue(th, d);
@@ -6620,15 +6627,31 @@ function renderCanvas() {
   }
   cv.classList.toggle('fit-footer', isFit() && !!footRow());
 
+  /* CSS 다단에서 column-span 머리 뒤의 글은 캔버스 위 패딩을 다시 거치지 않는다.
+     상단 이미지가 머리 아래에 있을 때는 그 높이를 머리 뒤에도 예약한다. */
+  const fitHeadImageSpace = isFit() && cols > 1 && th.decorImage?.src
+    && (th.decorImage.position || 'top') === 'top'
+    && decorationLayout(th).role !== 'content-title'
+    ? imageReserve('t') : 0;
+  const fitHead = cv.querySelector('.cv-head');
+  if (fitHead && fitHeadImageSpace && columnRatio() === '1:1')
+    fitHead.style.marginBottom = ((f.blockGap ?? 10) + fitHeadImageSpace) + 'px';
+
   if (isFit()) {
     /* 내용에 맞춤 — 폭만 사람이 정하고 높이는 쓴 만큼 따라온다. 나눌 장도 없다. */
     cv.style.setProperty('--canvas-w', canvasW() + 'px');
     cv.style.aspectRatio = 'auto'; cv.style.height = 'auto';
     const decorImage = themeDecorImageMetrics(th);
-    const sideImageHeight = decorImage && ['left', 'right'].includes(decorImage.pos)
-      ? framePad().t + decorImage.margin.t + decorImage.h + decorImage.margin.b + framePad().b
-      : 0;
-    cv.style.minHeight = sideImageHeight + 'px';
+    /* 좌우 이미지는 본문 높이를 따른다. 상하 이미지는 본문과 머리·하단 장식이
+       들어갈 최소 높이를 먼저 확보해야 CSS 다단에서도 이미지 아래로 글이 흐른다. */
+    const horizontalImage = decorImage && !decorImage.side;
+    const headHeight = cv.querySelector('.cv-head')?.offsetHeight || 0;
+    const dmHeight = cv.querySelector('.cv-foot-insta-dm')?.offsetHeight || 0;
+    const signHeight = footRow()?.offsetHeight || 0;
+    cv.style.minHeight = horizontalImage
+      ? Math.ceil(padT() + padB() + headHeight + Math.max(dmHeight, signHeight)
+        + Math.max(64, f.size * 3)) + 'px'
+      : '0px';
   } else {
     /* 비율 지정 — 미리보기는 '나올 그림' 그 자체여야 한다.
        height:auto 로 두면 글자를 한 줄 칠 때마다 캔버스가 조금씩 늘었다 줄었다 해서
@@ -6678,16 +6701,29 @@ function renderThemeDecorImage(cv, pages) {
   const { d, pos, margin: m, w, h } = met;
   const fp = framePad(), H = isFit() ? cv.offsetHeight : pageBox().h;
   const head = cv.querySelector('.cv-head:not(.head-ghost)');
-  const headH = head ? head.offsetHeight : 0;
+  const headH = head && !(isFit() && decorationLayout(theme()).role === 'content-title')
+    ? head.offsetHeight : 0;
+  const dmFoot = cv.querySelector('.cv-foot-insta-dm:not(.eb-foot-ghost)');
+  const foot = footRow();
+  const dmGhost = cv.querySelector('.eb-foot-ghost');
+  const footGhost = cv.querySelector('.foot-ghost');
+  /* 내용 맞춤의 서명은 흐름 안에 있으므로 바닥에서 높이만 빼면 시작점이 어긋난다. */
+  /* CSS 다단에서는 offsetTop이 단 안의 좌표라 실제 캔버스 좌표로 다시 잰다. */
+  const canvasRect = cv.getBoundingClientRect();
+  const localTop = node => node
+    ? (node.getBoundingClientRect().top - canvasRect.top) * cv.offsetWidth / Math.max(1, canvasRect.width)
+    : H;
+  const bottomLimit = Math.min(H - fp.b, localTop(dmFoot), localTop(foot),
+    localTop(dmGhost), localTop(footGhost));
   const side = pos === 'left' || pos === 'right';
-  const imageH = side ? Math.max(1, H - fp.t - fp.b - headH - m.t - m.b) : h;
+  const imageH = side ? Math.max(1, bottomLimit - fp.t - headH - m.t - m.b) : h;
   const actualIssue = side && isFit() ? themeDecorImageLayoutIssue(theme(), d, H) : met.issue;
   /* 원본·예전 비율은 실제 높이에 맞춰 폭을 다시 잡고, 크기 지정은 폭 몫을 그대로 둔다 */
   const imageW = side && !actualIssue && met.fixedRatio ? Math.round(imageH * (w / Math.max(1, h))) : w;
   const x = pos === 'left' ? fp.l + m.l
     : pos === 'right' ? canvasW() - fp.r - m.r - imageW
     : fp.l + m.l + Math.max(0, (canvasW() - fp.l - fp.r - m.l - m.r - w) / 2);
-  const y = pos === 'bottom' ? H - fp.b - m.b - imageH : fp.t + headH + m.t;
+  const y = pos === 'bottom' ? bottomLimit - m.b - imageH : fp.t + headH + m.t;
   const node = el('div', 'theme-decor-image');
   node.style.cssText = `left:${Math.round(x)}px;top:${Math.max(0, Math.round(y))}px;width:${imageW}px;height:${imageH}px;border-radius:${d.round === false ? 0 : 10}px`;
   node._fillCrop = d.crop || null;
@@ -8688,7 +8724,9 @@ function layoutFitColumns(cv) {
   }
   const head = cv.querySelector('.cv-head:not(.head-ghost)');
   const foot = footRow();
-  const top = head ? head.offsetTop + head.offsetHeight + rowGap : padT();
+  const top = head ? head.offsetTop + head.offsetHeight + rowGap
+    + (themeDecorImageMetrics()?.pos === 'top' && decorationLayout(theme()).role !== 'content-title'
+      ? imageReserve('t') : 0) : padT();
   const positions = [0, 0];
   cv.classList.add('has-colfit');
   rows.forEach((row, i) => {
@@ -9014,6 +9052,11 @@ function renderPageMarks() {
     cv.style.setProperty('--head-hold', headHold + 'px');
     cv.classList.add('head-pinned');
     head.classList.add('head-pin');
+    if (decoration.role === 'content-title' && themeDecorImageMetrics()) {
+      /* 이미지 예약 폭은 본문에만 적용한다. 제목은 원래 캔버스 좌우 여백에 맞춘다. */
+      head.style.left = ((th.canvas?.ml || 0) + framePad().l) + 'px';
+      head.style.right = ((th.canvas?.mr || 0) + framePad().r) + 'px';
+    }
   } else if (isFlowHead) {
     /* 제목은 flowRows에 이미 포함된다. 별도 예약하면 여러 장/다단에서
        제목 높이를 두 번 빼고 본문 묶음을 아래로 밀게 된다. */
@@ -12791,7 +12834,7 @@ function themeDecorImageControls(t, up, rerender) {
     if (!group.isConnected) return;
     t.decorImage = { ...(t.decorImage || {}), src,
       position: t.decorImage?.position || 'top', size: t.decorImage?.size || '1/3',
-      round: t.decorImage?.round !== false, margin: t.decorImage?.margin || { t: 0, r: 0, b: 0, l: 0 },
+      round: t.decorImage?.round ?? false, margin: t.decorImage?.margin || { t: 0, r: 0, b: 0, l: 0 },
       crop: null };
     delete t.decorImage.ratio;
     rerender();
@@ -13344,7 +13387,7 @@ function syncThemeEditFormV2() {
     bgiField.appendChild(pickBtn);
     modeGroup.appendChild(bgiField);
   }
-  bgBody.appendChild(themeDecorImageControls(t, up, rerender));
+  if (frKind !== 'cyworld') bgBody.appendChild(themeDecorImageControls(t, up, rerender));
   bgSection.appendChild(bgBody);
   body.appendChild(bgSection);
 
