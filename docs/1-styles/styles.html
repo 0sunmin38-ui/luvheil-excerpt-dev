@@ -191,7 +191,9 @@ code {
     <tr><td><code>--c-surface-raised</code></td><td><div class="color-row"><div class="swatch" style="background: #FAFAFA;"></div><div class="color-info"><span class="color-name">Off White</span><span class="color-hex">#FAFAFA</span></div></div></td><td>테이블 헤더</td></tr>
     <tr><td><code>--c-surface-sunken</code></td><td><div class="color-row"><div class="swatch" style="background: #F2F2F7;"></div><div class="color-info"><span class="color-name">Gray 50</span><span class="color-hex">#F2F2F7</span></div></div></td><td>입력창 배경, 눌린 영역</td></tr>
     <tr><td><code>--c-surface-drop</code></td><td><div class="color-row"><div class="swatch" style="background: #F8F8FA;"></div><div class="color-info"><span class="color-name">Drop</span><span class="color-hex">#F8F8FA</span></div></div></td><td>끌어다 놓기 영역</td></tr>
-    <tr><td><code>--c-surface-overlay</code></td><td><div class="color-row"><div class="swatch" style="background: rgba(0,0,0,0.5);"></div><div class="color-info"><span class="color-name">Overlay</span><span class="color-hex">rgba(0,0,0,0.5)</span></div></div></td><td>모달 딤드 배경</td></tr>
+    <tr><td><code>--c-surface-overlay</code></td><td><div class="color-row"><div class="swatch" style="background: rgba(20,20,24,.5);"></div><div class="color-info"><span class="color-name">Overlay</span><span class="color-hex">rgba(20,20,24,.5)</span></div></div></td><td>모달·저장 시트 딤드 배경 (하나로 통일)</td></tr>
+    <tr><td><code>--c-surface-float</code></td><td><div class="color-row"><div class="swatch" style="background: rgba(255,255,255,.94);"></div><div class="color-info"><span class="color-name">Float</span><span class="color-hex">rgba(255,255,255,.94)</span></div></div></td><td>캔버스 위에 뜨는 바·버튼 (확대 막대, 카드 편집 버튼)</td></tr>
+    <tr><td><code>--c-surface-inverse</code></td><td><div class="color-row"><div class="swatch" style="background: #25252A;"></div><div class="color-info"><span class="color-name">Inverse</span><span class="color-hex">#25252A</span></div></div></td><td>토스트 바탕</td></tr>
   </table>
   <h3 style="font-size: 12px; color: #636366; margin: 24px 0 12px;">Text (글자)</h3>
   <table>
@@ -281,7 +283,8 @@ code {
     <tr><td>꺼진 탭</td><td>12px</td><td>500</td><td>--c-text-secondary</td><td><span style="font-size: 12px; font-weight: 500; color: #636366;">서명</span></td></tr>
     <tr><td>설정 제목·필드 레이블</td><td>12px</td><td>700</td><td>--c-text</td><td><span style="font-size: 12px; font-weight: 700; color: #1C1C1E;">배경색</span></td></tr>
     <tr><td>버튼</td><td>12px</td><td>500</td><td>--c-text</td><td><span style="font-size: 12px; font-weight: 500; color: #1C1C1E;">초기화</span></td></tr>
-    <tr><td>세그먼트·컨트롤</td><td>11px</td><td>700</td><td>--c-text-secondary</td><td><span style="font-size: 11px; font-weight: 700; color: #636366;">왼쪽</span></td></tr>
+    <tr><td>세그먼트 켜짐</td><td>11px</td><td>700</td><td>--c-primary-text</td><td><span style="font-size: 11px; font-weight: 700; color: #356344;">단색</span></td></tr>
+    <tr><td>세그먼트 꺼짐</td><td>11px</td><td>500</td><td>--c-text-secondary</td><td><span style="font-size: 11px; font-weight: 500; color: #636366;">그라데이션</span></td></tr>
     <tr><td>기본 레이블</td><td>11px</td><td>500</td><td>--c-text-secondary</td><td><span style="font-size: 11px; font-weight: 500; color: #636366;">유형</span></td></tr>
     <tr><td>컴포저 입력</td><td>14px</td><td>400</td><td>--c-text</td><td><span style="font-size: 14px; font-weight: 400; color: #1C1C1E;">대화를 입력하세요</span></td></tr>
     <tr><td>힌트</td><td>10px</td><td>400</td><td>--c-text-secondary</td><td><span style="font-size: 10px; font-weight: 400; color: #636366;">선택사항</span></td></tr>
@@ -313,6 +316,7 @@ code {
     <tr><td><code>--sp-xl</code></td><td>24px</td><td><div style="width:24px; height:12px; background:#84BF93; border-radius:2px;"></div></td><td>섹션 사이 간격</td></tr>
     <tr><td><code>--sp-2xl</code></td><td>32px</td><td><div style="width:32px; height:12px; background:#84BF93; border-radius:2px;"></div></td><td>큰 영역 간격</td></tr>
   </table>
+  <div class="note"><strong>규칙:</strong> 간격은 2px 배수만 쓴다. 섹션·레이아웃 리듬은 위 토큰을 쓰고, 컴포넌트 안쪽은 6·10px처럼 2px 배수 값을 직접 적어도 된다(실제 사용 분포: 10px 34회, 8px 30회, 12px 26회, 4px 21회, 6px 19회). 홀수 값은 쓰지 않는다.</div>
 
   <h2>5. 그림자 (Shadow)</h2>
 
@@ -321,7 +325,8 @@ code {
     <tr><td><code>--shadow-sm</code></td><td>0 1px 2px rgba(0,0,0,0.05)</td><td><div class="shadow-demo" style="box-shadow: 0 1px 2px rgba(0,0,0,0.05);">SM</div></td><td>서브탭 활성</td></tr>
     <tr><td><code>--shadow-md</code></td><td>0 4px 12px rgba(0,0,0,0.08)</td><td><div class="shadow-demo" style="box-shadow: 0 4px 12px rgba(0,0,0,0.08);">MD</div></td><td>카드, 드롭다운</td></tr>
     <tr><td><code>--shadow-lg</code></td><td>0 8px 24px rgba(0,0,0,0.12)</td><td><div class="shadow-demo" style="box-shadow: 0 8px 24px rgba(0,0,0,0.12);">LG</div></td><td>캔버스, 모달</td></tr>
-    <tr><td><code>--shadow-pop</code></td><td>0 6px 24px rgba(0,0,0,.14)</td><td><div class="shadow-demo" style="box-shadow: 0 6px 24px rgba(0,0,0,.14);">POP</div></td><td>팝오버, 액션 메뉴</td></tr>
+    <tr><td><code>--shadow-pop</code></td><td>0 6px 24px rgba(0,0,0,.14)</td><td><div class="shadow-demo" style="box-shadow: 0 6px 24px rgba(0,0,0,.14);">POP</div></td><td>팝오버, 액션 메뉴, 드래그 중인 카드</td></tr>
+    <tr><td><code>--shadow-knob</code></td><td>0 1px 3px rgba(0,0,0,.25)</td><td><div class="shadow-demo" style="box-shadow: 0 1px 3px rgba(0,0,0,.25);">KNOB</div></td><td>토글·슬라이더 손잡이, 작은 떠 있는 배지</td></tr>
     <tr><td><code>--shadow-sheet</code></td><td>0 -4px 24px rgba(0,0,0,0.08)</td><td><div class="shadow-demo" style="box-shadow: 0 -4px 24px rgba(0,0,0,0.08);">Sheet</div></td><td>바텀 시트</td></tr>
   </table>
 
@@ -355,6 +360,8 @@ code {
     <tr><td>호버 색</td><td>중립 버튼은 한 단계 어두운 면(sunken → border), 강조 버튼은 *-hover 토큰, 텍스트 헤더는 --editor-active로 글자색만 바꾼다. 투명도로 호버를 표현하지 않는다.</td><td>.btn, .btn-mini, .icb, .section-header</td></tr>
     <tr><td>키보드 포커스</td><td><code>:focus-visible</code>에 2px --editor-active 외곽선, 간격 2px. 탭처럼 붙어 있는 요소만 안쪽(-4px).</td><td>버튼·링크·탭 전체</td></tr>
     <tr><td>입력 포커스</td><td>테두리 --c-primary-hover + --editor-focus 링. 외곽선은 쓰지 않는다.</td><td>.inp, .sel, .step input</td></tr>
+    <tr><td>선택 컨트롤</td><td>세그먼트·크기 버튼·이미지 위치·확대 막대·탭은 꺼짐 --fw-medium, 켜짐 --fw-bold(탭은 --fw-heavy)에 --c-primary-muted 바탕.</td><td>.seg, .crop-ratios, .image-placement-options, .preview-zoom, .tab-line</td></tr>
+    <tr><td>토글</td><td>트랙과 손잡이 모두 --r-full, 손잡이 그림자 --shadow-knob. 크기만 다르고 모양은 같다.</td><td>.tgl, .tgl-sm</td></tr>
     <tr><td>누름</td><td>버튼류는 1px 내려앉음, 아이콘은 --control-press-scale, 슬라이더 손잡이는 --thumb-press-scale.</td><td>.btn, .btn-mini, .seg button / 아이콘 / .rng</td></tr>
     <tr><td>비활성</td><td>opacity .5, cursor default, 호버·누름 없음.</td><td>:disabled, .is-disabled, aria-disabled</td></tr>
     <tr><td>동작 줄이기</td><td><code>prefers-reduced-motion: reduce</code>에서 transform 피드백과 전환을 끈다.</td><td>전체</td></tr>
@@ -379,6 +386,22 @@ code {
     <tr class="unused"><td><code>--fab</code></td><td>= --ctl</td><td>참조 없음 <span class="tag">미사용</span></td></tr>
     <tr class="unused"><td><code>--sheet-base-h</code></td><td>80px</td><td>참조 없음 <span class="tag">미사용</span></td></tr>
   </table>
+  <h3 style="font-size: 12px; color: #636366; margin: 24px 0 12px;">화면 레이어 (z-index)</h3>
+  <table>
+    <tr><th style="width: 180px;">변수</th><th style="width: 120px;">값</th><th style="width: 220px;">용도</th></tr>
+    <tr><td><code>--z-float</code></td><td>12</td><td>미리보기 위 조작부, 확대 막대</td></tr>
+    <tr><td><code>--z-sheet</code></td><td>30</td><td>바텀 시트</td></tr>
+    <tr><td><code>--z-menu</code></td><td>70</td><td>액션 메뉴</td></tr>
+    <tr><td><code>--z-modal</code></td><td>80</td><td>모달</td></tr>
+    <tr><td><code>--z-popmask</code></td><td>90</td><td>팝오버 바깥 클릭 막</td></tr>
+    <tr><td><code>--z-pop</code></td><td>91</td><td>팝오버</td></tr>
+    <tr><td><code>--z-modal-over-pop</code></td><td>95</td><td>팝오버 위에 뜨는 모달</td></tr>
+    <tr><td><code>--z-savesheet</code></td><td>100</td><td>저장 결과 시트</td></tr>
+    <tr><td><code>--z-veil</code></td><td>120</td><td>파일 끌어 놓기 화면</td></tr>
+    <tr><td><code>--z-toast</code></td><td>130</td><td>토스트 (항상 맨 위)</td></tr>
+    <tr><td><code>--z-drag</code></td><td>1000</td><td>드래그 중인 카드</td></tr>
+  </table>
+  <div class="note"><strong>규칙:</strong> 화면 전체에 걸리는 층은 위 토큰만 쓴다. 캔버스·컴포넌트 안쪽의 지역 쌓임(0~7)만 숫자로 적는다.</div>
 
 </div>
 
