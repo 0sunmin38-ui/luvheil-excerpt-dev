@@ -2,96 +2,201 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Pair 3D phone</title>
+<title>Pair phone</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
-<style>html,body{margin:0;width:100%;height:100%;overflow:hidden;background:transparent}canvas{display:block;width:100%;height:100%}</style>
-</head><body>
-<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js"}}</script>
-<script type="module">
-import * as THREE from 'three';
-    const canvas=document.createElement('canvas');canvas.width=512;canvas.height=1024;
-    const ctx=canvas.getContext('2d');
-    let renderVersion=0;
-    const tell=(type,value)=>parent.postMessage({type,value},location.origin);
-    const round=(x,y,w,h,r)=>{ctx.beginPath();ctx.roundRect(x,y,w,h,r)};
-    const fitText=(value,maxWidth,size,font='Instrument Serif')=>{
-      ctx.font=`italic ${size}px "${font}", Georgia, serif`;
-      while(ctx.measureText(value).width>maxWidth&&size>38){size-=2;ctx.font=`italic ${size}px "${font}", Georgia, serif`}
-      ctx.fillText(value,44,237);
-    };
-    function wrap(text,x,y,maxWidth,lineHeight,maxLines){
-      const chars=[...String(text)],lines=[];let line='';
-      for(const char of chars){
-        if(ctx.measureText(line+char).width>maxWidth&&line){lines.push(line);line=char}else line+=char;
-      }
-      if(line)lines.push(line);
-      lines.slice(0,maxLines).forEach((value,i)=>ctx.fillText(value,x,y+i*lineHeight));
-    }
-    function draw(pair,coverImage){
-      const w=canvas.width,h=canvas.height;
-      const bg=ctx.createLinearGradient(0,0,w,h);bg.addColorStop(0,'#f6fff5');bg.addColorStop(.55,'#d4f0dc');bg.addColorStop(1,'#b5e3c8');
-      ctx.fillStyle=bg;ctx.fillRect(0,0,w,h);
-      const glow=ctx.createRadialGradient(360,318,10,360,318,410);glow.addColorStop(0,'rgba(244,255,205,.8)');glow.addColorStop(1,'rgba(244,255,205,0)');ctx.fillStyle=glow;ctx.fillRect(0,0,w,h);
-      ctx.fillStyle='rgba(20,108,70,.13)';for(let y=0;y<h;y+=15)for(let x=0;x<w;x+=15){ctx.beginPath();ctx.arc(x,y,.65,0,Math.PI*2);ctx.fill()}
-      ctx.fillStyle='#15593e';ctx.font='600 18px Arial,sans-serif';ctx.fillText('HUB  /  PAIR ARCHIVE',44,138);
-      ctx.textAlign='right';ctx.font='500 15px Arial,sans-serif';ctx.fillText(String(pair.index+1).padStart(2,'0')+' / '+String(pair.total).padStart(2,'0'),468,138);ctx.textAlign='left';
-      ctx.fillStyle='#103a2c';fitText(pair.name,426,78);
-      ctx.fillStyle='#3d8361';ctx.font='500 18px Arial,sans-serif';ctx.fillText('@'+String(pair.owner).replace(/^@/,''),47,270);
-      const art=ctx.createLinearGradient(54,316,456,700);art.addColorStop(0,'#e8ffec');art.addColorStop(.54,'#8fddb3');art.addColorStop(1,'#3baf81');
-      round(44,312,424,376,34);ctx.fillStyle=art;ctx.fill();
-      ctx.save();round(44,312,424,376,34);ctx.clip();
-      if(coverImage){const ratio=Math.max(424/coverImage.width,376/coverImage.height),cw=424/ratio,ch=376/ratio;ctx.drawImage(coverImage,(coverImage.width-cw)/2,(coverImage.height-ch)/2,cw,ch,44,312,424,376)}
-      else{
-        ctx.fillStyle='rgba(255,255,255,.38)';ctx.beginPath();ctx.ellipse(132,340,180,100,-.4,0,Math.PI*2);ctx.fill();
-        ctx.fillStyle='rgba(29,135,88,.28)';ctx.beginPath();ctx.ellipse(392,627,250,145,-.5,0,Math.PI*2);ctx.fill();
-        ctx.fillStyle='rgba(255,255,255,.54)';ctx.font='italic 176px "Instrument Serif",Georgia,serif';ctx.textAlign='center';
-        const initials=(String(pair.a).trim()[0]||'A')+'  ×  '+(String(pair.b).trim()[0]||'B');
-        ctx.fillText(initials,256,552);ctx.textAlign='left';
-      }
-      ctx.restore();
-      ctx.fillStyle='rgba(249,255,249,.82)';round(62,628,138,35,18);ctx.fill();
-      ctx.fillStyle='#176a49';ctx.font='600 14px Arial,sans-serif';ctx.fillText('VISUAL / 01',80,651);
-      ctx.fillStyle='#2d7351';ctx.font='600 16px Arial,sans-serif';ctx.fillText('CHARACTERS',44,742);
-      ctx.fillStyle='#103a2c';ctx.font='italic 42px "Instrument Serif",Georgia,serif';ctx.fillText(`${pair.a} × ${pair.b}`,44,794);
-      ctx.fillStyle='#315d49';ctx.font='400 19px Arial,sans-serif';wrap(pair.rel,44,837,424,27,3);
-      ctx.strokeStyle='rgba(23,113,73,.34)';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(44,948);ctx.lineTo(468,948);ctx.stroke();
-      ctx.fillStyle='#15593e';ctx.font='600 15px Arial,sans-serif';ctx.fillText('SWIPE TO EXPLORE',44,978);ctx.textAlign='right';ctx.fillText('↗',468,979);ctx.textAlign='left';
-    }
+<style>
+*{box-sizing:border-box;margin:0}
+html,body{width:100%;height:100%;overflow:hidden;background:transparent}
+.phone{position:absolute;left:50%;top:50%;width:280px;height:572px;transform:translate(-50%,-50%) perspective(1200px) rotateY(-6deg) rotateX(2deg);transform-style:preserve-3d;transition:transform .3s ease-out}
+.phone-body{position:relative;width:100%;height:100%;border-radius:46px;background:linear-gradient(145deg,#e8efe9 0%,#c8d4ca 50%,#a8b8ac 100%);box-shadow:
+  0 60px 100px -30px rgba(20,80,50,.35),
+  0 30px 60px -20px rgba(20,80,50,.25),
+  inset 0 2px 3px rgba(255,255,255,.8),
+  inset 0 -2px 3px rgba(0,0,0,.1);
+transform-style:preserve-3d}
+.phone-edge{position:absolute;inset:3px;border-radius:43px;background:linear-gradient(160deg,#d0dbd2,#9aaa9e);box-shadow:inset 0 1px 2px rgba(255,255,255,.6),inset 0 -1px 2px rgba(0,0,0,.15)}
+.phone-bezel{position:absolute;inset:6px;border-radius:40px;background:#111a16;box-shadow:inset 0 2px 8px rgba(0,0,0,.5)}
+.phone-screen{position:absolute;inset:8px;border-radius:38px;overflow:hidden;background:linear-gradient(145deg,#f6fff5,#d4f0dc 55%,#b5e3c8)}
+.phone-screen canvas{display:block;width:100%;height:100%;object-fit:cover}
+.phone-island{position:absolute;top:14px;left:50%;width:90px;height:28px;transform:translateX(-50%);border-radius:14px;background:#111a16;box-shadow:0 2px 6px rgba(0,0,0,.3)}
+.phone-island::before{content:'';position:absolute;right:12px;top:50%;width:8px;height:8px;transform:translateY(-50%);border-radius:50%;background:radial-gradient(circle at 30% 30%,#3a5048,#1a2a24);box-shadow:inset 0 1px 2px rgba(0,0,0,.5)}
+.phone-btn{position:absolute;right:-3px;width:4px;border-radius:2px;background:linear-gradient(90deg,#b8c8bc,#9aaa9e,#b8c8bc);box-shadow:-1px 0 2px rgba(0,0,0,.2)}
+.phone-btn.power{top:140px;height:70px}
+.phone-btn-l{position:absolute;left:-3px;width:4px;border-radius:2px;background:linear-gradient(90deg,#b8c8bc,#9aaa9e,#b8c8bc);box-shadow:1px 0 2px rgba(0,0,0,.2)}
+.phone-btn-l.vol1{top:130px;height:36px}
+.phone-btn-l.vol2{top:180px;height:36px}
+.phone-btn-l.mute{top:90px;height:22px}
+.phone-reflect{position:absolute;inset:0;border-radius:46px;background:linear-gradient(135deg,rgba(255,255,255,.25) 0%,transparent 50%);pointer-events:none}
+@media(max-width:450px){.phone{width:240px;height:490px}.phone-body{border-radius:40px}.phone-edge{border-radius:37px}.phone-bezel{border-radius:34px}.phone-screen{border-radius:32px}.phone-island{width:76px;height:24px;border-radius:12px}}
+</style>
+</head>
+<body>
+<div class="phone" id="phone">
+  <div class="phone-body">
+    <div class="phone-edge">
+      <div class="phone-bezel">
+        <div class="phone-screen"><canvas id="screen"></canvas></div>
+        <div class="phone-island"></div>
+      </div>
+    </div>
+    <div class="phone-btn power"></div>
+    <div class="phone-btn-l mute"></div>
+    <div class="phone-btn-l vol1"></div>
+    <div class="phone-btn-l vol2"></div>
+    <div class="phone-reflect"></div>
+  </div>
+</div>
+<script>
+const canvas=document.getElementById('screen');
+const ctx=canvas.getContext('2d');
+const phone=document.getElementById('phone');
+let renderVersion=0;
 
-const scene=new THREE.Scene();
-const camera=new THREE.PerspectiveCamera(32,innerWidth/innerHeight,.1,100);camera.position.set(0,0,11.8);
-const renderer=new THREE.WebGLRenderer({alpha:true,antialias:true,powerPreference:'high-performance'});
-renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setSize(innerWidth,innerHeight);renderer.outputColorSpace=THREE.SRGBColorSpace;
-document.body.append(renderer.domElement);
-scene.add(new THREE.AmbientLight(0xffffff,2));
-const key=new THREE.DirectionalLight(0xffffff,4);key.position.set(-3,5,8);scene.add(key);
-const rimLight=new THREE.DirectionalLight(0xc5ffe5,3);rimLight.position.set(4,-2,-3);scene.add(rimLight);
-const phone=new THREE.Group();scene.add(phone);
-function roundedShape(w,h,r){const x=-w/2,y=-h/2,s=new THREE.Shape();s.moveTo(x+r,y);s.lineTo(x+w-r,y);s.quadraticCurveTo(x+w,y,x+w,y+r);s.lineTo(x+w,y+h-r);s.quadraticCurveTo(x+w,y+h,x+w-r,y+h);s.lineTo(x+r,y+h);s.quadraticCurveTo(x,y+h,x,y+h-r);s.lineTo(x,y+r);s.quadraticCurveTo(x,y,x+r,y);return s}
-function slab(w,h,r,depth,bevel,material,z){const g=new THREE.ExtrudeGeometry(roundedShape(w,h,r),{depth,bevelEnabled:true,bevelSegments:4,steps:1,bevelSize:bevel,bevelThickness:bevel,curveSegments:12});const m=new THREE.Mesh(g,material);m.position.z=z;phone.add(m);return m}
-const titanium=new THREE.MeshPhysicalMaterial({color:0xe0e7e1,metalness:.88,roughness:.19,clearcoat:1,clearcoatRoughness:.13});
-const edge=new THREE.MeshPhysicalMaterial({color:0xa5b6af,metalness:.93,roughness:.2});
-const dark=new THREE.MeshPhysicalMaterial({color:0x12221d,metalness:.26,roughness:.13,clearcoat:1});
-slab(3.05,6.22,.52,.22,.065,titanium,-.14);
-slab(2.97,6.14,.48,.035,.018,edge,.1);
-slab(2.83,5.99,.41,.025,.018,dark,.14);
-const texture=new THREE.CanvasTexture(canvas);texture.colorSpace=THREE.SRGBColorSpace;texture.anisotropy=renderer.capabilities.getMaxAnisotropy();
-const screenMat=new THREE.MeshBasicMaterial({map:texture,side:THREE.DoubleSide});
-const screenGeo=new THREE.ShapeGeometry(roundedShape(2.68,5.83,.34),24);
-const screenPos=screenGeo.getAttribute('position'),screenUv=screenGeo.getAttribute('uv');
-for(let i=0;i<screenUv.count;i++)screenUv.setXY(i,screenPos.getX(i)/2.68+.5,screenPos.getY(i)/5.83+.5);
-screenUv.needsUpdate=true;
-const screen=new THREE.Mesh(screenGeo,screenMat);screen.position.z=.205;phone.add(screen);
-const island=new THREE.Mesh(new THREE.ShapeGeometry(roundedShape(.72,.13,.065)),new THREE.MeshPhysicalMaterial({color:0x101b18,roughness:.15,metalness:.18}));island.position.set(0,2.73,.223);phone.add(island);
-const lens=new THREE.Mesh(new THREE.CircleGeometry(.026,20),new THREE.MeshBasicMaterial({color:0x405f59}));lens.position.set(.25,2.73,.227);phone.add(lens);
-const sideButton=(x,y,h)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(.045,h,.075),titanium);m.position.set(x,y,0);phone.add(m)};
-sideButton(-1.56,1.55,.54);sideButton(-1.56,.85,.54);sideButton(1.56,1.34,.7);
-let targetYaw=-.2,targetPitch=.055,targetRoll=-.035;
-function animate(){phone.rotation.y+=(targetYaw-phone.rotation.y)*.055;phone.rotation.x+=(targetPitch-phone.rotation.x)*.055;phone.rotation.z+=(targetRoll-phone.rotation.z)*.055;renderer.render(scene,camera);requestAnimationFrame(animate)}
-function resize(){camera.aspect=innerWidth/innerHeight;camera.position.z=innerWidth<450?14.6:11.8;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)}
-addEventListener('resize',resize);resize();animate();
-addEventListener('pointermove',e=>{targetYaw=-.2+(e.clientX/innerWidth-.5)*.12;targetPitch=.055-(e.clientY/innerHeight-.5)*.07});
-addEventListener('message',e=>{if(e.source!==parent||e.origin!==location.origin||e.data?.type!=='phone:pair')return;const pair=e.data.value,version=++renderVersion;document.fonts.ready.then(()=>{if(version!==renderVersion)return;const update=img=>{if(version!==renderVersion)return;draw(pair,img);texture.needsUpdate=true;tell('phone:content-ready',pair.id)};if(pair.cover){const img=new Image();img.crossOrigin='anonymous';img.onload=()=>update(img);img.onerror=()=>update();img.src=pair.cover}else update()})});
+// Canvas setup for retina
+function setupCanvas(){
+  const rect=canvas.getBoundingClientRect();
+  const dpr=Math.min(devicePixelRatio,2);
+  canvas.width=rect.width*dpr;
+  canvas.height=rect.height*dpr;
+  ctx.scale(dpr,dpr);
+  return{w:rect.width,h:rect.height};
+}
+
+const tell=(type,value)=>parent.postMessage({type,value},location.origin);
+
+function fitText(value,x,y,maxWidth,size,font='Instrument Serif'){
+  ctx.font=`italic ${size}px "${font}", Georgia, serif`;
+  while(ctx.measureText(value).width>maxWidth&&size>20){size-=1;ctx.font=`italic ${size}px "${font}", Georgia, serif`}
+  ctx.fillText(value,x,y);
+}
+
+function wrap(text,x,y,maxWidth,lineHeight,maxLines){
+  const chars=[...String(text)],lines=[];let line='';
+  for(const char of chars){
+    if(ctx.measureText(line+char).width>maxWidth&&line){lines.push(line);line=char}else line+=char;
+  }
+  if(line)lines.push(line);
+  lines.slice(0,maxLines).forEach((value,i)=>ctx.fillText(value,x,y+i*lineHeight));
+}
+
+function draw(pair,coverImage){
+  const{w,h}=setupCanvas();
+  const scale=w/264;
+  const s=v=>v*scale;
+
+  // Background gradient
+  const bg=ctx.createLinearGradient(0,0,w,h);
+  bg.addColorStop(0,'#f6fff5');bg.addColorStop(.55,'#d4f0dc');bg.addColorStop(1,'#b5e3c8');
+  ctx.fillStyle=bg;ctx.fillRect(0,0,w,h);
+
+  // Glow
+  const glow=ctx.createRadialGradient(w*.7,h*.35,s(5),w*.7,h*.35,s(200));
+  glow.addColorStop(0,'rgba(244,255,205,.7)');glow.addColorStop(1,'rgba(244,255,205,0)');
+  ctx.fillStyle=glow;ctx.fillRect(0,0,w,h);
+
+  // Dot pattern
+  ctx.fillStyle='rgba(20,108,70,.1)';
+  for(let y=0;y<h;y+=s(8))for(let x=0;x<w;x+=s(8)){ctx.beginPath();ctx.arc(x,y,s(.4),0,Math.PI*2);ctx.fill()}
+
+  // Header
+  ctx.fillStyle='#15593e';ctx.font=`600 ${s(9)}px Arial,sans-serif`;
+  ctx.fillText('HUB  /  PAIR ARCHIVE',s(22),s(70));
+  ctx.textAlign='right';ctx.font=`500 ${s(8)}px Arial,sans-serif`;
+  ctx.fillText(String(pair.index+1).padStart(2,'0')+' / '+String(pair.total).padStart(2,'0'),w-s(22),s(70));
+  ctx.textAlign='left';
+
+  // Title
+  ctx.fillStyle='#103a2c';
+  fitText(pair.name,s(22),s(118),w-s(44),s(40));
+
+  // Owner
+  ctx.fillStyle='#3d8361';ctx.font=`500 ${s(9)}px Arial,sans-serif`;
+  ctx.fillText('@'+String(pair.owner).replace(/^@/,''),s(24),s(135));
+
+  // Art area
+  const artY=s(155),artH=h*0.37;
+  const art=ctx.createLinearGradient(s(22),artY,w-s(22),artY+artH);
+  art.addColorStop(0,'#e8ffec');art.addColorStop(.54,'#8fddb3');art.addColorStop(1,'#3baf81');
+  ctx.beginPath();ctx.roundRect(s(22),artY,w-s(44),artH,s(18));ctx.fillStyle=art;ctx.fill();
+
+  ctx.save();
+  ctx.beginPath();ctx.roundRect(s(22),artY,w-s(44),artH,s(18));ctx.clip();
+  if(coverImage){
+    const ratio=Math.max((w-s(44))/coverImage.width,artH/coverImage.height);
+    const cw=(w-s(44))/ratio,ch=artH/ratio;
+    ctx.drawImage(coverImage,(coverImage.width-cw)/2,(coverImage.height-ch)/2,cw,ch,s(22),artY,w-s(44),artH);
+  }else{
+    ctx.fillStyle='rgba(255,255,255,.35)';ctx.beginPath();ctx.ellipse(s(66),artY+s(14),s(90),s(50),-.4,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle='rgba(29,135,88,.25)';ctx.beginPath();ctx.ellipse(w-s(40),artY+artH-s(20),s(125),s(72),-.5,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle='rgba(255,255,255,.5)';ctx.font=`italic ${s(88)}px "Instrument Serif",Georgia,serif`;ctx.textAlign='center';
+    const initials=(String(pair.a).trim()[0]||'A')+'  ×  '+(String(pair.b).trim()[0]||'B');
+    ctx.fillText(initials,w/2,artY+artH*.65);ctx.textAlign='left';
+  }
+  ctx.restore();
+
+  // Visual tag
+  const tagY=artY+artH-s(32);
+  ctx.fillStyle='rgba(249,255,249,.82)';
+  ctx.beginPath();ctx.roundRect(s(32),tagY,s(70),s(18),s(9));ctx.fill();
+  ctx.fillStyle='#176a49';ctx.font=`600 ${s(7)}px Arial,sans-serif`;
+  ctx.fillText('VISUAL / 01',s(40),tagY+s(12));
+
+  // Characters section
+  const charY=artY+artH+s(24);
+  ctx.fillStyle='#2d7351';ctx.font=`600 ${s(8)}px Arial,sans-serif`;
+  ctx.fillText('CHARACTERS',s(22),charY);
+  ctx.fillStyle='#103a2c';ctx.font=`italic ${s(22)}px "Instrument Serif",Georgia,serif`;
+  ctx.fillText(`${pair.a} × ${pair.b}`,s(22),charY+s(26));
+
+  // Description
+  ctx.fillStyle='#315d49';ctx.font=`400 ${s(10)}px Arial,sans-serif`;
+  wrap(pair.rel,s(22),charY+s(48),w-s(44),s(14),3);
+
+  // Footer
+  ctx.strokeStyle='rgba(23,113,73,.3)';ctx.lineWidth=1;
+  ctx.beginPath();ctx.moveTo(s(22),h-s(40));ctx.lineTo(w-s(22),h-s(40));ctx.stroke();
+  ctx.fillStyle='#15593e';ctx.font=`600 ${s(8)}px Arial,sans-serif`;
+  ctx.fillText('SWIPE TO EXPLORE',s(22),h-s(22));
+  ctx.textAlign='right';ctx.fillText('↗',w-s(22),h-s(22));ctx.textAlign='left';
+}
+
+// Subtle mouse parallax
+let targetX=0,targetY=0,currentX=0,currentY=0;
+addEventListener('pointermove',e=>{
+  targetX=(e.clientX/innerWidth-.5)*8;
+  targetY=(e.clientY/innerHeight-.5)*-4;
+});
+function animateParallax(){
+  currentX+=(targetX-currentX)*.08;
+  currentY+=(targetY-currentY)*.08;
+  phone.style.transform=`translate(-50%,-50%) perspective(1200px) rotateY(${-6+currentX}deg) rotateX(${2+currentY}deg)`;
+  requestAnimationFrame(animateParallax);
+}
+animateParallax();
+
+// Message handling
+addEventListener('message',e=>{
+  if(e.source!==parent||e.origin!==location.origin||e.data?.type!=='phone:pair')return;
+  const pair=e.data.value,version=++renderVersion;
+  document.fonts.ready.then(()=>{
+    if(version!==renderVersion)return;
+    const update=img=>{
+      if(version!==renderVersion)return;
+      draw(pair,img);
+      tell('phone:content-ready',pair.id);
+    };
+    if(pair.cover){
+      const img=new Image();
+      img.crossOrigin='anonymous';
+      img.onload=()=>update(img);
+      img.onerror=()=>update();
+      img.src=pair.cover;
+    }else update();
+  });
+});
+
 tell('phone:viewer-ready');
-</script></body></html>
+</script>
+</body>
+</html>

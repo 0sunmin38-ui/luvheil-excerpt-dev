@@ -17,13 +17,14 @@
   .pair-line{display:block;width:86px;height:24px;flex:none;transition:opacity .22s ease,transform .22s ease}
   .pair-line svg{display:block;width:100%;height:100%;overflow:visible}
   .pair-line path{fill:none;stroke:#2b9670;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;transition:stroke .2s,stroke-width .2s}
-  .pair-name{display:flex;align-items:center;gap:8px;min-width:124px;padding:7px 9px;border:1px solid rgba(255,255,255,.9);border-radius:11px;background:rgba(247,255,249,.68);box-shadow:0 9px 25px -13px rgba(16,90,55,.45),inset 0 1px rgba(255,255,255,.8);backdrop-filter:blur(15px) saturate(1.35);-webkit-backdrop-filter:blur(15px) saturate(1.35);color:#103a2c;text-align:left;cursor:pointer;pointer-events:auto;transition:opacity .22s ease,transform .22s ease,background .2s ease}
+  .pair-name{display:flex;align-items:center;gap:8px;min-width:124px;padding:7px 9px;border:1px solid rgba(255,255,255,.9);border-radius:11px;background:rgba(247,255,249,.68);box-shadow:0 9px 25px -13px rgba(16,90,55,.45),inset 0 1px rgba(255,255,255,.8);backdrop-filter:blur(15px) saturate(1.35);-webkit-backdrop-filter:blur(15px) saturate(1.35);color:#103a2c;text-align:left;cursor:pointer;pointer-events:auto;touch-action:manipulation;-webkit-tap-highlight-color:transparent;transition:opacity .22s ease,transform .22s ease,background .2s ease}
   .pair-icon{display:grid;place-items:center;width:23px;height:23px;flex:none;border-radius:7px;background:radial-gradient(circle at 32% 25%,#e8ffed,#9ce8ba 70%,#42ad76);box-shadow:inset 0 1px rgba(255,255,255,.75);color:#16734d;font-size:14px;line-height:1}
   .pair-copy{display:flex;flex-direction:column;gap:2px;min-width:0}
   .pair-copy b{font-size:11px;line-height:1.05;font-weight:700;letter-spacing:.01em}
   .pair-copy small{font-size:9px;line-height:1;color:#4b876b;letter-spacing:.03em}
-  .pair-name:hover,.pair-tag.hover .pair-name{background:rgba(215,255,224,.96);transform:scale(1.09);box-shadow:0 14px 32px -12px rgba(15,128,68,.45),inset 0 1px #fff}
-  .pair-tag.hover .pair-line path{stroke:#14c766;stroke-width:2.4}
+  .pair-name:hover,.pair-tag.hover .pair-name{background:rgba(215,255,224,.96);transform:scale(1.12) translateY(-2px);box-shadow:0 18px 38px -12px rgba(15,128,68,.5),inset 0 1px #fff,0 0 25px rgba(20,199,102,.25)}
+  .pair-tag.hover .pair-line path{stroke:#14c766;stroke-width:2.8}
+  .pair-name:active{transform:scale(1.02);transition:transform .1s}
   .is-turning .pair-line,.is-turning .pair-name{opacity:0;transform:scale(.86);pointer-events:none}
   @media(max-width:600px){.pair-line{width:42px}.pair-name{min-width:88px;gap:5px;padding:5px 6px;border-radius:9px}.pair-icon{width:19px;height:19px;border-radius:6px;font-size:11px}.pair-copy b{font-size:9px}.pair-copy small{font-size:8px}}
   @media(prefers-reduced-motion:reduce){.pair-tag,.pair-name,.pair-line{transition:none}}
@@ -253,13 +254,15 @@
         const title=document.createElement('b');title.textContent=p.name;
         const owner=document.createElement('small');owner.textContent='@'+p.owner.replace(/^@/,'');
         copy.append(title,owner);name.append(icon,copy);
-        name.onclick=()=>parent.postMessage({type:'clover:select',id:p.id},location.origin);
+        const selectPair=e=>{e.preventDefault();e.stopPropagation();parent.postMessage({type:'clover:select',id:p.id},location.origin)};
+        name.addEventListener('click',selectPair);
+        name.addEventListener('touchend',selectPair,{passive:false});
         const point=new THREE.Vector3(Math.cos(a)*R*u,Math.sin(a)*R*u,markerZ(a,face));
         const pin=new THREE.Group();pin.position.copy(point);
         const dots=new THREE.Points(pinDots,new THREE.PointsMaterial({color:'#73d6a1',size:.015,transparent:true,opacity:.48,depthWrite:false,sizeAttenuation:true,blending:THREE.AdditiveBlending}));
         pin.add(dots);pin.renderOrder=6;cloud.add(pin);
-        name.onpointerenter=()=>{tag.classList.add('hover');pin.scale.setScalar(1.55);dots.material.color.set('#b7ffb4');dots.material.opacity=.78};
-        name.onpointerleave=()=>{tag.classList.remove('hover');pin.scale.setScalar(1);dots.material.color.set('#73d6a1');dots.material.opacity=.48};
+        name.onpointerenter=()=>{tag.classList.add('hover');pin.scale.setScalar(1.4);dots.material.opacity=.72};
+        name.onpointerleave=()=>{tag.classList.remove('hover');pin.scale.setScalar(1);dots.material.opacity=.48};
         tag.append(line,name);markerHost.append(tag);
         markerDefs.push({id:p.id,face,tag,angle:a,point,pin});
       }
