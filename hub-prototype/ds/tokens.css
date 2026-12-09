@@ -1,0 +1,161 @@
+/* =====================================================================
+   hub tokens · 녹색 + 피어
+   3층 구조:  ① 원시 팔레트  →  ② 의미 토큰(컴포넌트는 이것만 쓴다)  →  ③ 테마(덮어쓰기)
+   메인 서비스(index.html)의 --c-* 이름을 그대로 살려 두어, 메인 쪽 컴포넌트 CSS를 옮겨와도 깨지지 않는다.
+   ===================================================================== */
+:root{
+  /* ① 원시 팔레트 ------------------------------------------------------ */
+  /* green: 메인 서비스 #84BF93 을 400 에 두고 위아래로 늘림 */
+  --green-050:#F1F7F2; --green-100:#DAEDDF; --green-200:#BEDDC7; --green-300:#A3CFAE;
+  --green-400:#84BF93; --green-500:#6AA87A; --green-600:#48805A; --green-700:#3F724F;
+  --green-800:#356344; --green-900:#1E3A28; --green-950:#0F1F15;
+  /* pear: 메인 서비스 #F3EEB6 을 200 에 둠 */
+  --pear-050:#FCFBEC; --pear-100:#F9F6D8; --pear-200:#F3EEB6; --pear-300:#E5E0A3;
+  --pear-400:#D6CF7A; --pear-500:#BDB55A; --pear-700:#625D30;
+  /* gray: 메인 서비스와 같은 회색. 녹색 기운 회색(sage)은 비교해 보고 쓰지 않기로 했다 */
+  --gray-000:#FFFFFF; --gray-050:#FAFAFA; --gray-100:#F2F2F7; --gray-150:#EBEBF0; --gray-200:#E5E5EA;
+  --gray-300:#D1D1D6; --gray-500:#AEAEB2; --gray-700:#636366; --gray-900:#1C1C1E;
+  /* night: 다크 스테이지 (허브의 남색 자리) */
+  --night-950:#030604; --night-900:#060B08; --night-800:#0C1610; --night-700:#142019;
+  /* status: 메인 서비스 값 */
+  --red-500:#C75B58; --amber-500:#D4954A; --teal-500:#4A9B8E;
+
+  /* ② 의미 토큰 -------------------------------------------------------- */
+  /* 바탕과 글자 */
+  --c-bg:var(--gray-100);                 /* 페이지 바탕색 (그 위에 --bg-base 그라데이션이 깔린다) */
+  --c-bg-2:var(--gray-050);               /* 떠 있는 판 안쪽 */
+  --c-ink:var(--gray-900);                /* 본문·제목 = 메인 --c-text */
+  --c-ink-2:var(--gray-700);              /* 보조 글 = 메인 --c-text-secondary */
+  --c-ink-3:var(--gray-500);              /* 힌트·비활성 = 메인 --c-text-tertiary. 본문엔 쓰지 않는다 */
+  --c-line:rgba(28,28,30,.12);            /* 구분선 (유리 위에서도 보이게 반투명) */
+  --c-line-2:rgba(28,28,30,.2);           /* 점선 테두리·강한 선 */
+  --c-track:var(--gray-200);              /* 탭·세그먼트 판 — 불투명이어야 배경 그라데이션에 따라 색이 바뀌지 않는다 */
+
+  /* 강조: 녹색은 "선택·진행·포커스", 피어는 "표시·하이라이트·새것" */
+  --c-accent:var(--green-600);            /* 포커스 링, 진행바, 활성 표시 (허브 --hud) */
+  --c-accent-ink:#FFFFFF;
+  --c-accent-soft:rgba(132,191,147,.20);  /* 연한 녹색 칩 바탕 */
+  --c-accent-text:var(--green-800);       /* 연한 바탕 위 녹색 글 */
+  --c-mark:var(--pear-200);               /* 형광펜, D-day, 새 글 표시 (허브 --blush) */
+  --c-mark-text:var(--pear-700);
+  --c-solid:var(--c-ink);                 /* 눌린 칩·탭의 꽉 찬 바탕. 허브처럼 잉크색을 쓴다 */
+  --c-solid-ink:#FFFFFF;
+
+  /* 유리 */
+  --c-glass:rgba(255,255,255,.46);
+  --c-glass-strong:rgba(255,255,255,.68);
+  --c-edge:rgba(255,255,255,.78);
+  --c-scrim:rgba(20,20,24,.16);
+
+  /* 상태 */
+  --c-danger:var(--red-500); --c-warning:var(--amber-500); --c-success:var(--teal-500);
+
+  /* 배경 연출 */
+  --bg-glow-a:var(--pear-200);            /* 오른쪽 위 빛 */
+  --bg-glow-b:var(--green-100);           /* 왼쪽 아래 빛 */
+  --bg-base:linear-gradient(180deg,#F1F5EE,#E4EBE2);
+  /* 하프톤: 메인 서비스 .shell::before 와 같은 규격(8px 칸, 0.75px 점, 녹색 잉크 18%) */
+  --ht-ink:color-mix(in srgb,var(--green-800) 18%,transparent);
+  --ht-cell:8px; --ht-dot:.75px; --ht-opacity:.7;
+
+  /* 글꼴 */
+  --font-sans:'Pretendard',-apple-system,BlinkMacSystemFont,system-ui,'Apple SD Gothic Neo',sans-serif;
+  --font-display:'Instrument Serif','Pretendard',serif;   /* 큰 제목, 이름 */
+  --font-mono:'IBM Plex Mono',ui-monospace,monospace;     /* 좌표, 수치, 라벨 */
+  --font-thin:'Lexend','Pretendard',sans-serif;           /* 다크 스테이지 전용 200 */
+  --font-grotesk:'Space Grotesk','Pretendard',sans-serif;  /* 후보: 영문 제목. 700, 자간 -0.075em 으로 쓴다 */
+
+  /* 글자 크기: UI */
+  --fs-2xs:10px; --fs-xs:11px; --fs-sm:12px; --fs-md:13px; --fs-base:14px; --fs-lg:16px; --fs-xl:17px;
+  /* 글자 크기: 디스플레이(세리프) */
+  --fd-sm:22px; --fd-md:28px; --fd-lg:38px; --fd-xl:56px;
+  --fd-hero:clamp(56px,9vw,128px);
+  --lh-tight:1; --lh-snug:1.4; --lh-body:1.7; --lh-read:1.95;
+
+  /* 모양 */
+  --r-xs:8px; --r-sm:12px; --r-md:16px; --r-lg:22px; --r-xl:28px; --r-full:999px;
+  --h-xs:28px;   /* cap, pill */
+  --h-sm:34px;   /* chip, icon-btn */
+  --h-md:40px;   /* 버튼, 입력 */
+  --h-lg:48px;   /* 큰 버튼, 원형 버튼 */
+  --sp-1:4px; --sp-2:8px; --sp-3:12px; --sp-4:16px; --sp-5:20px; --sp-6:28px; --sp-7:40px; --sp-8:72px;
+
+  /* 그림자: 메인 서비스와 같은 값. 전부 녹색 기운 rgba(30,55,38) */
+  --shadow-sm:0 1px 2px rgba(30,55,38,.07);
+  --shadow-md:0 4px 12px rgba(30,55,38,.10);
+  --shadow-lg:0 8px 24px rgba(30,55,38,.14);
+  --shadow-sheet:0 -4px 24px rgba(30,55,38,.10);
+  --shadow-pop:0 6px 24px rgba(30,55,38,.16);
+  --shadow-knob:0 1px 3px rgba(30,55,38,.28);
+  --shadow-float:0 30px 60px -30px rgba(30,55,38,.32),0 2px 0 rgba(255,255,255,.6) inset;
+  --shadow-lift:0 1px 2px rgba(30,55,38,.06),0 8px 20px -12px rgba(30,55,38,.24);   /* = 메인 --editor-lift */
+  --shadow-drop:0 40px 60px -30px rgba(30,55,38,.42);
+  --blur-glass:blur(22px) saturate(1.35);
+
+  /* 움직임 */
+  /* 스프링: 메인 서비스와 같은 곡선. 감쇠 0.85, 목표를 0.6%만 넘고 멈춘다("거의 없음").
+     예전 허브 스프링은 16% 넘고 두세 번 흔들려서 버렸다 */
+  --spring:linear(0,.04 3.8%,.135 7.7%,.256 11.5%,.382 15.4%,.502 19.2%,.61 23.1%,.703 26.9%,.78 30.8%,.841 34.6%,.889 38.5%,.926 42.3%,.953 46.2%,.973 50%,.986 53.8%,.995 57.7%,1.001 61.5%,1.004 65.4%,1.006 69.2%,1.006 73.1%,1.006 76.9%,1.006 80.8%,1.005 84.6%,1.004 88.5%,1.003 92.3%,1.003 96.2%,1);
+  --soft:cubic-bezier(.2,.8,.2,1);
+  --ease-out:cubic-bezier(.22,.61,.36,1);
+  /* 시간: 색·투명도는 1·2 (메인 --dur-fast/--dur-normal), 스프링으로 움직이는 것은 3·4 (메인과 같은 .4s/.5s) */
+  --dur-1:.15s; --dur-2:.25s; --dur-3:.4s; --dur-4:.5s;   /* 3: 버튼·칩·작은 것  4: 드로어·카드·큰 판 */
+  /* 반응 크기: 마우스를 올리면 뜨고, 누르면 줄어든다 */
+  --lift-1:-1px; --lift-2:-2px; --lift-3:-4px; --lift-4:-8px;
+  --press:.96; --grow:1.08; --tilt:10deg;
+
+  /* 층 */
+  --z-stage:5; --z-sticky:20; --z-float:35; --z-nav:40; --z-scrim:50; --z-drawer:51; --z-lightbox:60; --z-full:70; --z-toast:80;
+  --gnb-h:64px;
+
+  /* 메인 서비스 호환 별칭 (메인 컴포넌트를 옮길 때 그대로 동작) */
+  --c-primary:var(--green-400); --c-primary-hover:var(--green-500); --c-primary-fill:var(--green-600);
+  --c-primary-text:var(--green-800); --c-primary-muted:var(--c-accent-soft); --c-primary-ink:#fff;
+  --c-secondary:var(--pear-200); --c-secondary-hover:var(--pear-300); --c-secondary-text:var(--pear-700);
+  --c-text:var(--c-ink); --c-text-secondary:var(--c-ink-2); --c-text-tertiary:var(--c-ink-3);
+  --c-border:var(--gray-200); --c-border-strong:var(--gray-300); --c-divider:var(--gray-150);
+  --c-surface:#fff; --c-surface-sunken:var(--gray-100); --c-surface-drop:#F8F8FA; --c-surface-raised:var(--gray-050);
+  --dur-fast:var(--dur-1); --dur-normal:var(--dur-2); --ease-out-main:cubic-bezier(.22,.61,.36,1);
+
+  /* 허브 프로토타입 옛 이름 (index.html 을 옮기는 동안만. 다 바꾸면 지운다) */
+  --mist:var(--c-bg); --pearl:var(--c-bg-2); --ink:var(--c-ink); --ink-2:var(--c-ink-2);
+  --line:var(--c-line); --hud:var(--c-accent); --blush:var(--c-mark);
+  --glass:var(--c-glass); --glass-strong:var(--c-glass-strong); --edge:var(--c-edge); --shadow:var(--shadow-float);
+  --serif:var(--font-display); --sans:var(--font-sans); --mono:var(--font-mono);
+}
+
+/* ③ 스캔 스테이지: 홈 첫 화면 기본값. 밝은 녹색빛 바탕 + 녹색 점 구름 -------------------
+   밝은 바탕에서는 가산 블렌딩(겹칠수록 밝아짐)이 안 먹는다. 일반 투명도로 그리고,
+   가까운 점은 진하게(near) 먼 점은 연하게(far) 칠해 깊이를 낸다. 스캔 빔이 지나는 줄만 피어로 물든다. */
+.theme-scan{
+  /* 바탕 빛은 메인 .shell 처럼 녹색을 흰색에 섞어 만든다 (회색 램프는 녹색 기운이 없으므로) */
+  --stage-bg:radial-gradient(ellipse 70% 60% at 50% 58%,#FCFDFB 0%,color-mix(in srgb,var(--green-400) 10%,#fff) 62%,color-mix(in srgb,var(--green-400) 18%,#fff) 100%);
+  --stage-dot:rgba(53,99,68,.16);        /* 바탕 점 격자 */
+  --stage-near:var(--green-800);         /* 가까운 점 #356344 */
+  --stage-mid:var(--green-600);          /* 중간 점 #48805A */
+  --stage-far:var(--green-300);          /* 먼 점 #A3CFAE */
+  --stage-beam:var(--pear-500);          /* 스캔 빔이 지나는 줄 #BDB55A */
+  --stage-hot:var(--pear-200);           /* 핫스팟 채움 */
+  --stage-hot-ring:var(--green-800);     /* 핫스팟 테두리 */
+  --stage-hud:rgba(53,99,68,.62);        /* 계기 글자 */
+  --stage-line:rgba(53,99,68,.28);       /* 십자선·지시선 */
+}
+
+/* ④ 다크 (선택): 라이트박스, 밤 모드가 필요할 때만. 홈 스테이지, 팝오버, 라이트박스, body.on-dark 일 때의 GNB ------------- */
+.theme-dark,[data-theme="dark"]{
+  --c-bg:var(--night-900);
+  --c-ink:#F2F6F1; --c-ink-2:rgba(242,246,241,.74); --c-ink-3:rgba(242,246,241,.46);
+  --c-line:rgba(169,217,180,.16); --c-line-2:rgba(242,246,241,.3);
+  --c-accent:var(--green-300); --c-accent-ink:var(--night-900);
+  --c-accent-soft:rgba(132,191,147,.16); --c-accent-text:var(--green-200);
+  --c-solid:#fff; --c-solid-ink:#000;
+  --c-glass:rgba(16,24,19,.55); --c-glass-strong:rgba(22,32,26,.72); --c-edge:rgba(255,255,255,.24);
+  --shadow-float:0 30px 80px -20px rgba(0,0,0,.8),0 0 30px rgba(132,191,147,.12);
+  /* 스테이지 전용 */
+  --stage-bg:radial-gradient(ellipse at 50% 55%,var(--night-700) 0%,var(--night-900) 55%,var(--night-950) 100%);
+  --stage-dot:rgba(169,217,180,.2);      /* 점 격자 (원래 rgba(150,190,255,.22)) */
+  --stage-glow:#A9D9B4;                  /* 점 구름·핫스팟 (원래 #99CCFF) */
+  --stage-hot:var(--pear-200);           /* 호버·포커스 (원래 #CCCC33) */
+  --stage-hud:rgba(190,221,199,.66);
+  --ht-ink:rgba(169,217,180,.22);     /* 계기 글자 (원래 rgba(180,205,240,.65)) */
+}

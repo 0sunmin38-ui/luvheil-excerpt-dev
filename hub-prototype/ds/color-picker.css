@@ -1,0 +1,38 @@
+/* =====================================================================
+   색 고르기 (HubUI.colorPicker) — 메인 서비스 openColorPop 을 옮긴 것
+   1단계: 프리셋 칩 6열 + "직접 고르기"   2단계: 채도·명도 사각 + 색상 띠 + HEX + 적용
+   다른 도구의 class 와 겹치지 않게 모두 .cp- 로 시작한다. tokens.css 가 필요하다.
+   ===================================================================== */
+.cp{width:100%;font-family:var(--font-sans);color:var(--c-ink)}
+.cp-title{display:block;margin:0 0 10px;font-family:var(--font-mono);font-size:var(--fs-2xs);letter-spacing:.06em;color:var(--c-ink-3)}
+.cp-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin-bottom:12px}
+.cp-sw{aspect-ratio:1;min-width:0;padding:0;border-radius:var(--r-xs);border:1px solid rgba(0,0,0,.1);cursor:pointer;
+  transition:transform var(--dur-3) var(--spring),box-shadow var(--dur-2)}
+@media (hover:hover) and (pointer:fine){.cp-sw:hover{transform:scale(1.08)}}
+.cp-sw:active{transform:scale(var(--press,.96))}
+.cp-sw[aria-pressed="true"]{box-shadow:inset 0 0 0 2px #fff,0 0 0 2px var(--c-ink)}
+.cp-sw:focus-visible,.cp-btn:focus-visible,.cp-back:focus-visible{outline:2px solid var(--c-accent);outline-offset:2px}
+.cp-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:var(--h-sm);padding:0 14px;border:0;border-radius:var(--r-sm);
+  font:600 var(--fs-md)/1 var(--font-sans);cursor:pointer;transition:background var(--dur-2),transform var(--dur-3) var(--spring)}
+.cp-btn:active{transform:scale(var(--press,.96))}
+.cp-btn svg{width:15px;height:15px}
+.cp-pick{width:100%;background:rgba(28,28,30,.06);color:var(--c-ink-2)}
+@media (hover:hover) and (pointer:fine){.cp-pick:hover{background:rgba(28,28,30,.1);color:var(--c-ink)}}
+.cp-apply{background:var(--c-solid);color:var(--c-solid-ink)}
+.cp-apply:disabled{opacity:.35;cursor:default;transform:none}
+.cp-head{display:flex;align-items:center;gap:6px;margin:-4px 0 12px -6px}
+.cp-back{width:28px;height:28px;display:grid;place-items:center;border:0;border-radius:var(--r-xs);background:none;color:var(--c-ink-2);cursor:pointer}
+@media (hover:hover) and (pointer:fine){.cp-back:hover{background:rgba(28,28,30,.06)}}
+.cp-back svg{width:16px;height:16px}
+.cp-head span{font-size:var(--fs-sm);font-weight:600}
+.cp-sv{position:relative;width:100%;height:132px;margin-bottom:10px;border-radius:var(--r-xs);touch-action:none;cursor:crosshair}
+.cp-sv i{position:absolute;width:13px;height:13px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px rgba(0,0,0,.35);transform:translate(-50%,-50%);pointer-events:none}
+.cp-hue{position:relative;width:100%;height:14px;margin-bottom:12px;border-radius:var(--r-full);touch-action:none;cursor:pointer;
+  background:linear-gradient(to right,#f00,#ff0,#0f0,#0ff,#00f,#f0f,#f00)}
+.cp-hue i{position:absolute;top:50%;width:15px;height:15px;border-radius:50%;background:#fff;box-shadow:var(--shadow-knob);transform:translate(-50%,-50%);pointer-events:none}
+.cp-foot{display:flex;gap:8px;align-items:center}
+.cp-cur{flex:0 0 var(--h-sm);height:var(--h-sm);border-radius:var(--r-xs);box-shadow:inset 0 0 0 1px rgba(0,0,0,.1)}
+.cp-hex{flex:1;min-width:0;height:var(--h-sm);padding:0 10px;border-radius:var(--r-xs);border:1px solid var(--c-edge,rgba(28,28,30,.12));background:#fff;
+  font:500 var(--fs-sm) var(--font-mono);letter-spacing:.04em;color:var(--c-ink);text-transform:uppercase}
+.cp-hex:focus{outline:none;border-color:var(--green-400);box-shadow:0 0 0 3px rgba(106,168,122,.22)}
+.cp-hex[aria-invalid="true"]{border-color:var(--c-danger)}

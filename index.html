@@ -94,13 +94,13 @@
   --fw-normal:400; --fw-medium:500; --fw-bold:700; --fw-heavy:800;
   --lh-body:1.5; --lh-tight:1.25;
 
-  /* ── 그림자 ── */
-  --shadow-sm:0 1px 2px rgba(0,0,0,0.05);
-  --shadow-md:0 4px 12px rgba(0,0,0,0.08);
-  --shadow-lg:0 8px 24px rgba(0,0,0,0.12);
-  --shadow-sheet:0 -4px 24px rgba(0,0,0,0.08);
-  --shadow-pop:0 6px 24px rgba(0,0,0,.14);
-  --shadow-knob:0 1px 3px rgba(0,0,0,.25);
+  /* ── 그림자 ── 편집 패널(--editor-lift)과 같은 녹색 기운 rgba(30,55,38). 녹색이 검정보다 옅어 보여 진하기를 조금 올렸다 */
+  --shadow-sm:0 1px 2px rgba(30,55,38,.07);
+  --shadow-md:0 4px 12px rgba(30,55,38,.10);
+  --shadow-lg:0 8px 24px rgba(30,55,38,.14);
+  --shadow-sheet:0 -4px 24px rgba(30,55,38,.10);
+  --shadow-pop:0 6px 24px rgba(30,55,38,.16);
+  --shadow-knob:0 1px 3px rgba(30,55,38,.28);
 
   /* ── 전환 ── */
   --ease-out:cubic-bezier(0.22,0.61,0.36,1);
@@ -1615,7 +1615,7 @@ input:focus-visible,textarea:focus-visible,select:focus-visible,
 .action-menu{
   position:fixed;max-width:calc(100vw - 20px);overflow-y:auto;overscroll-behavior:contain;
   background:var(--c-surface);border:1px solid var(--c-border);
-  border-radius:var(--r-md,12px);box-shadow:var(--shadow-lg,0 8px 24px rgba(0,0,0,.12));
+  border-radius:var(--r-md,12px);box-shadow:var(--shadow-lg,0 8px 24px rgba(30,55,38,.14));
   padding:var(--sp-xs,4px) 0;
   min-width:140px;overflow-x:hidden;overflow-y:auto;
   z-index:var(--z-menu);
@@ -2837,6 +2837,30 @@ button:disabled:not(.tgl-text button){opacity:0.5;cursor:default}
   .rng::-moz-range-thumb{transition:none;transform:none!important}
   #formatWrap :is(.fmt-section .icb,.subtitle-action,.quote-action),.action-menu-item{transition:none}
 }
+
+
+/* ═══════════════════════════════════════════════════════════════
+   움직임: 얕은 스프링 (허브 디자인 시스템 hub-prototype/ds/tokens.css 의 --spring 과 같은 곡선)
+   감쇠 0.85 — 목표를 0.6%만 넘고 멈춘다. 허브 원래 스프링(16% 넘고 두세 번 흔들림)은 앱에 너무 튀었다.
+   위치·회전·크기로 움직이는 것만. 색·높이 전환은 그대로(높이에 스프링을 걸면 화면이 출렁인다).
+   ═══════════════════════════════════════════════════════════════ */
+@media (prefers-reduced-motion:no-preference){
+  :root{
+    --spring:linear(0,.04 3.8%,.135 7.7%,.256 11.5%,.382 15.4%,.502 19.2%,.61 23.1%,.703 26.9%,.78 30.8%,.841 34.6%,.889 38.5%,.926 42.3%,.953 46.2%,.973 50%,.986 53.8%,.995 57.7%,1.001 61.5%,1.004 65.4%,1.006 69.2%,1.006 73.1%,1.006 76.9%,1.006 80.8%,1.005 84.6%,1.004 88.5%,1.003 92.3%,1.003 96.2%,1);
+    --tr-ctl:background-color var(--dur-fast),border-color var(--dur-fast),color var(--dur-fast),box-shadow var(--dur-fast),opacity var(--dur-fast),transform .4s var(--spring);
+  }
+  .sheet:not(.is-dragging){transition:transform .5s var(--spring)}
+  .tab-slider{transition:transform .5s var(--spring)}
+  .tab-indicator{transition:left .5s var(--spring),width .5s var(--spring)}
+  .section-header .caret,
+  .desktop-tools-toggle svg,
+  .tgl::after,
+  .edit-header-button > svg,
+  .action-menu-item > .icon,
+  #formatWrap .icb > svg,
+  #formatWrap .format-buttons :is(b,.ann){transition:transform .4s var(--spring)}
+}
+
 
 </style>
 </head>

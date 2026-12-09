@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>프로필 메이커</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;0,700;1,700;1,800;1,900&family=Space+Grotesk:wght@500;600;700&display=swap">
+<link rel="stylesheet" href="../../ds/tokens.css">
+<link rel="stylesheet" href="../../ds/components.css">
+<link rel="stylesheet" href="../../ds/color-picker.css">
+<link rel="stylesheet" href="themes/rider.css">
+<link rel="stylesheet" href="themes/mac.css">
+<link rel="stylesheet" href="themes/album.css">
+<link rel="stylesheet" href="pm/editor.css">
+<style>
+html,body{margin:0;height:100%}
+body.pm-app{font-family:var(--font-sans);color:var(--c-ink);background:var(--bg-base);background-attachment:fixed}
+.pm-top{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:var(--sp-3);height:56px;padding:0 var(--sp-5);border-bottom:1px solid var(--c-line)}
+.pm-top h1{margin:0;font:700 18px/1 var(--font-grotesk);letter-spacing:-.02em}
+.pm-top .pm-actions{margin-left:auto;display:flex;gap:var(--sp-2)}
+.pm-stage{padding:var(--sp-6) var(--sp-5) 80px;overflow-x:auto;min-width:0}
+.pm-mount{width:max-content;margin:0 auto}
+.pm-mount>.pm-sheet{box-shadow:var(--shadow-drop);border-radius:6px;overflow:hidden}
+.pm-error{max-width:520px;margin:80px auto;padding:var(--sp-5);border-radius:var(--r-md);background:var(--c-glass-strong);border:1px solid var(--c-edge)}
+</style>
+</head>
+<body class="pm-app">
+<header class="pm-top glass strong"><h1>Profile Maker</h1><div class="pm-actions" id="pm-actions"></div></header>
+<div class="pm-layout"><main class="pm-stage" id="pm-stage"><div class="pm-mount" id="pm-mount"></div></main><aside class="pm-panel" id="pm-panel" aria-label="편집 패널"></aside></div>
+
+<script src="../../ds/interactions.js"></script>
+<script src="../../ds/color-picker.js"></script>
+<script src="pm/doc.js"></script>
+
+<script src="pm/store.js"></script>
+<script src="pm/migrate.js"></script>
+<script src="pm/palette.js"></script>
+<script src="pm/render.js"></script>
+<script src="pm/export.js"></script>
+<script src="pm/crop.js"></script>
+<script src="themes/rider.js"></script>
+<script src="themes/mac.js"></script>
+<script src="themes/album.js"></script>
+<script src="pm/editor.js"></script>
+<script>
+/* 시작: 저장된 문서(없으면 옛 라이더 저장을 옮기고, 그것도 없으면 새 문서). ?theme= 은 같은 문서의 테마만 바꾼다 */
+(async () => {
+  const PM = window.PM, mount = document.getElementById('pm-mount'), stage = document.getElementById('pm-stage');
+  const fail = msg => { stage.innerHTML = '<div class="pm-error"><b>문서를 열 수 없어요</b><p></p></div>'; stage.querySelector('p').textContent = msg; };
+  let doc;
+  try { doc = await PM.store.loadOrMigrate(); } catch (e) { fail(e.message || String(e)); return; }
+  const q0 = new URLSearchParams(location.search).get('theme'), q = PM.doc.THEME_RENAME[q0] || q0;   /* 옛 ?theme=room|music 도 열림 */
+  const tid = PM.themes[q] ? q : doc && PM.themes[doc.theme] ? doc.theme : 'rider';
+  if (!doc) doc = PM.doc.createDoc(tid, PM.themes[tid].defaultBlocks());
+  PM.doc.setTheme(doc, tid);
+  PM.ensureShell(doc);
+  try { PM.store.saveNow(doc); } catch (e) { console.warn(e); }
+  PM.current = doc;
+  const fit = () => { const t = PM.themeOf(doc); mount.style.zoom = Math.min(1, (stage.clientWidth - 40) / t.width); };
+  addEventListener('resize', fit); fit();
+  await PM.render(doc, mount);
+  if (PM.editor) PM.editor.start(doc, mount, document.getElementById('pm-panel'));
+})();
+</script>
+</body>
+</html>

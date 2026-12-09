@@ -1,0 +1,178 @@
+/* 패독 패스 · 허브 디자인 시스템 적용 (2026-12-09 반영 완료)
+   허브 안 도구(hub-prototype/tools/pass-maker). 공용 토큰·색 고르기는 ../../ds 를 그대로 불러온다. */
+/* =====================================================================
+   index.html 의 <!-- hub ds --> 묶음이 ../../ds/tokens.css 다음에 이 파일을 불러온다.
+   바꾸는 것: 화면 틀(배경, 편집 패널, 버튼, 입력, 팝오버, 토스트, 글꼴, 움직임)
+   안 바꾸는 것: 패스 카드 자체(색, 글꼴, 그래픽) — 사용자가 만드는 결과물이다
+   ===================================================================== */
+:root{
+  /* 패독 변수 → 허브 토큰 */
+  --surface-1:rgba(255,255,255,.55);
+  --surface-2:rgba(255,255,255,.78);
+  --surface-3:#fff;
+  --line-1:rgba(28,28,30,.08);
+  --line-2:rgba(28,28,30,.14);
+  --line-3:var(--green-400);
+  --text-1:var(--c-ink);         /* #1C1C1E */
+  --text-2:var(--c-ink-2);       /* #636366 */
+  --text-3:#8E8E93;              /* 9~10px 라벨이 많아 --c-ink-3(#AEAEB2)은 너무 옅다 */
+  --popover-bg:#fff;
+  --highlight:inset 0 1px 0 rgba(255,255,255,.9);
+  /* 움직임: 허브와 같은 얕은 스프링, 같은 시간 */
+  --ease-out:var(--spring);
+  --dur-2:.25s; --dur-3:.4s;   /* --dur-1(.15s)은 tokens.css 값 */
+  /* 글꼴: 화면 틀 제목은 Space Grotesk(후보). 카드 안 Barlow 는 그대로 */
+  --font-chrome:var(--font-grotesk);
+  /* tokens.css 의 --font-display(Instrument Serif)가 카드 글꼴을 덮지 않게 패독 값으로 되돌린다 */
+  --font-display:'Barlow Condensed',sans-serif;
+}
+
+/* 배경: 허브와 같은 그라데이션 + 모서리 하프톤 */
+body{
+  background:radial-gradient(1200px 700px at 80% -10%,var(--bg-glow-a) 0%,transparent 60%),
+             radial-gradient(900px 700px at -10% 100%,var(--bg-glow-b) 0%,transparent 60%),var(--bg-base);
+  background-attachment:fixed;
+}
+body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:var(--ht-opacity);
+  background:radial-gradient(circle at center,var(--ht-ink) 0 var(--ht-dot),transparent calc(var(--ht-dot) + .25px)) 0 0/var(--ht-cell) var(--ht-cell);
+  -webkit-mask-image:radial-gradient(ellipse 46% 52% at 100% 0,#000,transparent),radial-gradient(ellipse 48% 54% at 0 100%,#000,transparent);
+          mask-image:radial-gradient(ellipse 46% 52% at 100% 0,#000,transparent),radial-gradient(ellipse 48% 54% at 0 100%,#000,transparent)}
+.showcase-area{background:radial-gradient(ellipse at center,rgba(243,238,182,.45),transparent 65%)}  /* 빨간 빛 → 피어 빛 */
+body.recording-mode{background:#0d0d10}  /* 녹화 화면은 원래대로 어둡게 */
+
+/* 제목 */
+.editor-panel h2,.editor-tab{font-family:var(--font-chrome);font-weight:700;letter-spacing:-.04em;text-transform:none}
+.editor-panel h2{font-size:22px}
+.editor-tab{font-size:16px}
+
+/* 입력칸: 유리 판 */
+.form-row{backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+.form-row:focus-within{background:#fff;border-color:var(--green-400);box-shadow:0 0 0 3px rgba(106,168,122,.22)}
+.form-row:focus-within label{color:var(--c-accent-text)}
+
+/* 세그먼트(SOLO/COUPLE, VIP/STAFF): 눌린 쪽은 잉크로 칠한다 */
+.type-selector,.pass-mode-switch{background:rgba(28,28,30,.06);border-color:transparent}
+.type-selector::before,.pass-mode-switch::before{background:var(--c-solid);box-shadow:var(--shadow-sm)}
+.type-btn,.pass-mode-switch button{font-family:var(--font-sans);font-weight:600;letter-spacing:.02em}
+.type-btn.active,.pass-mode-switch button[aria-pressed="true"]{color:var(--c-solid-ink)}
+
+/* 편집기 탭 밑줄 */
+.editor-switcher::after{background:var(--c-accent)}
+
+/* 색 고르기 */
+.color-preview{box-shadow:inset 0 0 0 1px rgba(0,0,0,.08),var(--shadow-sm)}
+.color-popover,.export-menu{border:1px solid var(--c-line);box-shadow:var(--shadow-pop)}
+.color-dot.active{box-shadow:inset 0 0 0 1px rgba(0,0,0,.1),0 0 0 2px #fff,0 0 0 3.5px var(--c-ink)}
+
+/* 사진 슬라이더 */
+.photo-slider{background:var(--c-line-2)}
+.photo-slider::-webkit-slider-thumb{box-shadow:0 0 0 4px color-mix(in srgb,var(--pass-accent) 30%,transparent),var(--shadow-knob)}
+
+/* 위쪽 버튼 (저장·초기화) */
+.ctrl-btn{background:var(--c-glass-strong);border-color:var(--c-edge);box-shadow:var(--shadow-sm);color:var(--c-ink)}
+
+/* 포커스는 녹색 */
+.type-btn:focus-visible,.pass-mode-switch button:focus-visible,.editor-tab:focus-visible,.photo-btn:focus-visible,.color-dot:focus-visible,.ctrl-btn:focus-visible{outline-color:var(--c-accent)}
+
+/* 토스트·대화상자: 밝은 유리 */
+.toast{background:rgba(255,255,255,.86);border-color:var(--c-edge);box-shadow:var(--shadow-pop);color:var(--c-ink)}
+#recordExportDialog{background:#fff;color:var(--c-ink);box-shadow:var(--shadow-pop)}
+#recordExportDialog::backdrop{background:rgba(20,20,24,.35)}
+
+/* ───────── 따로 놀던 것 맞추기 ─────────
+   라벨 4종(모노 10/0.6, 산스 9/1, 산스 9/1.4, 모노 10/1.2) → 모노 10px .06em 하나
+   모서리 7종(8·9·10·12·14·16·999) → 칸 12 · 안쪽 8 · 팝오버 16 · 알약 999
+   OS 색 고르기 창 → HubUI.colorPicker (color-picker.css/js) */
+.editor-section h3,.form-row label,.color-popover-title,.photo-upload-area .upload-text,.photo-slider-row label{
+  font-family:var(--font-mono);font-size:var(--fs-2xs);font-weight:500;letter-spacing:.06em;color:var(--text-3)}
+.form-row label{top:9px}
+.form-row input[type="text"],.color-trigger-text,.color-hex-input{font-family:var(--font-sans);font-size:var(--fs-base);font-weight:500;letter-spacing:0}
+.type-selector{border-radius:var(--r-sm)}
+.type-selector::before,.type-btn{border-radius:var(--r-xs)}
+.color-preview{border-radius:var(--r-xs)}
+.color-popover{border-radius:var(--r-md);padding:14px;width:264px}
+.export-menu{border-radius:var(--r-sm)}
+.export-menu button{border-radius:var(--r-xs);font-family:var(--font-sans);font-size:var(--fs-md);letter-spacing:0;color:var(--c-ink)}
+@media (hover:hover) and (pointer:fine){.export-menu button:hover{background:rgba(28,28,30,.06)}}
+.toast{font-family:var(--font-grotesk);font-weight:500;font-size:var(--fs-md);letter-spacing:.02em}
+.photo-btn{font-family:var(--font-sans);letter-spacing:0}
+
+/* ───────── 작은 영문 글꼴 정리 (2차) ─────────
+   전: 라벨 IBM Plex Mono · 세그먼트 Pretendard 대문자 · 제목 Space Grotesk → 영문 세 벌이 섞임
+   후: 영문은 Space Grotesk 한 벌(제목 700 · 라벨/버튼 500~600, 대문자는 자간을 벌림)
+       HEX·패스 번호 같은 "코드" 만 IBM Plex Mono, 한글은 Pretendard */
+.editor-section h3,.form-row label,.color-popover-title,.photo-upload-area .upload-text,.photo-slider-row label,.cp-title{
+  font-family:var(--font-grotesk);font-weight:500;font-size:10px;letter-spacing:.1em}
+.type-btn,.pass-mode-switch button,.export-menu button,.photo-btn{font-family:var(--font-grotesk);font-weight:600;letter-spacing:.06em}
+.type-btn{font-size:13px}.pass-mode-switch button{font-size:12px}.export-menu button{font-size:12px}
+.form-row input[type="text"]{font-family:var(--font-grotesk);font-weight:500;letter-spacing:.02em}
+#leftPassId,#rightPassId,.color-trigger-text,.color-hex-input{font-family:var(--font-mono);font-size:var(--fs-sm);letter-spacing:.04em}
+
+/* 색 칸의 ∨: 테두리 두 줄을 돌려 그린 것 → 메인·허브와 같은 SVG 꺾쇠, 열리면 스프링으로 뒤집힘 */
+.color-trigger::after{width:14px;height:14px;margin-top:0;border:0;transform:none;background:var(--text-3);
+  -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") center/contain no-repeat;
+          mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") center/contain no-repeat;
+  transition:transform var(--dur-3) var(--spring),background-color var(--dur-2)}
+.color-popover-wrap:has(.color-popover.open) .color-trigger::after{transform:rotate(180deg);margin-top:0;background:var(--c-ink)}
+
+/* 로고 머리(MOTIVO1 / 2026 SEASON · PADDOCK PASS)는 원본 글꼴 그대로 둔다 — 색만 밝은 바탕용 */
+
+/* ───────── 토글 두 개(PASS TYPE · SOLO/COUPLE) → ds .tabs 규격 하나 ─────────
+   전: PASS TYPE 모서리 12/안쪽 8·높이 44·글자 13  |  SOLO/COUPLE 알약 999·높이 42·글자 12
+   후: 둘 다 판 모서리 18·안쪽 잉크 14·여백 4·버튼 높이 36·Grotesk 600 12px (폭만 자리에 맞게 다름) */
+.type-selector,.pass-mode-switch{padding:4px;border:0;border-radius:18px;background:rgba(28,28,30,.06);box-shadow:none}
+.type-selector::before,.pass-mode-switch::before{top:4px;bottom:4px;left:4px;width:calc(50% - 4px);border-radius:14px;
+  background:var(--c-solid);box-shadow:var(--shadow-sm);transition:transform var(--dur-3) var(--spring)}
+.type-btn,.pass-mode-switch button{min-height:36px;border-radius:14px;font-size:12px;font-weight:600;letter-spacing:.06em;color:var(--c-ink-2)}
+.type-btn.active,.pass-mode-switch button[aria-pressed="true"]{color:var(--c-solid-ink)}
+
+/* 토글 판은 불투명 회색으로 — 반투명(검정 6%)이면 뒤 그라데이션을 비쳐
+   SOLO/COUPLE·왼쪽 판은 녹색 기, 오른쪽 판은 피어(노랑) 기로 서로 다르게 보인다 */
+.type-selector,.pass-mode-switch{background:var(--gray-200)}
+
+/* 토글 인터랙션 → 카탈로그 .tabs 와 같게
+   전(패독): 누르면 글자만 0.96 으로 줄어듦(잉크는 그대로) · 올리면 글자 회색 72%(지금은 꺼진 글자와 같은 색이라 안 보임) · 글자색 .2s
+   후: 누름 축소 없음(움직이는 건 잉크 하나) · 올리면 글자 잉크색 · 글자색 .25s · 잉크 .4s 스프링 */
+.type-btn,.pass-mode-switch button{transition:color var(--dur-2)}
+.type-btn:active,.pass-mode-switch button:active{transform:none}
+@media (hover:hover) and (pointer:fine){
+  .type-btn:not(.active):hover,.pass-mode-switch button[aria-pressed="false"]:hover{color:var(--c-ink)}
+}
+
+/* ───────── 사진 칸 → 메인 cropField 모양 ───────── */
+.photo-controls.visible{display:block}
+.pp-stage{position:relative;display:grid;place-items:center;padding:10px;border-radius:var(--r-md);background:var(--gray-200)}
+.photo-edit-area{max-width:200px;border-radius:var(--r-xs);background:#fff;box-shadow:inset 0 0 0 1px var(--gray-300)}
+.photo-edit-area::after{box-shadow:inset 0 0 0 1px rgba(28,28,30,.12)}
+.pp-grid{position:absolute;inset:0;pointer-events:none;z-index:1;opacity:.9;
+  background:
+    linear-gradient(to right,transparent calc(33.333% - .5px),rgba(255,255,255,.55) calc(33.333% - .5px) calc(33.333% + .5px),transparent calc(33.333% + .5px)),
+    linear-gradient(to right,transparent calc(66.666% - .5px),rgba(255,255,255,.55) calc(66.666% - .5px) calc(66.666% + .5px),transparent calc(66.666% + .5px)),
+    linear-gradient(to bottom,transparent calc(33.333% - .5px),rgba(255,255,255,.55) calc(33.333% - .5px) calc(33.333% + .5px),transparent calc(33.333% + .5px)),
+    linear-gradient(to bottom,transparent calc(66.666% - .5px),rgba(255,255,255,.55) calc(66.666% - .5px) calc(66.666% + .5px),transparent calc(66.666% + .5px))}
+.pp-tools{position:absolute;right:8px;bottom:8px;z-index:4;display:flex;gap:6px}
+.pp-ibtn{width:32px;height:32px;display:grid;place-items:center;padding:0;border:0;border-radius:50%;cursor:pointer;
+  background:#fff;color:var(--c-ink);box-shadow:var(--shadow-pop);transition:transform var(--dur-3) var(--spring),background var(--dur-2)}
+.pp-ibtn svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.pp-ibtn.danger{background:var(--c-danger,#C75B58);color:#fff}
+.pp-ibtn:active{transform:scale(var(--press,.96))}
+@media (hover:hover) and (pointer:fine){.pp-ibtn:hover{transform:translateY(-1px)}}
+.pp-ibtn:focus-visible{outline:2px solid var(--c-accent);outline-offset:2px}
+
+/* 슬라이더 줄: 메인 sliderH — [ZOOM 100%] ──●── 한 줄 */
+.pp-slideh{display:flex;align-items:center;gap:12px;margin-top:12px}
+.pp-slideh label{flex:none;margin:0;gap:6px;justify-content:flex-start;white-space:nowrap}
+.pp-slideh label > span{font-family:var(--font-mono);color:var(--c-ink-2);min-width:4ch;font-variant-numeric:tabular-nums}
+/* 슬라이더 모양: 메인 .rng 와 같게 (회색 4px 줄 + 녹색 16px 손잡이, 흰 테두리, 올리면 1.12 · 누르면 .88) */
+.photo-slider{flex:1;min-width:0;height:4px;background:var(--gray-300)}
+.photo-slider::-webkit-slider-thumb{width:16px;height:16px;background:var(--c-accent);border:2px solid #fff;box-shadow:var(--shadow-knob);transition:transform var(--dur-1) var(--spring)}
+.photo-slider::-moz-range-thumb{width:16px;height:16px;background:var(--c-accent);border:2px solid #fff;box-shadow:var(--shadow-knob)}
+.photo-slider:active::-webkit-slider-thumb{transform:scale(.88)}
+@media (hover:hover) and (pointer:fine){.photo-slider:hover:not(:active)::-webkit-slider-thumb{transform:scale(1.12)}}
+
+/* ───────── 토글 = 카탈로그 「조작 · 탭」 과 한 규격 (3차) ─────────
+   판 --c-track(불투명 회색) · 잉크 그림자 없음 · Grotesk 14px 500 · 자간 .02em · 꺼진 글자 ink-2 · 올리면 ink
+   잉크 이동 .4s 스프링 · 누름 축소 없음 · 글자색 .25s — 폭만 자리에 맞춤(패독은 반반, 카탈로그는 글자 폭) */
+.type-selector,.pass-mode-switch{background:var(--c-track)}
+.type-selector::before,.pass-mode-switch::before{box-shadow:none}
+.type-btn,.pass-mode-switch button{font-family:var(--font-grotesk);font-size:var(--fs-base);font-weight:500;letter-spacing:.02em}

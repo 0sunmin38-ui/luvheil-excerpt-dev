@@ -1,0 +1,162 @@
+/* 편집 화면 — hub ds 토큰·부품 위에. 시트 안쪽 모양은 테마 CSS 몫 */
+.pm-app{--panel-w:300px}
+.pm-layout{display:grid;grid-template-columns:minmax(0,1fr) var(--panel-w);min-height:calc(100vh - 56px)}
+.pm-stage{position:relative}
+
+/* 편집 표시: 빈 글자·사진 칸, 선택 */
+.pm-sheet.is-editing .pm-photo{cursor:pointer}
+.pm-sheet.is-editing .pm-photo:focus-visible{outline:2px solid var(--c-accent);outline-offset:-2px}
+.pm-sheet.is-editing .pm-card.is-empty>.pm-photo{outline:1.5px dashed rgba(255,255,255,.28);outline-offset:-8px}
+.pm-sheet.is-editing .pm-card.is-empty>.pm-photo .pm-plus{font:600 13px/1 var(--font-sans);letter-spacing:.02em}
+.pm-sheet.is-editing .pm-card.is-empty>.pm-photo .pm-plus:after{content:' 사진'}
+.pm-sheet.is-editing [data-block]{position:relative;outline:2px solid transparent;outline-offset:4px;border-radius:2px;transition:outline-color var(--dur-2)}
+@media (hover:hover) and (pointer:fine){.pm-sheet.is-editing [data-block]:hover{outline-color:rgba(132,191,147,.35)}}
+.pm-sheet.is-editing [data-block].is-selected{outline-color:var(--c-accent)}
+.pm-sheet.is-editing .pm-card.is-selected{box-shadow:0 0 0 3px var(--c-accent);z-index:5}
+.pm-sheet.is-editing .pm-card.is-drop{box-shadow:0 0 0 3px var(--pear-300,#E9DF8A)}
+.pm-sheet.is-editing .pm-card.is-dragging{opacity:.45}
+.pm-sheet.is-editing .pm-empty-list{grid-column:1/-1;padding:18px;border:1.5px dashed rgba(255,255,255,.22);color:rgba(255,255,255,.5);font:500 12px/1.4 var(--font-sans);text-align:center}
+
+/* 사진 위 아이콘 버튼 (패스 메이커 pp-ibtn 과 같은 모양) */
+.pm-ptools{position:absolute;right:8px;bottom:8px;z-index:6;display:flex;gap:6px;opacity:0;transition:opacity var(--dur-2)}
+.pm-photo:hover>.pm-ptools,.pm-photo:focus-within>.pm-ptools,.pm-card.is-selected .pm-ptools{opacity:1}
+@media (hover:none){.pm-ptools{opacity:1}}
+.pm-ibtn{width:32px;height:32px;display:grid;place-items:center;padding:0;border:0;border-radius:50%;cursor:pointer;background:#fff;color:var(--c-ink);box-shadow:var(--shadow-pop);transition:transform var(--dur-3) var(--spring),background var(--dur-2)}
+.pm-ibtn svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.pm-ibtn.danger{background:var(--c-danger,#C75B58);color:#fff}
+.pm-ibtn:active{transform:scale(.96)}
+@media (hover:hover) and (pointer:fine){.pm-ibtn:hover{transform:translateY(-1px)}}
+.pm-ibtn:focus-visible{outline:2px solid var(--c-accent);outline-offset:2px}
+.pm-item-x{position:absolute;top:4px;right:4px;z-index:6;width:26px;height:26px}
+.pm-item-x svg{width:13px;height:13px}
+.pm-sheet.is-editing [data-item]{position:relative}
+.pm-sheet.is-editing [data-item] .pm-item-x{opacity:0}
+.pm-sheet.is-editing [data-item]:hover .pm-item-x,.pm-item-x:focus-visible{opacity:1}
+
+/* 선택 위에 뜨는 도구 막대 */
+.pm-float{position:absolute;z-index:30;display:flex;align-items:center;gap:6px;padding:6px;border-radius:18px;background:var(--c-glass-strong);border:1px solid var(--c-edge);box-shadow:var(--shadow-pop);backdrop-filter:var(--blur-glass);-webkit-backdrop-filter:var(--blur-glass);white-space:nowrap}
+.pm-float[hidden]{display:none}
+.pm-float .tabs{padding:3px}
+.pm-float .tab{height:30px;padding:0 12px;font-size:13px}
+.pm-float .tab-ink{top:3px;height:30px}
+.pm-float .sep{width:1px;align-self:stretch;margin:4px 2px;background:var(--c-line)}
+.pm-float label{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--c-ink-2);padding:0 4px}
+.pm-float .switch{transform:scale(.85)}
+.pm-tbtn{width:32px;height:32px;display:grid;place-items:center;border-radius:50%;color:var(--c-ink);transition:background var(--dur-2),transform var(--dur-3) var(--spring)}
+.pm-tbtn svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+@media (hover:hover) and (pointer:fine){.pm-tbtn:hover{background:#fff}}
+.pm-tbtn:active{transform:scale(.94)}
+.pm-tbtn:disabled{opacity:.3;cursor:default}
+.pm-tbtn.danger{color:var(--c-danger)}
+
+/* 옆 패널 */
+.pm-panel{position:sticky;top:56px;height:calc(100vh - 56px);display:flex;flex-direction:column;border-left:1px solid var(--c-line);background:var(--c-glass);backdrop-filter:var(--blur-glass);-webkit-backdrop-filter:var(--blur-glass)}
+.pm-panel>.tabs{margin:14px 14px 0}
+.pm-panel>.tabs .tab{flex:1;padding:0 8px}
+.pm-pbody{flex:1;overflow:auto;padding:16px 14px 40px;display:flex;flex-direction:column;gap:18px}
+.pm-psec h3{margin:0 0 10px;font:600 12px/1 var(--font-grotesk);letter-spacing:.08em;text-transform:uppercase;color:var(--c-ink-3)}
+.pm-hint{margin:0;font-size:13px;line-height:1.5;color:var(--c-ink-3)}
+.pm-blist{display:flex;flex-direction:column;gap:6px;margin:0;padding:0;list-style:none}
+.pm-brow{display:flex;align-items:center;gap:8px;min-height:44px;padding:4px 6px 4px 4px;border-radius:12px;background:var(--c-glass-strong);border:1px solid var(--c-edge);cursor:pointer;transition:box-shadow var(--dur-2)}
+.pm-brow.on{box-shadow:0 0 0 2px var(--c-accent)}
+.pm-brow.is-dragging{opacity:.6;box-shadow:var(--shadow-lg)}
+.pm-grip{width:24px;height:32px;display:grid;place-items:center;color:var(--c-ink-3);cursor:grab;touch-action:none}
+.pm-grip svg{width:14px;height:14px;fill:currentColor}
+.pm-brow .nm{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+.pm-brow .nm b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px;font-weight:500}
+.pm-brow .ty{font:500 11px/1 var(--font-sans);color:var(--c-ink-3)}
+.pm-brow .tabs{padding:2px;border-radius:12px}
+.pm-brow .tab{height:24px;padding:0 8px;font-size:12px;border-radius:10px}
+.pm-brow .tab-ink{top:2px;height:24px;border-radius:10px}
+.pm-addgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.pm-addgrid .chip{padding:0 8px}
+.pm-row{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:40px;font-size:14px}
+.pm-presets{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.pm-presets .chip{padding:0 8px;font-size:13px}
+/* 테마 카드 — 메인 서비스 .theme-card 를 빌림: 정사각 미리 보기 + 이름, 고른 카드는 primary 테두리 */
+.pm-tgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.pm-tcard{position:relative;display:flex;flex-direction:column;gap:6px;padding:6px 6px 8px;border:1px solid var(--c-border);border-radius:var(--r-sm);background:var(--c-surface);text-align:center;cursor:pointer;transition:border-color var(--dur-2),box-shadow var(--dur-2),transform var(--dur-1)}
+.pm-tcard:active{transform:scale(var(--press))}
+@media (hover:hover) and (pointer:fine){.pm-tcard:hover{border-color:var(--c-border-strong)}}
+.pm-tcard.is-on{border-color:var(--c-primary);box-shadow:0 0 0 1px var(--c-primary)}
+.pm-tcard .nm{font:600 13px/1.1 var(--font-grotesk);color:var(--c-text)}
+.pm-tcard .sub{font-size:var(--fs-2xs,11px);line-height:1;color:var(--c-text-tertiary)}
+.pm-tcard.is-on .nm{color:var(--c-primary-text)}
+.pm-tcard .preview{position:relative;display:block;aspect-ratio:1;border-radius:var(--r-xs);overflow:hidden;background:var(--c-surface-sunken)}
+.pm-tcard .preview i{position:absolute;display:block}
+/* rider: 어두운 바탕, 왼쪽 패스(팀 색 띠), 오른쪽 사진 칸 */
+.pv-rider{background:#0c0e12!important}
+.pv-rider .a{left:8%;top:10%;width:34%;height:80%;border-radius:4px;background:#1b1e24;box-shadow:inset 0 6px 0 var(--pv)}
+.pv-rider .b{left:48%;top:10%;width:44%;height:38%;border-radius:3px;background:linear-gradient(160deg,#2a2f38,#3a404b)}
+.pv-rider .c{left:48%;top:52%;width:21%;height:38%;border-radius:3px;background:#2a2f38}
+.pv-rider .d{left:71%;top:52%;width:21%;height:38%;border-radius:3px;background:color-mix(in srgb,var(--pv) 70%,#000)}
+/* room: 밝은 브라우저 창, 왼쪽 프로필, 오른쪽 갤러리 */
+.pv-mac{background:#e6e7e9!important}
+.pv-mac .bar{left:6%;right:6%;top:8%;height:12%;border-radius:4px 4px 0 0;background:#f4f4f5;box-shadow:inset 6px 0 0 -3px #ff5f57}
+.pv-mac .side{left:6%;top:20%;width:28%;height:72%;background:#fafafa;box-shadow:inset 0 0 0 1px #ddd}
+.pv-mac .big{left:36%;top:22%;width:30%;height:42%;background:color-mix(in srgb,var(--pv) 60%,#9a9ca3)}
+.pv-mac .s1{left:68%;top:22%;width:26%;height:20%;background:color-mix(in srgb,var(--pv) 35%,#c4c6cc)}
+.pv-mac .s2{left:36%;top:66%;width:58%;height:26%;background:color-mix(in srgb,var(--pv) 45%,#b0b2b8)}
+/* music: 흰 시트, 위 배너(톤 색), 정사각 커버, 파형, 카드 둘 */
+.pv-album{background:#fff!important;box-shadow:inset 0 0 0 1px var(--c-border)}
+.pv-album .ban{left:0;right:0;top:0;height:30%;background:linear-gradient(180deg,color-mix(in srgb,var(--pv) 60%,#fff),#fff)}
+.pv-album .cov{left:10%;top:18%;width:24%;height:24%;border-radius:3px;background:color-mix(in srgb,var(--pv) 50%,#fff);box-shadow:0 0 0 2px #fff}
+.pv-album .wave{left:10%;right:10%;top:52%;height:8%;background:repeating-linear-gradient(90deg,var(--pv) 0 1px,transparent 1px 4px);opacity:.8}
+.pv-album .c1,.pv-album .c2{top:66%;width:38%;height:26%;border-radius:3px;background:color-mix(in srgb,var(--pv) 22%,#fff);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--pv) 30%,#fff)}
+.pv-album .c1{left:10%}.pv-album .c2{left:52%}
+.pm-next{width:100%}
+/* 색 칩 — 메인 서비스 .colorf(.sw + 값) 를 한 버튼으로 */
+.pm-colorf{display:flex;align-items:center;gap:12px;width:100%;height:48px;padding:0 14px 0 10px;border:1px solid var(--c-border);border-radius:var(--r-sm);background:var(--c-surface);text-align:left;cursor:pointer;transition:border-color var(--dur-2),transform var(--dur-1)}
+.pm-colorf:active{transform:scale(.985)}
+@media (hover:hover) and (pointer:fine){.pm-colorf:hover{border-color:var(--c-border-strong)}}
+.pm-colorf[aria-expanded="true"]{border-color:var(--c-primary)}
+.pm-colorf .sw{flex:0 0 26px;width:26px;height:26px;border-radius:8px;border:1px solid var(--c-border)}
+.pm-colorf .lbl{display:flex;align-items:baseline;gap:8px;min-width:0}
+.pm-colorf .lbl b{font-size:14px;font-weight:600;color:var(--c-text)}
+.pm-colorf .hex{font:500 11px/1 var(--font-mono);letter-spacing:.04em;color:var(--c-text-tertiary)}
+.pm-colorf::after{content:'';margin-left:auto;width:7px;height:7px;margin-top:-4px;border-right:1.5px solid var(--c-ink-3);border-bottom:1.5px solid var(--c-ink-3);transform:rotate(45deg)}
+.pm-colorf[aria-expanded="true"]::after{transform:rotate(-135deg);margin-top:4px}
+/* 색 팝오버 — 메인 서비스 .pop */
+.pm-popmask{position:fixed;inset:0;z-index:calc(var(--z-toast,90) + 1)}
+.pm-pop{position:fixed;z-index:calc(var(--z-toast,90) + 2);width:264px;padding:14px;background:var(--c-surface);border:1px solid var(--c-border);border-radius:var(--r-md);box-shadow:var(--shadow-pop);animation:pm-pop-in .18s var(--ease-out)}
+@keyframes pm-pop-in{from{opacity:0;transform:translateY(-4px) scale(.97)}}
+.pm-clear.armed{background:var(--c-danger);color:#fff}
+
+/* 900px 이하: 패널은 아래 시트 */
+@media (max-width:900px){
+  .pm-layout{grid-template-columns:1fr}
+  .pm-panel{position:fixed;left:0;right:0;bottom:0;top:auto;height:auto;max-height:56vh;z-index:40;border-left:0;border-top:1px solid var(--c-edge);border-radius:20px 20px 0 0;box-shadow:var(--shadow-sheet);background:var(--c-glass-strong)}
+  .pm-panel.min .pm-pbody{display:none}
+  .pm-panel::before{content:'';display:block;width:40px;height:4px;margin:8px auto 0;border-radius:2px;background:var(--c-line-2)}
+  .pm-stage{padding-bottom:60vh}
+}
+
+/* 사진 맞추기 창 (메인 cropField 모양: 회색 받침 + 흰 틀 + 3분할) */
+.pm-crop{width:min(560px,calc(100vw - 24px));padding:18px;border:1px solid var(--c-edge);border-radius:var(--r-lg,20px);background:var(--c-glass-strong);backdrop-filter:var(--blur-glass);-webkit-backdrop-filter:var(--blur-glass);box-shadow:var(--shadow-pop);color:var(--c-ink);font-family:var(--font-sans)}
+.pm-crop::backdrop{background:var(--c-scrim);backdrop-filter:blur(3px)}
+.pm-crop-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;font:600 16px/1 var(--font-grotesk)}
+.pm-crop-view{position:relative;display:grid;place-items:center;height:min(380px,52vh);border-radius:var(--r-md);background:var(--gray-200);overflow:hidden;touch-action:none;cursor:grab;user-select:none}
+.pm-crop-view:active{cursor:grabbing}
+.pm-crop-frame{position:relative;flex:none;background:#fff;border-radius:var(--r-xs,4px);box-shadow:0 0 0 9999px rgba(229,229,234,.72),inset 0 0 0 1px var(--gray-300)}
+.pm-crop-frame img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform-origin:center;pointer-events:none;z-index:0}
+.pm-crop-frame .pp-grid{position:absolute;inset:0;pointer-events:none;z-index:2;opacity:.9;
+  background:linear-gradient(to right,transparent calc(33.333% - .5px),rgba(255,255,255,.7) calc(33.333% - .5px) calc(33.333% + .5px),transparent calc(33.333% + .5px)),
+    linear-gradient(to right,transparent calc(66.666% - .5px),rgba(255,255,255,.7) calc(66.666% - .5px) calc(66.666% + .5px),transparent calc(66.666% + .5px)),
+    linear-gradient(to bottom,transparent calc(33.333% - .5px),rgba(255,255,255,.7) calc(33.333% - .5px) calc(33.333% + .5px),transparent calc(33.333% + .5px)),
+    linear-gradient(to bottom,transparent calc(66.666% - .5px),rgba(255,255,255,.7) calc(66.666% - .5px) calc(66.666% + .5px),transparent calc(66.666% + .5px))}
+.pm-crop-frame:after{content:'';position:absolute;inset:0;z-index:3;pointer-events:none;outline:1.5px solid #fff;border-radius:inherit}
+.pm-crop-frame img{z-index:1}
+.pm-crop .pm-ptools{opacity:1;right:10px;bottom:10px}
+.pm-crop-row{display:flex;align-items:center;gap:12px;margin:14px 0 4px;font-size:13px;color:var(--c-ink-2)}
+.pm-crop-row .range{flex:1}
+.pm-crop-row output{min-width:4ch;font:500 12px/1 var(--font-mono);color:var(--c-ink-2);text-align:right}
+.pm-crop-foot{display:flex;justify-content:flex-end;gap:8px;margin-top:12px}
+.pm-crop-hint{margin:8px 0 0;font-size:12px;color:var(--c-ink-3)}
+
+/* PNG 2차 패스: 사진 위에 얹는 요소만 보이게 */
+.pm-export-host{position:fixed;left:-100000px;top:0;zoom:1}
+.pm-export-overlay .pm-sheet *,.pm-export-overlay .pm-sheet *::before,.pm-export-overlay .pm-sheet *::after{visibility:hidden}
+.pm-export-overlay .pm-over,.pm-export-overlay .pm-over *,.pm-export-overlay .pm-over::before,.pm-export-overlay .pm-over::after,.pm-export-overlay .pm-over *::before,.pm-export-overlay .pm-over *::after,.pm-export-overlay .pm-grad::after{visibility:visible}
+
+.pm-brow.is-off{opacity:.5}
+.pm-brow.is-off .ty{color:var(--c-text-tertiary)}

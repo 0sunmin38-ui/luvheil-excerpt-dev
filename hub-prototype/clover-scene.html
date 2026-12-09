@@ -1,0 +1,314 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Glass clover</title>
+<style>
+  *{box-sizing:border-box}
+  html,body{width:100%;height:100%;margin:0;overflow:hidden;background:transparent}
+  #scene{position:fixed;inset:0;cursor:grab;touch-action:pan-y}
+  #scene:active{cursor:grabbing}
+  #scene canvas{display:block;width:100%;height:100%;touch-action:pan-y}
+  #markers{position:fixed;inset:0;pointer-events:none;overflow:hidden;font-family:Arial,'Pretendard',sans-serif}
+  .pair-tag{position:absolute;display:flex;align-items:center;gap:0;transform:translateY(-50%);white-space:nowrap;pointer-events:none;opacity:0;transition:opacity .22s ease}
+  .pair-tag.visible{opacity:1}
+  .pair-tag[data-side="left"]{flex-direction:row-reverse;transform:translate(-100%,-50%)}
+  .pair-line{display:block;width:86px;height:24px;flex:none;transition:opacity .22s ease,transform .22s ease}
+  .pair-line svg{display:block;width:100%;height:100%;overflow:visible}
+  .pair-line path{fill:none;stroke:#2b9670;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;transition:stroke .2s,stroke-width .2s}
+  .pair-name{display:flex;align-items:center;gap:8px;min-width:124px;padding:7px 9px;border:1px solid rgba(255,255,255,.9);border-radius:11px;background:rgba(247,255,249,.68);box-shadow:0 9px 25px -13px rgba(16,90,55,.45),inset 0 1px rgba(255,255,255,.8);backdrop-filter:blur(15px) saturate(1.35);-webkit-backdrop-filter:blur(15px) saturate(1.35);color:#103a2c;text-align:left;cursor:pointer;pointer-events:auto;transition:opacity .22s ease,transform .22s ease,background .2s ease}
+  .pair-icon{display:grid;place-items:center;width:23px;height:23px;flex:none;border-radius:7px;background:radial-gradient(circle at 32% 25%,#e8ffed,#9ce8ba 70%,#42ad76);box-shadow:inset 0 1px rgba(255,255,255,.75);color:#16734d;font-size:14px;line-height:1}
+  .pair-copy{display:flex;flex-direction:column;gap:2px;min-width:0}
+  .pair-copy b{font-size:11px;line-height:1.05;font-weight:700;letter-spacing:.01em}
+  .pair-copy small{font-size:9px;line-height:1;color:#4b876b;letter-spacing:.03em}
+  .pair-name:hover,.pair-tag.hover .pair-name{background:rgba(215,255,224,.96);transform:scale(1.09);box-shadow:0 14px 32px -12px rgba(15,128,68,.45),inset 0 1px #fff}
+  .pair-tag.hover .pair-line path{stroke:#14c766;stroke-width:2.4}
+  .is-turning .pair-line,.is-turning .pair-name{opacity:0;transform:scale(.86);pointer-events:none}
+  @media(max-width:600px){.pair-line{width:42px}.pair-name{min-width:88px;gap:5px;padding:5px 6px;border-radius:9px}.pair-icon{width:19px;height:19px;border-radius:6px;font-size:11px}.pair-copy b{font-size:9px}.pair-copy small{font-size:8px}}
+  @media(prefers-reduced-motion:reduce){.pair-tag,.pair-name,.pair-line{transition:none}}
+</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/"}}</script>
+</head>
+<body>
+<div id="scene" aria-label="초록 글래스 클로버 3D"></div>
+<div id="markers" aria-label="클로버 위의 페어 선택 표식"></div>
+<script type="module">
+  import * as THREE from 'three';
+  import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+  import { MeshSurfaceSampler } from 'three/addons/math/MeshSurfaceSampler.js';
+    const settings={
+      balloon:{label:'01 / BALLOON',eyebrow:'01 — AIR / INFLATED',heading:'Soft<br>impact.',description:'공기로 팽팽하게 부푼 네 잎의 덩어리.<br>점마다 표면의 하이라이트를 품어요.',depth:.73,crease:.025,body:'#f65aae',light:'#ffd2ea',edge:'#e52994',points:114000,size:1.9,alpha:.25,halo:.045,gloss:.56},
+      cushion:{label:'02 / CUSHION',eyebrow:'02 — FABRIC / PADDED',heading:'Hold<br>softly.',description:'봉제선과 작은 눌림이 남은 쿠션.<br>촘촘한 점이 패브릭 표면을 만듭니다.',depth:.47,crease:.155,body:'#ee4c9b',light:'#ffa9cf',edge:'#a91762',points:130000,size:1.4,alpha:.34,halo:.023,gloss:.13},
+      glass:{label:'03 / GLASS',eyebrow:'03 — GLASS / PLUMP',heading:'Almost<br>liquid.',description:'민트빛이 비치는 통통한 글래스.<br>아래엔 짧은 꼬다리가 붙어 있어요.',depth:.82,crease:.045,body:'#288e6d',light:'#d8ffe6',edge:'#137b69',points:106000,size:1.95,alpha:.22,halo:.105,gloss:.95}
+    };
+
+  const s=settings.glass;
+  const scene=new THREE.Scene();
+  const camera=new THREE.PerspectiveCamera(35,innerWidth/innerHeight,.1,100);
+  camera.position.set(.45,.24,7.3);
+  const renderer=new THREE.WebGLRenderer({alpha:true,antialias:true});
+  renderer.setClearColor(0x000000,0);
+  renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+  renderer.setSize(innerWidth,innerHeight);
+  renderer.outputColorSpace=THREE.SRGBColorSpace;
+  renderer.toneMapping=THREE.NoToneMapping;
+  document.querySelector('#scene').appendChild(renderer.domElement);
+  scene.add(new THREE.HemisphereLight(0xffffff,0x275b48,2.2));
+  const key=new THREE.DirectionalLight(0xfff2f8,3.5);key.position.set(-3,5,7);scene.add(key);
+  const rimLight=new THREE.DirectionalLight(0x91ffca,2.1);rimLight.position.set(4,1,-4);scene.add(rimLight);
+  const controls=new OrbitControls(camera,renderer.domElement);
+  controls.enableDamping=true;controls.enablePan=false;controls.enableZoom=false;
+  controls.minDistance=4;controls.maxDistance=12;controls.rotateSpeed=.42;controls.dampingFactor=.11;
+  const polar=Math.acos(camera.position.y/camera.position.length());
+  controls.minPolarAngle=controls.maxPolarAngle=polar;
+  controls.target.set(0,0,0);
+  const cloud=new THREE.Group();scene.add(cloud);
+  cloud.rotation.set(-.12,-.2,.1);
+  cloud.scale.setScalar(.64);
+  let dragging=false,idleWeight=1;
+  let settleTimer;
+  renderer.domElement.addEventListener('pointerdown',()=>{
+    dragging=true;clearTimeout(settleTimer);document.body.classList.add('is-turning');markerHost.inert=true;
+    parent.postMessage({type:'clover:turn'},location.origin);
+  });
+  const finishTurn=()=>{
+    if(!dragging)return;
+    dragging=false;settleTimer=setTimeout(()=>{document.body.classList.remove('is-turning');markerHost.inert=false},650);
+  };
+  addEventListener('pointerup',finishTurn);
+  addEventListener('pointercancel',finishTurn);
+  const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const tempP=new THREE.Vector3(),tempN=new THREE.Vector3(),tempColor=new THREE.Color();
+    function radius(theta,s){
+      const t=theta-Math.PI/4;
+      const d=Math.atan2(Math.sin(theta-1.5*Math.PI),Math.cos(theta-1.5*Math.PI));
+      const nub=s===settings.glass ? .69*Math.exp(-Math.pow(d/.17,4)) : 0;
+      return 1.37+.34*Math.cos(4*t)-.055*Math.cos(8*t)+nub;
+    }
+    function makeBody(s,smooth=false){
+      const steps=320,rings=34,positions=[],colors=[],indices=[];
+      const main=new THREE.Color(s.body),lit=new THREE.Color(s.light),rim=new THREE.Color(s.edge);
+      for(let side=0;side<2;side++)for(let j=0;j<=rings;j++){
+        const u=j/rings;
+        for(let i=0;i<steps;i++){
+          const a=2*Math.PI*i/steps,R=radius(a,s),x=Math.cos(a)*R*u,y=Math.sin(a)*R*u;
+          const roll=Math.sqrt(Math.max(0,1-u*u));
+          const petal=1+.085*Math.cos(4*(a-Math.PI/4))*(smooth?u*u:1);
+          const dimple=s.crease*Math.exp(-((u/.28)**2));
+          const seam=s===settings.cushion ? .18*Math.exp(-Math.pow(Math.sin(2*a)/.11,2))*Math.sin(Math.PI*u) : 0;
+          const z=side===0?(s.depth*roll*petal-dimple-seam):(-s.depth*.82*roll*petal+dimple*.25);
+          positions.push(x,y,z);
+          const c=main.clone().lerp(lit,Math.max(0,.6-.55*u)).lerp(rim,Math.pow(u,4)*.32);
+          if(side)c.multiplyScalar(.72);
+          colors.push(c.r,c.g,c.b);
+          if(j<rings){const v=side*(rings+1)*steps+j*steps+i,n=side*(rings+1)*steps+j*steps+(i+1)%steps;
+            if(side===0)indices.push(v,n,n+steps,v,n+steps,v+steps);else indices.push(v,n+steps,n,v,v+steps,n+steps);
+          }
+        }
+      }
+      const front=rings*steps,back=(rings*2+1)*steps;
+      for(let i=0;i<steps;i++){const n=(i+1)%steps;indices.push(front+i,front+n,back+n,front+i,back+n,back+i)}
+      const g=new THREE.BufferGeometry();
+      g.setAttribute('position',new THREE.Float32BufferAttribute(positions,3));
+      g.setAttribute('color',new THREE.Float32BufferAttribute(colors,3));
+      g.setIndex(indices);g.computeVertexNormals();return g;
+    }
+    function makePoints(s,soft=false){
+      const body=makeBody(s);
+      const mesh=new THREE.Mesh(body,new THREE.MeshBasicMaterial({vertexColors:true}));
+      const sampler=new MeshSurfaceSampler(mesh).build();
+      const pos=[],norm=[],col=[],kind=[],seed=[];
+      const add=(p,n,c,k,rand)=>{pos.push(p.x,p.y,p.z);norm.push(n.x,n.y,n.z);col.push(c.r,c.g,c.b);kind.push(k);seed.push(rand)};
+      for(let i=0;i<s.points;i++){
+        sampler.sample(tempP,tempN,tempColor);
+        add(tempP,tempN,tempColor,0,Math.random());
+      }
+      const edgeColor=new THREE.Color(s.light),edgeNormal=new THREE.Vector3(0,0,1);
+      const perimeter=soft?0:s===settings.cushion?7500:4800;
+      for(let i=0;i<perimeter;i++){
+        const a=2*Math.PI*i/perimeter,R=radius(a,s),p=new THREE.Vector3(Math.cos(a)*R,Math.sin(a)*R,.015);
+        add(p,edgeNormal,edgeColor,s===settings.cushion?2:1,Math.random());
+      }
+      if(s===settings.cushion){
+        const stitchColor=new THREE.Color('#ffd4e5');
+        for(let i=0;i<112;i++){
+          const a=2*Math.PI*i/112,R=radius(a,s)*.965;
+          for(let j=0;j<13;j++){
+            const da=(j/12-.5)*.014,rr=R+Math.sin(j/12*Math.PI)*.018;
+            const p=new THREE.Vector3(Math.cos(a+da)*rr,Math.sin(a+da)*rr,.09);
+            add(p,edgeNormal,stitchColor,3,Math.random());
+          }
+        }
+        const seamColor=new THREE.Color('#a81c63');
+        for(let q=0;q<4;q++)for(let i=0;i<440;i++){
+          const a=q*Math.PI/2+(Math.random()-.5)*.018,u=.07+.86*i/439,R=radius(a,s);
+          const seam=.18*Math.exp(-Math.pow(Math.sin(2*a)/.11,2))*Math.sin(Math.PI*u);
+          const z=s.depth*Math.sqrt(Math.max(0,1-u*u))*(1+.085*Math.cos(4*(a-Math.PI/4)))-s.crease*Math.exp(-((u/.28)**2))-seam+.018;
+          const p=new THREE.Vector3(Math.cos(a)*R*u,Math.sin(a)*R*u,z);
+          add(p,edgeNormal,seamColor,4,Math.random());
+        }
+      }
+      const g=new THREE.BufferGeometry();
+      g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));
+      g.setAttribute('aNormal',new THREE.Float32BufferAttribute(norm,3));
+      g.setAttribute('color',new THREE.Float32BufferAttribute(col,3));
+      g.setAttribute('aKind',new THREE.Float32BufferAttribute(kind,1));
+      g.setAttribute('aSeed',new THREE.Float32BufferAttribute(seed,1));
+      mesh.material.dispose();return {dots:g,body};
+    }
+    const vertex=`attribute vec3 aNormal;attribute float aKind,aSeed;varying vec3 vColor;varying float vFacing,vKind,vGlint,vDepth,vLocalY;uniform float uPixel,uSize,uGloss,uMode,uTime,uHalo,uSoft;
+      void main(){vec4 mv=modelViewMatrix*vec4(position,1.);gl_Position=projectionMatrix*mv;
+      vec3 n=normalize(normalMatrix*aNormal);vFacing=1.-abs(n.z);vKind=aKind;
+      vec4 centerMv=modelViewMatrix*vec4(0.,0.,0.,1.);
+      vDepth=clamp(.5+(centerMv.z-mv.z)/2.4,0.,1.);vLocalY=position.y;
+      float key=max(0.,dot(n,normalize(vec3(-.42,.64,.65))));
+      vGlint=pow(key,12.)*uGloss;
+      vColor=color;
+      float twinkle=1.+.12*sin(uTime*1.4+aSeed*19.);
+      gl_PointSize=min(13.,(uSize+aSeed*.53)*uPixel*(7.5/-mv.z)*twinkle*(uHalo>.5?3.0:(uSoft>.5?1.65:1.)));}`;
+    const fragment=`precision highp float;varying vec3 vColor;varying float vFacing,vKind,vGlint,vDepth,vLocalY;uniform float uAlpha,uHalo,uMode,uTime,uSoft;
+      void main(){float d=length(gl_PointCoord-.5);float dot=uSoft>.5&&uHalo<.5?exp(-12.*d*d)*(1.-smoothstep(.39,.5,d)):smoothstep(.5,.05,d);if(dot<.025)discard;
+      vec3 c=vColor;float a=uAlpha;
+      if(uMode>1.5){
+        vec3 nearColor=vec3(.21,.39,.27),midColor=vec3(.28,.50,.35),farColor=vec3(.64,.81,.68);
+        c=vDepth<.5?mix(nearColor,midColor,vDepth*2.):mix(midColor,farColor,(vDepth-.5)*2.);
+        float edge=pow(vFacing,2.4);c=mix(c,vec3(.43,.88,.64),edge*.5);c+=vec3(.35,.48,.37)*vGlint*.36;
+        float scan=-1.85+mod(uTime*.48,3.7);
+        float beam=(1.-smoothstep(.025,.12,abs(vLocalY-scan)))*.6;
+        c=mix(c,vec3(.74,.71,.35),beam);
+        a*=mix(1.,.12,vDepth)*(1.+edge*.42+beam*.35);
+        if(uHalo>.5){
+          float rim=smoothstep(.38,.92,vFacing);
+          c=mix(vec3(.13,.87,.48),vec3(.58,1.,.77),rim*.65+vGlint*.3);
+          a=uAlpha*(uSoft>.5?vGlint*.7:rim*3.+vGlint*.9)*mix(1.,.18,vDepth);
+        }
+        else if(uSoft>.5){c=mix(c,vec3(.52,.78,.63),.68);a*=.35;}
+      }
+      else if(uMode>.5){c*=.78+vGlint*.2;a*=.86;}
+      else{c+=vec3(.52,.45,.55)*vGlint;a*=.85+vFacing*.55;}
+      if(vKind>.5){c=mix(c,uMode>1.5?vec3(.65,.93,.75):vec3(1.,.89,.99),uMode>1.5?.42:.3);a*=uMode>1.5?.68:1.45;}
+      if(vKind>1.5){c=vec3(1.,.61,.82);a*=.7;}
+      if(vKind>2.5){c=vec3(1.,.93,.97);a*=1.5;}
+      if(vKind>3.5){c=vec3(.51,.025,.21);a*=1.35;}
+      gl_FragColor=vec4(c,dot*a*(uHalo>.5?(uMode>1.5?.34:.12):1.));}`;
+    const rimVertex=`varying float vRim;
+      void main(){vec3 n=normalize(normalMatrix*normal);vRim=pow(1.-abs(n.z),4.);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`;
+    const rimFragment=`precision highp float;varying float vRim;
+      void main(){gl_FragColor=vec4(.23,1.,.59,vRim*.5);}`;
+    const smoothVertex=`varying vec3 vNormal,vView;varying float vLocalY;
+      void main(){vec4 mv=modelViewMatrix*vec4(position,1.);vNormal=normalize(normalMatrix*normal);vView=normalize(-mv.xyz);vLocalY=position.y;gl_Position=projectionMatrix*mv;}`;
+    const smoothFragment=`precision highp float;varying vec3 vNormal,vView;varying float vLocalY;uniform float uTime;
+      void main(){
+        vec3 n=normalize(vNormal);if(!gl_FrontFacing)n=-n;
+        vec3 view=normalize(vView);float facing=clamp(dot(n,view),0.,1.);
+        float rim=pow(1.-facing,2.2);
+        vec3 key=normalize(vec3(-.42,.68,.72)),fill=normalize(vec3(.7,-.35,.62));
+        float shine=pow(max(dot(reflect(-key,n),view),0.),34.);
+        float softShine=pow(max(dot(reflect(-fill,n),view),0.),13.);
+        shine*=smoothstep(.08,.38,rim);softShine*=smoothstep(.05,.3,rim);
+        vec3 color=mix(vec3(.54,.88,.68),vec3(.05,.88,.49),rim*.84);
+        color+=vec3(.82,1.,.86)*shine*.82+vec3(.36,.86,.58)*softShine*.28;
+        float alpha=clamp(.16+rim*.74+shine*.42+softShine*.09,0.,.94);
+        float scan=-1.85+mod(uTime*.48,3.7);
+        float beam=(1.-smoothstep(.025,.12,abs(vLocalY-scan)))*.28;
+        color=mix(color,vec3(.74,.71,.35),beam);alpha+=beam*.08;
+        gl_FragColor=vec4(color,alpha);
+      }`;
+
+  const {dots,body}=makePoints(s,true);
+  const fill=new THREE.MeshPhysicalMaterial({color:'#8ad7ac',metalness:.12,roughness:.055,clearcoat:1,clearcoatRoughness:.02,transparent:true,opacity:.25,side:THREE.DoubleSide,depthWrite:false});
+  const fillMesh=new THREE.Mesh(body,fill);fillMesh.renderOrder=0;cloud.add(fillMesh);
+  for(const halo of [true,false]){
+    const material=new THREE.ShaderMaterial({vertexShader:vertex,fragmentShader:fragment,vertexColors:true,transparent:true,depthWrite:false,blending:halo?THREE.AdditiveBlending:THREE.NormalBlending,uniforms:{uPixel:{value:Math.min(devicePixelRatio,2)},uSize:{value:s.size},uGloss:{value:s.gloss},uMode:{value:2},uTime:{value:0},uHalo:{value:halo?1:0},uSoft:{value:1},uAlpha:{value:halo?s.halo:s.alpha}}});
+    const points=new THREE.Points(dots,material);points.renderOrder=halo?3:2;cloud.add(points);
+  }
+  const rimMaterial=new THREE.ShaderMaterial({vertexShader:rimVertex,fragmentShader:rimFragment,transparent:true,depthWrite:false,side:THREE.FrontSide,blending:THREE.AdditiveBlending});
+  const rim=new THREE.Mesh(body,rimMaterial);rim.renderOrder=4;cloud.add(rim);
+  const markerHost=document.querySelector('#markers');
+  const markerAngles=[2.58,.52,5.55];
+  const markerSides=['left','right','right'];
+  const markerRadius=a=>innerWidth<600?(a>2&&a<3?.3:.68):.9;
+  const markerDefs=[];
+  const markerWorld=new THREE.Vector3(),markerNdc=new THREE.Vector3(),markerNormal=new THREE.Vector3(),markerView=new THREE.Vector3(),markerQuat=new THREE.Quaternion();
+  const pinCoords=[];
+  for(let i=0;i<56;i++){const a=i*2.3999632297,r=.07*Math.sqrt((i+.5)/56);pinCoords.push(Math.cos(a)*r,Math.sin(a)*r,(Math.sin(i*7.3)+1)*.009)}
+  const pinDots=new THREE.BufferGeometry();pinDots.setAttribute('position',new THREE.Float32BufferAttribute(pinCoords,3));
+  const markerZ=(a,side)=>{
+    const u=markerRadius(a),roll=Math.sqrt(1-u*u),petal=1+.085*Math.cos(4*(a-Math.PI/4));
+    const dimple=s.crease*Math.exp(-((u/.28)**2));
+    return side===1?s.depth*roll*petal-dimple+.05:-s.depth*.82*roll*petal+dimple*.25-.05;
+  };
+  function setPairs(pairs){
+    markerHost.replaceChildren();markerDefs.length=0;
+    pairs.slice(0,3).forEach((p,i)=>{
+      for(const face of [1,-1]){
+        const a=markerAngles[i],u=markerRadius(a),R=radius(a,s);
+        const tag=document.createElement('div');tag.className='pair-tag';tag.dataset.side=markerSides[i];tag.inert=true;tag.setAttribute('aria-hidden','true');
+        const line=document.createElement('span');line.className='pair-line';line.setAttribute('aria-hidden','true');
+        line.innerHTML=`<svg viewBox="0 0 86 24" preserveAspectRatio="none"><path d="${markerSides[i]==='left'?'M1 6 H29 L48 18 H86':'M0 18 H38 L57 6 H85'}"/></svg>`;
+        const name=document.createElement('button');name.className='pair-name';name.type='button';name.setAttribute('aria-label',`${p.name}, 제작자 ${p.owner} 정보 보기`);
+        const icon=document.createElement('span');icon.className='pair-icon';icon.textContent='✳';icon.setAttribute('aria-hidden','true');
+        const copy=document.createElement('span');copy.className='pair-copy';
+        const title=document.createElement('b');title.textContent=p.name;
+        const owner=document.createElement('small');owner.textContent='@'+p.owner.replace(/^@/,'');
+        copy.append(title,owner);name.append(icon,copy);
+        name.onclick=()=>parent.postMessage({type:'clover:select',id:p.id},location.origin);
+        const point=new THREE.Vector3(Math.cos(a)*R*u,Math.sin(a)*R*u,markerZ(a,face));
+        const pin=new THREE.Group();pin.position.copy(point);
+        const dots=new THREE.Points(pinDots,new THREE.PointsMaterial({color:'#73d6a1',size:.015,transparent:true,opacity:.48,depthWrite:false,sizeAttenuation:true,blending:THREE.AdditiveBlending}));
+        pin.add(dots);pin.renderOrder=6;cloud.add(pin);
+        name.onpointerenter=()=>{tag.classList.add('hover');pin.scale.setScalar(1.55);dots.material.color.set('#b7ffb4');dots.material.opacity=.78};
+        name.onpointerleave=()=>{tag.classList.remove('hover');pin.scale.setScalar(1);dots.material.color.set('#73d6a1');dots.material.opacity=.48};
+        tag.append(line,name);markerHost.append(tag);
+        markerDefs.push({id:p.id,face,tag,angle:a,point,pin});
+      }
+    });
+  }
+  addEventListener('message',e=>{
+    if(e.source!==parent||e.origin!==location.origin)return;
+    if(e.data?.type==='clover:pairs'&&Array.isArray(e.data.value))setPairs(e.data.value);
+  });
+  function updateMarkers(){
+    cloud.updateMatrixWorld(true);camera.updateMatrixWorld();cloud.getWorldQuaternion(markerQuat);
+    for(const marker of markerDefs){
+      markerWorld.copy(marker.point);cloud.localToWorld(markerWorld);
+      markerNormal.set(0,0,marker.face).applyQuaternion(markerQuat);
+      markerView.copy(camera.position).sub(markerWorld).normalize();
+      markerNdc.copy(markerWorld).project(camera);
+      const x=(markerNdc.x*.5+.5)*innerWidth,y=(-markerNdc.y*.5+.5)*innerHeight;
+      const labelReach=innerWidth<600?122:214;
+      const clearEdge=marker.tag.dataset.side==='left'?x>labelReach&&x<innerWidth-20:x>20&&x<innerWidth-labelReach;
+      const visible=markerNormal.dot(markerView)>.28&&markerNdc.z<1&&clearEdge&&y>95&&y<innerHeight-95;
+      if(marker.tag.classList.contains('visible')!==visible){
+        marker.tag.classList.toggle('visible',visible);
+      }
+      marker.pin.visible=visible;
+      const interactive=visible;
+      if(marker.tag.inert===interactive){marker.tag.inert=!interactive;marker.tag.setAttribute('aria-hidden',String(!interactive))}
+      if(visible){marker.tag.style.left=x+'px';marker.tag.style.top=y+'px'}
+    }
+  }
+  let last=performance.now();const motionStart=last;
+  function frame(now){
+    const dt=Math.min(.05,(now-last)/1000);last=now;
+    if(!reducedMotion){
+      idleWeight+=(Number(!dragging)-idleWeight)*Math.min(1,dt*(dragging?7:1.6));
+      cloud.rotation.y=-.2+Math.sin((now-motionStart)*.00058)*.27*idleWeight;
+    }
+    const baseY=innerWidth<600?.15:0;
+    const targetY=baseY;
+    cloud.position.y=reducedMotion?targetY:cloud.position.y+(targetY-cloud.position.y)*Math.min(1,dt*5);
+    for(const item of cloud.children)if(item.material?.uniforms?.uTime)item.material.uniforms.uTime.value=reducedMotion?0:now*.001;
+    controls.update();updateMarkers();renderer.render(scene,camera);requestAnimationFrame(frame);
+  }
+  function resize(){
+    const w=innerWidth,h=innerHeight;camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(w,h);
+    camera.position.z=w<600?12.3:w<900?8.8:7.3;cloud.position.y=w<600?.15:0;
+    for(const marker of markerDefs){const u=markerRadius(marker.angle),R=radius(marker.angle,s);marker.point.set(Math.cos(marker.angle)*R*u,Math.sin(marker.angle)*R*u,markerZ(marker.angle,marker.face));marker.pin.position.copy(marker.point)}
+    controls.update();
+  }
+  addEventListener('resize',resize);resize();requestAnimationFrame(frame);
+</script>
+</body>
+</html>

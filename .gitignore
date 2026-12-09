@@ -1,0 +1,12 @@
+# macOS
+.DS_Store
+._*
+
+# 로컬 작업 상태
+.superpowers/
+.claude/settings.local.json
+
+# 의존성·캐시
+node_modules/
+__pycache__/
+*.pyc
