@@ -1,5 +1,7 @@
 # Single Panel Shell Implementation Plan
 
+> 완료된 계획의 기록이다. 현재 미완료 작업은 [변경사항](../../변경사항.md)을 따른다.
+
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:executing-plans to implement this plan task-by-task.
 
 **Goal:** Keep the mobile layout and make every desktop width use one editor panel with an open outer shell.

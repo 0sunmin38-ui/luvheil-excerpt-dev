@@ -230,7 +230,27 @@ input:focus-visible,textarea:focus-visible,select:focus-visible,
   pointer-events:auto;cursor:pointer;transform-origin:var(--decoration-hover-origin,50% 50%)
 }
 .stage .canvas [data-decoration-edit]:focus-visible{outline:2px solid var(--editor-active);outline-offset:2px}
+.stage .canvas > [data-background-edit]{
+  position:absolute;inset:0;z-index:0;cursor:pointer;outline:0;
+  transition:box-shadow var(--dur-fast)
+}
+.stage .canvas > [data-background-edit]::after{
+  content:"배경 사진 수정";position:absolute;top:12px;right:12px;
+  padding:7px 10px;border:1px solid var(--c-border);border-radius:var(--r-sm);
+  background:var(--c-surface);color:var(--c-text);box-shadow:var(--shadow-pop);
+  font-family:var(--font);font-size:var(--fs-sm);font-weight:var(--fw-medium);line-height:1;
+  opacity:0;pointer-events:none;
+  transition:opacity var(--dur-fast)
+}
+.stage .canvas > [data-background-edit]:focus-visible{
+  box-shadow:inset 0 0 0 2px var(--c-primary)
+}
+.stage .canvas > [data-background-edit]:focus-visible::after{opacity:1}
 @media (hover:hover) and (pointer:fine){
+  .shell:not([inert]) .stage .canvas > [data-background-edit]:hover{
+    box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--c-primary) 65%,transparent)
+  }
+  .shell:not([inert]) .stage .canvas > [data-background-edit]:hover::after{opacity:1}
   .shell:not([inert]) .stage .canvas [data-decoration-edit]:hover{
     outline:1px solid color-mix(in srgb,var(--c-primary-text) 55%,transparent);outline-offset:2px
   }
@@ -385,6 +405,24 @@ input:focus-visible,textarea:focus-visible,select:focus-visible,
 .canvas > .theme-decor-image{
   position:absolute;z-index:2;overflow:hidden;pointer-events:none;
   flex:none;margin:0;box-sizing:border-box;
+}
+.canvas > .theme-decor-image[data-theme-image-edit]{pointer-events:auto;cursor:pointer}
+.canvas > .theme-decor-image[data-theme-image-edit]:focus-visible{
+  outline:2px solid var(--c-primary);outline-offset:2px
+}
+.canvas > .theme-decor-image[data-theme-image-edit]::after{
+  content:"사진 수정";position:absolute;right:8px;bottom:8px;
+  padding:6px 8px;border:1px solid var(--c-border);border-radius:var(--r-sm);
+  background:var(--c-surface);color:var(--c-text);box-shadow:var(--shadow-pop);
+  font-family:var(--font);font-size:var(--fs-sm);font-weight:var(--fw-medium);line-height:1;
+  opacity:0;pointer-events:none;transition:opacity var(--dur-fast)
+}
+.canvas > .theme-decor-image[data-theme-image-edit]:focus-visible::after{opacity:1}
+@media (hover:hover) and (pointer:fine){
+  .shell:not([inert]) .canvas > .theme-decor-image[data-theme-image-edit]:hover{
+    outline:2px solid color-mix(in srgb,var(--c-primary) 65%,transparent);outline-offset:2px
+  }
+  .shell:not([inert]) .canvas > .theme-decor-image[data-theme-image-edit]:hover::after{opacity:1}
 }
 .theme-decor-image img{display:block;width:100%;height:100%;object-fit:cover}
 .canvas.is-empty{align-items:center;justify-content:center}
@@ -2167,6 +2205,7 @@ button:disabled:not(.tgl-text button){opacity:0.5;cursor:default}
 .theme-decor-image-actions svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:2}
 .theme-decor-settings > .field > .lab{font-size:var(--fs-ctl);font-weight:var(--fw-bold);color:var(--c-text-secondary);margin:0 0 6px}
 .theme-decor-settings > .setting-group{border-top:1px solid var(--c-divider);padding-top:12px}
+.canvas-theme-image-modal .theme-decor-settings > .setting-group{border-top:0;padding-top:0}
 .theme-decor-settings > .setting-group .setting-title{font-size:var(--fs-ctl);font-weight:var(--fw-bold)}
 .theme-decor-warning{padding:10px;border:1px solid var(--c-border);border-radius:var(--r-sm);background:var(--c-surface);font-size:var(--fs-ctl);color:var(--c-text-secondary)}
 .image-placement-options,.image-side-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
@@ -6580,6 +6619,14 @@ function renderCanvas() {
     u.style.setProperty('--bgo-c', th.bgOverlayColor || '#000000');
     u.style.setProperty('--bgo', String((th.bgOverlay ?? 0) / 100));
     layer.append(i, u); cv.appendChild(layer);
+    if (!S.ui.bulk && !exportBusy) {
+      const edit = el('div', 'canvas-background-edit');
+      edit.dataset.backgroundEdit = '';
+      edit.tabIndex = 0;
+      edit.setAttribute('role', 'button');
+      edit.setAttribute('aria-label', '배경 사진 수정');
+      cv.appendChild(edit);
+    }
   }
   if (themeBackgroundMode(th) === 'color' && th.bgColorMode === 'gradient') {
     const layer = cv.querySelector(':scope > .cv-bg') || cv.appendChild(el('div', 'cv-bg'));
@@ -6763,12 +6810,22 @@ function renderThemeDecorImage(cv, pages) {
   const y = pos === 'bottom' ? bottomLimit - m.b - imageH : fp.t + headH + m.t;
   const node = el('div', 'theme-decor-image');
   node.style.cssText = `left:${Math.round(x)}px;top:${Math.max(0, Math.round(y))}px;width:${imageW}px;height:${imageH}px;border-radius:${d.round === false ? 0 : 10}px`;
+  if (!S.ui.bulk && !exportBusy) {
+    node.dataset.themeImageEdit = '';
+    node.tabIndex = 0;
+    node.setAttribute('role', 'button');
+    node.setAttribute('aria-label', '테마 이미지 수정');
+  }
   node._fillCrop = d.crop || null;
   const image = el('img'); image.src = d.src; image.alt = '';
   node.appendChild(image); cv.appendChild(node);
   for (let i = 1; i < pages; i++) {
     const ghost = node.cloneNode(true);
     ghost.classList.add('theme-decor-ghost');
+    ghost.removeAttribute('role');
+    ghost.removeAttribute('aria-label');
+    ghost.tabIndex = -1;
+    ghost.setAttribute('aria-hidden', 'true');
     ghost.style.top = Math.max(0, Math.round(y + i * H)) + 'px';
     ghost._fillCrop = d.crop || null;
     cv.appendChild(ghost);
@@ -11690,18 +11747,19 @@ function openAvatarModal(cur, onDone, opts) {
 
 /* 배경 이미지 모달 — 테마가 주어지면 캔버스와 동일한 CSS 기반 미리보기를 표시한다.
    위치·회전·확대·흐림·덮기를 모달 안에서 미리 보면서 조절할 수 있다. */
-function openBgImageModal(cur, onDone, t) {
+function openBgImageModal(cur, onDone, t, options = {}) {
   /* 테마별 캔버스 — 없으면 전역 캔버스 사용 */
   if (t && !t.canvas) t.canvas = { ...themeCanvas(t) };
   const c = t ? t.canvas : canvas();
   const was = { ...c };
   const bgKeys = ['bgImage', 'bgSize', 'bgX', 'bgY', 'bgRotation', 'bgBlur', 'bgOverlay', 'bgOverlayColor'];
   const beforeBg = t ? Object.fromEntries(bgKeys.map(key => [key, t[key]])) : null;
-  const p = modal('배경 이미지');
+  const p = modal(options.title || '배경 이미지');
+  if (options.className) p.classList.add(options.className);
   const up = () => {
     /* t와 S.ui.themeDraft가 다른 객체일 수 있음 (클로저 문제)
        t의 배경 속성을 S.ui.themeDraft에 동기화해야 renderCanvas()에서 반영됨 */
-    if (t && S.ui.themeDraft && S.ui.themeDraft !== t) {
+    if (t && S.ui.themeDraft && S.ui.themeDraft !== t && !options.isolated) {
       S.ui.themeDraft.bgImage = t.bgImage;
       S.ui.themeDraft.bgSize = t.bgSize;
       S.ui.themeDraft.bgX = t.bgX;
@@ -11993,6 +12051,7 @@ function openBgImageModal(cur, onDone, t) {
   const cancelChanges = () => {
     Object.assign(c, was);
     if (t) Object.assign(t, beforeBg);
+    options.onCancel?.();
     up(); closeModal(true); render();
   };
   $('#modalRoot')._onCancel = cancelChanges;
@@ -12017,6 +12076,49 @@ function openBgImageModal(cur, onDone, t) {
     }
   };
   foot.append(cancel, ok); p.appendChild(foot);
+}
+
+function openCanvasBackgroundPhotoModal() {
+  if (S.ui.bulk || exportBusy || activeOverlay()) return;
+  const source = theme();
+  const stored = S.themes.find(item => item.id === source.id);
+  if (!stored || themeBackgroundMode(source) !== 'image' || !source.bgImage) return;
+
+  const previousDraft = S.ui.themeDraft;
+  const returnFocus = document.activeElement?.hasAttribute('data-background-edit');
+  const draft = JSON.parse(JSON.stringify(source));
+  S.ui.themeDraft = draft;
+  const restoreDraft = () => { S.ui.themeDraft = previousDraft; };
+  const focusBackground = () => {
+    if (returnFocus) requestAnimationFrame(() => $('#canvas [data-background-edit]')?.focus({ preventScroll: true }));
+  };
+  openBgImageModal(draft.bgImage, src => {
+    restoreDraft();
+    draft.bgImage = src;
+    const keys = ['bgImage', 'bgSize', 'bgX', 'bgY', 'bgRotation', 'bgBlur', 'bgOverlay', 'bgOverlayColor'];
+    if (presetOf(stored)) {
+      draft.id = uid();
+      draft.name = (stored.name || '테마') + ' 사본';
+      delete draft.presetId;
+      S.themes.splice(S.themes.indexOf(stored) + 1, 0, draft);
+      S.activeThemeId = draft.id;
+    } else {
+      keys.forEach(key => { stored[key] = draft[key]; });
+      stored.canvas = { ...stored.canvas, mode: draft.canvas.mode, ratio: draft.canvas.ratio };
+      if (previousDraft?.id === stored.id) {
+        keys.forEach(key => { previousDraft[key] = draft[key]; });
+        previousDraft.canvas = { ...previousDraft.canvas, mode: draft.canvas.mode, ratio: draft.canvas.ratio };
+      }
+    }
+    save();
+    if (previousDraft?.id === stored.id) syncThemeEditFormV2();
+    renderThemeGridV2();
+    renderCanvas();
+    focusBackground();
+  }, draft, {
+    title: '배경 / 사진', className: 'template-bg-photo-modal', isolated: true,
+    onCancel: () => { restoreDraft(); focusBackground(); }
+  });
 }
 
 /* 테마가 소유하는 글자 설정 한 벌. */
@@ -12941,8 +13043,8 @@ function restoreThemeForm(container, state, id) {
 }
 
 /* 본문 블록과 별개인 테마 장식 이미지. 본문 이미지의 cropField를 그대로 쓴다. */
-function themeDecorImageControls(t, up, rerender) {
-  const group = settingGroup('이미지 추가');
+function themeDecorImageControls(t, up, rerender, showHeading = true) {
+  const group = settingGroup(showHeading ? '이미지 추가' : '');
   group.classList.add('theme-decor-settings');
   const d = t.decorImage;
   const setImage = async raw => {
@@ -13110,6 +13212,69 @@ function themeDecorImageControls(t, up, rerender) {
   requestAnimationFrame(checkOverlap);
   group.append(rounded, stage, cropZoomSlider(crop), ratioField, positionField, layoutNotice, overlap, marginGroup);
   return group;
+}
+
+function openCanvasThemeImageModal() {
+  if (S.ui.bulk || exportBusy || activeOverlay()) return;
+  const source = theme();
+  const stored = S.themes.find(item => item.id === source.id);
+  if (!stored || !source.decorImage?.src) return;
+
+  const previousDraft = S.ui.themeDraft;
+  const returnFocus = document.activeElement?.hasAttribute('data-theme-image-edit');
+  const draft = JSON.parse(JSON.stringify(source));
+  S.ui.themeDraft = draft;
+  const focusImage = () => {
+    if (returnFocus) requestAnimationFrame(() => $('#canvas [data-theme-image-edit][tabindex="0"]')?.focus({ preventScroll: true }));
+  };
+  const close = () => {
+    S.ui.themeDraft = previousDraft;
+    closeModal(true);
+    renderCanvas();
+    focusImage();
+  };
+  const panel = modal('장식 이미지 수정');
+  panel.classList.add('canvas-theme-image-modal');
+  const body = el('div', 'settings-flow settings-stack');
+  panel.appendChild(body);
+  const redraw = () => {
+    body.replaceChildren(themeDecorImageControls(draft, renderCanvas, redraw, false));
+    renderCanvas();
+  };
+  redraw();
+  const foot = el('div', 'modal-foot');
+  const cancel = el('button', 'btn btn-quiet', '취소');
+  cancel.onclick = close;
+  const confirm = el('button', 'btn btn-primary', '확인');
+  confirm.onclick = () => {
+    const issue = themeDecorImageLayoutIssue(draft, draft.decorImage,
+      isFit() ? $('#canvas')?.offsetHeight : 0);
+    if (issue) { toast(issue, 3600); return; }
+    S.ui.themeDraft = previousDraft;
+    if (presetOf(stored)) {
+      draft.id = uid();
+      draft.name = (stored.name || '테마') + ' 사본';
+      delete draft.presetId;
+      S.themes.splice(S.themes.indexOf(stored) + 1, 0, draft);
+      S.activeThemeId = draft.id;
+    } else {
+      if (draft.decorImage) stored.decorImage = JSON.parse(JSON.stringify(draft.decorImage));
+      else delete stored.decorImage;
+      if (previousDraft?.id === stored.id) {
+        if (draft.decorImage) previousDraft.decorImage = JSON.parse(JSON.stringify(draft.decorImage));
+        else delete previousDraft.decorImage;
+      }
+    }
+    closeModal(true);
+    save();
+    if (previousDraft?.id === stored.id) syncThemeEditFormV2();
+    renderThemeGridV2();
+    renderCanvas();
+    focusImage();
+  };
+  foot.append(cancel, confirm);
+  panel.appendChild(foot);
+  $('#modalRoot')._onCancel = close;
 }
 
 /* 테마 편집 폼 렌더링 (v2 퍼블리싱 스타일) */
@@ -15203,6 +15368,13 @@ function captureCloneAt(cv) {
     for (const attr of ['data-decoration-edit', 'data-decoration-empty', 'data-signature-edit', 'tabindex', 'role', 'aria-label']) node.removeAttribute(attr);
     node.style.removeProperty('--decoration-hover-origin');
   });
+  clone.querySelectorAll('[data-background-edit]').forEach(node => node.remove());
+  clone.querySelectorAll('[data-theme-image-edit]').forEach(node => {
+    node.removeAttribute('data-theme-image-edit');
+    node.removeAttribute('tabindex');
+    node.removeAttribute('role');
+    node.removeAttribute('aria-label');
+  });
   copyTypography(cv, clone);
   clone.style.setProperty('transform', 'none', 'important');
   clone.style.setProperty('transition', 'none', 'important');
@@ -17163,10 +17335,22 @@ const finishDecorationPointer = e => {
 };
 ['pointerup', 'pointercancel', 'blur'].forEach(type => window.addEventListener(type, finishDecorationPointer, type !== 'blur'));
 $('#canvas').addEventListener('click', e => {
+  if (e.target.closest('[data-theme-image-edit]')) { openCanvasThemeImageModal(); return; }
+  if (e.target.closest('[data-background-edit]')) { openCanvasBackgroundPhotoModal(); return; }
   const target = e.target.closest('[data-decoration-edit]');
   if (target) activateCanvasEdit(target);
 });
 $('#canvas').addEventListener('keydown', e => {
+  if (e.target.hasAttribute('data-theme-image-edit') && ['Enter', ' '].includes(e.key)) {
+    e.preventDefault();
+    openCanvasThemeImageModal();
+    return;
+  }
+  if (e.target.hasAttribute('data-background-edit') && ['Enter', ' '].includes(e.key)) {
+    e.preventDefault();
+    openCanvasBackgroundPhotoModal();
+    return;
+  }
   if (!e.target.hasAttribute('data-decoration-edit') || !['Enter', ' '].includes(e.key)) return;
   e.preventDefault();
   activateCanvasEdit(e.target);

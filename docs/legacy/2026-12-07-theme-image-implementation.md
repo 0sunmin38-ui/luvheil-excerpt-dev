@@ -1,5 +1,7 @@
 # 테마 이미지와 배경 설정 Implementation Plan
 
+> 레거시 계획: 이후 구현에서 본문 이미지 메뉴·나란히 배치·장식 크기 등 결정이 달라졌다. 현재 미완료 작업은 [변경사항](../../변경사항.md)을 따른다.
+
 > **For agentic workers:** REQUIRED SUB-SKILL: Use `executing-plans` to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
 **Goal:** 본문 이미지 블록과 테마 장식 이미지를 분리하고 배경·본문·서명 설정을 요청한 구조로 바꾼다.
@@ -8,7 +10,7 @@
 
 **Tech Stack:** 단일 HTML, CSS, 바닐라 JavaScript, 브라우저 DOM/Canvas API, `localStorage`.
 
-**Spec:** `docs/superpowers/specs/2026-12-07-theme-image-design.md`
+**Spec:** [당시 설계](2026-12-07-theme-image-design.md)
 
 ## Global Constraints
 

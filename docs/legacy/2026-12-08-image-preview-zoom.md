@@ -1,5 +1,7 @@
 # Image Preview Zoom Implementation Plan
 
+> 완료된 계획의 기록이다. 현재 미완료 작업은 [변경사항](../../변경사항.md)을 따른다.
+
 > **For agentic workers:** Implement in the current session; keep existing saved image data compatible.
 
 **Goal:** Make image previews zoom with Shift drag, touch pinch, and trackpad two finger scrolling; simplify new image ratio choices.
