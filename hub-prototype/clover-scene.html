@@ -11,6 +11,7 @@
   #scene:active{cursor:grabbing}
   #scene canvas{display:block;width:100%;height:100%;touch-action:pan-y}
   #markers{position:fixed;inset:0;pointer-events:none;overflow:hidden;font-family:Arial,'Pretendard',sans-serif}
+  body.phone-focus #markers{opacity:0}
   .pair-tag{position:absolute;display:flex;align-items:center;gap:0;transform:translateY(-50%);white-space:nowrap;pointer-events:none;opacity:0;transition:opacity .22s ease}
   .pair-tag.visible{opacity:1}
   .pair-tag[data-side="left"]{flex-direction:row-reverse;transform:translate(-100%,-50%)}
@@ -22,8 +23,6 @@
   .pair-copy{display:flex;flex-direction:column;gap:2px;min-width:0}
   .pair-copy b{font-size:11px;line-height:1.05;font-weight:700;letter-spacing:.01em}
   .pair-copy small{font-size:9px;line-height:1;color:#4b876b;letter-spacing:.03em}
-  .pair-name:hover,.pair-tag.hover .pair-name{background:rgba(215,255,224,.96);transform:scale(1.12) translateY(-2px);box-shadow:0 18px 38px -12px rgba(15,128,68,.5),inset 0 1px #fff,0 0 25px rgba(20,199,102,.25)}
-  .pair-tag.hover .pair-line path{stroke:#14c766;stroke-width:2.8}
   .pair-name:active{transform:scale(1.02);transition:transform .1s}
   .is-turning .pair-line,.is-turning .pair-name{opacity:0;transform:scale(.86);pointer-events:none}
   @media(max-width:600px){.pair-line{width:42px}.pair-name{min-width:88px;gap:5px;padding:5px 6px;border-radius:9px}.pair-icon{width:19px;height:19px;border-radius:6px;font-size:11px}.pair-copy b{font-size:9px}.pair-copy small{font-size:8px}}
@@ -80,6 +79,18 @@
   addEventListener('pointerup',finishTurn);
   addEventListener('pointercancel',finishTurn);
   const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let pointerInside=false,pointerX=0,pointerY=0,hoverX=0,hoverY=0,hoverAmount=0,lastPointerReport=0;
+  addEventListener('pointermove',e=>{
+    if(reducedMotion||e.pointerType==='touch')return;
+    pointerInside=true;
+    pointerX=(e.clientX/innerWidth-.5)*2;pointerY=(e.clientY/innerHeight-.5)*2;
+    const now=performance.now();if(now-lastPointerReport<30)return;
+    lastPointerReport=now;
+    parent.postMessage({type:'clover:pointer',value:{x:e.clientX/innerWidth,y:e.clientY/innerHeight}},location.origin);
+  });
+  const leavePointer=()=>{pointerInside=false;parent.postMessage({type:'clover:pointer-leave'},location.origin)};
+  document.documentElement.addEventListener('pointerleave',leavePointer);
+  addEventListener('blur',leavePointer);
   const tempP=new THREE.Vector3(),tempN=new THREE.Vector3(),tempColor=new THREE.Color();
     function radius(theta,s){
       const t=theta-Math.PI/4;
@@ -261,13 +272,33 @@
         const pin=new THREE.Group();pin.position.copy(point);
         const dots=new THREE.Points(pinDots,new THREE.PointsMaterial({color:'#73d6a1',size:.015,transparent:true,opacity:.48,depthWrite:false,sizeAttenuation:true,blending:THREE.AdditiveBlending}));
         pin.add(dots);pin.renderOrder=6;cloud.add(pin);
-        name.onpointerenter=()=>{tag.classList.add('hover');pin.scale.setScalar(1.4);dots.material.opacity=.72};
-        name.onpointerleave=()=>{tag.classList.remove('hover');pin.scale.setScalar(1);dots.material.opacity=.48};
         tag.append(line,name);markerHost.append(tag);
         markerDefs.push({id:p.id,face,tag,angle:a,point,pin});
       }
     });
   }
+  /* 클로버 전체가 클릭 영역: 누른 지점에서 가장 가까운 잎의 페어를 연다 (드래그는 그대로 회전) */
+  const ray=new THREE.Raycaster(),rayNdc=new THREE.Vector2(),hitLocal=new THREE.Vector3();
+  const angleGap=(a,b)=>Math.abs(Math.atan2(Math.sin(a-b),Math.cos(a-b)));
+  function pickPair(cx,cy){
+    if(!markerDefs.length)return null;
+    rayNdc.set(cx/innerWidth*2-1,-(cy/innerHeight)*2+1);ray.setFromCamera(rayNdc,camera);
+    const hit=ray.intersectObject(fillMesh,false)[0];if(!hit)return null;
+    hitLocal.copy(hit.point);cloud.worldToLocal(hitLocal);
+    const a=Math.atan2(hitLocal.y,hitLocal.x);
+    return markerDefs.reduce((best,m)=>angleGap(a,m.angle)<angleGap(a,best.angle)?m:best).id;
+  }
+  let press=null,hoverPickAt=0;
+  renderer.domElement.addEventListener('pointerdown',e=>{press={x:e.clientX,y:e.clientY,t:performance.now()}});
+  addEventListener('pointerup',e=>{
+    if(!press)return;const moved=Math.hypot(e.clientX-press.x,e.clientY-press.y),held=performance.now()-press.t;press=null;
+    if(moved>6||held>600||document.body.classList.contains('phone-focus'))return;
+    const id=pickPair(e.clientX,e.clientY);if(id)parent.postMessage({type:'clover:select',id},location.origin);
+  });
+  renderer.domElement.addEventListener('pointermove',e=>{
+    if(dragging||e.pointerType==='touch')return;const now=performance.now();if(now-hoverPickAt<60)return;hoverPickAt=now;
+    renderer.domElement.style.cursor=pickPair(e.clientX,e.clientY)?'pointer':'';
+  });
   addEventListener('message',e=>{
     if(e.source!==parent||e.origin!==location.origin)return;
     if(e.data?.type==='clover:pairs'&&Array.isArray(e.data.value))setPairs(e.data.value);
@@ -293,15 +324,30 @@
     }
   }
   let last=performance.now();const motionStart=last;
+  let dockW=0;const camHome=new THREE.Vector3(),camZ=()=>innerWidth<600?12.3:innerWidth<900?8.8:7.3;
   function frame(now){
     const dt=Math.min(.05,(now-last)/1000);last=now;
     if(!reducedMotion){
       idleWeight+=(Number(!dragging)-idleWeight)*Math.min(1,dt*(dragging?7:1.6));
-      cloud.rotation.y=-.2+Math.sin((now-motionStart)*.00058)*.27*idleWeight;
+      hoverX+=(pointerX-hoverX)*Math.min(1,dt*5);
+      hoverY+=(pointerY-hoverY)*Math.min(1,dt*5);
+      hoverAmount+=(Number(pointerInside&&!dragging)-hoverAmount)*Math.min(1,dt*4);
+      cloud.rotation.y=-.2+Math.sin((now-motionStart)*.00058)*.27*idleWeight+hoverX*.18*hoverAmount;
+      cloud.rotation.x=-.12-hoverY*.08*hoverAmount;
+      cloud.rotation.z=.1+hoverX*.05*hoverAmount;
+    }
+    // 0.5D 막대 아이콘으로 작아졌을 때: 흔들림·기울임을 멈추고 거의 정면 자세로, 돌려 둔 카메라도 처음 자리로
+    const docked=document.body.classList.contains('phone-focus');
+    dockW+=(Number(docked)-dockW)*Math.min(1,dt*6);
+    if(docked)pointerInside=false;
+    if(dockW>.001){
+      cloud.rotation.x+=(-.06-cloud.rotation.x)*dockW;cloud.rotation.y+=(-.08-cloud.rotation.y)*dockW;cloud.rotation.z+=(.04-cloud.rotation.z)*dockW;
+      camHome.set(.45,.24,camZ());camera.position.lerp(camHome,Math.min(1,dt*6)*dockW);
     }
     const baseY=innerWidth<600?.15:0;
-    const targetY=baseY;
+    const targetY=baseY-hoverY*.08*hoverAmount;
     cloud.position.y=reducedMotion?targetY:cloud.position.y+(targetY-cloud.position.y)*Math.min(1,dt*5);
+    if(!reducedMotion)cloud.position.x+=(hoverX*.12*hoverAmount-cloud.position.x)*Math.min(1,dt*5);
     for(const item of cloud.children)if(item.material?.uniforms?.uTime)item.material.uniforms.uTime.value=reducedMotion?0:now*.001;
     controls.update();updateMarkers();renderer.render(scene,camera);requestAnimationFrame(frame);
   }

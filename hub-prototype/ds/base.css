@@ -1,0 +1,18 @@
+/* =====================================================================
+   hub base · 허브와 허브 안 도구가 함께 쓰는 바탕
+   ds/tokens.css 다음에 부른다. 허브(index.html)와 tools/* 복제본이 같은 이 파일을 참조한다.
+   ===================================================================== */
+
+/* 바탕: 그라데이션 두 겹 + 빛이 고인 두 모서리의 하프톤. <div class="space"> 하나를 body 맨 앞에 둔다 */
+.space{position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none;
+  background:radial-gradient(1400px 860px at 80% -10%,var(--bg-glow-a) 0%,transparent 64%),
+             radial-gradient(1100px 860px at -10% 100%,var(--bg-glow-b) 0%,transparent 64%),var(--bg-base)}
+.space:before{content:"";position:absolute;inset:0;pointer-events:none;opacity:var(--ht-opacity);
+  background:radial-gradient(circle at center,var(--ht-ink) 0 var(--ht-dot),transparent calc(var(--ht-dot) + .25px)) 0 0/var(--ht-cell) var(--ht-cell);
+  -webkit-mask-image:radial-gradient(ellipse 58% 62% at 100% 0,#000,transparent),radial-gradient(ellipse 60% 64% at 0 100%,#000,transparent);
+          mask-image:radial-gradient(ellipse 58% 62% at 100% 0,#000,transparent),radial-gradient(ellipse 60% 64% at 0 100%,#000,transparent)}
+
+/* 글자·선택·포커스 */
+body{font-family:var(--font-sans);-webkit-font-smoothing:antialiased}
+::selection{background:var(--c-mark);color:var(--c-ink)}
+:focus-visible{outline-color:var(--c-accent)}

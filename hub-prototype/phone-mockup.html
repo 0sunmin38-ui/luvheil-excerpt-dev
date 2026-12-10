@@ -3,32 +3,83 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Pair phone</title>
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
 <style>
 *{box-sizing:border-box;margin:0}
 html,body{width:100%;height:100%;overflow:hidden;background:transparent}
-.phone{position:absolute;left:50%;top:50%;width:280px;height:572px;transform:translate(-50%,-50%) perspective(1200px) rotateY(-6deg) rotateX(2deg);transform-style:preserve-3d;transition:transform .3s ease-out}
-.phone-body{position:relative;width:100%;height:100%;border-radius:46px;background:linear-gradient(145deg,#e8efe9 0%,#c8d4ca 50%,#a8b8ac 100%);box-shadow:
-  0 60px 100px -30px rgba(20,80,50,.35),
-  0 30px 60px -20px rgba(20,80,50,.25),
-  inset 0 2px 3px rgba(255,255,255,.8),
-  inset 0 -2px 3px rgba(0,0,0,.1);
-transform-style:preserve-3d}
-.phone-edge{position:absolute;inset:3px;border-radius:43px;background:linear-gradient(160deg,#d0dbd2,#9aaa9e);box-shadow:inset 0 1px 2px rgba(255,255,255,.6),inset 0 -1px 2px rgba(0,0,0,.15)}
-.phone-bezel{position:absolute;inset:6px;border-radius:40px;background:#111a16;box-shadow:inset 0 2px 8px rgba(0,0,0,.5)}
-.phone-screen{position:absolute;inset:8px;border-radius:38px;overflow:hidden;background:linear-gradient(145deg,#f6fff5,#d4f0dc 55%,#b5e3c8)}
-.phone-screen canvas{display:block;width:100%;height:100%;object-fit:cover}
-.phone-island{position:absolute;top:14px;left:50%;width:90px;height:28px;transform:translateX(-50%);border-radius:14px;background:#111a16;box-shadow:0 2px 6px rgba(0,0,0,.3)}
-.phone-island::before{content:'';position:absolute;right:12px;top:50%;width:8px;height:8px;transform:translateY(-50%);border-radius:50%;background:radial-gradient(circle at 30% 30%,#3a5048,#1a2a24);box-shadow:inset 0 1px 2px rgba(0,0,0,.5)}
-.phone-btn{position:absolute;right:-3px;width:4px;border-radius:2px;background:linear-gradient(90deg,#b8c8bc,#9aaa9e,#b8c8bc);box-shadow:-1px 0 2px rgba(0,0,0,.2)}
+/* 크기 단위: 캐러셀(360px 폰)에서 1em = 16px. 작은 폰은 font-size 만 줄이면 화면 요소가 같이 줄어든다 */
+.phone{font-size:12.45px;position:absolute;left:50%;top:50%;width:280px;height:572px;transform:translate(-50%,-50%) perspective(1200px) rotateY(-6deg) rotateX(2deg);transform-style:preserve-3d;transition:transform .3s ease-out;
+  font-family:-apple-system,BlinkMacSystemFont,'Pretendard',system-ui,sans-serif;-webkit-font-smoothing:antialiased;color:#fff}
+.phone-body{position:relative;width:100%;height:100%;border-radius:42px;background:linear-gradient(145deg,#eef3ef 0%,#bccac0 55%,#9dad9f 100%);box-shadow:inset 0 1px 1px rgba(255,255,255,.85);transform-style:preserve-3d}
+.phone-edge{position:absolute;inset:2px;border-radius:40px;background:linear-gradient(160deg,#d6e0d8,#aab9ac);box-shadow:inset 0 1px 1px rgba(255,255,255,.7)}
+.phone-bezel{position:absolute;inset:3px;border-radius:37px;background:#0b0d0c}
+.phone-screen{position:absolute;inset:4px;border-radius:33px;overflow:hidden;background:var(--np-bg,#101311)}
+.phone-screen::after{content:'';position:absolute;inset:0;z-index:4;pointer-events:none;opacity:0;background:radial-gradient(circle 160px at var(--shine-x,50%) var(--shine-y,50%),rgba(255,249,225,.2),rgba(169,229,195,.1) 48%,transparent 78%);transition:opacity .3s ease}
+body.screen-hover .phone-screen::after{opacity:1}
+
+/* ---------- 지금 재생 중 화면 ---------- */
+.np{position:absolute;inset:0;transition:filter .5s ease}
+body.dim .np{filter:blur(2.5px) saturate(.85)}   /* 캐러셀 옆자리: 몸체는 선명, 화면 내용만 살짝 흐리게 */
+.np-art{position:absolute;left:0;right:0;top:0;height:66%;background:#1a201c center top/cover no-repeat}
+/* 그림이 화면 절반 넘게 차고, 아래로 그림에서 뽑은 어두운 색으로 녹아든다 */
+.np-fade{position:absolute;inset:0;background:linear-gradient(180deg,transparent 0%,transparent 34%,color-mix(in srgb,var(--np-bg,#101311) 55%,transparent) 48%,var(--np-bg,#101311) 64%,color-mix(in srgb,var(--np-bg,#101311) 88%,#fff 4%) 100%)}
+.np-grab{position:absolute;left:50%;top:3.55em;width:2.35em;height:.32em;border-radius:1em;background:rgba(255,255,255,.34);transform:translateX(-50%)}
+.np-row{position:absolute;left:1.3em;right:1.3em}
+.np-title{top:56%;display:flex;align-items:center;gap:.8em}
+.np-title div{flex:1;min-width:0}
+.np-title b{display:block;font-size:1.32em;font-weight:800;line-height:1.15;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.np-title span{display:block;font-size:1.32em;font-weight:500;line-height:1.2;color:rgba(255,255,255,.52);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.np-more{display:flex;gap:.22em;padding:.6em .2em}
+.np-more i{width:.36em;height:.36em;border-radius:50%;background:#fff}
+.np-prog{top:65.4%;height:.34em;border-radius:1em;background:rgba(255,255,255,.2);overflow:hidden}
+.np-prog i{display:block;height:100%;width:6%;background:rgba(255,255,255,.62);border-radius:inherit}
+.np-times span{font-size:.66em}
+.np-times{top:67.6%;display:flex;align-items:center;justify-content:space-between;font-weight:600;color:rgba(255,255,255,.42);font-variant-numeric:tabular-nums}
+.np-times .mid{font-weight:500;letter-spacing:.02em}
+.np-ctrl{top:72.6%;display:flex;align-items:center;justify-content:space-between;padding:0 2.3em}
+.np-ctrl svg{display:block;fill:#fff}
+.np-ctrl .skip{width:2.3em;height:1.6em}
+.np-ctrl .play{width:1.85em;height:2.2em}
+.np-vol{top:84.6%;display:flex;align-items:center;gap:.75em;color:rgba(255,255,255,.6)}
+.np-vol svg{display:block;fill:currentColor;flex:none}
+.np-vol .lo{width:.8em;height:.9em}.np-vol .hi{width:1.25em;height:.95em}
+.np-vol .bar{flex:1;height:.34em;border-radius:1em;background:rgba(255,255,255,.2);overflow:hidden}
+.np-vol .bar i{display:block;height:100%;width:68%;background:rgba(255,255,255,.66)}
+.np-tabs{top:90.6%;display:flex;align-items:center;justify-content:space-between;padding:0 2.3em;color:rgba(255,255,255,.55)}
+.np-tabs svg{display:block;width:1.5em;height:1.5em;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+
+/* ---------- 폰 겉: 아일랜드 · 상태 표시줄 · 홈 인디케이터 (흐림 대상 아님) ---------- */
+.phone-island{position:absolute;z-index:5;top:.72em;left:50%;width:6.4em;height:1.8em;transform:translateX(-50%);border-radius:1em;background:#000}
+.status{position:absolute;z-index:5;top:.72em;height:1.8em;width:calc(50% - 3.2em);display:flex;align-items:center;justify-content:center;pointer-events:none;color:#fff}
+.status.l{left:0;padding-left:.6em}
+.status.r{right:0;gap:.32em;padding-right:.45em}
+.status .time{font-size:.8em;font-weight:600;letter-spacing:.005em;font-variant-numeric:tabular-nums}
+.status svg{display:block;fill:currentColor}
+.status .sig{width:1.02em;height:.66em}.status .wifi{width:.94em;height:.68em}
+.status .bat{width:1.62em;height:.78em}
+/* 그림 윗부분이 밝으면 상태 표시줄·손잡이를 검정으로 (iOS 처럼) */
+.status{text-shadow:0 0 .5em rgba(0,0,0,.18)}
+body.top-light .status{color:#000;text-shadow:none}
+body.top-light .np-grab{background:rgba(0,0,0,.26)}
+.home-ind{position:absolute;z-index:5;left:50%;bottom:.55em;width:8.4em;height:.3em;border-radius:1em;transform:translateX(-50%);background:rgba(255,255,255,.88);pointer-events:none}
+
+.phone-btn{position:absolute;right:-2px;width:3px;border-radius:2px;background:linear-gradient(90deg,#b8c8bc,#9aaa9e,#b8c8bc);box-shadow:-1px 0 1px rgba(0,0,0,.15)}
 .phone-btn.power{top:140px;height:70px}
-.phone-btn-l{position:absolute;left:-3px;width:4px;border-radius:2px;background:linear-gradient(90deg,#b8c8bc,#9aaa9e,#b8c8bc);box-shadow:1px 0 2px rgba(0,0,0,.2)}
+.phone-btn-l{position:absolute;left:-2px;width:3px;border-radius:2px;background:linear-gradient(90deg,#b8c8bc,#9aaa9e,#b8c8bc);box-shadow:1px 0 1px rgba(0,0,0,.15)}
 .phone-btn-l.vol1{top:130px;height:36px}
 .phone-btn-l.vol2{top:180px;height:36px}
 .phone-btn-l.mute{top:90px;height:22px}
-.phone-reflect{position:absolute;inset:0;border-radius:46px;background:linear-gradient(135deg,rgba(255,255,255,.25) 0%,transparent 50%);pointer-events:none}
-@media(max-width:450px){.phone{width:240px;height:490px}.phone-body{border-radius:40px}.phone-edge{border-radius:37px}.phone-bezel{border-radius:34px}.phone-screen{border-radius:32px}.phone-island{width:76px;height:24px;border-radius:12px}}
+.phone-reflect{position:absolute;inset:0;border-radius:42px;background:linear-gradient(135deg,rgba(255,255,255,.08),transparent 48%);pointer-events:none}
+@media(max-width:450px){.phone{width:240px;height:490px;font-size:10.67px}.phone-body,.phone-reflect{border-radius:36px}.phone-edge{border-radius:34px}.phone-bezel{border-radius:31px}.phone-screen{border-radius:27px}}
+body.carousel .phone{width:360px;height:735px;font-size:16px}
+body.carousel .phone-body,body.carousel .phone-reflect{border-radius:54px}
+body.carousel .phone-edge{border-radius:51px}
+body.carousel .phone-bezel{border-radius:47px}
+body.carousel .phone-screen{border-radius:42px}
+body.carousel .phone-btn.power{top:210px;height:105px}
+body.carousel .phone-btn-l.vol1{top:195px;height:54px}
+body.carousel .phone-btn-l.vol2{top:270px;height:54px}
+body.carousel .phone-btn-l.mute{top:135px;height:33px}
 </style>
 </head>
 <body>
@@ -36,8 +87,39 @@ transform-style:preserve-3d}
   <div class="phone-body">
     <div class="phone-edge">
       <div class="phone-bezel">
-        <div class="phone-screen"><canvas id="screen"></canvas></div>
+        <div class="phone-screen">
+          <div class="np" id="np">
+            <div class="np-art" id="npArt"></div>
+            <div class="np-fade"></div>
+            <span class="np-grab" aria-hidden="true"></span>
+            <div class="np-row np-title"><div><b id="npName"></b><span id="npOwner"></span></div><span class="np-more" aria-hidden="true"><i></i><i></i><i></i></span></div>
+            <div class="np-row np-prog" aria-hidden="true"><i></i></div>
+            <div class="np-row np-times" aria-hidden="true"><span>0:01</span><span class="mid" id="npSince"></span><span>−2:38</span></div>
+            <div class="np-row np-ctrl" aria-hidden="true">
+              <svg class="skip" viewBox="0 0 36 24"><path d="M16.5 3.2v17.6c0 1-1.1 1.6-1.9 1L2.7 13.3a1.6 1.6 0 0 1 0-2.6L14.6 2.2c.8-.6 1.9 0 1.9 1zm17 0v17.6c0 1-1.1 1.6-1.9 1L19.7 13.3a1.6 1.6 0 0 1 0-2.6l11.9-8.5c.8-.6 1.9 0 1.9 1z"/></svg>
+              <svg class="play" viewBox="0 0 24 28"><rect x="2" y="1" width="7" height="26" rx="2"/><rect x="15" y="1" width="7" height="26" rx="2"/></svg>
+              <svg class="skip" viewBox="0 0 36 24"><path d="M2.5 3.2v17.6c0 1 1.1 1.6 1.9 1l11.9-8.5a1.6 1.6 0 0 0 0-2.6L4.4 2.2c-.8-.6-1.9 0-1.9 1zm17 0v17.6c0 1 1.1 1.6 1.9 1l11.9-8.5a1.6 1.6 0 0 0 0-2.6L21.4 2.2c-.8-.6-1.9 0-1.9 1z"/></svg>
+            </div>
+            <div class="np-row np-vol" aria-hidden="true">
+              <svg class="lo" viewBox="0 0 13 14"><path d="M1.5 4.5h2.6L8.2 1c.6-.5 1.5-.1 1.5.7v10.6c0 .8-.9 1.2-1.5.7L4.1 9.5H1.5C.7 9.5 0 8.8 0 8V6c0-.8.7-1.5 1.5-1.5z"/></svg>
+              <span class="bar"><i></i></span>
+              <svg class="hi" viewBox="0 0 22 16"><path d="M1.5 5.5h2.6L8.2 2c.6-.5 1.5-.1 1.5.7v10.6c0 .8-.9 1.2-1.5.7l-4.1-3.5H1.5C.7 10.5 0 9.8 0 9V7c0-.8.7-1.5 1.5-1.5z"/><path d="M12.4 5.2a4 4 0 0 1 0 5.6M15.2 3a7.2 7.2 0 0 1 0 10M18 .9a10.4 10.4 0 0 1 0 14.2" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+            </div>
+            <div class="np-row np-tabs" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><path d="M5 4h14a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-7l-4.5 3.5V17H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z"/><path d="M9 9.2c-.9 0-1.4.6-1.4 1.3S8.1 11.7 9 11.7m0-2.5v3.6c0 .6-.4 1-1 1.2M14.6 9.2c-.9 0-1.4.6-1.4 1.3s.5 1.2 1.4 1.2m0-2.5v3.6c0 .6-.4 1-1 1.2"/></svg>
+              <svg viewBox="0 0 24 24"><path d="M4 15v-3a8 8 0 0 1 16 0v3"/><rect x="3" y="14" width="4.5" height="7" rx="2"/><rect x="16.5" y="14" width="4.5" height="7" rx="2"/></svg>
+              <svg viewBox="0 0 24 24"><circle cx="4.5" cy="6" r="1.2" fill="currentColor" stroke="none"/><circle cx="4.5" cy="12" r="1.2" fill="currentColor" stroke="none"/><circle cx="4.5" cy="18" r="1.2" fill="currentColor" stroke="none"/><path d="M9 6h11M9 12h11M9 18h11"/></svg>
+            </div>
+          </div>
+        </div>
         <div class="phone-island"></div>
+        <div class="status l"><span class="time" id="npDay">D+1</span></div>
+        <div class="status r">
+          <svg class="sig" viewBox="0 0 18 12"><rect x=".3" y="7.6" width="3" height="4.4" rx=".9"/><rect x="5.1" y="5.2" width="3" height="6.8" rx=".9"/><rect x="9.9" y="2.6" width="3" height="9.4" rx=".9"/><rect x="14.7" y="0" width="3" height="12" rx=".9"/></svg>
+          <svg class="wifi" viewBox="0 0 17 12"><path d="M8.5 2.3c2.4 0 4.6.9 6.3 2.5.3.3.8.3 1.1 0l.6-.6c.3-.3.3-.8 0-1.1A12 12 0 0 0 .5 3.1c-.3.3-.3.8 0 1.1l.6.6c.3.3.8.3 1.1 0a9 9 0 0 1 6.3-2.5zm0 3.4c1.5 0 2.9.6 4 1.5.3.3.8.3 1.1 0l.6-.6c.3-.3.3-.8 0-1.1a8.4 8.4 0 0 0-11.4 0c-.3.3-.3.8 0 1.1l.6.6c.3.3.8.3 1.1 0 1.1-.9 2.5-1.5 4-1.5zm1.9 3.6c.3-.3.3-.8 0-1.1a2.9 2.9 0 0 0-3.8 0c-.3.3-.3.8 0 1.1l1.3 1.3c.3.3.8.3 1.1 0z"/></svg>
+          <svg class="bat" viewBox="0 0 27 13"><rect x=".6" y=".6" width="23" height="11.8" rx="3.6" fill="none" stroke="currentColor" stroke-opacity=".4" stroke-width="1.1"/><rect x="2.3" y="2.3" width="15.5" height="8.4" rx="2.1"/><path d="M25 4.6c.9.2 1.5.9 1.5 1.9s-.6 1.7-1.5 1.9z" fill-opacity=".45"/></svg>
+        </div>
+        <span class="home-ind" aria-hidden="true"></span>
       </div>
     </div>
     <div class="phone-btn power"></div>
@@ -48,152 +130,79 @@ transform-style:preserve-3d}
   </div>
 </div>
 <script>
-const canvas=document.getElementById('screen');
-const ctx=canvas.getContext('2d');
 const phone=document.getElementById('phone');
+const $=id=>document.getElementById(id);
+const tell=(type,value)=>parent.postMessage({type,value},location.origin);
 let renderVersion=0;
 
-// Canvas setup for retina
-function setupCanvas(){
-  const rect=canvas.getBoundingClientRect();
-  const dpr=Math.min(devicePixelRatio,2);
-  canvas.width=rect.width*dpr;
-  canvas.height=rect.height*dpr;
-  ctx.scale(dpr,dpr);
-  return{w:rect.width,h:rect.height};
+// 만난 날부터 며칠째인지 (시간 자리)
+function dday(since){const d=Math.floor((Date.now()-new Date(since))/864e5);return Number.isFinite(d)?(d>=0?`D+${d+1}`:`D${d}`):''}
+
+// 그림 아래쪽 평균색을 어둡게 눌러 화면 바탕색으로 (음악 앱처럼 그림에 물든 바탕)
+function tintFrom(img){
+  try{
+    const c=document.createElement('canvas');c.width=12;c.height=12;const x=c.getContext('2d');
+    x.drawImage(img,0,img.height*.55,img.width,img.height*.45,0,0,12,12);
+    const d=x.getImageData(0,0,12,12).data;let r=0,g=0,b=0;
+    for(let i=0;i<d.length;i+=4){r+=d[i];g+=d[i+1];b+=d[i+2]}
+    const n=d.length/4,k=.24;
+    return `rgb(${Math.round(r/n*k+8)},${Math.round(g/n*k+9)},${Math.round(b/n*k+9)})`;
+  }catch{return ''}
 }
 
-const tell=(type,value)=>parent.postMessage({type,value},location.origin);
-
-function fitText(value,x,y,maxWidth,size,font='Instrument Serif'){
-  ctx.font=`italic ${size}px "${font}", Georgia, serif`;
-  while(ctx.measureText(value).width>maxWidth&&size>20){size-=1;ctx.font=`italic ${size}px "${font}", Georgia, serif`}
-  ctx.fillText(value,x,y);
+function topIsLight(img){
+  try{
+    const c=document.createElement('canvas');c.width=16;c.height=4;const x=c.getContext('2d');
+    x.drawImage(img,0,0,img.width,img.height*.1,0,0,16,4);
+    const d=x.getImageData(0,0,16,4).data;let l=0;
+    for(let i=0;i<d.length;i+=4)l+=(.2126*d[i]+.7152*d[i+1]+.0722*d[i+2])/255;
+    return l/(d.length/4)>.62;
+  }catch{return false}
+}
+function render(pair,img){
+  document.body.classList.toggle('top-light',!!img&&topIsLight(img));
+  $('npArt').style.backgroundImage=pair.cover?`url("${String(pair.cover).replace(/"/g,'%22')}")`:'';
+  $('npName').textContent=pair.name||'';
+  $('npOwner').textContent=pair.owner?String(pair.owner).replace(/^@/,''):'';
+  $('npSince').textContent=pair.since?`since ${String(pair.since).replaceAll('-','.')}`:'';
+  $('npDay').textContent=dday(pair.since)||'D+1';
+  const tint=img&&tintFrom(img);
+  document.body.style.setProperty('--np-bg',tint||'#101311');
 }
 
-function wrap(text,x,y,maxWidth,lineHeight,maxLines){
-  const chars=[...String(text)],lines=[];let line='';
-  for(const char of chars){
-    if(ctx.measureText(line+char).width>maxWidth&&line){lines.push(line);line=char}else line+=char;
-  }
-  if(line)lines.push(line);
-  lines.slice(0,maxLines).forEach((value,i)=>ctx.fillText(value,x,y+i*lineHeight));
-}
-
-function draw(pair,coverImage){
-  const{w,h}=setupCanvas();
-  const scale=w/264;
-  const s=v=>v*scale;
-
-  // Background gradient
-  const bg=ctx.createLinearGradient(0,0,w,h);
-  bg.addColorStop(0,'#f6fff5');bg.addColorStop(.55,'#d4f0dc');bg.addColorStop(1,'#b5e3c8');
-  ctx.fillStyle=bg;ctx.fillRect(0,0,w,h);
-
-  // Glow
-  const glow=ctx.createRadialGradient(w*.7,h*.35,s(5),w*.7,h*.35,s(200));
-  glow.addColorStop(0,'rgba(244,255,205,.7)');glow.addColorStop(1,'rgba(244,255,205,0)');
-  ctx.fillStyle=glow;ctx.fillRect(0,0,w,h);
-
-  // Dot pattern
-  ctx.fillStyle='rgba(20,108,70,.1)';
-  for(let y=0;y<h;y+=s(8))for(let x=0;x<w;x+=s(8)){ctx.beginPath();ctx.arc(x,y,s(.4),0,Math.PI*2);ctx.fill()}
-
-  // Header
-  ctx.fillStyle='#15593e';ctx.font=`600 ${s(9)}px Arial,sans-serif`;
-  ctx.fillText('HUB  /  PAIR ARCHIVE',s(22),s(70));
-  ctx.textAlign='right';ctx.font=`500 ${s(8)}px Arial,sans-serif`;
-  ctx.fillText(String(pair.index+1).padStart(2,'0')+' / '+String(pair.total).padStart(2,'0'),w-s(22),s(70));
-  ctx.textAlign='left';
-
-  // Title
-  ctx.fillStyle='#103a2c';
-  fitText(pair.name,s(22),s(118),w-s(44),s(40));
-
-  // Owner
-  ctx.fillStyle='#3d8361';ctx.font=`500 ${s(9)}px Arial,sans-serif`;
-  ctx.fillText('@'+String(pair.owner).replace(/^@/,''),s(24),s(135));
-
-  // Art area
-  const artY=s(155),artH=h*0.37;
-  const art=ctx.createLinearGradient(s(22),artY,w-s(22),artY+artH);
-  art.addColorStop(0,'#e8ffec');art.addColorStop(.54,'#8fddb3');art.addColorStop(1,'#3baf81');
-  ctx.beginPath();ctx.roundRect(s(22),artY,w-s(44),artH,s(18));ctx.fillStyle=art;ctx.fill();
-
-  ctx.save();
-  ctx.beginPath();ctx.roundRect(s(22),artY,w-s(44),artH,s(18));ctx.clip();
-  if(coverImage){
-    const ratio=Math.max((w-s(44))/coverImage.width,artH/coverImage.height);
-    const cw=(w-s(44))/ratio,ch=artH/ratio;
-    ctx.drawImage(coverImage,(coverImage.width-cw)/2,(coverImage.height-ch)/2,cw,ch,s(22),artY,w-s(44),artH);
-  }else{
-    ctx.fillStyle='rgba(255,255,255,.35)';ctx.beginPath();ctx.ellipse(s(66),artY+s(14),s(90),s(50),-.4,0,Math.PI*2);ctx.fill();
-    ctx.fillStyle='rgba(29,135,88,.25)';ctx.beginPath();ctx.ellipse(w-s(40),artY+artH-s(20),s(125),s(72),-.5,0,Math.PI*2);ctx.fill();
-    ctx.fillStyle='rgba(255,255,255,.5)';ctx.font=`italic ${s(88)}px "Instrument Serif",Georgia,serif`;ctx.textAlign='center';
-    const initials=(String(pair.a).trim()[0]||'A')+'  ×  '+(String(pair.b).trim()[0]||'B');
-    ctx.fillText(initials,w/2,artY+artH*.65);ctx.textAlign='left';
-  }
-  ctx.restore();
-
-  // Visual tag
-  const tagY=artY+artH-s(32);
-  ctx.fillStyle='rgba(249,255,249,.82)';
-  ctx.beginPath();ctx.roundRect(s(32),tagY,s(70),s(18),s(9));ctx.fill();
-  ctx.fillStyle='#176a49';ctx.font=`600 ${s(7)}px Arial,sans-serif`;
-  ctx.fillText('VISUAL / 01',s(40),tagY+s(12));
-
-  // Characters section
-  const charY=artY+artH+s(24);
-  ctx.fillStyle='#2d7351';ctx.font=`600 ${s(8)}px Arial,sans-serif`;
-  ctx.fillText('CHARACTERS',s(22),charY);
-  ctx.fillStyle='#103a2c';ctx.font=`italic ${s(22)}px "Instrument Serif",Georgia,serif`;
-  ctx.fillText(`${pair.a} × ${pair.b}`,s(22),charY+s(26));
-
-  // Description
-  ctx.fillStyle='#315d49';ctx.font=`400 ${s(10)}px Arial,sans-serif`;
-  wrap(pair.rel,s(22),charY+s(48),w-s(44),s(14),3);
-
-  // Footer
-  ctx.strokeStyle='rgba(23,113,73,.3)';ctx.lineWidth=1;
-  ctx.beginPath();ctx.moveTo(s(22),h-s(40));ctx.lineTo(w-s(22),h-s(40));ctx.stroke();
-  ctx.fillStyle='#15593e';ctx.font=`600 ${s(8)}px Arial,sans-serif`;
-  ctx.fillText('SWIPE TO EXPLORE',s(22),h-s(22));
-  ctx.textAlign='right';ctx.fillText('↗',w-s(22),h-s(22));ctx.textAlign='left';
-}
-
-// Subtle mouse parallax
-let targetX=0,targetY=0,currentX=0,currentY=0;
-addEventListener('pointermove',e=>{
-  targetX=(e.clientX/innerWidth-.5)*8;
-  targetY=(e.clientY/innerHeight-.5)*-4;
-});
-function animateParallax(){
-  currentX+=(targetX-currentX)*.08;
-  currentY+=(targetY-currentY)*.08;
-  phone.style.transform=`translate(-50%,-50%) perspective(1200px) rotateY(${-6+currentX}deg) rotateX(${2+currentY}deg)`;
-  requestAnimationFrame(animateParallax);
-}
-animateParallax();
-
-// Message handling
-addEventListener('message',e=>{
-  if(e.source!==parent||e.origin!==location.origin||e.data?.type!=='phone:pair')return;
-  const pair=e.data.value,version=++renderVersion;
-  document.fonts.ready.then(()=>{
-    if(version!==renderVersion)return;
-    const update=img=>{
-      if(version!==renderVersion)return;
-      draw(pair,img);
-      tell('phone:content-ready',pair.id);
-    };
-    if(pair.cover){
-      const img=new Image();
-      img.crossOrigin='anonymous';
-      img.onload=()=>update(img);
-      img.onerror=()=>update();
-      img.src=pair.cover;
-    }else update();
+if(new URLSearchParams(location.search).has('carousel')){
+  document.body.classList.add('carousel');
+  phone.style.transform='translate(-50%,-50%)';
+}else{
+  let targetX=0,targetY=0,currentX=0,currentY=0;
+  addEventListener('pointermove',e=>{
+    targetX=(e.clientX/innerWidth-.5)*8;
+    targetY=(e.clientY/innerHeight-.5)*-4;
   });
+  (function animateParallax(){
+    currentX+=(targetX-currentX)*.08;
+    currentY+=(targetY-currentY)*.08;
+    phone.style.transform=`translate(-50%,-50%) perspective(1200px) rotateY(${-6+currentX}deg) rotateX(${2+currentY}deg)`;
+    requestAnimationFrame(animateParallax);
+  })();
+}
+
+addEventListener('message',e=>{
+  if(e.source!==parent||e.origin!==location.origin)return;
+  const t=e.data?.type;
+  if(t==='phone:pointer'){
+    const {x,y}=e.data.value||{};if(!Number.isFinite(x)||!Number.isFinite(y))return;
+    document.body.style.setProperty('--shine-x',`${Math.max(0,Math.min(1,x))*100}%`);
+    document.body.style.setProperty('--shine-y',`${Math.max(0,Math.min(1,y))*100}%`);
+    document.body.classList.add('screen-hover');return;
+  }
+  if(t==='phone:pointer-leave'){document.body.classList.remove('screen-hover');return}
+  if(t==='phone:focus'){document.body.classList.toggle('dim',!e.data.value);return}
+  if(t!=='phone:pair')return;
+  const pair=e.data.value||{},version=++renderVersion;
+  const done=img=>{if(version!==renderVersion)return;render(pair,img);tell('phone:content-ready',pair.id)};
+  if(pair.cover){const img=new Image();img.onload=()=>done(img);img.onerror=()=>done();img.src=pair.cover}
+  else done();
 });
 
 tell('phone:viewer-ready');

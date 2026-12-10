@@ -278,6 +278,7 @@ input:focus-visible,textarea:focus-visible,select:focus-visible,
 .decoration-photo:not(.has-photo) :is(.decoration-photo-stage,.slideh,.decoration-photo-remove){display:none}
 .decoration-photo-actions{display:flex;gap:8px}
 .decoration-photo-actions .btn{flex:1;min-height:36px}
+.decoration-photo.has-photo .decoration-photo-actions{display:none} /* 사진이 있으면 사진 위 아이콘 버튼만 */
 .decoration-photo:not(.has-photo) .decoration-photo-pick{
   min-height:44px;justify-content:flex-start;padding-inline:var(--sp-md);
   border:1px dashed var(--c-border-strong);background:var(--c-surface)
@@ -3003,7 +3004,7 @@ button:disabled:not(.tgl-text button){opacity:0.5;cursor:default}
               </div>
               <div style="flex:1;">
                 <span class="lab">이름</span>
-                <input type="text" class="inp" id="charNameV2" placeholder="예) 사해이">
+                <input type="text" class="inp" id="charNameV2" placeholder="예) 디디">
               </div>
             </div>
             <div class="tgl-inline setting-trigger" style="margin-top:var(--sp-md);padding:0 var(--sp-md);">
@@ -3054,7 +3055,7 @@ button:disabled:not(.tgl-text button){opacity:0.5;cursor:default}
               <button type="button" class="btn btn-fill" id="btnSignSaveV2" data-edit-icon="confirm" title="저장"></button>
             </div>
             <div class="setting-grid">
-              <div class="field"><label class="lab" for="signNameV2">이름</label><input type="text" class="inp" id="signNameV2" placeholder="예) 해이"></div>
+              <div class="field"><label class="lab" for="signNameV2">이름</label><input type="text" class="inp" id="signNameV2" placeholder="예) 디디"></div>
               <div class="field"><label class="lab" for="signMakerV2">제작자</label><input type="text" class="inp" id="signMakerV2" placeholder="예) @아이디"></div>
             </div>
           </div>
@@ -7797,6 +7798,7 @@ function renderBlock(b, th, f, prev, next) {
    메신저 화면·신문 제호를 흉내 낸 껍데기. 캔버스 맨 위에 붙는다.
    아이콘은 전부 여기서 그린다 — 글꼴에 딸린 문자를 쓰면 기기마다 다른 그림이 나오고,
    저장본에도 그 차이가 그대로 실린다. 선 두께·색은 CSS 가 currentColor 로 맞춘다. */
+const LOCK_FG_DEFAULT = '#FFFFFF'; // 잠금화면 글자색 기본값
 const HEADS = [['none', '없음'], ['imessage', 'iMessage'], ['kakao', 'Kakaotalk'], ['insta-dm', 'Instagram DM'], ['bubble', 'Bubble'], ['lock-clock', 'Lock Screen'], ['paper', 'Article']];
 /* 신문 머리는 테마가 고른 글꼴을 안 따른다 — 신문의 얼굴은 결국 그 글꼴이다.
    · 제호(mark) 는 플레이페어의 «보통 굵기» 다 [NEWS_MARK_W]. 획 대비가 큰 디도풍
@@ -8065,7 +8067,7 @@ function ensureNewsFont() {
    빈칸에 '이름' 같은 대신 글자를 넣으면 그것이 저장본에 그대로 찍힌다. */
 /* 제목 장식의 렌더링과 직접 편집은 같은 내용 필드를 읽는다. */
 const TITLE_HEADER_FIELDS = {
-  bubble: [['headerTitle', '이름', '예) 사해이'], ['bubbleHeaderSubtitle', '기념일', '예) 1226']],
+  bubble: [['headerTitle', '이름', '예) 디디'], ['bubbleHeaderSubtitle', '기념일', '예) 1226']],
   'lock-clock': [['lockDate', '날짜', '예) 12월 26일 금요일'], ['lockTime', '시간', '예) 3:08']],
   'paper': [['paperJournal', '소제목', '예) 이혜미'],
     ['paperTitle', '제목', '예) 뜻밖의 바닐라']]
@@ -8104,10 +8106,31 @@ function decorationConfig(th) {
   const { frame, head } = decorationLayout(th);
   return DECORATION_EDIT[frame === 'none' ? head : frame];
 }
+/* 장식 칸 기본 내용(프리필). 테마에도 문서에도 값이 없을 때만 채운다.
+   사용자가 일부러 지운 칸(빈 문자열 저장)은 그대로 비워 둔다. */
+const DECORATION_DEFAULTS = {
+  imessage: { headerTitle: '대화상대' },
+  'insta-dm': { headerTitle: '대화상대' },
+  kakao: { headerTitle: '대화상대' },
+  buddy: { headerTitle: '대화상대' },
+  cyworld: { headerTitle: '대화상대', frameMood: '(｡•ᴗ•｡)♡' },
+  bubble: { headerTitle: '대화상대', bubbleHeaderSubtitle: '100' },
+  'lock-clock': { lockDate: '3월 1일 금요일', lockTime: '12:26' },
+  paper: { paperJournal: '이혜미', paperTitle: '뜻밖의 바닐라' }
+};
+function decorationDefaults(th) {
+  const { frame, head } = decorationLayout(th);
+  const defaults = DECORATION_DEFAULTS[frame === 'none' ? head : frame];
+  if (!defaults) return th;
+  const filled = { ...th };
+  for (const [key, value] of Object.entries(defaults)) if (!titleHeaderValue(th, key)) filled[key] = value;
+  return filled;
+}
 function decorationTheme(th) {
   const values = !exportBusy && decorationDraft?.id === th.id
     ? decorationDraft.values : S.decorationContentByTheme[th.id];
-  return values ? { ...th, ...values } : th;
+  const base = decorationDefaults(th);
+  return values ? { ...base, ...values } : base;
 }
 function markEditTarget(node, rect, useTextCenter = false) {
   if (useTextCenter && rect.width && rect.height) {
@@ -8184,7 +8207,8 @@ function openDecorationEditor() {
   decorationDraft = draft;
   const body = el('div', 'stack decoration-fields');
   let photo, pickedPhoto = false;
-  const valueOf = key => draft.values[key] ?? titleHeaderValue(base, key);
+  const filled = decorationDefaults(base); // 프리필 값이 편집 칸에도 그대로 보이게
+  const valueOf = key => draft.values[key] ?? titleHeaderValue(filled, key);
   const preview = () => renderCanvas();
 
   const close = () => {
@@ -8195,7 +8219,7 @@ function openDecorationEditor() {
   };
   root._onCancel = close;
   const setValue = (key, value) => {
-    if (value === titleHeaderValue(base, key)) delete draft.values[key];
+    if (value === titleHeaderValue(filled, key)) delete draft.values[key];
     else draft.values[key] = value;
     preview();
   };
@@ -8213,10 +8237,19 @@ function openDecorationEditor() {
       const zoomRow = cropZoomSlider(photo, () => { if (pickedPhoto) photo._center(); });
       const actions = el('div', 'decoration-photo-actions');
       const pick = el('button', 'btn btn-quiet decoration-photo-pick');
-      const remove = el('button', 'btn btn-quiet decoration-photo-remove', '사진 지우기');
+      pick.type = 'button'; pick.textContent = '사진 선택';
+      /* 사진이 있을 때는 테마 장식 이미지 창과 같은 아이콘 버튼을 사진 위에 띄운다 */
+      const overlay = el('div', 'theme-decor-image-actions');
+      const change = el('button', 'btn btn-quiet');
+      change.type = 'button'; change.title = '사진 변경'; change.setAttribute('aria-label', '사진 변경');
+      change.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 3a2.85 2.85 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg>';
+      const remove = el('button', 'btn btn-danger btn-fill decoration-photo-remove');
+      remove.type = 'button'; remove.title = '사진 삭제'; remove.setAttribute('aria-label', '사진 삭제');
+      remove.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>';
+      overlay.append(change, remove);
+      stage.style.position = 'relative';
       const syncPhotoControls = () => {
         controls.classList.toggle('has-photo', !!photo._src);
-        pick.textContent = photo._src ? '사진 변경' : '사진 선택';
       };
       const onPick = () => {
         pickedPhoto = true;
@@ -8230,7 +8263,9 @@ function openDecorationEditor() {
         photo._setSrc(src);
         onPick();
       });
-      remove.onclick = () => {
+      change.onclick = event => { event.stopPropagation(); pick.onclick(); };
+      remove.onclick = event => {
+        event.stopPropagation();
         photo._setSrc('');
         pickedPhoto = false;
         syncPhotoControls();
@@ -8238,7 +8273,8 @@ function openDecorationEditor() {
         pick.focus();
       };
       syncPhotoControls();
-      actions.append(pick, remove);
+      actions.append(pick);
+      stage.appendChild(overlay);
       controls.append(stage, zoomRow, actions);
       field.append(el('span', 'lab', label), controls);
       body.appendChild(field);
@@ -8300,12 +8336,6 @@ function openDecorationEditor() {
     close();
   };
   foot.append(cancel, confirm);
-  if (config === DECORATION_EDIT.paper || config === DECORATION_EDIT.buddy) {
-    const note = el('p', 'lab-sub', config === DECORATION_EDIT.paper
-      ? '저자는 도구의 서명 탭에서 편집할 수 있습니다.'
-      : '만든이는 선택한 서명을 사용합니다.');
-    body.appendChild(note);
-  }
   panel.append(body, foot);
 }
 
@@ -8363,7 +8393,9 @@ function titleHeaderControls(t, kind, up) {
     };
     wrap.appendChild(makeColor());
     */
-    wrap.appendChild(colorField('글자색', t.lockFg || '', value => { t.lockFg = value; up(); }));
+    /* 글자색이 비어 있으면 기본값(흰색)을 실제 값으로 채워 둔다 — 칸이 빈 채로 보이지 않게 */
+    if (!t.lockFg) t.lockFg = LOCK_FG_DEFAULT;
+    wrap.appendChild(colorField('글자색', t.lockFg, value => { t.lockFg = value; up(); }));
   }
   return wrap;
 }
@@ -8408,9 +8440,9 @@ function headerNode(th) {
     head.dataset.align = th.paperAlign || 'left';
     head.style.textAlign = head.dataset.align;
   }
-  /* 잠금화면 시간은 별도 글자 색상 지원 — lockFg가 있으면 그것을 사용 */
-  if (kind === 'lock-clock' && th.lockFg) {
-    head.style.color = th.lockFg;
+  /* 잠금화면 시간은 별도 글자 색상 지원 — lockFg가 없으면 기본값(흰색) */
+  if (kind === 'lock-clock') {
+    head.style.color = th.lockFg || LOCK_FG_DEFAULT;
   } else {
     head.style.color = th.fg;
   }
@@ -8441,9 +8473,7 @@ function headerNode(th) {
       const node = Object.assign(el('div', classes[i]), { textContent: titleHeaderValue(th, key) });
       if (kind === 'lock-clock' && i === 1) {
         node.classList.toggle('is-glass', th.lockGlass !== false);
-        if (th.lockFg) {
-          node.style.setProperty('--lock-glass-color', th.lockFg);
-        }
+        node.style.setProperty('--lock-glass-color', th.lockFg || LOCK_FG_DEFAULT);
         const face = el('span', 'lock-time-face');
         node.textContent.split(/(:)/).forEach(part => {
           face.append(part === ':' ? el('span', 'lock-time-colon', part) : document.createTextNode(part));
@@ -9366,8 +9396,7 @@ function commitCharDraft() {
 /* 저장하지 않은 캐릭터 편집이 있을 때 확인 모달 */
 function confirmDiscardCharDraft(onDiscard) {
   if (!charDraftDirty()) return false;
-  const p = modal('저장하지 않은 캐릭터 수정이 있습니다',
-    '저장하지 않을 경우, 지금까지 입력한 내용은 삭제됩니다.');
+  const p = modal('저장하지 않은 캐릭터 수정이 있습니다');
   const foot = el('div', 'modal-foot');
   const resume = el('button', 'btn btn-quiet', '계속 편집');
   resume.onclick = closeModal;
@@ -9412,8 +9441,7 @@ function commitThemeDraft() {
 }
 function confirmDiscardThemeDraft(onDiscard) {
   if (!themeDraftDirty()) return false;
-  const p = modal('저장하지 않은 테마 수정이 있습니다',
-    '저장하지 않을 경우, 지금까지 입력한 내용은 삭제됩니다.');
+  const p = modal('저장하지 않은 테마 수정이 있습니다');
   const foot = el('div', 'modal-foot');
   const resume = el('button', 'btn btn-quiet', '계속 편집');
   resume.onclick = closeModal;
@@ -9609,7 +9637,7 @@ function commitWithCleanup() {
   const items = found.map(([k, name, desc]) => [k, name, desc + `  (${hit[k]}군데)`, true]);
   pickerModal(
     '아래의 내용을 제거하고 올릴까요?',
-    '원하지 않는 서식을 걷어내고 캔버스에 올릴 수 있습니다.',
+    '',
     items, '정리해서 올리기', 'btn-primary',
     selected => {
       junkStrip(ta, selected);
@@ -10445,7 +10473,7 @@ function openResetModal() {
   if (confirmDiscardSettingsDraft(openResetModal)) return;
   pickerModal(
     '초기화할 항목을 선택하세요',
-    '선택한 항목만 기본 상태로 되돌립니다. 선택하지 않은 항목은 그대로 유지됩니다.',
+    '',
     [
       ['characters', '캐릭터 프리셋', '등록한 캐릭터 목록을 삭제합니다.'],
       ['signatures', '서명 프리셋', '저장한 서명을 모두 지우고 서명 없음으로 되돌립니다.'],
@@ -11722,7 +11750,7 @@ function openAvatarModal(cur, onDone, opts) {
      미니홈피 대문 사진은 4:3 이고 캔버스에서 훨씬 크게 나온다. 자르는 «일» 은 같으므로
      창을 새로 만들지 않고 이 둘만 받는다. */
   const R = o.ratio || '1:1', MAX = o.maxPx || 256;
-  const p = modal(o.title || '캐릭터 이미지', '드래그로 이동 · Shift+드래그나 두 손가락 스와이프로 확대');
+  const p = modal(o.title || '캐릭터 이미지');
   const crop = cropField(cur, R);
   let pickedNewImage = false;
   crop._maxPx = MAX;
@@ -11857,20 +11885,33 @@ function openBgImageModal(cur, onDone, t, options = {}) {
       t.bgImage = d; /* 미리보기용 */
       c.mode = 'ratio';
       if (!RATIOS[c.ratio]) c.ratio = '9:16';
-      imgBtns.querySelector('.rm-btn').hidden = !d;
+      syncImgBtns();
       syncPreview();
       up();
     });
     const pickBtn = el('button', 'btn btn-quiet');
-    pickBtn.style.cssText = 'box-shadow:var(--shadow-pop);height:32px;padding:0 12px;';
-    pickBtn.textContent = currentSrc ? '변경' : '이미지 선택';
+    pickBtn.type = 'button';
     pickBtn.onclick = pick;
     const rmBtn = el('button', 'btn btn-danger btn-fill rm-btn');
     rmBtn.style.cssText = 'box-shadow:var(--shadow-pop);width:32px;height:32px;padding:0;';
     rmBtn.innerHTML = '<svg viewBox="0 0 24 24" style="width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:2"><path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>';
-    rmBtn.title = '삭제';
-    rmBtn.hidden = !currentSrc;
-    rmBtn.onclick = () => { currentSrc = ''; if (S.ui.themeDraft) S.ui.themeDraft.bgImage = ''; t.bgImage = ''; rmBtn.hidden = true; pickBtn.textContent = '이미지 선택'; syncPreview(); up(); };
+    rmBtn.type = 'button';
+    rmBtn.title = '삭제'; rmBtn.setAttribute('aria-label', '이미지 삭제');
+    /* 이미지가 있으면 다른 이미지 창처럼 연필(변경)·휴지통(삭제) 아이콘, 없으면 '이미지 선택' 글자 버튼 */
+    function syncImgBtns() {
+      if (currentSrc) {
+        pickBtn.style.cssText = 'box-shadow:var(--shadow-pop);width:32px;height:32px;padding:0;display:grid;place-items:center;';
+        pickBtn.innerHTML = '<svg viewBox="0 0 24 24" style="width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:2" aria-hidden="true"><path d="M17 3a2.85 2.85 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg>';
+        pickBtn.title = '이미지 변경'; pickBtn.setAttribute('aria-label', '이미지 변경');
+      } else {
+        pickBtn.style.cssText = 'box-shadow:var(--shadow-pop);height:32px;padding:0 12px;';
+        pickBtn.textContent = '이미지 선택';
+        pickBtn.removeAttribute('title'); pickBtn.removeAttribute('aria-label');
+      }
+      rmBtn.hidden = !currentSrc;
+    }
+    syncImgBtns();
+    rmBtn.onclick = () => { currentSrc = ''; if (S.ui.themeDraft) S.ui.themeDraft.bgImage = ''; t.bgImage = ''; syncImgBtns(); syncPreview(); up(); };
     imgBtns.append(pickBtn, rmBtn);
 
     stage.append(imgLayer, overlayLayer, imgBtns);
@@ -12172,8 +12213,6 @@ function fontControls(g, up, light) {
   const steps = weightSteps(g.font);
   f2.appendChild(segment(steps, snapWeight(g.font, g.weight),
     v => { g.weight = +v; clearBlockOwn('bold', '굵기'); up(); }));
-  /* 굵기가 하나뿐인 글꼴은 «왜 단추가 하나뿐인가» 를 적어 준다 */
-  if (steps.length < 2) f2.appendChild(el('span', 'lab-sub', '이 글꼴은 굵기가 하나뿐입니다'));
   r1.append(f1, f2); sec.appendChild(r1);
 
   /* 글 정렬 */
@@ -12447,7 +12486,7 @@ function commitSignDraft() {
 }
 function confirmDiscardSignDraft(onDone) {
   if (!signDraftDirty()) return false;
-  const p = modal('저장하지 않은 서명 수정이 있습니다', '저장하지 않을 경우, 지금까지 입력한 내용은 삭제됩니다.');
+  const p = modal('저장하지 않은 서명 수정이 있습니다');
   const foot = el('div', 'modal-foot');
   const resume = el('button', 'btn btn-quiet', '계속 편집'); resume.onclick = closeModal;
   const leave = el('button', 'btn btn-danger', '나가기');
@@ -13585,11 +13624,10 @@ function syncThemeEditFormV2() {
       input.title = `${names[key]} 여백 최대 ${limits[key]}px`;
       input.setAttribute('aria-label', `${names[key]} 여백, 현재 판형 최대 ${limits[key]}px`);
     }
-    marginLimit.textContent = c.marginLink
-      ? `현재 판형 최대 · 상하 ${limits.mt}px · 좌우 ${limits.ml}px`
-      : `현재 판형 최대 · 위 ${limits.mt} · 아래 ${limits.mb} · 좌 ${limits.ml} · 우 ${limits.mr}px`;
+    /* 상한 숫자는 늘 띄우지 않는다 (입력칸 툴팁에 있음). 값이 상한을 넘을 때만 경고 */
     const exceeded = Object.keys(names).some(key => (Number(c[key]) || 0) > limits[key]);
-    if (exceeded) marginLimit.textContent += ' · 현재 값이 상한을 넘습니다';
+    marginLimit.textContent = exceeded ? '현재 값이 상한을 넘습니다' : '';
+    marginLimit.hidden = !exceeded;
     marginLimit.style.color = exceeded ? 'var(--c-danger)' : '';
   };
   const mkMargin = (lab, key, linked) => {
@@ -14067,10 +14105,7 @@ function syncThemeEditFormV2() {
   }
   pick.onclick = () => switchSettingsTab(2);
   signBody.appendChild(pick);
-  if (!sign) {
-    if (decor) signBody.appendChild(el('div', 'lab-sub', frameKind(t) === 'buddy'
-      ? '서명이 없으면 대화명이 표시됩니다.' : '서명이 없으면 가운데 칸이 비어 있습니다.'));
-  } else if (!decor) {
+  if (sign && !decor) {
     const signTgl = el('div', 'tgl-inline setting-trigger');
     signTgl.appendChild(el('span', 'lab', '서명 표시'));
     const signBtn = el('div', 'tgl tgl-sm' + (t.signShow ? ' is-on' : ''));

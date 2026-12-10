@@ -54,9 +54,9 @@
   --bg-glow-a:var(--pear-200);            /* 오른쪽 위 빛 */
   --bg-glow-b:var(--green-100);           /* 왼쪽 아래 빛 */
   --bg-base:linear-gradient(180deg,#F1F5EE,#E4EBE2);
-  /* 하프톤: 메인 서비스 .shell::before 와 같은 규격(8px 칸, 0.75px 점, 녹색 잉크 18%) */
-  --ht-ink:color-mix(in srgb,var(--green-800) 18%,transparent);
-  --ht-cell:8px; --ht-dot:.75px; --ht-opacity:.7;
+  /* 하프톤: 메인 서비스 .shell::before 와 같은 칸·점 규격(8px 칸, 0.75px 점). 허브는 농도만 26%로 한 단계 진하게 */
+  --ht-ink:color-mix(in srgb,var(--green-800) 26%,transparent);
+  --ht-cell:8px; --ht-dot:.75px; --ht-opacity:.9;
 
   /* 글꼴 */
   --font-sans:'Pretendard',-apple-system,BlinkMacSystemFont,system-ui,'Apple SD Gothic Neo',sans-serif;

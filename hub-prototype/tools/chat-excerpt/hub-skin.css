@@ -1,0 +1,25 @@
+/* 채팅 발췌기 복제본 전용 — 공용 ds/tokens.css · ds/base.css 를 적용한 뒤, 이 화면에서만 필요한 자리 맞춤.
+   색·글자 크기·둥글기·그림자 같은 보이는 값은 여기서 고치지 않는다 (허브 토큰이 정한다). */
+
+/* 1. 바탕은 ds/base.css 의 .space 를 쓰고, 발췌기 자체 바탕·하프톤은 끈다 */
+body{background:var(--c-bg)}
+.shell{z-index:1;background:transparent!important}
+.shell::before{display:none}
+
+/* 2. 겹침 순서(z-index)는 보이는 값이 아니라 이 화면 안의 층 구조라 발췌기 값을 지킨다.
+      허브 값(--z-float:35, --z-toast:80)이 들어오면 떠 있는 버튼이 입력 시트(30) 위로, 알림이 저장창(100) 아래로 간다 */
+:root{--z-float:12;--z-toast:130}
+
+/* 3. 허브 안에서 열 때: 아래 떠 있는 GNB 에 가리지 않게 자리 비움 (값은 허브가 --hub-gnb-space 로 넣어 준다) */
+html.in-hub .shell{padding-bottom:var(--hub-gnb-space,0px)}
+html.in-hub .preview-zoom{bottom:calc(12px + var(--hub-gnb-space,0px))}
+html.in-hub .toast{bottom:calc(var(--sheet-h,150px) + 70px + var(--hub-gnb-space,0px))}
+@media (max-width:899px){
+  html.in-hub .sheet{bottom:var(--hub-gnb-space,0px)}
+  /* 입력 시트가 떠 있을 때만 시트 아래 ~ 화면 끝(GNB 뒤)까지 흰 바탕을 잇는다. 시트는 overflow:clip 이라 그림자로 */
+  html.in-hub .sheet{box-shadow:var(--shadow-sheet),0 var(--hub-gnb-space,0px) 0 0 var(--c-surface)}
+}
+
+/* 4. 상단 X(선택 삭제) 버튼: 반투명 빨강이라 바탕이 비쳐서 흰 바탕을 한 겹 깐다 */
+#btnBulkDel:not(.btn-fill){background:linear-gradient(var(--c-danger-bg),var(--c-danger-bg)),#fff}
+@media (hover:hover) and (pointer:fine){#btnBulkDel:not(.btn-fill):hover{background:linear-gradient(var(--c-danger-bg-hover),var(--c-danger-bg-hover)),#fff}}

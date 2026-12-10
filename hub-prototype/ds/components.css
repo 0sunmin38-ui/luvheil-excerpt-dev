@@ -15,14 +15,14 @@ a{color:inherit;text-decoration:none}
 .serif{font-family:var(--font-display);font-weight:400}
 
 .space{position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none;
-  background:radial-gradient(1200px 700px at 80% -10%,var(--bg-glow-a) 0%,transparent 60%),
-             radial-gradient(900px 700px at -10% 100%,var(--bg-glow-b) 0%,transparent 60%),var(--bg-base)}
+  background:radial-gradient(1400px 860px at 80% -10%,var(--bg-glow-a) 0%,transparent 64%),
+             radial-gradient(1100px 860px at -10% 100%,var(--bg-glow-b) 0%,transparent 64%),var(--bg-base)}
 /* 배경은 그라데이션 + 하프톤 두 겹만 쓴다. 떠다니는 구슬과 120px 격자선은 어지러워서 뺐다.
    하프톤: 빛이 고인 두 모서리에만 점을 깔고, 점 크기는 그대로 둔 채 농도만 안쪽으로 사라지게 한다 */
 .space:before,.halftone:before{content:"";position:absolute;inset:0;pointer-events:none;opacity:var(--ht-opacity);
   background:radial-gradient(circle at center,var(--ht-ink) 0 var(--ht-dot),transparent calc(var(--ht-dot) + .25px)) 0 0/var(--ht-cell) var(--ht-cell);
-  -webkit-mask-image:radial-gradient(ellipse 46% 52% at 100% 0,#000,transparent),radial-gradient(ellipse 48% 54% at 0 100%,#000,transparent);
-          mask-image:radial-gradient(ellipse 46% 52% at 100% 0,#000,transparent),radial-gradient(ellipse 48% 54% at 0 100%,#000,transparent)}
+  -webkit-mask-image:radial-gradient(ellipse 58% 62% at 100% 0,#000,transparent),radial-gradient(ellipse 60% 64% at 0 100%,#000,transparent);
+          mask-image:radial-gradient(ellipse 58% 62% at 100% 0,#000,transparent),radial-gradient(ellipse 60% 64% at 0 100%,#000,transparent)}
 .halftone{position:relative;isolation:isolate}
 .halftone:before{z-index:-1}
 
