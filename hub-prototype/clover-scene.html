@@ -15,6 +15,11 @@
   .pair-tag{position:absolute;display:flex;align-items:center;gap:0;transform:translateY(-50%);white-space:nowrap;pointer-events:none;opacity:0;transition:opacity .22s ease}
   .pair-tag.visible{opacity:1}
   .pair-tag[data-side="left"]{flex-direction:row-reverse;transform:translate(-100%,-50%)}
+  /* 연결선: 고리 위 녹색 점 → 이름표. 이름표는 늘 클로버 바깥에 둔다 */
+  #leaders{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
+  #leaders path{fill:none;stroke:#8ad7ac;stroke-width:1.2;stroke-linecap:round;stroke-linejoin:round;opacity:0;transition:opacity .22s ease}
+  #leaders path.visible{opacity:1}
+  .is-turning #leaders path{opacity:0}
   .pair-line{display:block;width:86px;height:24px;flex:none;transition:opacity .22s ease,transform .22s ease}
   .pair-line svg{display:block;width:100%;height:100%;overflow:visible}
   .pair-line path{fill:none;stroke:#2b9670;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;transition:stroke .2s,stroke-width .2s}
@@ -28,15 +33,19 @@
   @media(max-width:600px){.pair-line{width:42px}.pair-name{min-width:88px;gap:5px;padding:5px 6px;border-radius:9px}.pair-icon{width:19px;height:19px;border-radius:6px;font-size:11px}.pair-copy b{font-size:9px}.pair-copy small{font-size:8px}}
   @media(prefers-reduced-motion:reduce){.pair-tag,.pair-name,.pair-line{transition:none}}
 </style>
+<link rel="stylesheet" href="ds/tokens.css"> <!-- 고리 색을 토큰에서 읽는다(변수만 있는 파일) -->
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/"}}</script>
 </head>
 <body>
 <div id="scene" aria-label="초록 글래스 클로버 3D"></div>
-<div id="markers" aria-label="클로버 위의 페어 선택 표식"></div>
+<div id="markers" aria-label="클로버 고리 위의 페어 선택 표식"><svg id="leaders" aria-hidden="true"></svg></div>
 <script type="module">
   import * as THREE from 'three';
   import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
   import { MeshSurfaceSampler } from 'three/addons/math/MeshSurfaceSampler.js';
+  import { Line2 } from 'three/addons/lines/Line2.js';
+  import { LineGeometry } from 'three/addons/lines/LineGeometry.js';
+  import { LineMaterial } from 'three/addons/lines/LineMaterial.js';
     const settings={
       balloon:{label:'01 / BALLOON',eyebrow:'01 — AIR / INFLATED',heading:'Soft<br>impact.',description:'공기로 팽팽하게 부푼 네 잎의 덩어리.<br>점마다 표면의 하이라이트를 품어요.',depth:.73,crease:.025,body:'#f65aae',light:'#ffd2ea',edge:'#e52994',points:114000,size:1.9,alpha:.25,halo:.045,gloss:.56},
       cushion:{label:'02 / CUSHION',eyebrow:'02 — FABRIC / PADDED',heading:'Hold<br>softly.',description:'봉제선과 작은 눌림이 남은 쿠션.<br>촘촘한 점이 패브릭 표면을 만듭니다.',depth:.47,crease:.155,body:'#ee4c9b',light:'#ffa9cf',edge:'#a91762',points:130000,size:1.4,alpha:.34,halo:.023,gloss:.13},
@@ -66,6 +75,71 @@
   const cloud=new THREE.Group();scene.add(cloud);
   cloud.rotation.set(-.12,-.2,.1);
   cloud.scale.setScalar(.64);
+
+  /* ---------- 위성 고리 ----------
+     클로버가 마우스로 기울면 고리도 같이 기운다(y 흔들림은 원이라 영향 없음). 클로버 뒤로 지나가는 부분은 가림막(ringOccluder)이 가린다.
+     선 세 겹: 민트 빛무리(가우시안으로 사라짐, 3D 두께) → 흰 안쪽 번짐(3D 두께) → 민트 심선(화면 1px, 40%).
+     고리 위 녹색 점(marks)에 페어 이름표가 연결된다(아래 PAIR_MARKS) */
+  const RING_TILT_X=.54,RING_TILT_Z=-.28; // 모든 고리에 공통으로 더하는 기본 기울기
+  /* 고리: 두 묶음 × 세 줄. 눕힌 묶음(R 1.45)과 오른쪽으로 기울여 세운 묶음(R 1.4).
+     dx: 앞뒤로 눕는 정도, dz: 좌우로 기우는 정도(클로버 기본 자세 + RING_TILT 에 더해진다)
+     marks: 고리 위 녹색 점 자리(고리 각도, rad) — 고르게 말고 조금씩 어긋나게. 점 앞뒤로 선이 살짝 끊긴다 */
+  const RINGS=[
+    {R:1.45,dx:-.10,dz:.43,marks:[1.0,2.55,4.3],markSize:.08},
+    {R:1.4,dx:-.12,dz:1.33,marks:[1.2,3.5,5.6],markSize:.095},
+    // 짝 고리: 반지름·굵기·색은 같고 각도만 살짝 달라 거의 겹쳐 보이는 고리(점 없음)
+    // 짝 고리는 원래 고리에서 약 0.1 라디안(5~6°) 안쪽으로만 비튼다(너무 멀어지지 않게).
+    // 두 짝을 서로 거의 직각인 방향으로 비틀어서(한쪽은 앞뒤 위주, 한쪽은 좌우 위주) 나란히 가지 않고 서로 엇갈려 교차하게
+    {R:1.45,dx:-.01,dz:.39,marks:[],markSize:.08},   // 원래(-.10,.43)에서 (+.09,-.04)
+    {R:1.45,dx:-.14,dz:.34,marks:[],markSize:.08},   // 원래에서 (-.04,-.09)
+    {R:1.4,dx:-.20,dz:1.38,marks:[],markSize:.095},  // 원래(-.12,1.33)에서 (-.08,+.05)
+    {R:1.4,dx:-.07,dz:1.25,marks:[],markSize:.095}]; // 원래에서 (+.05,-.08)
+  const tokRGB=n=>{const el=document.createElement('i');el.style.color=getComputedStyle(document.documentElement).getPropertyValue(n).trim();document.body.append(el);
+    const m=getComputedStyle(el).color.match(/[\d.]+/g).map(Number);el.remove();return m};
+  const tokColor=(...ns)=>{const cs=ns.map(tokRGB);return new THREE.Color().setRGB(...[0,1,2].map(i=>cs.reduce((t,c)=>t+c[i],0)/cs.length/255),THREE.SRGBColorSpace)};
+  const LINE_HALO=new THREE.Color('#8ad7ac').lerp(new THREE.Color('#ffffff'),.5),LINE_CORE=tokColor('--pear-050'); // 빛무리: 클로버 민트(#8ad7ac)를 흰색과 반씩 → 약 #C4EBD5. 같은 계열이라 클로버와 어울리고 원색보다 연하다
+  const LINE_LAYERS=[
+    {color:LINE_HALO,width:.025,opacity:.28,soft:true}, // 민트 빛무리: 약 5px
+    {color:LINE_CORE,width:.015,opacity:.30,soft:true},
+    {color:new THREE.Color('#8ad7ac'),width:1,px:true,opacity:.4}, // 심선: 클로버 민트. 1px보다 가는 선은 픽셀 사이에서 끊겨 보여서, 화면 1px 선을 40% 불투명도로 그려 0.3~0.4px 느낌을 낸다
+  ];
+  const ringMats=[];
+  function dotTexture(fill,halo){ // 클로버 민트 단색으로 채운 납작한 원 + 둘레 은은한 빛무리
+    const N=128,c=document.createElement('canvas');c.width=c.height=N;const g=c.getContext('2d'),m=N/2;
+    const css=col=>'#'+col.getHexString(THREE.SRGBColorSpace);
+    const glow=g.createRadialGradient(m,m,0,m,m,m);glow.addColorStop(0,css(halo)+'99');glow.addColorStop(.45,css(halo)+'33');glow.addColorStop(1,css(halo)+'00');
+    g.fillStyle=glow;g.fillRect(0,0,N,N);
+    const r=m*.34;
+    g.fillStyle=css(fill);g.beginPath();g.arc(m,m,r,0,Math.PI*2);g.fill();
+    const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;return t;
+  }
+  const markMat=new THREE.SpriteMaterial({map:dotTexture(new THREE.Color('#8ad7ac'),LINE_HALO),transparent:true,depthWrite:false,depthTest:true});
+  markMat.userData.base=1;ringMats.push(markMat); // 도킹 때 고리와 같이 사라지게
+  const ringGroups=RINGS.map(r=>{
+    const g=new THREE.Group();g.rotation.order='ZXY';scene.add(g);const markSprites=[];
+    const gap=r.markSize*.55/r.R,TAU=Math.PI*2,st=[...r.marks].sort((a,b)=>a-b);
+    const geos=(st.length?st:[0]).map((a,i,arr)=>{ // 점 i 뒤에서 다음 점 앞까지 한 호(점이 없으면 끊김 없는 원 하나)
+      const g0=st.length?gap:0,a0=a+g0,a1=(i+1<arr.length?arr[i+1]:arr[0]+TAU)-g0,n=Math.max(8,Math.round((a1-a0)/TAU*1536)),pos=[];
+      for(let j=0;j<=n;j++){const t=a0+(a1-a0)*j/n;pos.push(Math.cos(t)*r.R,0,Math.sin(t)*r.R)}
+      const geo=new LineGeometry();geo.setPositions(pos);return geo;
+    });
+    LINE_LAYERS.forEach((L,k)=>{
+      const m=new LineMaterial({color:L.color,linewidth:L.width,worldUnits:!L.px,transparent:true,opacity:L.opacity,depthWrite:false,depthTest:true});
+      m.userData.base=L.opacity;
+      if(L.soft){m.defines.SOFT_GLOW='';
+        m.onBeforeCompile=sh=>{sh.fragmentShader=sh.fragmentShader.replace('gl_FragColor = vec4( diffuseColor.rgb, alpha );',
+          '#ifdef SOFT_GLOW\n\t\t\t\talpha *= exp( - norm * norm * 18.0 );\n\t\t\t#endif\n\t\t\tgl_FragColor = vec4( diffuseColor.rgb, alpha );')};
+        m.customProgramCacheKey=()=>'line-soft-glow';}
+      m.resolution.set(innerWidth,innerHeight);ringMats.push(m);
+      for(const geo of geos){const ln=new Line2(geo,m);ln.renderOrder=7+k;ln.raycast=()=>{};g.add(ln)} // renderOrder: 가림막(6.5) 다음
+    });
+    // 고리 위 녹색 점: 고리 각도(rad)에 붙는 스프라이트(항상 화면을 본다). 고리와 같이 기울고, 클로버 뒤로 가면 가려진다
+    for(const a of r.marks){
+      const sp=new THREE.Sprite(markMat);sp.position.set(Math.cos(a)*r.R,0,Math.sin(a)*r.R);
+      sp.scale.setScalar(r.markSize);sp.renderOrder=10;sp.raycast=()=>{};g.add(sp);markSprites.push(sp);
+    }
+    return {...r,g,markSprites};
+  });
   let dragging=false,idleWeight=1;
   let settleTimer;
   renderer.domElement.addEventListener('pointerdown',()=>{
@@ -231,50 +305,39 @@
   const {dots,body}=makePoints(s,true);
   const fill=new THREE.MeshPhysicalMaterial({color:'#8ad7ac',metalness:.12,roughness:.055,clearcoat:1,clearcoatRoughness:.02,transparent:true,opacity:.25,side:THREE.DoubleSide,depthWrite:false});
   const fillMesh=new THREE.Mesh(body,fill);fillMesh.renderOrder=0;cloud.add(fillMesh);
+  // 고리 가림막: 클로버(점·면·테두리)와 핀을 다 그린 뒤 깊이만 남기는 보이지 않는 면 → 클로버 뒤를 지나는 고리 선만 가려진다. 클로버 모양에는 영향 없음
+  const ringOccluder=new THREE.Mesh(body,new THREE.MeshBasicMaterial({colorWrite:false,depthWrite:true,transparent:true,side:THREE.DoubleSide}));
+  ringOccluder.renderOrder=6.5;ringOccluder.raycast=()=>{};cloud.add(ringOccluder);
   for(const halo of [true,false]){
     const material=new THREE.ShaderMaterial({vertexShader:vertex,fragmentShader:fragment,vertexColors:true,transparent:true,depthWrite:false,blending:halo?THREE.AdditiveBlending:THREE.NormalBlending,uniforms:{uPixel:{value:Math.min(devicePixelRatio,2)},uSize:{value:s.size},uGloss:{value:s.gloss},uMode:{value:2},uTime:{value:0},uHalo:{value:halo?1:0},uSoft:{value:1},uAlpha:{value:halo?s.halo:s.alpha}}});
     const points=new THREE.Points(dots,material);points.renderOrder=halo?3:2;cloud.add(points);
   }
   const rimMaterial=new THREE.ShaderMaterial({vertexShader:rimVertex,fragmentShader:rimFragment,transparent:true,depthWrite:false,side:THREE.FrontSide,blending:THREE.AdditiveBlending});
   const rim=new THREE.Mesh(body,rimMaterial);rim.renderOrder=4;cloud.add(rim);
-  const markerHost=document.querySelector('#markers');
-  const markerAngles=[2.58,.52,5.55];
-  const markerSides=['left','right','right'];
-  const markerRadius=a=>innerWidth<600?(a>2&&a<3?.3:.68):.9;
+  const markerHost=document.querySelector('#markers'),leaderHost=document.querySelector('#leaders');
+  const markerAngles=[2.58,.52,5.55]; // 클로버를 눌렀을 때 가장 가까운 잎의 페어를 고르는 데 쓴다
+  /* 페어마다 연결할 고리 점: [고리 번호, 그 고리의 점 번호] — 기본 자세에서 클로버 바깥 앞쪽에 보이는 점들 */
+  const PAIR_MARKS=[[0,1],[1,0],[0,0]];
   const markerDefs=[];
-  const markerWorld=new THREE.Vector3(),markerNdc=new THREE.Vector3(),markerNormal=new THREE.Vector3(),markerView=new THREE.Vector3(),markerQuat=new THREE.Quaternion();
-  const pinCoords=[];
-  for(let i=0;i<56;i++){const a=i*2.3999632297,r=.07*Math.sqrt((i+.5)/56);pinCoords.push(Math.cos(a)*r,Math.sin(a)*r,(Math.sin(i*7.3)+1)*.009)}
-  const pinDots=new THREE.BufferGeometry();pinDots.setAttribute('position',new THREE.Float32BufferAttribute(pinCoords,3));
-  const markerZ=(a,side)=>{
-    const u=markerRadius(a),roll=Math.sqrt(1-u*u),petal=1+.085*Math.cos(4*(a-Math.PI/4));
-    const dimple=s.crease*Math.exp(-((u/.28)**2));
-    return side===1?s.depth*roll*petal-dimple+.05:-s.depth*.82*roll*petal+dimple*.25-.05;
-  };
+  const markerWorld=new THREE.Vector3(),markerNdc=new THREE.Vector3(),markerCam=new THREE.Vector3(),centerCam=new THREE.Vector3(),tmpV=new THREE.Vector3();
+  const SVGNS='http://www.w3.org/2000/svg';
   function setPairs(pairs){
-    markerHost.replaceChildren();markerDefs.length=0;
+    markerHost.querySelectorAll('.pair-tag').forEach(t=>t.remove());leaderHost.replaceChildren();markerDefs.length=0;
     pairs.slice(0,3).forEach((p,i)=>{
-      for(const face of [1,-1]){
-        const a=markerAngles[i],u=markerRadius(a),R=radius(a,s);
-        const tag=document.createElement('div');tag.className='pair-tag';tag.dataset.side=markerSides[i];tag.inert=true;tag.setAttribute('aria-hidden','true');
-        const line=document.createElement('span');line.className='pair-line';line.setAttribute('aria-hidden','true');
-        line.innerHTML=`<svg viewBox="0 0 86 24" preserveAspectRatio="none"><path d="${markerSides[i]==='left'?'M1 6 H29 L48 18 H86':'M0 18 H38 L57 6 H85'}"/></svg>`;
-        const name=document.createElement('button');name.className='pair-name';name.type='button';name.setAttribute('aria-label',`${p.name}, 제작자 ${p.owner} 정보 보기`);
-        const icon=document.createElement('span');icon.className='pair-icon';icon.textContent='✳';icon.setAttribute('aria-hidden','true');
-        const copy=document.createElement('span');copy.className='pair-copy';
-        const title=document.createElement('b');title.textContent=p.name;
-        const owner=document.createElement('small');owner.textContent='@'+p.owner.replace(/^@/,'');
-        copy.append(title,owner);name.append(icon,copy);
-        const selectPair=e=>{e.preventDefault();e.stopPropagation();parent.postMessage({type:'clover:select',id:p.id},location.origin)};
-        name.addEventListener('click',selectPair);
-        name.addEventListener('touchend',selectPair,{passive:false});
-        const point=new THREE.Vector3(Math.cos(a)*R*u,Math.sin(a)*R*u,markerZ(a,face));
-        const pin=new THREE.Group();pin.position.copy(point);
-        const dots=new THREE.Points(pinDots,new THREE.PointsMaterial({color:'#73d6a1',size:.015,transparent:true,opacity:.48,depthWrite:false,sizeAttenuation:true,blending:THREE.AdditiveBlending}));
-        pin.add(dots);pin.renderOrder=6;cloud.add(pin);
-        tag.append(line,name);markerHost.append(tag);
-        markerDefs.push({id:p.id,face,tag,angle:a,point,pin});
-      }
+      const [ri,mi]=PAIR_MARKS[i]||[0,i],sprite=ringGroups[ri]?.markSprites[mi];if(!sprite)return;
+      const tag=document.createElement('div');tag.className='pair-tag';tag.inert=true;tag.setAttribute('aria-hidden','true');
+      const name=document.createElement('button');name.className='pair-name';name.type='button';name.setAttribute('aria-label',`${p.name}, 제작자 ${p.owner} 정보 보기`);
+      const icon=document.createElement('span');icon.className='pair-icon';icon.textContent='✳';icon.setAttribute('aria-hidden','true');
+      const copy=document.createElement('span');copy.className='pair-copy';
+      const title=document.createElement('b');title.textContent=p.name;
+      const owner=document.createElement('small');owner.textContent='@'+p.owner.replace(/^@/,'');
+      copy.append(title,owner);name.append(icon,copy);
+      const selectPair=e=>{e.preventDefault();e.stopPropagation();parent.postMessage({type:'clover:select',id:p.id},location.origin)};
+      name.addEventListener('click',selectPair);
+      name.addEventListener('touchend',selectPair,{passive:false});
+      tag.append(name);markerHost.append(tag);
+      const path=document.createElementNS(SVGNS,'path');leaderHost.append(path);
+      markerDefs.push({id:p.id,tag,path,sprite,angle:markerAngles[i]??0,side:null,hidden:false,lastOcc:0});
     });
   }
   /* 클로버 전체가 클릭 영역: 누른 지점에서 가장 가까운 잎의 페어를 연다 (드래그는 그대로 회전) */
@@ -303,24 +366,60 @@
     if(e.source!==parent||e.origin!==location.origin)return;
     if(e.data?.type==='clover:pairs'&&Array.isArray(e.data.value))setPairs(e.data.value);
   });
+  /* 이름표 자리: 고리 점에서 화면 바깥쪽(왼쪽 점은 왼쪽, 오른쪽 점은 오른쪽)으로 빼되,
+     클로버 실루엣(화면에 비친 외곽의 좌우 끝)보다 늘 바깥에 둔다 → 클로버를 돌려도 이름표가 클로버 위로 들어오지 않는다.
+     점이 클로버 뒤로 가거나(가려짐) 화면 밖이면 이름표와 선을 숨긴다 */
+  const OUTLINE_N=28,outline=[];for(let k=0;k<OUTLINE_N;k++)outline.push(k/OUTLINE_N*Math.PI*2);
+  const toScreen=(v,out)=>{tmpV.copy(v).project(camera);out.x=(tmpV.x*.5+.5)*innerWidth;out.y=(-tmpV.y*.5+.5)*innerHeight;out.z=tmpV.z;return out};
+  const scr={x:0,y:0,z:0},scr2={x:0,y:0,z:0};
+  let occAt=0;
   function updateMarkers(){
-    cloud.updateMatrixWorld(true);camera.updateMatrixWorld();cloud.getWorldQuaternion(markerQuat);
-    for(const marker of markerDefs){
-      markerWorld.copy(marker.point);cloud.localToWorld(markerWorld);
-      markerNormal.set(0,0,marker.face).applyQuaternion(markerQuat);
-      markerView.copy(camera.position).sub(markerWorld).normalize();
-      markerNdc.copy(markerWorld).project(camera);
-      const x=(markerNdc.x*.5+.5)*innerWidth,y=(-markerNdc.y*.5+.5)*innerHeight;
-      const labelReach=innerWidth<600?122:214;
-      const clearEdge=marker.tag.dataset.side==='left'?x>labelReach&&x<innerWidth-20:x>20&&x<innerWidth-labelReach;
-      const visible=markerNormal.dot(markerView)>.28&&markerNdc.z<1&&clearEdge&&y>95&&y<innerHeight-95;
-      if(marker.tag.classList.contains('visible')!==visible){
-        marker.tag.classList.toggle('visible',visible);
+    cloud.updateMatrixWorld(true);camera.updateMatrixWorld();
+    for(const r of ringGroups)r.g.updateMatrixWorld(true);
+    // 클로버 외곽을 화면에 비춰 좌우 끝을 잰다
+    let minX=Infinity,maxX=-Infinity;
+    for(const a of outline){const R=radius(a,s);tmpV.set(Math.cos(a)*R,Math.sin(a)*R,0);cloud.localToWorld(tmpV);toScreen(tmpV,scr2);minX=Math.min(minX,scr2.x);maxX=Math.max(maxX,scr2.x)}
+    const cx=(minX+maxX)/2;
+    const now=performance.now(),checkOcc=now-occAt>90;if(checkOcc)occAt=now;
+    const small=innerWidth<600,GAP=small?14:26,REACH=small?26:44,tagW=small?100:140;
+    centerCam.copy(cloud.position).applyMatrix4(camera.matrixWorldInverse);
+    for(const m of markerDefs){
+      m.sprite.getWorldPosition(markerWorld);toScreen(markerWorld,scr);
+      // 가려짐: 점이 클로버 중심보다 뒤에 있고, 카메라에서 점까지 가는 길에 클로버 면이 있으면
+      if(checkOcc){
+        markerCam.copy(markerWorld).applyMatrix4(camera.matrixWorldInverse);
+        let hidden=false;
+        if(markerCam.z<centerCam.z){ray.set(camera.position,tmpV.copy(markerWorld).sub(camera.position).normalize());
+          const hit=ray.intersectObject(fillMesh,false)[0];hidden=!!hit&&hit.distance<camera.position.distanceTo(markerWorld)-.02;}
+        m.hidden=hidden;
       }
-      marker.pin.visible=visible;
-      const interactive=visible;
-      if(marker.tag.inert===interactive){marker.tag.inert=!interactive;marker.tag.setAttribute('aria-hidden',String(!interactive))}
-      if(visible){marker.tag.style.left=x+'px';marker.tag.style.top=y+'px'}
+      // 왼쪽/오른쪽은 점이 클로버 가운데를 넘을 때만 바꾼다(가운데 근처에서 깜빡이지 않게 여유를 둔다)
+      if(!m.side||(m.side==='left'&&scr.x>cx+30)||(m.side==='right'&&scr.x<cx-30))m.side=scr.x<cx?'left':'right';
+      const left=m.side==='left';
+      let tx=left?Math.min(scr.x-REACH,minX-GAP):Math.max(scr.x+REACH,maxX+GAP);
+      const ty=Math.min(innerHeight-70,Math.max(70,scr.y-12)); // 이름표는 점보다 12px 위 → 선에 늘 꺾임이 생긴다(예전 선 모양)
+      const fits=left?tx-tagW>8:tx+tagW<innerWidth-8;
+      m.visible=!m.hidden&&scr.z<1&&fits&&scr.y>40&&scr.y<innerHeight-40;
+      m.px=scr.x;m.py=scr.y;m.tx=tx;m.ty=ty;
+    }
+    // 같은 쪽 이름표끼리 겹치지 않게: 위에서부터 최소 간격만큼 아래로 민다. 같은 쪽 이름표는 가장 바깥 x 에 맞춰 세로로 줄 세운다
+    const SPACE=small?34:46;
+    for(const side of ['left','right']){
+      const col=markerDefs.filter(m=>m.visible&&m.side===side).sort((a,b)=>a.ty-b.ty);
+      if(!col.length)continue;
+      const edge=side==='left'?Math.min(...col.map(m=>m.tx)):Math.max(...col.map(m=>m.tx));
+      for(let k=0;k<col.length;k++){if(k&&col[k].ty<col[k-1].ty+SPACE)col[k].ty=col[k-1].ty+SPACE;if(col.length>1)col[k].tx=edge}
+      const over=col[col.length-1].ty-(innerHeight-40);if(over>0)for(const m of col)m.ty-=over; // 아래로 넘치면 묶음째 올린다
+    }
+    for(const m of markerDefs){
+      const visible=m.visible;
+      m.tag.classList.toggle('visible',visible);m.path.classList.toggle('visible',visible);
+      if(m.tag.inert===visible){m.tag.inert=!visible;m.tag.setAttribute('aria-hidden',String(!visible))}
+      if(!visible)continue;
+      m.tag.dataset.side=m.side;m.tag.style.left=m.tx+'px';m.tag.style.top=m.ty+'px';
+      // 선: 예전 이름표 선과 같은 모양 — 점에서 수평(45%) → 사선으로 이름표 높이까지(22%) → 수평으로 이름표까지
+      const dir=m.side==='left'?-1:1,len=Math.abs(m.tx-m.px),x1=m.px+dir*len*.45,x2=m.px+dir*len*.67;
+      m.path.setAttribute('d',`M${m.px.toFixed(1)} ${m.py.toFixed(1)} H${x1.toFixed(1)} L${x2.toFixed(1)} ${m.ty.toFixed(1)} H${m.tx.toFixed(1)}`);
     }
   }
   let last=performance.now();const motionStart=last;
@@ -349,12 +448,13 @@
     cloud.position.y=reducedMotion?targetY:cloud.position.y+(targetY-cloud.position.y)*Math.min(1,dt*5);
     if(!reducedMotion)cloud.position.x+=(hoverX*.12*hoverAmount-cloud.position.x)*Math.min(1,dt*5);
     for(const item of cloud.children)if(item.material?.uniforms?.uTime)item.material.uniforms.uTime.value=reducedMotion?0:now*.001;
+    for(const r of ringGroups){r.g.position.copy(cloud.position);r.g.position.y+=r.y||0;r.g.rotation.set(cloud.rotation.x+RING_TILT_X+r.dx,0,cloud.rotation.z+RING_TILT_Z+r.dz);r.g.visible=dockW<.98}
+    for(const m of ringMats)m.opacity=m.userData.base*(1-dockW);
     controls.update();updateMarkers();renderer.render(scene,camera);requestAnimationFrame(frame);
   }
   function resize(){
-    const w=innerWidth,h=innerHeight;camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(w,h);
+    const w=innerWidth,h=innerHeight;camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(w,h);ringMats.forEach(m=>m.resolution?.set(w,h));
     camera.position.z=w<600?12.3:w<900?8.8:7.3;cloud.position.y=w<600?.15:0;
-    for(const marker of markerDefs){const u=markerRadius(marker.angle),R=radius(marker.angle,s);marker.point.set(Math.cos(marker.angle)*R*u,Math.sin(marker.angle)*R*u,markerZ(marker.angle,marker.face));marker.pin.position.copy(marker.point)}
     controls.update();
   }
   addEventListener('resize',resize);resize();requestAnimationFrame(frame);
