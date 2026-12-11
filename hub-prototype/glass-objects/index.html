@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Glass objects — sculta test</title>
+<style>
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%;overflow:hidden;background:#f6f3f8;font-family:'Pretendard',Arial,sans-serif;color:#1d1b22}
+  #scene{position:fixed;inset:0}
+  #scene canvas{display:block;width:100%;height:100%;cursor:grab}
+  header{position:fixed;left:24px;top:20px;pointer-events:none}
+  header h1{margin:0;font-size:15px;font-weight:700;letter-spacing:.01em}
+  header p{margin:4px 0 0;font-size:12px;color:#6d6875}
+  nav{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);display:flex;gap:6px;padding:6px;border-radius:14px;background:rgba(255,255,255,.7);backdrop-filter:blur(14px);box-shadow:0 10px 30px -14px rgba(40,20,60,.35)}
+  nav button{border:0;border-radius:9px;padding:8px 12px;background:transparent;font:inherit;font-size:12px;color:#3c3844;cursor:pointer}
+  nav button[aria-pressed="true"]{background:#1d1b22;color:#fff}
+  #stats{position:fixed;right:20px;top:18px;font:11px/1.55 ui-monospace,Menlo,monospace;color:#5d5866;text-align:right;white-space:pre;pointer-events:none}
+</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/"}}</script>
+</head>
+<body>
+<div id="scene"></div>
+<header><h1>Glass objects</h1><p>sculta로 모델링 → GLB → three.js 유리 재질</p></header>
+<div id="stats"></div>
+<nav id="nav"></nav>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+
+const ITEMS=[
+  {id:'strawberry',label:'딸기',tilt:.38},
+  {id:'apple',label:'청사과',tilt:.22},
+  {id:'star',label:'별'},
+  {id:'snowflake',label:'눈 결정'},
+  {id:'clover',label:'클로버'},
+  {id:'heart',label:'하트'},
+];
+
+/* 재질 이름(sculta mat 이름) → 유리 파라미터
+   attenuation: 두꺼운 곳일수록 이 색으로 진하게 물든다
+   edge/center: 시선 각도에 따른 두께 배율. 가장자리(edge)가 작으면 테두리가 맑고, 크면 테두리가 진하다 */
+const GLASS={
+  // 하트: 맑은 유리. 가운데는 옅고 테두리만 진하게, 안쪽 면까지 그려서 속 반사가 비친다
+  glass_heart: {color:'#fffafb',att:'#ff3f78',dist:1.5,thick:.55,edge:2.4,center:.13,disp:.35,iri:.3,double:true,env:1.35},
+  // 나머지도 하트와 같은 맑은 유리: 가운데 비고 테두리만 진하게 + 안쪽 면 반사
+  glass_star:  {color:'#fffcf3',att:'#ffb43c',dist:1.1, thick:.55,edge:2.4,center:.1,disp:.35,iri:.25,double:true,env:1.35},
+  glass_clover:{color:'#fafff5',att:'#4fcf12',dist:1.9, thick:.55,edge:2.6,center:.1,disp:.3, iri:.2, double:true,env:1.35},
+  glass_snow:  {color:'#fafdff',att:'#66bdf0',dist:1.8, thick:.4, edge:2.2,center:.2, disp:.45,iri:.45,double:true,env:1.35},
+  glass_berry: {color:'#fff8f9',att:'#ff3355',dist:2.8,grad:['#ffffff','#ffd3da'],thick:.55,edge:2.4,center:.08,disp:.3,iri:.2,double:true,env:1.35},
+  glass_apple: {color:'#fbfff5',att:'#86d22a',dist:1.5, thick:.55,edge:2.4,center:.13,disp:.3, iri:.25,double:true,env:1.35},
+  glass_leaf:  {color:'#f6fff0',att:'#45a81a',dist:0.6, thick:.2, edge:2.0,center:.35,disp:.15,iri:.08,double:true,env:1.3},
+  glass_stem:  {color:'#f1c39c',att:'#8a4818',dist:0.36,thick:.12,edge:.5, center:1,disp:0, iri:0,trans:.55,rough:.18},
+};
+
+function glassMaterial(name){
+  const p=GLASS[name]||GLASS.glass_snow;
+  const m=new THREE.MeshPhysicalMaterial({
+    color:p.color,metalness:0,roughness:p.rough??.0,
+    transmission:p.trans??1,thickness:p.thick,ior:1.5,dispersion:p.disp,
+    attenuationColor:p.att,attenuationDistance:p.dist,
+    clearcoat:1,clearcoatRoughness:0,specularIntensity:1,
+    iridescence:p.iri,iridescenceIOR:1.3,iridescenceThicknessRange:[150,420],
+    envMapIntensity:p.env??1.15,
+    side:p.double?THREE.DoubleSide:THREE.FrontSide,
+  });
+  // three.js 투과는 두께가 메시 전체에 한 값이라 납작해 보인다 → 시선 각도로 두께를 근사
+  m.onBeforeCompile=sh=>{
+    sh.uniforms.uEdge={value:p.edge};sh.uniforms.uCenter={value:p.center};
+    // 세로 그라데이션(위→아래 색 곱하기). 범위는 메시 로드 후 m.userData.yRange로 채운다
+    if(p.grad){
+      const yr=m.userData.yRange||[-1,1];
+      sh.uniforms.uTop={value:new THREE.Color(p.grad[0])};sh.uniforms.uBot={value:new THREE.Color(p.grad[1])};sh.uniforms.uY={value:new THREE.Vector2(...yr)};
+      sh.vertexShader='varying float vGy;\n'+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n\tvGy=position.y;');
+      sh.fragmentShader='varying float vGy;uniform vec3 uTop,uBot;uniform vec2 uY;\n'+sh.fragmentShader.replace('#include <color_fragment>','#include <color_fragment>\n\tdiffuseColor.rgb*=mix(uBot,uTop,smoothstep(uY.x,uY.y,vGy));');
+    }
+    sh.fragmentShader='uniform float uEdge,uCenter;\n'+sh.fragmentShader.replace('#include <transmission_fragment>',
+      THREE.ShaderChunk.transmission_fragment.replace('material.thickness = thickness;',
+        'float facingT=abs(dot(normalize(normal),normalize(vViewPosition)));\n\tmaterial.thickness = thickness*mix(uEdge,uCenter,pow(facingT,.75));'));
+  };
+  m.customProgramCacheKey=()=>'glass-thk'+(p.grad?'-grad':'');
+  return m;
+}
+
+const host=document.querySelector('#scene');
+const renderer=new THREE.WebGLRenderer({antialias:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+renderer.setSize(innerWidth,innerHeight);
+renderer.toneMapping=THREE.NeutralToneMapping;renderer.toneMappingExposure=1;
+host.appendChild(renderer.domElement);
+
+const scene=new THREE.Scene();
+// 은은한 배경 그라데이션: 투과 굴절에 비칠 거리가 생겨야 유리처럼 읽힌다
+{
+  const c=document.createElement('canvas');c.width=16;c.height=512;const g=c.getContext('2d');
+  const gr=g.createLinearGradient(0,0,0,512);gr.addColorStop(0,'#fbf9fc');gr.addColorStop(.6,'#f3eff6');gr.addColorStop(1,'#e4deea');
+  g.fillStyle=gr;g.fillRect(0,0,16,512);
+  const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;scene.background=t;
+}
+
+// 스튜디오 환경: 어두운 방 + 밝은 소프트박스 패널 → 또렷한 창문형 하이라이트
+function studioEnv(){
+  const env=new THREE.Scene();
+  const room=new THREE.Mesh(new THREE.SphereGeometry(30,32,16),new THREE.MeshBasicMaterial({side:THREE.BackSide,vertexColors:true}));
+  const pos=room.geometry.attributes.position,cols=[];
+  for(let i=0;i<pos.count;i++){const y=pos.getY(i)/30;const v=.42+.38*Math.max(0,y);cols.push(v,v*.98,v*1.02)}
+  room.geometry.setAttribute('color',new THREE.Float32BufferAttribute(cols,3));env.add(room);
+  const panel=(w,h,x,y,z,k,tint='#ffffff')=>{
+    const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({color:new THREE.Color(tint).multiplyScalar(k),side:THREE.DoubleSide}));
+    m.position.set(x,y,z);m.lookAt(0,0,0);env.add(m);
+  };
+  panel(14,9,0,16,4,5);            // 위 큰 소프트박스
+  panel(3,14,-14,3,6,7);           // 왼쪽 스트립
+  panel(3,12,14,2,-2,4.5,'#fff2fa'); // 오른쪽 스트립
+  panel(4,4,-6,7,12,9);            // 앞 왼쪽 작은 박스(동그란 점 하이라이트)
+  panel(10,4,0,-6,-14,2.5,'#f2f0ff'); // 뒤쪽 림
+  const pm=new THREE.PMREMGenerator(renderer);
+  const tex=pm.fromScene(env,0).texture;pm.dispose();return tex;
+}
+scene.environment=studioEnv();
+
+const camera=new THREE.PerspectiveCamera(30,innerWidth/innerHeight,.1,100);
+const controls=new OrbitControls(camera,renderer.domElement);
+controls.enableDamping=true;controls.enablePan=false;controls.minDistance=2.5;controls.maxDistance=24;
+
+// 바닥 그림자(부드러운 타원)
+const shadowTex=(()=>{const c=document.createElement('canvas');c.width=c.height=128;const g=c.getContext('2d');
+  const gr=g.createRadialGradient(64,64,0,64,64,64);gr.addColorStop(0,'rgba(70,45,90,.32)');gr.addColorStop(.55,'rgba(70,45,90,.12)');gr.addColorStop(1,'rgba(70,45,90,0)');
+  g.fillStyle=gr;g.fillRect(0,0,128,128);return new THREE.CanvasTexture(c)})();
+
+const loader=new GLTFLoader();
+const slots=[];let triTotal=0,byteTotal=0;
+
+async function load(item,i){
+  const buf=await (await fetch(`models/${item.id}.glb`)).arrayBuffer();
+  const gltf=await loader.parseAsync(buf,'');
+  const root=gltf.scene;let tris=0;
+  const meshes=[];root.traverse(o=>{if(o.isMesh)meshes.push(o)});
+  for(const o of meshes){
+    o.material=glassMaterial(o.material?.name||'');
+    o.geometry.computeBoundingBox();const bb=o.geometry.boundingBox;o.material.userData.yRange=[bb.min.y,bb.max.y];
+    tris+=(o.geometry.index?o.geometry.index.count:o.geometry.attributes.position.count)/3;
+  }
+  const box=new THREE.Box3().setFromObject(root),size=box.getSize(new THREE.Vector3()),c=box.getCenter(new THREE.Vector3());
+  const s=1.7/Math.max(size.x,size.y,size.z);
+  root.position.sub(c);
+  const pivot=new THREE.Group();pivot.add(root);pivot.scale.setScalar(s);
+  const shadow=new THREE.Mesh(new THREE.PlaneGeometry(1.5,1.5),new THREE.MeshBasicMaterial({map:shadowTex,transparent:true,depthWrite:false}));
+  shadow.rotation.x=-Math.PI/2;shadow.position.y=-1.05;shadow.scale.set(1,.55,1);shadow.renderOrder=-1;
+  const slot=new THREE.Group();slot.add(pivot,shadow);scene.add(slot);
+  slots[i]={item,slot,pivot,shadow,tris,bytes:buf.byteLength,phase:i*1.3};
+  triTotal+=tris;byteTotal+=buf.byteLength;
+}
+
+let focus=-1;
+function layout(){
+  const cols=innerWidth<700?2:3;
+  slots.forEach((s,i)=>{
+    const show=focus<0||focus===i;s.slot.visible=show;
+    if(focus>=0){s.slot.position.set(0,0,0);s.slot.scale.setScalar(1.55);return}
+    const r=Math.floor(i/cols),c=i%cols,rows=Math.ceil(slots.length/cols);
+    s.slot.position.set((c-(cols-1)/2)*2.4,((rows-1)/2-r)*2.4,0);s.slot.scale.setScalar(1);
+  });
+  const aspect=innerWidth/innerHeight;
+  const dist=focus>=0?7:(cols===3?11.5:15)*Math.max(1,1.4/aspect);
+  camera.position.set(0,.9,dist);controls.target.set(0,0,0);controls.update();
+}
+
+const nav=document.querySelector('#nav');
+for(const b of [{label:'전체',i:-1},...ITEMS.map((it,i)=>({label:it.label,i}))]){
+  const el=document.createElement('button');el.type='button';el.textContent=b.label;
+  el.setAttribute('aria-pressed',String(b.i===focus));
+  el.onclick=()=>{focus=b.i;[...nav.children].forEach(n=>n.setAttribute('aria-pressed',String(n===el)));layout()};
+  nav.append(el);
+}
+
+const stats=document.querySelector('#stats');
+let frames=0,lastFps=performance.now(),fps=0;
+function writeStats(){
+  const lines=slots.map(s=>`${s.item.label} ${String(Math.round(s.tris)).padStart(6)} tris  ${(s.bytes/1024).toFixed(0).padStart(5)} KB`);
+  stats.textContent=`${fps} fps\n${lines.join('\n')}\n합계 ${Math.round(triTotal).toLocaleString()} tris · ${(byteTotal/1024/1024).toFixed(2)} MB`;
+}
+
+const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function frame(now){
+  for(const s of slots){const t=now*.001+s.phase;
+    s.pivot.rotation.y=reduced?-.15:Math.sin(t*.45)*.35-.1;
+    s.pivot.rotation.x=(s.item.tilt||0)+(reduced?0:Math.sin(t*.6)*.08);
+    const bob=reduced?0:Math.sin(t*1.1)*.05;s.pivot.position.y=bob;
+    s.shadow.material.opacity=1-bob*2.5;
+  }
+  controls.update();renderer.render(scene,camera);
+  frames++;if(now-lastFps>500){fps=Math.round(frames*1000/(now-lastFps));frames=0;lastFps=now;writeStats()}
+  requestAnimationFrame(frame);
+}
+addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);layout()});
+
+await Promise.all(ITEMS.map(load));
+layout();requestAnimationFrame(frame);
+</script>
+</body>
+</html>
