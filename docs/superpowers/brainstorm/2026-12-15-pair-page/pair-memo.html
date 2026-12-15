@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>pair-memo.html</title><style>body{margin:0;padding:24px;background:#f2f1ec}</style></head><body>
+<style>
+  .pp{--ink:#1c1c1e;--ink2:#6b6f6a;--edge:rgba(255,255,255,.85);font-family:-apple-system,"Pretendard",sans-serif;color:var(--ink)}
+  .stage{background:radial-gradient(900px 500px at 30% 0%,#f3eeb6 0%,transparent 60%),radial-gradient(700px 500px at 90% 30%,#daeddf 0%,transparent 60%),#eef3ec;border-radius:18px;padding:22px}
+  .win{border-radius:16px;background:rgba(255,255,255,.55);border:1px solid var(--edge);box-shadow:0 20px 50px -24px rgba(30,55,38,.35);overflow:hidden}
+  .bar{display:flex;align-items:center;gap:10px;padding:10px 14px;border-bottom:1px solid rgba(255,255,255,.9)}
+  .dots{display:flex;gap:6px}.dots i{width:10px;height:10px;border-radius:50%;background:#c9ccc6}.dots i:first-child{background:#48805a}
+  .addr{flex:1;max-width:420px;margin:0 auto;height:26px;border-radius:13px;background:rgba(255,255,255,.75);border:1px solid rgba(28,28,30,.08);display:flex;align-items:center;gap:6px;padding:0 12px;font-size:12px;color:var(--ink2)}
+  .addr b{color:var(--ink);font-weight:500}
+  .hero{padding:44px 40px 40px;background:radial-gradient(600px 300px at 70% 40%,rgba(143,178,255,.55),transparent 70%),radial-gradient(400px 260px at 20% 80%,rgba(243,166,184,.45),transparent 70%)}
+  .hero .name{font-family:Georgia,serif;font-size:64px;line-height:1;letter-spacing:-.02em}
+  .hero .cast{margin-top:14px;font-size:15px}.hero .cast span{color:var(--ink2);margin:0 8px}
+  .hero .meta{display:flex;gap:28px;margin-top:28px;align-items:flex-end}
+  .hero .dd{font-family:Georgia,serif;font-size:44px;line-height:1}.hero .dd em{font-size:22px;font-style:italic;color:var(--ink2);margin-right:4px}
+  .lab{font:11px ui-monospace,Menlo,monospace;letter-spacing:.08em;color:var(--ink2);text-transform:uppercase}
+  .note-ann{font-size:12px;color:#48805a;margin:10px 4px 0}
+  h3.q{margin:34px 0 4px}
+  .cards{display:grid;grid-template-columns:repeat(2,1fr);gap:18px}
+  .card-image{height:300px;padding:18px;background:#eef3ec;overflow:hidden;position:relative}
+  /* A notes app */
+  .na{display:grid;grid-template-columns:120px 1fr;height:100%;border-radius:12px;background:#fffdf4;border:1px solid #e6e1c8;overflow:hidden;box-shadow:0 10px 24px -14px rgba(0,0,0,.3)}
+  .na .side{background:#f6f1da;border-right:1px solid #e6e1c8;padding:8px 0}
+  .na .side div{padding:7px 10px;font-size:11px;border-bottom:1px solid #ebe5c9}.na .side div.on{background:#f3d77a}
+  .na .side small{display:block;color:#8a8462;font-size:9px}
+  .na .body{padding:14px;font-size:11px;line-height:1.7;color:#3a3a3a}.na .body h4{margin:0 0 4px;font-size:14px}
+  /* B sticky */
+  .sb{position:relative;height:100%}
+  .sb div{position:absolute;width:118px;height:110px;padding:10px;font-size:11px;line-height:1.45;box-shadow:0 8px 16px -8px rgba(0,0,0,.3)}
+  .sb b{display:block;font-size:12px;margin-bottom:4px}.sb small{position:absolute;bottom:8px;left:10px;font:9px ui-monospace,monospace;color:rgba(0,0,0,.45)}
+  /* C lined paper */
+  .lp{display:flex;flex-direction:column;gap:10px}
+  .lp div{background:#fff repeating-linear-gradient(#fff 0 21px,#dfe7f3 21px 22px);border-left:3px solid #f3a6b8;padding:8px 14px 10px 18px;border-radius:4px;box-shadow:0 6px 14px -10px rgba(0,0,0,.35);font-size:11px;line-height:22px}
+  .lp b{font-size:13px}.lp small{float:right;font:9px ui-monospace,monospace;color:#8a8f9a}
+  /* D mini windows */
+  .mw{display:flex;flex-direction:column;gap:12px}
+  .mw .w{border-radius:10px;background:rgba(255,255,255,.7);border:1px solid #fff;box-shadow:0 10px 22px -14px rgba(30,55,38,.4);overflow:hidden}
+  .mw .t{display:flex;align-items:center;gap:5px;padding:6px 9px;border-bottom:1px solid rgba(0,0,0,.05);font:9px ui-monospace,monospace;color:#888}
+  .mw .t i{width:7px;height:7px;border-radius:50%;background:#ccc}.mw .t i:first-child{background:#48805a}.mw .t span{margin-left:auto}
+  .mw .c{padding:9px 12px;font-size:11px;line-height:1.55;color:#444}.mw .c b{display:block;font-size:13px;color:#1c1c1e;margin-bottom:2px}
+</style>
+
+<div class="pp">
+<h2>페어 페이지 · 지금까지 들은 것</h2>
+<p class="subtitle">맨 위 큰 맥 창 = 페어 정보. 창 바(빨강·노랑·초록 버튼 줄)에 주소창 같은 칸을 두고 브레드크럼을 거기에 적어요.</p>
+
+<div class="stage">
+  <div class="win">
+    <div class="bar"><span class="dots"><i></i><i></i><i></i></span>
+      <span class="addr">홈 <span>/</span> <b>Cloud 9</b></span><span style="width:46px"></span></div>
+    <div class="hero">
+      <div class="lab">pair</div>
+      <div class="name">Cloud 9</div>
+      <div class="cast">Cloud<span>×</span>Nine</div>
+      <div class="meta">
+        <div><div class="lab">together for</div><div class="dd"><em>D+</em>44</div></div>
+        <div><div class="lab">since</div><div style="font-size:15px">2026.11.02</div></div>
+        <div><div class="lab">기념일</div><div style="font-size:13px">100일 · 2027.02.09</div></div>
+        <div style="margin-left:auto;text-align:right"><div class="lab">made by</div><div style="font-size:15px">@hearts</div></div>
+      </div>
+    </div>
+  </div>
+  <p class="note-ann">↑ 창 안: 페어명 / 두 캐릭터명 / 제작자 / 디데이·기념일. 관계 요약·대표 대사·갤러리는 일단 뺐어요(아래에 따로 둘지 나중에).</p>
+</div>
+
+<h3 class="q">그 아래 글 목록, 어떤 '메모장'에 가까워요?</h3>
+<p class="subtitle">끌리는 걸 눌러 주세요. 섞고 싶으면 여러 개 눌러도 돼요.</p>
+
+<div class="cards" data-multiselect>
+  <div class="card" data-choice="notes-app" onclick="toggleSelect(this)">
+    <div class="card-image"><div class="na">
+      <div class="side"><div class="on">You make me a nine<small>12.14</small></div><div>여덟 번째 밤<small>12.09</small></div><div>우산<small>12.02</small></div><div>첫 장<small>11.20</small></div></div>
+      <div class="body"><h4>You make me a nine</h4><span style="color:#8a8462">2026.12.14 · 1,240자</span><br>첫 문단이 여기 이어져요. 목록에서 고르면 오른쪽에 바로 펼쳐지는 메모 앱 구조…</div>
+    </div></div>
+    <div class="card-body"><h3>A. 메모 앱</h3><p>왼쪽에 글 목록, 오른쪽에 본문이 펼쳐지는 메모 앱 구조예요. 노란 메모 앱 질감이라 읽기 편하지만, 맥 창 하나를 더 쓰는 셈이라 위의 큰 창과 겹쳐 보일 수 있어요.</p></div>
+  </div>
+
+  <div class="card" data-choice="sticky" onclick="toggleSelect(this)">
+    <div class="card-image"><div class="sb">
+      <div style="left:6px;top:8px;background:#fbe7ee;transform:rotate(-3deg)"><b>You make me a nine</b>첫 문장이 조금 보여요…<small>12.14</small></div>
+      <div style="left:140px;top:20px;background:#dbe6ff;transform:rotate(2deg)"><b>여덟 번째 밤</b>짧은 메모…<small>12.09</small></div>
+      <div style="left:276px;top:4px;background:#fff6c9;transform:rotate(-1.5deg)"><b>우산</b>짧은 메모…<small>12.02</small></div>
+      <div style="left:60px;top:140px;background:#fff;transform:rotate(1.5deg)"><b>첫 장</b>짧은 메모…<small>11.20</small></div>
+      <div style="left:200px;top:150px;background:#fbe7ee;transform:rotate(-2deg)"><b>새벽 통화</b>짧은 메모…<small>11.08</small></div>
+    </div></div>
+    <div class="card-body"><h3>B. 포스트잇 보드</h3><p>글마다 페어 색 포스트잇이 비스듬히 붙어 있어요. 제일 눈에 띄고 손맛이 있지만, 글이 많아지면 어지러워지고 순서가 덜 읽혀요.</p></div>
+  </div>
+
+  <div class="card" data-choice="lined" onclick="toggleSelect(this)">
+    <div class="card-image"><div class="lp">
+      <div><small>2026.12.14</small><b>You make me a nine</b><br>첫 문단 두 줄이 줄 노트 위에 보여요. 줄 간격에 맞춰 글자가 앉아요…</div>
+      <div><small>2026.12.09</small><b>여덟 번째 밤</b><br>짧은 미리보기…</div>
+      <div><small>2026.12.02</small><b>우산</b><br>짧은 미리보기…</div>
+    </div></div>
+    <div class="card-body"><h3>C. 줄 노트 한 장씩</h3><p>글 하나가 줄 그어진 노트 한 장이고, 세로로 차곡차곡 쌓여요. 순서가 또렷하고 미리보기도 길게 보여요. 대신 차분해서 홈만큼 임팩트는 덜해요.</p></div>
+  </div>
+
+  <div class="card" data-choice="mini-windows" onclick="toggleSelect(this)">
+    <div class="card-image"><div class="mw">
+      <div class="w"><div class="t"><i></i><i></i><i></i><span>memo_1214.txt</span></div><div class="c"><b>You make me a nine</b>첫 문단 미리보기가 메모 창 안에 보여요…</div></div>
+      <div class="w" style="margin-left:40px"><div class="t"><i></i><i></i><i></i><span>memo_1209.txt</span></div><div class="c"><b>여덟 번째 밤</b>짧은 미리보기…</div></div>
+      <div class="w" style="margin-left:12px"><div class="t"><i></i><i></i><i></i><span>memo_1202.txt</span></div><div class="c"><b>우산</b>짧은 미리보기…</div></div>
+    </div></div>
+    <div class="card-body"><h3>D. 작은 메모 창들</h3><p>글마다 작은 맥 메모 창(텍스트 편집기)이 떠 있어요. 위의 큰 맥 창과 홈의 맥 창 콘셉트를 그대로 이어가서 한 세계처럼 보여요. 창을 조금씩 어긋나게 두면 리듬도 생겨요.</p></div>
+  </div>
+</div>
+</div>
+
+</body></html>

@@ -20,6 +20,10 @@ html.in-hub .toast{bottom:calc(var(--sheet-h,150px) + 70px + var(--hub-gnb-space
   html.in-hub .sheet{box-shadow:var(--shadow-sheet),0 var(--hub-gnb-space,0px) 0 0 var(--c-surface)}
 }
 
-/* 4. 상단 X(선택 삭제) 버튼: 반투명 빨강이라 바탕이 비쳐서 흰 바탕을 한 겹 깐다 */
-#btnBulkDel:not(.btn-fill){background:linear-gradient(var(--c-danger-bg),var(--c-danger-bg)),#fff}
-@media (hover:hover) and (pointer:fine){#btnBulkDel:not(.btn-fill):hover{background:linear-gradient(var(--c-danger-bg-hover),var(--c-danger-bg-hover)),#fff}}
+/* 4. 상단 버튼 [선택 삭제][초기화][저장] 은 ds parts .hub-ibtn (사진 발췌기 · 패스 메이커와 같은 원형 버튼). 자리 간격만 맞춘다 */
+.topbar-actions{gap:var(--hub-head-gap)}
+/* 헤더 한 줄 = ds --hub-head-h(56) · 좌우 --hub-head-px(24 / 모바일 16) — 세 도구 같은 값 */
+.topbar{min-height:var(--hub-head-h);padding-left:var(--hub-head-px);padding-right:var(--hub-head-px)}
+
+/* 5. 흰 판(입력 시트 · 팝오버 · 확인 창) 안의 선택 버튼 묶음(.hub-seg): 판 경계가 흰 바탕에 묻히므로 카드용 테두리 */
+.sheet,.pop,.modal-panel{--c-track-edge:var(--c-track-edge-card)}

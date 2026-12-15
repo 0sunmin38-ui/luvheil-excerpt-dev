@@ -136,7 +136,7 @@ const tell=(type,value)=>parent.postMessage({type,value},location.origin);
 let renderVersion=0;
 
 // 만난 날부터 며칠째인지 (시간 자리)
-function dday(since){const d=Math.floor((Date.now()-new Date(since))/864e5);return Number.isFinite(d)?(d>=0?`D+${d+1}`:`D${d}`):''}
+function dday(since){const t=new Date();t.setHours(0,0,0,0);const d=Math.round((t-new Date(since+'T00:00'))/864e5);return Number.isFinite(d)?(d>=0?`D+${d+1}`:`D${d}`):''}
 
 // 그림 아래쪽 평균색을 어둡게 눌러 화면 바탕색으로 (음악 앱처럼 그림에 물든 바탕)
 function tintFrom(img){

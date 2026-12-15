@@ -202,80 +202,8 @@ button { font: inherit; color: inherit; }
 .collapse[data-open="true"] .form-row:nth-child(2) { transition-delay: 30ms, 0s, 0s, 0s; }
 .collapse[data-open="true"] .form-row:nth-child(3) { transition-delay: 60ms, 0s, 0s, 0s; }
 
-/* ───────────── Segmented control (shared) ───────────── */
-.type-selector,
-.pass-mode-switch {
-  position: relative;
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  padding: 3px;
-  background: var(--surface-1);
-  border: 1px solid var(--line-1);
-  border-radius: var(--radius-md);
-  box-shadow: var(--highlight);
-  isolation: isolate;
-}
+/* 선택 버튼 묶음(VIP/STAFF · SOLO/COUPLE): ds parts .hub-seg */
 
-.type-selector::before,
-.pass-mode-switch::before {
-  content: '';
-  position: absolute;
-  z-index: -1;
-  top: 3px;
-  bottom: 3px;
-  left: 3px;
-  width: calc(50% - 3px);
-  border-radius: 9px;
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0.1));
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 4px 12px rgba(0, 0, 0, 0.35);
-  transition: transform var(--dur-3) var(--ease-out);
-}
-
-.type-selector:has(.type-btn:last-child.active)::before,
-.pass-mode-switch[data-count="2"]::before {
-  transform: translateX(100%);
-}
-
-.type-btn,
-.pass-mode-switch button {
-  appearance: none;
-  min-height: 36px;
-  padding: 0 12px;
-  border: 0;
-  border-radius: 9px;
-  background: transparent;
-  color: var(--text-3);
-  font-family: var(--font-display);
-  font-size: 14px;
-  font-weight: 600;
-  letter-spacing: 1.8px;
-  cursor: pointer;
-  transition: color var(--dur-2) ease, transform var(--dur-1) var(--ease-out);
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .type-btn:hover,
-  .pass-mode-switch button:hover { color: var(--text-2); }
-}
-
-.type-btn.active,
-.pass-mode-switch button[aria-pressed="true"] { color: var(--text-1); }
-
-.type-btn:active,
-.pass-mode-switch button:active { transform: scale(0.96); }
-
-.type-btn:focus-visible,
-.pass-mode-switch button:focus-visible {
-  outline: 2px solid rgba(255, 255, 255, 0.8);
-  outline-offset: -2px;
-}
-
-.pass-mode-switch {
-  width: 188px;
-  border-radius: 999px;
-}
-.pass-mode-switch::before { border-radius: 999px; }
-.pass-mode-switch button { border-radius: 999px; min-height: 34px; font-size: 13px; }
 
 /* Editor tabs: navigation, not a value picker — underline tabs */
 .editor-switcher {
@@ -349,181 +277,7 @@ body[data-active-editor="right"] .editor-switcher::after { transform: translateX
 .left-panel { grid-area: left; }
 .right-panel { grid-area: right; }
 
-/* ───────────── Color picker ───────────── */
-.color-popover-wrap { position: relative; }
-
-.color-trigger {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  width: 100%;
-  height: 48px;
-  padding: 0 14px 0 10px;
-  cursor: pointer;
-  background: var(--surface-1);
-  border: 1px solid var(--line-1);
-  border-radius: var(--radius-md);
-  box-shadow: var(--highlight);
-  text-align: left;
-  transition: background-color var(--dur-2) ease, border-color var(--dur-2) ease, transform var(--dur-1) var(--ease-out);
-}
-
-.color-trigger::after {
-  content: '';
-  width: 7px;
-  height: 7px;
-  margin-left: auto;
-  margin-top: -3px;
-  border-right: 1.5px solid var(--text-3);
-  border-bottom: 1.5px solid var(--text-3);
-  transform: rotate(45deg);
-  transition: transform var(--dur-2) var(--ease-out), margin var(--dur-2) var(--ease-out);
-}
-
-.color-popover-wrap:has(.color-popover.open) .color-trigger {
-  border-color: var(--line-3);
-  background: var(--surface-2);
-}
-.color-popover-wrap:has(.color-popover.open) .color-trigger::after {
-  transform: rotate(-135deg);
-  margin-top: 4px;
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .color-trigger:hover { border-color: var(--line-2); }
-}
-.color-trigger:active { transform: scale(0.985); }
-
-.color-preview {
-  display: block;
-  width: 26px;
-  height: 26px;
-  flex: none;
-  border-radius: 8px;
-  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.25),
-    0 2px 8px rgba(0, 0, 0, 0.35);
-  transition: background-color var(--dur-2) ease;
-}
-
-.color-trigger-text {
-  font-family: var(--font-mono);
-  font-size: 12px;
-  font-weight: 500;
-  color: var(--text-2);
-  letter-spacing: 0.8px;
-}
-
-.color-popover {
-  position: absolute;
-  top: calc(100% + 8px);
-  left: 0;
-  right: 0;
-  z-index: 100;
-  background: var(--popover-bg);
-  border: 1px solid var(--line-2);
-  border-radius: var(--radius-lg);
-  padding: 14px;
-  box-shadow: var(--highlight), 0 24px 48px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(0, 0, 0, 0.4);
-  opacity: 0;
-  visibility: hidden;
-  pointer-events: none;
-  transform: translateY(-4px) scale(0.97);
-  transform-origin: top left;
-  transition: opacity 150ms ease, transform 150ms var(--ease-out), visibility 0s linear 150ms;
-}
-
-.color-popover.open {
-  opacity: 1;
-  visibility: visible;
-  pointer-events: auto;
-  transform: none;
-  transition: opacity 200ms ease, transform 220ms var(--ease-out), visibility 0s;
-}
-
-.color-popover-title {
-  font-size: 9px;
-  font-weight: 500;
-  letter-spacing: 1.4px;
-  color: var(--text-3);
-  margin-bottom: 10px;
-}
-
-.color-grid {
-  display: grid;
-  grid-template-columns: repeat(5, 1fr);
-  gap: 10px;
-  justify-items: center;
-}
-
-.color-dot {
-  width: 30px;
-  height: 30px;
-  border-radius: 50%;
-  border: 0;
-  cursor: pointer;
-  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.2);
-  transition: transform var(--dur-2) var(--ease-out), box-shadow var(--dur-2) ease;
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .color-dot:hover { transform: scale(1.08); }
-}
-.color-dot:active { transform: scale(0.92); }
-
-.color-dot.active {
-  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.14), 0 0 0 2px var(--popover-bg), 0 0 0 3.5px #fff;
-}
-
-.color-dot:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
-
-.color-popover-divider {
-  height: 1px;
-  background: var(--line-1);
-  margin: 14px 0 12px;
-}
-
-.color-custom-row {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.color-custom-row input[type="color"] {
-  width: 36px;
-  height: 36px;
-  flex: none;
-  padding: 0;
-  border: 1px solid var(--line-2);
-  border-radius: 10px;
-  background: transparent;
-  cursor: pointer;
-}
-
-.color-custom-row input[type="color"]::-webkit-color-swatch-wrapper { padding: 3px; }
-.color-custom-row input[type="color"]::-webkit-color-swatch { border-radius: 7px; border: none; }
-.color-custom-row input[type="color"]::-moz-color-swatch { border-radius: 7px; border: none; }
-
-.color-hex-input {
-  flex: 1;
-  min-width: 0;
-  height: 36px;
-  padding: 0 12px;
-  background: var(--surface-1);
-  border: 1px solid var(--line-1);
-  border-radius: 10px;
-  color: var(--text-1);
-  font-family: var(--font-mono);
-  font-size: 12px;
-  text-transform: uppercase;
-  letter-spacing: 0.8px;
-  transition: border-color var(--dur-2) ease, background-color var(--dur-2) ease;
-}
-
-.color-hex-input:focus {
-  outline: none;
-  border-color: var(--line-3);
-  background: var(--surface-2);
-}
+/* (허브) 색 칸 · 색 고르기 팝오버는 ../../ds/parts.css 의 .hub-cwrap/.hub-ctrig/.hub-cpop 와 ds/color-picker 가 맡는다 */
 
 /* ───────────── Photo ───────────── */
 .photo-section {
@@ -674,34 +428,11 @@ body[data-active-editor="right"] .editor-switcher::after { transform: translateX
 .photo-slider:active::-webkit-slider-thumb { transform: scale(1.15); }
 .photo-slider:focus-visible::-webkit-slider-thumb { box-shadow: 0 0 0 4px rgba(255, 255, 255, 0.5); }
 
-.photo-btn-row {
-  display: flex;
-  gap: 8px;
-  margin-top: 14px;
+/* 사진 위 원형 버튼 [↺ 처음 상태로][✎ 바꾸기][🗑 삭제] — 세 도구 공용 순서 · 부품(ds parts .hub-ibtn[data-size=sm]) */
+.photo-edit-area .stage-acts {
+  position: absolute; right: 8px; bottom: 8px; z-index: 4;
+  display: flex; gap: 6px;
 }
-
-.photo-btn {
-  flex: 1;
-  height: 34px;
-  background: var(--surface-1);
-  border: 1px solid var(--line-1);
-  border-radius: 999px;
-  box-shadow: var(--highlight);
-  color: var(--text-2);
-  font-family: var(--font-mono);
-  font-size: 10px;
-  font-weight: 500;
-  letter-spacing: 1px;
-  cursor: pointer;
-  transition: background-color var(--dur-2) ease, border-color var(--dur-2) ease,
-    color var(--dur-2) ease, transform var(--dur-1) var(--ease-out);
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .photo-btn:hover { border-color: var(--line-2); background: var(--surface-2); color: var(--text-1); }
-}
-.photo-btn:active { transform: scale(0.96); }
-.photo-btn:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
 
 /* ───────────── Showcase ───────────── */
 .showcase-area {
@@ -712,7 +443,7 @@ body[data-active-editor="right"] .editor-switcher::after { transform: translateX
   align-items: center;
   justify-content: flex-start;
   gap: 28px;
-  padding: 28px clamp(16px, 3vw, 42px);
+  padding: 0 var(--hub-head-px) 28px;   /* 위는 헤더 한 줄(--hub-head-h)이 맡는다 · 좌우는 헤더 여백과 같게 */
   background: radial-gradient(ellipse at center, rgba(225, 6, 0, 0.09), transparent 65%);
   perspective: 1500px;
   overflow: clip;
@@ -723,14 +454,18 @@ body[data-active-editor="right"] .editor-switcher::after { transform: translateX
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   grid-template-areas:
-    'mode actions'
-    'heading heading';
+    'brand actions'
+    'mode  .'
+    'heading heading';   /* 로고 ─ [초기화][저장] / 로고 아래 왼쪽 SOLO·COUPLE / 패스 위 가운데 제목 (모바일도 같은 배치) */
+  grid-template-rows: var(--hub-head-h) auto auto;   /* 첫 줄 = 다른 도구 헤더와 같은 56 */
   align-items: center;
-  gap: 18px 16px;
+  gap: 0 16px;
   animation: fade-in 600ms ease backwards;
 }
 
-.showcase-header .pass-mode-switch { grid-area: mode; justify-self: start; }
+.showcase-header .m1-brand { grid-area: brand; }
+.showcase-header #passMode { grid-area: mode; justify-self: start; margin-top: var(--hub-head-gap); }   /* 헤더 줄 아래 8 + 8 = 16 띄워 헤더 버튼과 떨어뜨린다 */
+.showcase-header .showcase-heading { margin-top: var(--sp-4); }
 .showcase-heading { grid-area: heading; text-align: center; }
 .showcase-header .preview-actions { grid-area: actions; justify-self: end; }
 
@@ -935,122 +670,7 @@ body[data-pass-count="1"] .editor-switcher { display: none; }
   outline: none;
 }
 
-.ctrl-btn {
-  padding: 10px 20px;
-  background: var(--surface-1);
-  border: 1px solid var(--line-1);
-  border-radius: 999px;
-  box-shadow: var(--highlight);
-  color: var(--text-2);
-  font-family: var(--font-mono);
-  font-size: 11px;
-  font-weight: 500;
-  letter-spacing: 1px;
-  cursor: pointer;
-  transition: background-color var(--dur-2) ease, border-color var(--dur-2) ease,
-    color var(--dur-2) ease, transform var(--dur-1) var(--ease-out);
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .ctrl-btn:hover {
-    background: var(--surface-2);
-    border-color: var(--line-2);
-    color: var(--text-1);
-  }
-}
-
-.ctrl-btn[aria-expanded="true"] {
-  background: var(--surface-3);
-  border-color: var(--line-3);
-  color: var(--text-1);
-}
-
-.ctrl-btn:active { transform: scale(0.95); }
-
-.ctrl-btn:focus-visible {
-  outline: 2px solid #fff;
-  outline-offset: 3px;
-}
-
-.ctrl-btn.icon-btn {
-  display: grid;
-  place-items: center;
-  width: 40px;
-  height: 40px;
-  padding: 0;
-  -webkit-backdrop-filter: blur(12px);
-  backdrop-filter: blur(12px);
-}
-
-.ctrl-btn.icon-btn svg {
-  width: 18px;
-  height: 18px;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.8;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  transition: transform var(--dur-3) var(--ease-out);
-}
-
-@media (hover: hover) and (pointer: fine) {
-  #recordBtn:hover svg { transform: translateY(1.5px); }
-  #resetBtn:hover svg { transform: rotate(-40deg); }
-}
-
-/* Toast (export / recording status) */
-.toast {
-  position: fixed;
-  left: 50%;
-  bottom: calc(24px + env(safe-area-inset-bottom, 0px));
-  z-index: 200;
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  max-width: calc(100vw - 32px);
-  padding: 12px 18px;
-  border: 1px solid var(--line-2);
-  border-radius: 999px;
-  background: rgba(23, 23, 28, 0.86);
-  -webkit-backdrop-filter: blur(14px);
-  backdrop-filter: blur(14px);
-  box-shadow: var(--highlight), 0 16px 40px rgba(0, 0, 0, 0.5);
-  color: var(--text-1);
-  font: 500 11px var(--font-mono);
-  letter-spacing: 0.6px;
-  white-space: nowrap;
-  pointer-events: none;
-  translate: -50% 0;
-  transform: translateY(16px) scale(0.96);
-  opacity: 0;
-  transition: opacity 180ms ease, transform 200ms var(--ease-out);
-}
-
-.toast[data-visible="true"] {
-  opacity: 1;
-  transform: none;
-  transition: opacity 240ms ease, transform 400ms var(--ease-out);
-}
-
-.toast[data-busy="true"]::before {
-  content: '';
-  width: 12px;
-  height: 12px;
-  flex: none;
-  border-radius: 50%;
-  border: 1.5px solid var(--line-2);
-  border-top-color: var(--text-1);
-  animation: spin 700ms linear infinite;
-}
-
-@keyframes spin { to { transform: rotate(360deg); } }
-
-.ctrl-btn.recording {
-  background: rgba(217, 36, 50, 0.5);
-  border-color: #d92432;
-  color: #fff;
-  animation: pulse 1s infinite;
-}
+/* (허브) 위쪽 원형 버튼 .hub-ibtn · 알림 .hub-toast · 저장 중 고리는 ../../ds/parts.css 가 맡는다. 녹화 중 빨간 표시는 paddock.css */
 
 @keyframes pulse {
   0%, 100% { opacity: 1; }
@@ -1110,7 +730,7 @@ body.recording-mode .cards-container { transform-style: preserve-3d; }
     top: 0;
     align-self: start;
     min-height: 100dvh;
-    padding-block: 24px;
+    padding-block: 0 24px;
   }
 
   .editor-switcher {
@@ -1158,20 +778,13 @@ body.recording-mode .cards-container { transform-style: preserve-3d; }
   .showcase-area {
     position: static;
     min-height: 0;
-    padding-inline: 16px;
     gap: 20px;
   }
 
   .showcase-header {
-    grid-template-columns: minmax(0, 1fr) auto;
-    grid-template-areas:
-      'heading actions'
-      'mode mode';
-    row-gap: 14px;
+    /* 배치 · 간격은 데스크톱과 같다(로고 ─ 버튼 / 토글 / 가운데 제목) */
   }
-  .showcase-heading { grid-area: heading; text-align: left; min-width: 0; }
-  .showcase-header .preview-actions { grid-area: actions; }
-  .showcase-header .pass-mode-switch { grid-area: mode; justify-self: stretch; width: auto; }
+  .showcase-heading { min-width: 0; }
   .showcase-heading .title { font-size: 22px; letter-spacing: 2px; }
   .showcase-heading .status { font-size: 9px; letter-spacing: 1px; }
 
@@ -1221,7 +834,6 @@ body.recording-mode .cards-container { transform-style: preserve-3d; }
   .photo-controls { text-align: center; }
   .photo-edit-area { margin-inline: auto; }
   .photo-slider-row,
-  .photo-btn-row { text-align: left; }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -1273,18 +885,19 @@ body.recording-mode .cards-container { transform-style: preserve-3d; }
 }
 </style>
 <!-- hub ds: start — 허브 디자인 시스템 (밝은 바탕·토글·색 고르기·사진 칸). 빼면 원래 다크 화면 -->
-<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../../ds/tokens.css">
-<link rel="stylesheet" href="../../ds/color-picker.css">
-<link rel="stylesheet" href="paddock.css">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Montserrat:ital,wght@1,900&family=Archivo:wdth,wght@125,900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../shared/motivo-brand.css?v=1">  <!-- MOTIVO 1 로고 (사진 발췌기와 같은 로고) -->
+<link rel="stylesheet" href="../../ds/hub.css?v=14">  <!-- 허브 공용 CSS 하나 (tokens · base · 색 고르기 · hub- 부품) -->
+<link rel="stylesheet" href="paddock.css?v=12">
 <!-- hub ds: end -->
 </head>
-<body data-active-editor="left" data-pass-count="2">
+<body class="hub-bg" data-active-editor="left" data-pass-count="2">
 
 <!-- Showcase Area -->
 <div class="showcase-area">
   <div class="showcase-header">
-    <div class="pass-mode-switch" data-count="2" role="group" aria-label="Pass layout">
+    <div class="m1-brand" aria-label="MOTIVO 1">MOTIVO<i>1</i></div>
+    <div class="hub-seg" data-slide data-latin data-size="sm" id="passMode" role="group" aria-label="Pass layout">
       <button type="button" data-pass-count="1" aria-pressed="false">SOLO</button>
       <button type="button" data-pass-count="2" aria-pressed="true">COUPLE</button>
     </div>
@@ -1293,8 +906,11 @@ body.recording-mode .cards-container { transform-style: preserve-3d; }
       <h1 class="title">PADDOCK PASS</h1>
     </div>
     <div class="controls-row preview-actions" aria-label="Preview controls">
+      <button type="button" class="hub-ibtn" data-icon="reset" id="resetBtn" aria-label="Reset view" title="Reset view">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+      </button>
       <div class="export-menu-wrap">
-        <button type="button" class="ctrl-btn icon-btn" id="recordBtn" aria-label="Export pass" aria-haspopup="menu" aria-expanded="false" aria-controls="exportMenu" title="Export pass">
+        <button type="button" class="hub-ibtn" data-icon="download" id="recordBtn" aria-label="Export pass" aria-haspopup="menu" aria-expanded="false" aria-controls="exportMenu" title="Export pass">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0-4-4m4 4 4-4M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg>
         </button>
         <div class="export-menu" id="exportMenu" role="menu" aria-label="Export format">
@@ -1302,9 +918,6 @@ body.recording-mode .cards-container { transform-style: preserve-3d; }
           <button type="button" id="exportMp4Btn" role="menuitem">MP4 VIDEO</button>
         </div>
       </div>
-      <button type="button" class="ctrl-btn icon-btn" id="resetBtn" aria-label="Reset view" title="Reset view">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 12a7.5 7.5 0 1 0 2.2-5.3"/><path d="M6.7 2.7v4h4"/></svg>
-      </button>
     </div>
   </div>
 
@@ -1340,20 +953,20 @@ body.recording-mode .cards-container { transform-style: preserve-3d; }
 
   <div class="editor-section">
     <h3>PASS TYPE</h3>
-    <div class="type-selector">
-      <button class="type-btn active" data-type="vip" id="leftTypeVip">VIP</button>
-      <button class="type-btn" data-type="staff" id="leftTypeStaff">STAFF</button>
+    <div class="hub-seg" data-wide data-slide data-latin data-size="lg" role="group" aria-label="Pass type">
+      <button type="button" class="active" data-type="vip" id="leftTypeVip">VIP</button>
+      <button type="button" data-type="staff" id="leftTypeStaff">STAFF</button>
     </div>
   </div>
 
   <div class="editor-section">
     <h3>ACCENT COLOR</h3>
-    <div class="color-popover-wrap" id="leftColorWrap">
-      <button type="button" class="color-trigger" id="leftColorTrigger" aria-haspopup="dialog" aria-expanded="false">
-        <span class="color-preview" id="leftColorPreview" style="background:#d95740"></span>
-        <span class="color-trigger-text" id="leftColorText">#D95740</span>
+    <div class="color-popover-wrap hub-cwrap" id="leftColorWrap">
+      <button type="button" class="hub-ctrig" id="leftColorTrigger" aria-haspopup="dialog" aria-expanded="false">
+        <span class="hub-ctrig-sw" id="leftColorPreview" style="background:#d95740"></span>
+        <span class="hub-ctrig-val" id="leftColorText">#D95740</span><svg class="hub-ctrig-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
       </button>
-      <div class="color-popover" id="leftColorPopover">
+      <div class="hub-cpop" id="leftColorPopover">
         <div class="color-popover-title">PRESET</div>
         <div class="color-grid" id="leftColorGrid">
           <button class="color-dot" data-color="#2b4c8c" style="background:#2b4c8c" title="#2B4C8C"></button>
@@ -1389,14 +1002,15 @@ body.recording-mode .cards-container { transform-style: preserve-3d; }
       <div class="photo-controls" id="leftPhotoControls">
         <div class="photo-edit-area" id="leftPhotoEdit">
           <img id="leftPhotoImg" alt="">
+          <div class="stage-acts">
+            <button type="button" class="hub-ibtn" data-size="sm" id="leftResetPhoto" title="처음 상태로" aria-label="처음 상태로"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg></button>
+            <button type="button" class="hub-ibtn" data-size="sm" id="leftChangePhoto" title="사진 바꾸기" aria-label="사진 바꾸기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 3a2.85 2.85 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg></button>
+            <button type="button" class="hub-ibtn" data-size="sm" data-tone="danger" id="leftRemovePhoto" title="사진 삭제" aria-label="사진 삭제"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg></button>
+          </div>
         </div>
         <div class="photo-slider-row">
           <label for="leftZoomSlider">ZOOM <span><span id="leftZoomValue">100</span>%</span></label>
           <input type="range" class="photo-slider" id="leftZoomSlider" min="100" max="300" value="100">
-        </div>
-        <div class="photo-btn-row">
-          <button class="photo-btn" id="leftResetPhoto">RESET</button>
-          <button class="photo-btn" id="leftChangePhoto">CHANGE</button>
         </div>
       </div>
     </div>
@@ -1444,20 +1058,20 @@ body.recording-mode .cards-container { transform-style: preserve-3d; }
 
   <div class="editor-section">
     <h3>PASS TYPE</h3>
-    <div class="type-selector">
-      <button class="type-btn" data-type="vip" id="rightTypeVip">VIP</button>
-      <button class="type-btn active" data-type="staff" id="rightTypeStaff">STAFF</button>
+    <div class="hub-seg" data-wide data-slide data-latin data-size="lg" role="group" aria-label="Pass type">
+      <button type="button" data-type="vip" id="rightTypeVip">VIP</button>
+      <button type="button" class="active" data-type="staff" id="rightTypeStaff">STAFF</button>
     </div>
   </div>
 
   <div class="editor-section">
     <h3>ACCENT COLOR</h3>
-    <div class="color-popover-wrap" id="rightColorWrap">
-      <button type="button" class="color-trigger" id="rightColorTrigger" aria-haspopup="dialog" aria-expanded="false">
-        <span class="color-preview" id="rightColorPreview" style="background:#2b4c8c"></span>
-        <span class="color-trigger-text" id="rightColorText">#2B4C8C</span>
+    <div class="color-popover-wrap hub-cwrap" id="rightColorWrap">
+      <button type="button" class="hub-ctrig" id="rightColorTrigger" aria-haspopup="dialog" aria-expanded="false">
+        <span class="hub-ctrig-sw" id="rightColorPreview" style="background:#2b4c8c"></span>
+        <span class="hub-ctrig-val" id="rightColorText">#2B4C8C</span><svg class="hub-ctrig-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
       </button>
-      <div class="color-popover" id="rightColorPopover">
+      <div class="hub-cpop" id="rightColorPopover">
         <div class="color-popover-title">PRESET</div>
         <div class="color-grid" id="rightColorGrid">
           <button class="color-dot active" data-color="#2b4c8c" style="background:#2b4c8c" title="#2B4C8C"></button>
@@ -1492,14 +1106,15 @@ body.recording-mode .cards-container { transform-style: preserve-3d; }
       <div class="photo-controls" id="rightPhotoControls">
         <div class="photo-edit-area" id="rightPhotoEdit">
           <img id="rightPhotoImg" alt="">
+          <div class="stage-acts">
+            <button type="button" class="hub-ibtn" data-size="sm" id="rightResetPhoto" title="처음 상태로" aria-label="처음 상태로"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg></button>
+            <button type="button" class="hub-ibtn" data-size="sm" id="rightChangePhoto" title="사진 바꾸기" aria-label="사진 바꾸기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 3a2.85 2.85 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg></button>
+            <button type="button" class="hub-ibtn" data-size="sm" data-tone="danger" id="rightRemovePhoto" title="사진 삭제" aria-label="사진 삭제"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg></button>
+          </div>
         </div>
         <div class="photo-slider-row">
           <label for="rightZoomSlider">ZOOM <span><span id="rightZoomValue">100</span>%</span></label>
           <input type="range" class="photo-slider" id="rightZoomSlider" min="100" max="300" value="100">
-        </div>
-        <div class="photo-btn-row">
-          <button class="photo-btn" id="rightResetPhoto">RESET</button>
-          <button class="photo-btn" id="rightChangePhoto">CHANGE</button>
         </div>
       </div>
     </div>
@@ -1538,7 +1153,7 @@ body.recording-mode .cards-container { transform-style: preserve-3d; }
   </div>
 </div>
 
-<div class="toast" id="recordStatus" role="status" aria-live="polite" data-visible="false"></div>
+<div class="hub-toast" id="recordStatus" role="status" aria-live="polite" data-visible="false"></div>
 
 <dialog id="recordExportDialog" aria-labelledby="recordExportTitle">
   <h2 id="recordExportTitle">FILE READY</h2>
@@ -1625,6 +1240,7 @@ const leftZoomSlider = document.getElementById('leftZoomSlider');
 const leftZoomValue = document.getElementById('leftZoomValue');
 const leftResetPhoto = document.getElementById('leftResetPhoto');
 const leftChangePhoto = document.getElementById('leftChangePhoto');
+const leftRemovePhoto = document.getElementById('leftRemovePhoto');
 
 // Photo elements - Right
 const rightPhotoUpload = document.getElementById('rightPhotoUpload');
@@ -1636,6 +1252,7 @@ const rightZoomSlider = document.getElementById('rightZoomSlider');
 const rightZoomValue = document.getElementById('rightZoomValue');
 const rightResetPhoto = document.getElementById('rightResetPhoto');
 const rightChangePhoto = document.getElementById('rightChangePhoto');
+const rightRemovePhoto = document.getElementById('rightRemovePhoto');
 
 // Photo state - Left
 let leftPhotoData = null;
@@ -2396,6 +2013,18 @@ leftResetPhoto.addEventListener('click', () => {
   updateCards();
 });
 
+/* 사진 삭제: 빈 업로드 칸으로 되돌린다 */
+leftRemovePhoto.addEventListener('click', (e) => {
+  e.stopPropagation();
+  leftPhotoData = null;
+  leftPhotoReady = Promise.resolve();
+  leftPhotoImg.removeAttribute('src');
+  leftPhotoInput.value = '';
+  leftPhotoControls.classList.remove('visible');
+  leftPhotoUpload.style.display = '';
+  updateCards();
+});
+
 leftChangePhoto.addEventListener('click', () => {
   leftPhotoInput.value = '';
   leftPhotoInput.click();
@@ -2457,6 +2086,18 @@ rightResetPhoto.addEventListener('click', () => {
   updateCards();
 });
 
+/* 사진 삭제: 빈 업로드 칸으로 되돌린다 */
+rightRemovePhoto.addEventListener('click', (e) => {
+  e.stopPropagation();
+  rightPhotoData = null;
+  rightPhotoReady = Promise.resolve();
+  rightPhotoImg.removeAttribute('src');
+  rightPhotoInput.value = '';
+  rightPhotoControls.classList.remove('visible');
+  rightPhotoUpload.style.display = '';
+  updateCards();
+});
+
 rightChangePhoto.addEventListener('click', () => {
   rightPhotoInput.value = '';
   rightPhotoInput.click();
@@ -2471,7 +2112,7 @@ let startX = 0;
 let startRotation = 0;
 const rotations = { left: 0, right: 0 };
 const cardsContainer = document.querySelector('.cards-container');
-const passModeSwitch = document.querySelector('.pass-mode-switch');
+const passModeSwitch = document.getElementById('passMode');
 const wrappers = { left: leftWrapper, right: rightWrapper };
 
 // ── Card motion: inertia after a flick, spring landing, hover tilt ──
@@ -2589,16 +2230,15 @@ function stepMotion(now) {
   });
 });
 
-document.querySelectorAll('.pass-mode-switch button').forEach(button => {
+document.querySelectorAll('#passMode button').forEach(button => {
   button.addEventListener('click', () => {
     if (isRecording) return;
     passCount = Number(button.dataset.passCount);
     document.body.dataset.passCount = String(passCount);
     cardsContainer.dataset.count = String(passCount);
-    passModeSwitch.dataset.count = String(passCount);
     updateExportLabel();
     rightWrapper.setAttribute('aria-hidden', String(passCount === 1));
-    document.querySelectorAll('.pass-mode-switch button').forEach(option => {
+    document.querySelectorAll('#passMode button').forEach(option => {
       option.setAttribute('aria-pressed', String(option === button));
     });
     if (passCount === 1) setActiveEditor('left');
@@ -2721,6 +2361,7 @@ function setRecordStatus(message = '') {
   clearTimeout(toastTimer);
   recordBtn.title = message || 'Export pass';
   if (!message) {
+    recordBtn.setAttribute('aria-busy', 'false');
     recordStatus.dataset.visible = 'false';
     return;
   }
@@ -2728,6 +2369,8 @@ function setRecordStatus(message = '') {
   const busy = message.endsWith('...');
   recordStatus.textContent = message;
   recordStatus.dataset.busy = String(busy);
+  recordStatus.dataset.tone = /error|could not|not supported|incomplete/i.test(message) ? 'error' : 'ok'; // 허브 .hub-toast: 실패는 빨간 점
+  recordBtn.setAttribute('aria-busy', String(busy));                                                  // 허브 .hub-ibtn: 진행 중이면 고리
   recordStatus.dataset.visible = 'true';
   if (!busy) toastTimer = setTimeout(() => { recordStatus.dataset.visible = 'false'; }, 3600);
 }
@@ -3444,7 +3087,7 @@ updateCards();
 </script>
 <!-- hub ds: start -->
 <script src="../../ds/color-picker.js"></script>
-<script src="paddock.js"></script>
+<script src="paddock.js?v=3"></script>
 <!-- hub ds: end -->
 </body>
 </html>

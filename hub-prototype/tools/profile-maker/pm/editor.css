@@ -50,7 +50,7 @@
 .pm-tbtn.danger{color:var(--c-danger)}
 
 /* 옆 패널 */
-.pm-panel{position:sticky;top:56px;height:calc(100vh - 56px);display:flex;flex-direction:column;border-left:1px solid var(--c-line);background:var(--c-glass);backdrop-filter:var(--blur-glass);-webkit-backdrop-filter:var(--blur-glass)}
+.pm-panel{--c-track-edge:var(--c-track-edge-card);position:sticky;top:56px;height:calc(100vh - 56px);display:flex;flex-direction:column;border-left:1px solid var(--c-line);background:var(--c-glass);backdrop-filter:var(--blur-glass);-webkit-backdrop-filter:var(--blur-glass)}
 .pm-panel>.tabs{margin:14px 14px 0}
 .pm-panel>.tabs .tab{flex:1;padding:0 8px}
 .pm-pbody{flex:1;overflow:auto;padding:16px 14px 40px;display:flex;flex-direction:column;gap:18px}
@@ -110,7 +110,7 @@
 .pm-colorf:active{transform:scale(.985)}
 @media (hover:hover) and (pointer:fine){.pm-colorf:hover{border-color:var(--c-border-strong)}}
 .pm-colorf[aria-expanded="true"]{border-color:var(--c-primary)}
-.pm-colorf .sw{flex:0 0 26px;width:26px;height:26px;border-radius:8px;border:1px solid var(--c-border)}
+.pm-colorf .sw{flex:0 0 26px;width:26px;height:26px;border-radius:var(--r-sm);border:1px solid var(--c-border)}
 .pm-colorf .lbl{display:flex;align-items:baseline;gap:8px;min-width:0}
 .pm-colorf .lbl b{font-size:14px;font-weight:600;color:var(--c-text)}
 .pm-colorf .hex{font:500 11px/1 var(--font-mono);letter-spacing:.04em;color:var(--c-text-tertiary)}

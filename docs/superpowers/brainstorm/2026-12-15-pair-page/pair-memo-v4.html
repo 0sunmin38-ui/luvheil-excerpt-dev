@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>pair-memo-v4.html</title><style>body{margin:0;padding:24px;background:#f2f1ec}</style></head><body>
+<style>
+  .pp{font-family:-apple-system,"Pretendard",sans-serif;color:#1c1c1e}
+  .win{border-radius:16px;background:rgba(255,255,255,.55);border:1px solid rgba(255,255,255,.9);box-shadow:0 24px 60px -28px rgba(20,30,60,.5);overflow:hidden;margin-bottom:10px}
+  .bar{display:flex;align-items:center;gap:10px;padding:9px 14px;background:rgba(255,255,255,.7);border-bottom:1px solid rgba(255,255,255,.9)}
+  .dots{display:flex;gap:6px}.dots i{width:10px;height:10px;border-radius:50%;background:#c9ccc6}.dots i:first-child{background:#48805a}
+  .addr{flex:1;max-width:380px;margin:0 auto;height:24px;border-radius:12px;background:rgba(255,255,255,.85);border:1px solid rgba(28,28,30,.08);display:flex;align-items:center;gap:6px;padding:0 12px;font-size:12px;color:#6b6f6a}
+  .addr b{color:#1c1c1e;font-weight:500}
+  .poster{position:relative;height:640px;overflow:hidden;background:#2C4BE0;isolation:isolate;-webkit-mask:linear-gradient(#000 62%,transparent 100%);mask:linear-gradient(#000 62%,transparent 100%)}
+  .poster-wrap{position:relative;background:#f7f5ee}
+  .poster-wrap .over{position:absolute;inset:0;pointer-events:none}
+  .poster .bg{position:absolute;inset:-60px;background:url(cover.jpg) center 30%/cover;filter:blur(46px) saturate(1.5);transform:scale(1.2);opacity:.9}
+  .poster .tint{position:absolute;inset:0;background:radial-gradient(70% 60% at 50% 45%,rgba(143,178,255,.15),rgba(44,75,224,.55) 75%),linear-gradient(180deg,rgba(243,166,184,.25),transparent 40%,rgba(44,75,224,.35))}
+  .poster canvas{position:absolute;inset:0;width:100%;height:100%}
+  .poster .shot{position:absolute;left:50%;top:50%;height:86%;aspect-ratio:832/1216;transform:translate(-50%,-48%);background:url(cover.jpg) center/cover;border-radius:4px;box-shadow:0 30px 60px -20px rgba(0,0,0,.45);-webkit-mask:radial-gradient(80% 75% at 50% 45%,#000 60%,transparent 100%);mask:radial-gradient(80% 75% at 50% 45%,#000 60%,transparent 100%)}
+  .poster .big{position:absolute;font-family:"Times New Roman",Georgia,serif;font-size:210px;line-height:.8;letter-spacing:-.04em;color:rgba(255,250,240,.86);mix-blend-mode:screen;white-space:nowrap;pointer-events:none}
+  .poster .big.t{left:-14px;top:18px}.poster .big.b{right:-24px;bottom:-14px}
+  .poster .line{position:absolute;left:28px;right:28px;display:flex;justify-content:space-between;font:12px "Times New Roman",serif;color:rgba(255,255,255,.9);letter-spacing:.02em}
+  .poster .line.t{top:14px}.poster .line.b{top:74%}
+  .poster svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+  .poster .tag{position:absolute;font:10px ui-monospace,Menlo,monospace;color:#fff;letter-spacing:.06em;display:flex;align-items:center;gap:6px;text-transform:uppercase}
+  .poster .tag b{font:500 15px -apple-system,sans-serif;letter-spacing:0;text-transform:none}
+  .poster .tag i{width:7px;height:7px;border-radius:50%;background:#fff;box-shadow:0 0 0 3px rgba(255,255,255,.25)}
+  .poster .dd{position:absolute;right:36px;top:46%;color:#fff;text-align:right;font-family:"Times New Roman",serif}
+  .poster .dd small{display:block;font:10px ui-monospace,monospace;letter-spacing:.12em;opacity:.8}
+  .poster .dd span{font-size:64px;line-height:1}.poster .dd em{font-size:26px;opacity:.8}
+  .cap{font-size:12px;color:#48805a;margin:6px 2px 22px}
+  .cards{display:flex;flex-direction:column;gap:26px}.pick{border:2px solid transparent;border-radius:18px;padding:10px;cursor:pointer;background:#fff}.pick.selected{border-color:#48805a}.pick h3{margin:12px 6px 2px}.pick p{margin:0 6px 6px;color:#666;font-size:14px}
+
+  .photo-win{position:absolute;width:200px;border-radius:10px;overflow:hidden;background:rgba(255,255,255,.75);border:1px solid rgba(255,255,255,.9);box-shadow:0 24px 50px -16px rgba(10,20,60,.55);z-index:3}
+  .photo-win .pbar{display:flex;align-items:center;gap:8px;padding:6px 9px;font:9px ui-monospace,monospace;color:#777}.photo-win .dots i{width:7px;height:7px}
+  .photo-win .pimg{aspect-ratio:4/5;background:url(cover.jpg) center 20%/cover}
+  .poster .dd{right:auto;left:auto;right:auto;left:7%;top:47%;text-align:left}
+  .nwin{border-radius:14px;background:#fffdf6;border:1px solid #ece6cf;box-shadow:0 16px 40px -22px rgba(0,0,0,.35);overflow:hidden}
+  .nwin .nbar{display:flex;align-items:center;gap:10px;padding:8px 12px;background:#f7f2df;border-bottom:1px solid #ece6cf;font-size:12px;color:#8a8462}
+  .nwin .nbar .dots i{width:9px;height:9px}
+  .m1{display:grid;grid-template-columns:240px 1fr;height:330px}
+  .m1 .side{border-right:1px solid #ece6cf;overflow:hidden}
+  .row{padding:10px 14px;border-bottom:1px solid #f0ebd6}.row b{display:block;font-size:13px}.row span{font-size:11.5px;color:#8a8462}.row.on{background:#f6dd8a;border-radius:8px;margin:4px 6px;border:0}
+  .m1 .body{padding:20px 26px;font-size:13px;line-height:1.8;color:#3a3a3a}.m1 .body h4{margin:0 0 2px;font-size:20px}.m1 .body small{color:#a39d7c}
+  .m2 .row{display:grid;grid-template-columns:1fr auto;gap:2px 20px;padding:14px 22px}.m2 .row b{font-size:15px}.m2 .row em{grid-row:span 2;align-self:center;font:11px ui-monospace,monospace;color:#a39d7c;font-style:normal}
+  .inwin{background:#f7f5ee;padding:0 26px 26px;position:relative;margin-top:-40px}.inwin .row{background:rgba(255,253,246,.9);border-bottom:1px solid #ece6cf}.inwin .row:first-of-type{border-radius:12px 12px 0 0}
+  .m2 .grp{padding:14px 22px 4px;font-size:11px;font-weight:700;color:#a39d7c;letter-spacing:.04em}
+  .m3{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;padding:18px}
+  .m3 .pg{background:#fff;border:1px solid #ece6cf;border-radius:8px;height:150px;padding:10px;font-size:9.5px;line-height:1.6;color:#777;overflow:hidden;box-shadow:0 6px 14px -10px rgba(0,0,0,.3)}
+  .m3 .pg b{display:block;font-size:11px;color:#1c1c1e;margin-bottom:4px}
+  .m3 figure{margin:0}.m3 figcaption{font-size:12px;margin-top:6px;text-align:center}.m3 figcaption span{display:block;font-size:10.5px;color:#a39d7c}
+</style>
+<div class="pp">
+<h2>페어 페이지 · 포스터 → 메모로 이어지게</h2>
+<p class="subtitle">사진 창은 기울이지 않고 두 장이 살짝 겹치게, 포스터 아래는 그라데이션으로 메모 목록과 이어지게 했어요.</p>
+<div class="win" style="margin-bottom:28px"><div class="bar"><span class="dots"><i></i><i></i><i></i></span><span class="addr">홈 <span>/</span> <b>Cloud 9</b></span><span style="width:40px"></span></div><div class="poster-wrap"><div class="poster" id="pB">
+      <div class="bg"></div><div class="tint"></div><canvas data-mode="glyph"></canvas>
+      <div class="big t">Cloud</div><div class="big b">Nine</div>
+      <div class="line t"><span>You</span><span>make</span><span>me</span><span>a</span><span>nine</span></div>
+      <div class="line b"><span>so</span><span>I</span><span>guess</span><span>that</span><span>makes</span><span>me</span><span>your</span><span>lucky</span><span>nine</span></div>
+      <svg viewBox="0 0 100 100" preserveAspectRatio="none"><g fill="none" stroke="rgba(255,255,255,.55)" stroke-width=".15"><ellipse cx="50" cy="52" rx="40" ry="30"/><ellipse cx="50" cy="52" rx="28" ry="42" transform="rotate(-18 50 52)"/><path d="M12 62 H30 L36 56"/><path d="M88 30 H72 L66 36"/></g></svg>
+      <div class="tag" style="left:22px;top:40%"><i></i><span>A ·</span><b>Cloud</b></div>
+      <div class="tag" style="right:22px;top:27%;flex-direction:row-reverse"><i></i><span>· B</span><b>Nine</b></div>
+      <div class="dd"><small>TOGETHER FOR</small><span><em>D+</em>44</span><small>SINCE 2026.11.02 · 100일 02.09</small></div>
+      <div class="tag" style="left:22px;top:68%"><span>made by</span><b>@hearts</b></div>
+    <div class="over"><div class="photo-win" style="right:4%;top:150px"><div class="pbar"><span class="dots"><i></i><i></i><i></i></span><span>couple_01.jpg</span></div><div class="pimg"></div></div><div class="photo-win" style="right:calc(4% + 170px);top:250px;width:180px"><div class="pbar"><span class="dots"><i></i><i></i><i></i></span><span>couple_02.jpg</span></div><div class="pimg"></div></div></div></div><div class="m2 inwin"><div class="grp">12월</div><div class="row"><b>You make me a nine</b><em>12.14</em><span>첫 문단 미리보기 한 줄이 이렇게 이어져요…</span></div><div class="row"><b>여덟 번째 밤</b><em>12.09</em><span>짧은 미리보기 한 줄…</span></div><div class="row"><b>우산</b><em>12.02</em><span>짧은 미리보기 한 줄…</span></div><div class="grp">11월</div><div class="row"><b>첫 장</b><em>11.20</em><span>짧은 미리보기 한 줄…</span></div><div class="row"><b>새벽 통화</b><em>11.08</em><span>짧은 미리보기 한 줄…</span></div></div></div>
+<p class="cap">↑ 포스터 아랫부분이 창 바탕색으로 서서히 녹아들고, 같은 창 안에서 바로 메모 목록(②안, 아직 미정)이 이어져요.</p>
+<script>
+(()=>{const img=new Image();img.src='cover.jpg';img.onload=()=>requestAnimationFrame(()=>{
+ document.querySelectorAll('.poster canvas').forEach(cv=>{
+  const box=cv.parentElement.getBoundingClientRect(),dpr=devicePixelRatio||1;cv.width=box.width*dpr;cv.height=box.height*dpr;
+  const g=cv.getContext('2d');g.scale(dpr,dpr);const W=box.width,H=box.height;
+  if(cv.dataset.mode==='field'){ // 점 격자 + 듬성듬성 기호 (바탕 질감)
+    g.fillStyle='rgba(255,255,255,.22)';for(let y=8;y<H;y+=9)for(let x=8;x<W;x+=9)g.fillRect(x,y,1,1);
+    g.font='9px Menlo,monospace';g.fillStyle='rgba(255,255,255,.5)';
+    for(let i=0;i<70;i++){const x=Math.random()*W,y=Math.random()*H;g.fillText('+',x,y)}
+    return}
+  // glyph: 그림 밝기로 기호 고르기
+  const ih=H*.98,iw=ih*832/1216,ox=(W-iw)/2,oy=(H-ih)/2+10,cell=6;
+  const t=document.createElement('canvas');const cols=Math.floor(iw/cell),rows=Math.floor(ih/cell);t.width=cols;t.height=rows;
+  const tg=t.getContext('2d');tg.drawImage(img,0,0,cols,rows);const d=tg.getImageData(0,0,cols,rows).data;
+  const set=' .·-=+≡#';g.font=`${cell+2}px Menlo,monospace`;g.textBaseline='top';
+  for(let r=0;r<rows;r++)for(let c=0;c<cols;c++){const k=(r*cols+c)*4,l=(d[k]*.3+d[k+1]*.59+d[k+2]*.11)/255;
+    const a=d[k+3]/255,v=Math.min(1,(1-l)*1.8+(l<.97?.25:0)); if(l>.97||v<.1)continue; const ch=set[Math.min(set.length-1,Math.floor(v*set.length*1.25))];
+    const dx=c/cols-.5,dy=r/rows-.45,fall=Math.max(0,1-Math.hypot(dx*1.6,dy*1.2)*1.5);
+    g.fillStyle=`rgba(255,255,255,${Math.min(1,(.45+.6*v)*(.35+.65*fall))})`;g.fillText(ch,ox+c*cell,oy+r*cell)}
+  g.fillStyle='rgba(255,255,255,.2)';for(let y=8;y<H;y+=9)for(let x=8;x<W;x+=9)g.fillRect(x,y,1,1);
+ })})})();
+</script>
+
+</body></html>

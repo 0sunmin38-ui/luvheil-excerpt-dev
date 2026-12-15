@@ -24,7 +24,7 @@
   .pair-line svg{display:block;width:100%;height:100%;overflow:visible}
   .pair-line path{fill:none;stroke:#2b9670;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;transition:stroke .2s,stroke-width .2s}
   .pair-name{display:flex;align-items:center;gap:8px;min-width:124px;padding:7px 9px;border:1px solid rgba(255,255,255,.9);border-radius:11px;background:rgba(247,255,249,.68);box-shadow:0 9px 25px -13px rgba(16,90,55,.45),inset 0 1px rgba(255,255,255,.8);backdrop-filter:blur(15px) saturate(1.35);-webkit-backdrop-filter:blur(15px) saturate(1.35);color:#103a2c;text-align:left;cursor:pointer;pointer-events:auto;touch-action:manipulation;-webkit-tap-highlight-color:transparent;transition:opacity .22s ease,transform .22s ease,background .2s ease}
-  .pair-icon{display:grid;place-items:center;width:23px;height:23px;flex:none;border-radius:7px;background:radial-gradient(circle at 32% 25%,#e8ffed,#9ce8ba 70%,#42ad76);box-shadow:inset 0 1px rgba(255,255,255,.75);color:#16734d;font-size:14px;line-height:1}
+  .pair-icon{display:grid;place-items:center;text-shadow:0 1px 2px rgba(0,0,0,.18);width:23px;height:23px;flex:none;border-radius:7px;background:radial-gradient(circle at 32% 25%,#e8ffed,#9ce8ba 70%,#42ad76);box-shadow:inset 0 1px rgba(255,255,255,.75);color:#16734d;font-size:14px;line-height:1}
   .pair-copy{display:flex;flex-direction:column;gap:2px;min-width:0}
   .pair-copy b{font-size:11px;line-height:1.05;font-weight:700;letter-spacing:.01em}
   .pair-copy small{font-size:9px;line-height:1;color:#4b876b;letter-spacing:.03em}
@@ -85,8 +85,8 @@
      dx: 앞뒤로 눕는 정도, dz: 좌우로 기우는 정도(클로버 기본 자세 + RING_TILT 에 더해진다)
      marks: 고리 위 녹색 점 자리(고리 각도, rad) — 고르게 말고 조금씩 어긋나게. 점 앞뒤로 선이 살짝 끊긴다 */
   const RINGS=[
-    {R:1.45,dx:-.10,dz:.43,marks:[1.0,2.55,4.3],markSize:.08},
-    {R:1.4,dx:-.12,dz:1.33,marks:[1.2,3.5,5.6],markSize:.095},
+    {R:1.45,dx:-.10,dz:.43,marks:[2.25,4.0,5.6],markSize:.08},   // 2.25: 왼쪽 아래 앞(페어 B). 나머지 둘은 뒤쪽 장식
+    {R:1.4,dx:-.12,dz:1.33,marks:[.9,1.5,3.6],markSize:.095},   // 1.5: 정면 한가운데(Cloud 9), .9: 오른쪽 위 앞(페어 C), 3.6: 뒤쪽 장식
     // 짝 고리: 반지름·굵기·색은 같고 각도만 살짝 달라 거의 겹쳐 보이는 고리(점 없음)
     // 짝 고리는 원래 고리에서 약 0.1 라디안(5~6°) 안쪽으로만 비튼다(너무 멀어지지 않게).
     // 두 짝을 서로 거의 직각인 방향으로 비틀어서(한쪽은 앞뒤 위주, 한쪽은 좌우 위주) 나란히 가지 않고 서로 엇갈려 교차하게
@@ -315,9 +315,9 @@
   const rimMaterial=new THREE.ShaderMaterial({vertexShader:rimVertex,fragmentShader:rimFragment,transparent:true,depthWrite:false,side:THREE.FrontSide,blending:THREE.AdditiveBlending});
   const rim=new THREE.Mesh(body,rimMaterial);rim.renderOrder=4;cloud.add(rim);
   const markerHost=document.querySelector('#markers'),leaderHost=document.querySelector('#leaders');
-  const markerAngles=[2.58,.52,5.55]; // 클로버를 눌렀을 때 가장 가까운 잎의 페어를 고르는 데 쓴다
+  const markerAngles=[6.19,3.76,.81]; // 클로버를 눌렀을 때 가장 가까운 잎의 페어를 고르는 데 쓴다
   /* 페어마다 연결할 고리 점: [고리 번호, 그 고리의 점 번호] — 기본 자세에서 클로버 바깥 앞쪽에 보이는 점들 */
-  const PAIR_MARKS=[[0,1],[1,0],[0,0]];
+  const PAIR_MARKS=[[1,1],[0,0],[1,0]]; // Cloud 9 → 정면 한가운데, Joy → 왼쪽 아래, 昀 → 오른쪽 위
   const markerDefs=[];
   const markerWorld=new THREE.Vector3(),markerNdc=new THREE.Vector3(),markerCam=new THREE.Vector3(),centerCam=new THREE.Vector3(),tmpV=new THREE.Vector3();
   const SVGNS='http://www.w3.org/2000/svg';
@@ -327,7 +327,7 @@
       const [ri,mi]=PAIR_MARKS[i]||[0,i],sprite=ringGroups[ri]?.markSprites[mi];if(!sprite)return;
       const tag=document.createElement('div');tag.className='pair-tag';tag.inert=true;tag.setAttribute('aria-hidden','true');
       const name=document.createElement('button');name.className='pair-name';name.type='button';name.setAttribute('aria-label',`${p.name}, 제작자 ${p.owner} 정보 보기`);
-      const icon=document.createElement('span');icon.className='pair-icon';icon.textContent='✳';icon.setAttribute('aria-hidden','true');
+      const icon=document.createElement('span');icon.className='pair-icon';icon.textContent='✳';if(Array.isArray(p.grad))icon.style.background=`linear-gradient(135deg,${p.grad[0]},${p.grad[1]})`,icon.style.color='#fff';icon.setAttribute('aria-hidden','true');
       const copy=document.createElement('span');copy.className='pair-copy';
       const title=document.createElement('b');title.textContent=p.name;
       const owner=document.createElement('small');owner.textContent='@'+p.owner.replace(/^@/,'');

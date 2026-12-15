@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>memo-v8.html</title><style>body{margin:0;padding:24px;background:#f2f1ec}</style></head><body>
+<style>
+ .pp{font-family:-apple-system,"Pretendard",sans-serif;color:#1c1c1e}
+ .cards{display:flex;flex-direction:column;gap:28px}
+ .pick{border:2px solid transparent;border-radius:18px;padding:10px;cursor:pointer;background:#fff}.pick.selected{border-color:#48805a}
+ .pick h3{margin:12px 6px 2px}.pick p{margin:0 6px 6px;color:#666;font-size:14px}
+ .win{border-radius:14px;overflow:hidden;border:1px solid #e8e8e8;box-shadow:0 18px 44px -26px rgba(20,30,60,.45)}
+ .fade{height:130px;position:relative;overflow:hidden}
+ .fade .n{position:absolute;right:-10px;top:-40px;font:150px/1 "Times New Roman",serif;color:rgba(255,255,255,.7);letter-spacing:-.04em}
+ .mono{font:11px ui-monospace,Menlo,monospace;letter-spacing:.04em}
+ /* A glass list on pair tint */
+ .a{background:linear-gradient(#7d86e6,#c9cdf5 55%,#eceefb)}
+ .a-body{background:#eceefb;padding:1px 40px 34px}
+ .a-list{max-width:760px;margin:0 auto}
+ .a-m{display:flex;align-items:center;gap:14px;margin:18px 0 6px;color:#5560b8}.a-m:after{content:"";flex:1;height:1px;background:rgba(85,96,184,.25)}
+ .a-r{display:flex;align-items:baseline;gap:16px;padding:13px 4px;border-bottom:1px solid rgba(85,96,184,.14);font-size:16px}
+ .a-r .d{width:46px;color:#7d86c9}.a-r b{font-weight:500;flex:1}.a-r i{font-style:normal;color:#9aa0d6;font-size:13px}
+ /* B notes window */
+ .b{background:linear-gradient(#7d86e6,#c9cdf5 55%,#eceefb)}
+ .b-body{background:#eceefb;padding:0 40px 34px;display:flex;justify-content:center}
+ .nw{width:560px;margin-top:-60px;position:relative;border-radius:12px;background:#fffef8;border:1px solid #fff;box-shadow:0 26px 50px -24px rgba(30,40,100,.45);overflow:hidden}
+ .nw .bar{display:flex;align-items:center;gap:8px;padding:9px 12px;background:#fbf6dc;border-bottom:1px solid #efe7bf;font-size:12px;color:#8a7f3e}
+ .nw .bar i{width:9px;height:9px;border-radius:50%;background:#d9d5bf}.nw .bar i:first-child{background:#48805a}.nw .bar span{margin-left:auto;margin-right:auto;font-weight:600}
+ .nw .r{display:flex;align-items:center;gap:12px;padding:11px 18px;border-bottom:1px solid #f1ecd2;font-size:14px}.nw .r b{flex:1;font-weight:500}.nw .r .d{color:#a39a62}
+ .nw .r:first-of-type{background:#f6dd8a}
+ .nw .g{padding:10px 18px 4px;font-size:11px;font-weight:700;color:#a39a62}
+ /* C ruled paper */
+ .c{background:linear-gradient(#7d86e6,#c9cdf5 55%,#eceefb)}
+ .c-body{background:#eceefb;padding:0 40px 34px;display:flex;justify-content:center}
+ .paper{width:620px;margin-top:-50px;position:relative;background:#fffdf7 repeating-linear-gradient(transparent 0 39px,#dfe4f6 39px 40px);background-position:0 28px;padding:28px 34px 24px 76px;box-shadow:0 22px 40px -22px rgba(30,40,100,.4);border-radius:2px}
+ .paper:before{content:"";position:absolute;left:58px;top:0;bottom:0;width:1px;background:#f0a8b8}
+ .paper:after{content:"";position:absolute;left:0;right:0;top:-8px;height:10px;background:radial-gradient(circle at 6px 10px,#eceefb 5px,transparent 5.5px) 0 0/16px 10px}
+ .paper .h{font:italic 22px "Times New Roman",serif;height:40px;line-height:40px;color:#5560b8}
+ .paper .r{display:flex;height:40px;line-height:44px;font-size:15px}.paper .r b{flex:1;font-weight:500}.paper .r .d{color:#9aa0d6}
+ .paper .m{position:absolute;left:12px;width:40px;text-align:right;font:10px ui-monospace,monospace;color:#c08a98;line-height:44px}
+</style>
+<div class="pp">
+<h2>메모 목록 · 어떤 게 덜 이상해요?</h2>
+<p class="subtitle">위 띠는 포스터 아랫부분이 흐려지는 자리예요(파랑 = Cloud 9 팔레트). 세 가지 모두 제목 + 날짜만 보여요.</p>
+<div class="cards">
+
+<div class="pick" data-choice="glass-list" onclick="toggleSelect(this)"><div class="win">
+ <div class="fade a"><span class="n">Nine</span></div>
+ <div class="a-body"><div class="a-list">
+  <div class="a-m mono">2026 · 12</div>
+  <div class="a-r"><span class="d mono">12.14</span><b>You make me a nine</b><i>→</i></div>
+  <div class="a-r"><span class="d mono">12.09</span><b>여덟 번째 밤</b><i>→</i></div>
+  <div class="a-r"><span class="d mono">12.02</span><b>우산</b><i>→</i></div>
+  <div class="a-m mono">2026 · 11</div>
+  <div class="a-r"><span class="d mono">11.20</span><b>첫 장</b><i>→</i></div>
+  <div class="a-r"><span class="d mono">11.08</span><b>새벽 통화</b><i>→</i></div>
+ </div></div></div>
+ <h3>A. 칸 없이 선만</h3><p>상자를 다 걷어내고, 포스터 색이 옅어진 바탕 위에 날짜·제목을 가는 선으로만 나눠요. 포스터와 한 장처럼 이어지고 제일 조용해요. 대신 '메모장' 느낌은 약해요.</p></div>
+
+<div class="pick" data-choice="notes-window" onclick="toggleSelect(this)"><div class="win">
+ <div class="fade b"><span class="n">Nine</span></div>
+ <div class="b-body"><div class="nw">
+  <div class="bar"><i></i><i></i><i></i><span>메모 · Cloud 9</span></div>
+  <div class="g">12월</div>
+  <div class="r"><b>You make me a nine</b><span class="d mono">12.14</span></div>
+  <div class="r"><b>여덟 번째 밤</b><span class="d mono">12.09</span></div>
+  <div class="r"><b>우산</b><span class="d mono">12.02</span></div>
+  <div class="g">11월</div>
+  <div class="r"><b>첫 장</b><span class="d mono">11.20</span></div>
+  <div class="r"><b>새벽 통화</b><span class="d mono">11.08</span></div>
+ </div></div></div>
+ <h3>B. 작은 메모 앱 창</h3><p>폭이 좁은 노란 메모 앱 창이 포스터 끝에 살짝 걸쳐 떠 있어요. 사진 창들과 같은 '맥 화면 속 창' 언어라 제일 메모 앱다워요.</p></div>
+
+<div class="pick" data-choice="ruled-paper" onclick="toggleSelect(this)"><div class="win">
+ <div class="fade c"><span class="n">Nine</span></div>
+ <div class="c-body"><div class="paper">
+  <div class="h">December</div>
+  <span class="m" style="top:68px">12.14</span><div class="r"><b>You make me a nine</b></div>
+  <span class="m" style="top:108px">12.09</span><div class="r"><b>여덟 번째 밤</b></div>
+  <span class="m" style="top:148px">12.02</span><div class="r"><b>우산</b></div>
+  <div class="h">November</div>
+  <span class="m" style="top:228px">11.20</span><div class="r"><b>첫 장</b></div>
+  <span class="m" style="top:268px">11.08</span><div class="r"><b>새벽 통화</b></div>
+ </div></div></div>
+ <h3>C. 줄 노트 한 장</h3><p>스프링 노트를 뜯은 종이 한 장에 제목이 줄마다 적혀 있어요. 날짜는 빨간 여백선 왼쪽에 있어요. 손으로 적은 메모장 느낌이 제일 강해요.</p></div>
+
+</div></div>
+
+</body></html>

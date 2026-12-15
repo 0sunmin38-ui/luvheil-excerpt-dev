@@ -2005,26 +2005,9 @@ body:has(.sheet.is-settling) .stage{transition:none}
 
 /* 칩 (v2) */
 
-/* 세그먼트 .seg (v2) */
-.seg{
-  display:flex;gap:var(--sp-xs);
-  background:var(--c-surface);
-  padding:var(--sp-xs);border-radius:var(--r-sm);
-}
-.seg button{
-  flex:1;min-width:0;padding:6px 4px;
-  font-size:var(--fs-ctl);font-weight:var(--fw-medium);line-height:1.2;
-  color:var(--c-text-secondary);border:1px solid transparent;
-  border-radius:var(--r-xs);background:transparent;cursor:pointer;
-}
-.seg button small{display:block;font-size:var(--fs-xs);font-weight:var(--fw-normal);opacity:0.7;margin-bottom:2px}
-.seg button.is-on{
-  background:var(--c-primary-muted);border-color:var(--c-primary);
-  color:var(--c-primary-text);font-weight:var(--fw-bold);
-}
+/* 세그먼트 .seg → 허브: 모양 · 선택 색은 ds parts .hub-seg (패스 메이커 · MO1 과 같은 부품). 여기는 자리 맞춤만 */
+.seg.hub-seg{width:100%;display:grid}
 /* 세그먼트 확장 (index.html 전용) */
-.seg button:has(small){height:auto;padding:2px;line-height:1.15}
-.seg svg{width:17px;height:17px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round}
 
 /* 토글 (v2) */
 .tgl{width:44px;height:26px;flex:0 0 44px;border-radius:var(--r-full);background:var(--c-border-strong);position:relative;cursor:pointer;transition:background-color var(--dur-fast)}
@@ -2322,7 +2305,6 @@ button:disabled:not(.tgl-text button){opacity:0.5;cursor:default}
 .pop-title{font-size:var(--fs-xs);color:var(--c-text-secondary);margin-bottom:10px}
 .character-position-pop{width:184px;padding:10px}
 .character-position-pop .pop-title{margin:0 4px 6px;overflow-wrap:anywhere}
-.character-position-pop .seg{background:var(--c-surface-sunken)}
 .character-position-pop .seg button{min-height:28px}
 .pop .inp[aria-invalid="true"]{border-color:var(--c-danger)}
 .pop-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin-bottom:12px}
@@ -2610,12 +2592,6 @@ button:disabled:not(.tgl-text button){opacity:0.5;cursor:default}
 }
 .sheet .step input{font-variant-numeric:tabular-nums}
 .sheet .char-card .name{font-weight:var(--fw-bold)}
-.sheet .seg{background:var(--editor-well)}
-.sheet .seg button{transition:background-color var(--dur-fast),color var(--dur-fast),box-shadow var(--dur-fast)}
-.sheet .seg button.is-on{
-  background:var(--c-surface);border-color:var(--editor-line);color:var(--editor-active);
-  box-shadow:var(--editor-ctl-shadow-on);
-}
 .sheet .tab-line:focus-visible{outline-offset:-4px}
 #formatWrap .fmt-section .icb.is-on:not(.is-tint){
   background:var(--c-primary-muted);color:var(--c-primary-text);border-color:var(--c-primary-hover);
@@ -2696,7 +2672,7 @@ button:disabled:not(.tgl-text button){opacity:0.5;cursor:default}
   #formatWrap .format-buttons .annotation-control:hover :is(sup,sub){font-weight:var(--fw-heavy)}
   .rng:hover:not(:active)::-webkit-slider-thumb{transform:scale(var(--thumb-hover-scale))}
   .rng:hover:not(:active)::-moz-range-thumb{transform:scale(var(--thumb-hover-scale))}
-  .sheet .tab-line:hover,.sheet .seg button:not(.is-on):hover:not(:disabled){
+  .sheet .tab-line:hover{
     background:var(--c-primary-muted);color:var(--editor-active);
   }
 }
@@ -2830,7 +2806,7 @@ button:disabled:not(.tgl-text button){opacity:0.5;cursor:default}
   #formatWrap .fmt-section .sel:hover{border-color:var(--c-primary-hover)}
 }
 @media (prefers-reduced-motion:reduce){
-  .sheet .inp-group,.sheet .seg button,.sheet .tab-line{transition:none}
+  .sheet .inp-group,.sheet .tab-line{transition:none}
   :is(.btn,.btn-mini,.seg button):active:not(:disabled){transform:none}
   .edit-header-button > svg,.action-menu-item > .icon,
   #formatWrap .icb > svg,#formatWrap .format-buttons :is(b,.ann){transition:none;transform:none!important}
@@ -2866,9 +2842,10 @@ button:disabled:not(.tgl-text button){opacity:0.5;cursor:default}
 </style>
 <!-- 허브 복제본: 허브와 같은 디자인 시스템을 덮어 쓴다 (원본 ../../../index.html 은 그대로) -->
 <!-- 허브 공용 CSS: 발췌기 스타일 뒤에 불러서 이름이 같은 값은 허브 값이 이긴다 -->
-<link rel="stylesheet" href="../../ds/tokens.css">
+<link rel="stylesheet" href="../../ds/tokens.css?v=6">
 <link rel="stylesheet" href="../../ds/base.css">
-<link rel="stylesheet" href="hub-skin.css">
+<link rel="stylesheet" href="../../ds/parts.css?v=12">  <!-- 허브 공용 부품(hub-seg 등) -->
+<link rel="stylesheet" href="hub-skin.css?v=5">
 </head>
 <body>
 <div class="space" aria-hidden="true"></div>
@@ -2888,11 +2865,10 @@ button:disabled:not(.tgl-text button){opacity:0.5;cursor:default}
     </svg>
   </span>
   <div class="topbar-actions">
-    <button type="button" class="btn btn-icon btn-danger" id="btnBulkDel" title="선택 삭제">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg>
-    </button>
-    <button type="button" class="btn btn-quiet" id="btnReset" title="초기화할 항목 선택">↺<span class="btn-word"> 초기화</span></button>
-    <button type="button" class="btn btn-primary" id="btnSave" title="캔버스를 PNG 로 저장">💾<span class="btn-word"> 저장</span></button>
+    <!-- 허브: 사진 발췌기 · 패스 메이커와 같은 원형 버튼(ds parts .hub-ibtn) · 같은 순서 [선택 삭제][초기화][저장] -->
+    <button type="button" class="hub-ibtn" data-tone="danger-toggle" id="btnBulkDel" title="선택 삭제" aria-label="선택 삭제" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+    <button type="button" class="hub-ibtn" data-icon="reset" id="btnReset" title="초기화" aria-label="초기화할 항목 선택"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg></button>
+    <button type="button" class="hub-ibtn" data-icon="download" id="btnSave" title="PNG 저장" aria-label="캔버스를 PNG로 저장"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0-4-4m4 4 4-4M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg></button>
   </div>
 </header>
 <!-- 설정 불러오기/내보내기 (테마 안으로 이동 예정) -->
@@ -8246,13 +8222,10 @@ function openDecorationEditor() {
       pick.type = 'button'; pick.textContent = '사진 선택';
       /* 사진이 있을 때는 테마 장식 이미지 창과 같은 아이콘 버튼을 사진 위에 띄운다 */
       const overlay = el('div', 'theme-decor-image-actions');
-      const change = el('button', 'btn btn-quiet');
-      change.type = 'button'; change.title = '사진 변경'; change.setAttribute('aria-label', '사진 변경');
-      change.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 3a2.85 2.85 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg>';
-      const remove = el('button', 'btn btn-danger btn-fill decoration-photo-remove');
-      remove.type = 'button'; remove.title = '사진 삭제'; remove.setAttribute('aria-label', '사진 삭제');
-      remove.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>';
-      overlay.append(change, remove);
+      const reset = hubPhotoBtn('reset', '처음 상태로', () => { cropReset(photo); setValue(key, photo._src); });
+      const change = hubPhotoBtn('edit', '사진 바꾸기');
+      const remove = hubPhotoBtn('trash', '사진 삭제'); remove.classList.add('decoration-photo-remove');
+      overlay.append(reset, change, remove);
       stage.style.position = 'relative';
       const syncPhotoControls = () => {
         controls.classList.toggle('has-photo', !!photo._src);
@@ -9999,6 +9972,7 @@ function toggleBulk(on) {
   S.ui.picked = new Set();
   /* 상단바의 X 버튼 활성 상태 표시 */
   $('#btnBulkDel').classList.toggle('is-on', on);
+  $('#btnBulkDel').setAttribute('aria-pressed', String(!!on));
   /* 선택 삭제를 시작하면 작성 중이던 편집 상태를 닫는다. */
   if (on && S.ui.stage === 'format') { setStage('composer'); return; }
   if (on) { endEdit(); S.ui.insertMode = null; }
@@ -10168,7 +10142,7 @@ function openCharacterPosition(anchor, character) {
   pop.setAttribute('role', 'group');
   pop.setAttribute('aria-label', title);
   pop.appendChild(el('div', 'pop-title', title));
-  const choices = el('div', 'seg');
+  const choices = el('div', 'seg hub-seg'); choices.dataset.slide = '';  /* 허브: 왼쪽/오른쪽 = ds parts .hub-seg */
   [['left', '왼쪽'], ['right', '오른쪽']].forEach(([value, label]) => {
     const active = (character.position || 'left') === value;
     const button = el('button', active ? 'is-on' : '', label);
@@ -11288,17 +11262,10 @@ function buildImageEditor(host, block, initialSrc) {
   const imgBtns = el('div');
   imgBtns.style.cssText = 'position:absolute;right:8px;bottom:8px;z-index:4;display:flex;gap:6px;';
   imgBtns.hidden = !draft.src;
-  const reBtn = el('button', 'btn btn-quiet');
-  reBtn.style.cssText = 'box-shadow:var(--shadow-pop);width:32px;height:32px;padding:0;';
-  reBtn.innerHTML = '<svg viewBox="0 0 24 24" style="width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:2"><path d="M17 3a2.85 2.85 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg>';
-  reBtn.title = '바꾸기';
-  reBtn.onclick = e => { e.stopPropagation(); pick(); };
-  const rmBtn = el('button', 'btn btn-danger btn-fill');
-  rmBtn.style.cssText = 'box-shadow:var(--shadow-pop);width:32px;height:32px;padding:0;';
-  rmBtn.innerHTML = '<svg viewBox="0 0 24 24" style="width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:2"><path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>';
-  rmBtn.title = '삭제';
-  rmBtn.onclick = e => { e.stopPropagation(); draft.src = ''; syncConfirm(); crop._setSrc(''); imgBtns.hidden = true; crop.style.cursor = 'pointer'; preview(); };
-  imgBtns.append(reBtn, rmBtn);
+  const resetBtn = hubPhotoBtn('reset', '처음 상태로', () => cropReset(crop));
+  const reBtn = hubPhotoBtn('edit', '바꾸기', () => pick());
+  const rmBtn = hubPhotoBtn('trash', '삭제', () => { draft.src = ''; syncConfirm(); crop._setSrc(''); imgBtns.hidden = true; crop.style.cursor = 'pointer'; preview(); });
+  imgBtns.append(resetBtn, reBtn, rmBtn);
 
   const stage = el('div', 'crop-stage'); stage.style.position = 'relative';
   /* 크기(%)는 캔버스에서 차지할 폭이다. 틀을 그만큼 좁혀 실제 크기를 눈으로 보게 한다. */
@@ -11477,7 +11444,7 @@ function buildDividerEditor(host, block) {
   /* 선택 항목 자체가 종류를 설명하므로 이름은 접근성 그룹에만 둔다. */
 
   /* segment 버튼들 */
-  const seg = el('div', 'seg');
+  const seg = el('div', 'seg hub-seg');
   seg.setAttribute('role', 'group');
   seg.setAttribute('aria-label', '구분선 종류');
   DIVIDER_STYLES.forEach(ds => {
@@ -11772,17 +11739,10 @@ function openAvatarModal(cur, onDone, opts) {
   const pick = () => pickImage(d => { pickedNewImage = true; crop._setSrc(d); imgBtns.hidden = false; });
   crop.style.cursor = 'pointer';
   crop.addEventListener('click', e => { if (!crop._src) { e.stopPropagation(); pick(); } });
-  const reBtn = el('button', 'btn btn-quiet');
-  reBtn.style.cssText = 'box-shadow:var(--shadow-pop);width:32px;height:32px;padding:0;';
-  reBtn.innerHTML = '<svg viewBox="0 0 24 24" style="width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:2"><path d="M17 3a2.85 2.85 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg>';
-  reBtn.title = '바꾸기';
-  reBtn.onclick = e => { e.stopPropagation(); pick(); };
-  const rmBtn = el('button', 'btn btn-danger btn-fill');
-  rmBtn.style.cssText = 'box-shadow:var(--shadow-pop);width:32px;height:32px;padding:0;';
-  rmBtn.innerHTML = '<svg viewBox="0 0 24 24" style="width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:2"><path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>';
-  rmBtn.title = '삭제';
-  rmBtn.onclick = e => { e.stopPropagation(); crop._setSrc(''); imgBtns.hidden = true; };
-  imgBtns.append(reBtn, rmBtn);
+  const resetBtn = hubPhotoBtn('reset', '처음 상태로', () => cropReset(crop));
+  const reBtn = hubPhotoBtn('edit', '바꾸기', () => pick());
+  const rmBtn = hubPhotoBtn('trash', '삭제', () => { crop._setSrc(''); imgBtns.hidden = true; });
+  imgBtns.append(resetBtn, reBtn, rmBtn);
   stage.append(crop, imgBtns);
   body.append(stage, zoomWrap);
   p.appendChild(body);
@@ -11898,19 +11858,15 @@ function openBgImageModal(cur, onDone, t, options = {}) {
     const pickBtn = el('button', 'btn btn-quiet');
     pickBtn.type = 'button';
     pickBtn.onclick = pick;
-    const rmBtn = el('button', 'btn btn-danger btn-fill rm-btn');
-    rmBtn.style.cssText = 'box-shadow:var(--shadow-pop);width:32px;height:32px;padding:0;';
-    rmBtn.innerHTML = '<svg viewBox="0 0 24 24" style="width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:2"><path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>';
-    rmBtn.type = 'button';
-    rmBtn.title = '삭제'; rmBtn.setAttribute('aria-label', '이미지 삭제');
+    const rmBtn = hubPhotoBtn('trash', '이미지 삭제'); rmBtn.classList.add('rm-btn');
     /* 이미지가 있으면 다른 이미지 창처럼 연필(변경)·휴지통(삭제) 아이콘, 없으면 '이미지 선택' 글자 버튼 */
     function syncImgBtns() {
       if (currentSrc) {
-        pickBtn.style.cssText = 'box-shadow:var(--shadow-pop);width:32px;height:32px;padding:0;display:grid;place-items:center;';
-        pickBtn.innerHTML = '<svg viewBox="0 0 24 24" style="width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:2" aria-hidden="true"><path d="M17 3a2.85 2.85 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg>';
+        pickBtn.className = 'hub-ibtn'; pickBtn.dataset.size = 'sm'; pickBtn.style.cssText = '';
+        pickBtn.innerHTML = HUB_PHOTO_SVG.edit;
         pickBtn.title = '이미지 변경'; pickBtn.setAttribute('aria-label', '이미지 변경');
       } else {
-        pickBtn.style.cssText = 'box-shadow:var(--shadow-pop);height:32px;padding:0 12px;';
+        pickBtn.className = 'btn btn-quiet'; delete pickBtn.dataset.size; pickBtn.style.cssText = 'box-shadow:var(--shadow-pop);height:32px;padding:0 12px;';
         pickBtn.textContent = '이미지 선택';
         pickBtn.removeAttribute('title'); pickBtn.removeAttribute('aria-label');
       }
@@ -12092,17 +12048,10 @@ function openBgImageModal(cur, onDone, t, options = {}) {
     const pick = () => pickImage(async d => { const src = await shrinkImage(d, 2048); crop._setSrc(src); imgBtns.hidden = false; });
     crop.style.cursor = 'pointer';
     crop.addEventListener('click', e => { if (!crop._src) { e.stopPropagation(); pick(); } });
-    const reBtn = el('button', 'btn btn-quiet');
-    reBtn.style.cssText = 'box-shadow:var(--shadow-pop);width:32px;height:32px;padding:0;';
-    reBtn.innerHTML = '<svg viewBox="0 0 24 24" style="width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:2"><path d="M17 3a2.85 2.85 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg>';
-    reBtn.title = '바꾸기';
-    reBtn.onclick = e => { e.stopPropagation(); pick(); };
-    const rmBtn = el('button', 'btn btn-danger btn-fill');
-    rmBtn.style.cssText = 'box-shadow:var(--shadow-pop);width:32px;height:32px;padding:0;';
-    rmBtn.innerHTML = '<svg viewBox="0 0 24 24" style="width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:2"><path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>';
-    rmBtn.title = '삭제';
-    rmBtn.onclick = e => { e.stopPropagation(); crop._setSrc(''); imgBtns.hidden = true; };
-    imgBtns.append(reBtn, rmBtn);
+    const resetBtn = hubPhotoBtn('reset', '처음 상태로', () => cropReset(crop));
+    const reBtn = hubPhotoBtn('edit', '바꾸기', () => pick());
+    const rmBtn = hubPhotoBtn('trash', '삭제', () => { crop._setSrc(''); imgBtns.hidden = true; });
+    imgBtns.append(resetBtn, reBtn, rmBtn);
     stage.append(crop, imgBtns);
 
     const ratioGroup = settingGroup();
@@ -13163,19 +13112,10 @@ function themeDecorImageControls(t, up, rerender, showHeading = true) {
   const stage = el('div', 'crop-stage decoration-photo-stage');
   stage.style.position = 'relative';
   const actions = el('div', 'theme-decor-image-actions');
-  const change = el('button', 'btn btn-quiet');
-  change.type = 'button';
-  change.title = '이미지 변경';
-  change.setAttribute('aria-label', '이미지 변경');
-  change.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 3a2.85 2.85 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg>';
-  change.onclick = event => { event.stopPropagation(); pick(); };
-  const remove = el('button', 'btn btn-danger btn-fill');
-  remove.type = 'button';
-  remove.title = '이미지 삭제';
-  remove.setAttribute('aria-label', '이미지 삭제');
-  remove.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>';
-  remove.onclick = event => { event.stopPropagation(); delete t.decorImage; rerender(); };
-  actions.append(change, remove);
+  const reset = hubPhotoBtn('reset', '처음 상태로', () => { cropReset(crop); refresh(); });
+  const change = hubPhotoBtn('edit', '이미지 바꾸기', () => pick());
+  const remove = hubPhotoBtn('trash', '이미지 삭제', () => { delete t.decorImage; rerender(); });
+  actions.append(reset, change, remove);
   stage.append(crop, actions);
   crop._onPick = setImage;
   /* 크기 — 상단·하단은 캔버스 높이, 좌측·우측은 캔버스 폭의 몇 분의 몇 */
@@ -13562,7 +13502,7 @@ function syncThemeEditFormV2() {
     /* 크기 설정 탭: 내용 맞춤 / 페이지 분할 */
     const modeField = el('div', 'field');
     modeField.appendChild(el('label', 'lab', '크기 설정'));
-    const modeTabs = el('div', 'seg');
+    const modeTabs = el('div', 'seg hub-seg'); modeTabs.dataset.slide = '';
     const fitBtn = el('button', (c.mode || 'ratio') === 'fit' ? 'is-on' : '', '내용 맞춤');
     const splitBtn = el('button', (c.mode || 'ratio') !== 'fit' ? 'is-on' : '', '페이지 분할');
     fitBtn.onclick = () => { c.mode = 'fit'; save(); rerender(); };
@@ -13589,7 +13529,7 @@ function syncThemeEditFormV2() {
 
       ratioField.appendChild(el('label', 'lab', '비율'));
       const RSUB = { '9:16': '스토리', '3:4': '세로', '1:1': '정사각', '4:3': '가로', '16:9': '와이드' };
-      const ratioTabs = el('div', 'seg');
+      const ratioTabs = el('div', 'seg hub-seg');
       Object.keys(RATIOS).forEach(k => {
         const b = el('button', c.ratio === k ? 'is-on' : '');
         b.innerHTML = `${k}<small>${RSUB[k]}</small>`;
@@ -13795,7 +13735,7 @@ function syncThemeEditFormV2() {
   grouping.appendChild(groupingToggle);
   styleHead.appendChild(grouping);
   styleField.appendChild(styleHead);
-  const styleSeg = el('div', 'seg');
+  const styleSeg = el('div', 'seg hub-seg');
   [['bubble', '말풍선'], ['script', '각본'], ['notif', '알림'], ['sns', '트윗'], ['plain', '없음']].forEach(([v, l]) => {
     const b = el('button', (t.bubbleStyle || 'bubble') === v ? 'is-on' : '', l);
     b.onclick = () => {
@@ -14653,7 +14593,7 @@ function signatureSeparator(cur, on) {
   return group;
 }
 function signatureStyles(bold, italic, on) {
-  const group = el('div', 'seg');
+  const group = el('div', 'seg hub-seg');
   group.setAttribute('role', 'group');
   group.setAttribute('aria-label', '서식');
   [['bold', '볼드', '<b>B</b>', bold], ['italic', '이탤릭', '<i>I</i>', italic]].forEach(([key, label, icon, value]) => {
@@ -14673,7 +14613,7 @@ function signatureStyles(bold, italic, on) {
   return group;
 }
 function segment(items, cur, on) {
-  const s = el('div', 'seg');
+  const s = el('div', 'seg hub-seg');
   items.forEach(([v, l, isHtml]) => {
     const b = el('button', String(cur) === String(v) ? 'is-on' : '');
     if (isHtml) b.innerHTML = l; else b.textContent = l;
@@ -14764,6 +14704,28 @@ function sliderH(label, val, min, max, step, on, suffix, format = Math.round) {
   row._setValue(val);
   row.append(caption, input);
   return row;
+}
+/* 허브: 사진 위 작은 원형 버튼 — 세 도구(채팅 · 사진 발췌기 · 패스 메이커)가 같은 순서 · 같은 아이콘 · 같은 부품(ds parts .hub-ibtn[data-size=sm])
+   [↺ 처음 상태로(위치 · 확대만 되돌림)] [✎ 바꾸기] [🗑 삭제] — ↺ 는 위치 · 확대를 고치는 자리에만 둔다 */
+const HUB_PHOTO_SVG = {
+  reset: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>',
+  edit: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 3a2.85 2.85 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg>',
+  trash: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>'
+};
+function hubPhotoBtn(kind, title, onClick) {
+  const b = el('button', 'hub-ibtn');
+  b.type = 'button'; b.dataset.size = 'sm';
+  if (kind === 'trash') b.dataset.tone = 'danger';
+  b.title = title; b.setAttribute('aria-label', title);
+  b.innerHTML = HUB_PHOTO_SVG[kind];
+  if (onClick) b.onclick = e => { e.stopPropagation(); onClick(e); };
+  return b;
+}
+/* 처음 상태로: 틀을 꽉 채우는 최소 배율 + 가운데 */
+function cropReset(crop) {
+  const st = crop._state; if (!st || !st.natW) return;
+  crop._zoom(st.base); crop._center();
+  if (crop._onChange) crop._onChange();   /* 미리보기 · 저장값을 다시 맞춘다 */
 }
 function cropZoomSlider(crop, onScale) {
   let base = 1;
@@ -16265,7 +16227,7 @@ function reportExportWarning(message) {
 async function exportPNG() {
   if (exportBusy) return;
   if (!S.blocks.length) { toast('내보낼 블록이 없습니다'); return; }
-  const button = $('#btnSave'), original = button.innerHTML;
+  const button = $('#btnSave');
   const focus = document.activeElement;
   const selection = S.ui.selectedBlockId;
   exportBusy = true;
@@ -16273,14 +16235,14 @@ async function exportPNG() {
   button.disabled = true;
   button.setAttribute('aria-busy', 'true');
   button.setAttribute('aria-label', '이미지 만드는 중');
-  button.innerHTML = '<span class="save-spinner" aria-hidden="true">◌</span><span class="btn-word"> 만드는 중</span>';
+  /* 허브: 원형 버튼은 aria-busy 로 아이콘 대신 도는 고리를 보여 준다(ds parts .hub-ibtn) — 글자를 바꿔 넣지 않는다 */
   syncOverlayLocks();
   try { await buildPNG(); }
   catch (error) { console.error(error); reportExportWarning('저장에 실패했습니다 · 다시 저장을 눌러주세요'); }
   finally {
     exportBusy = false;
     button.disabled = false; button.removeAttribute('aria-busy');
-    button.innerHTML = original; button.setAttribute('aria-label', '캔버스를 PNG로 저장');
+    button.setAttribute('aria-label', '캔버스를 PNG로 저장');
     S.ui.selectedBlockId = selection; renderCanvas();
     if (_rzPending) {
       _rzW = window.innerWidth; _rzPending = false;

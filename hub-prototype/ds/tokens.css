@@ -29,7 +29,13 @@
   --c-ink-3:var(--gray-500);              /* 힌트·비활성 = 메인 --c-text-tertiary. 본문엔 쓰지 않는다 */
   --c-line:rgba(28,28,30,.12);            /* 구분선 (유리 위에서도 보이게 반투명) */
   --c-line-2:rgba(28,28,30,.2);           /* 점선 테두리·강한 선 */
-  --c-track:var(--gray-200);              /* 탭·세그먼트 판 — 불투명이어야 배경 그라데이션에 따라 색이 바뀌지 않는다 */
+  /* 탭·세그먼트 판: 허브 유리 판(흰 62% + 흐림 + 흰 테두리). 예전엔 불투명 회색(--gray-200)이었는데
+     녹색·피어 그라데이션 위에서 차가운 회색이라 탁해 보여서 바꿨다(2026-12-15). 흐림이 뒤 색을 고르게 펴 줘서 자리마다 색이 크게 갈리지 않는다 */
+  --c-track:rgba(255,255,255,.62);
+  --c-track-edge:inset 0 0 0 1px rgba(255,255,255,.85),0 1px 2px rgba(28,28,30,.06);   /* 기본: 투명 유리 — 흰 테두리 빛만 */
+  /* 흰 카드 위: 흰 판이 바탕에 묻히므로 바깥에 잉크 6% 실선을 더한다. 카드(.glass · .hub-glass · 흰 카드)가 --c-track-edge 를 이 값으로 바꿔 준다 */
+  --c-track-edge-card:0 0 0 1px rgba(28,28,30,.06),inset 0 1px 0 rgba(255,255,255,.95),0 1px 2px rgba(28,28,30,.05);
+  --c-track-blur:blur(14px) saturate(1.4);
 
   /* 강조: 녹색은 "선택·진행·포커스", 피어는 "표시·하이라이트·새것" */
   --c-accent:var(--green-600);            /* 포커스 링, 진행바, 활성 표시 (허브 --hud) */
@@ -122,7 +128,13 @@
   --line:var(--c-line); --hud:var(--c-accent); --blush:var(--c-mark);
   --glass:var(--c-glass); --glass-strong:var(--c-glass-strong); --edge:var(--c-edge); --shadow:var(--shadow-float);
   --serif:var(--font-display); --sans:var(--font-sans); --mono:var(--font-mono);
+
+  /* 도구 헤더 (채팅 발췌기 · 사진 발췌기 · 패스 메이커 공용) — 한 줄 56 = 40px 원형 버튼 + 위아래 8 */
+  --hub-head-h:56px;
+  --hub-head-px:24px;     /* 좌우 여백 (모바일 16) */
+  --hub-head-gap:8px;     /* 헤더 버튼 사이 · 버튼 줄과 그 아래 줄(SOLO/COUPLE) 사이 */
 }
+@media (max-width:900px){:root{--hub-head-px:16px}}
 
 /* ③ 스캔 스테이지: 홈 첫 화면 기본값. 밝은 녹색빛 바탕 + 녹색 점 구름 -------------------
    밝은 바탕에서는 가산 블렌딩(겹칠수록 밝아짐)이 안 먹는다. 일반 투명도로 그리고,
@@ -149,6 +161,7 @@
   --c-accent:var(--green-300); --c-accent-ink:var(--night-900);
   --c-accent-soft:rgba(132,191,147,.16); --c-accent-text:var(--green-200);
   --c-solid:#fff; --c-solid-ink:#000;
+  --c-track:rgba(255,255,255,.08); --c-track-edge:inset 0 0 0 1px rgba(255,255,255,.12); --c-track-edge-card:var(--c-track-edge);
   --c-glass:rgba(16,24,19,.55); --c-glass-strong:rgba(22,32,26,.72); --c-edge:rgba(255,255,255,.24);
   --shadow-float:0 30px 80px -20px rgba(0,0,0,.8),0 0 30px rgba(132,191,147,.12);
   /* 스테이지 전용 */

@@ -1,0 +1,7 @@
+/* MOTIVO 1 로고 (사진 발췌기 · 패스 메이커 공용, 2026-12-15)
+   글자 로고 — Montserrat 900 이탤릭 「MOTIVO」 + 기울인 테두리 상자 안 Archivo 와이드 「1」. 모바일에서도 같은 모양 그대로.
+   글꼴: Google Fonts  Montserrat:ital,wght@1,900  ·  Archivo:wdth,wght@125,900
+   <div class="m1-brand" aria-label="MOTIVO 1">MOTIVO<i>1</i></div> */
+.m1-brand{display:inline-flex;align-items:center;gap:6px;flex:none;font:italic 900 20px/1 'Montserrat',sans-serif;letter-spacing:-.03em;color:var(--c-ink,#1c1c1e);white-space:nowrap;user-select:none}
+.m1-brand i{display:inline-grid;place-items:center;height:22px;padding:0 6px;border:2.5px solid currentColor;border-radius:5px;transform:skewX(-14deg);
+  font:900 13px/1 'Archivo',sans-serif;font-stretch:125%;font-style:normal}

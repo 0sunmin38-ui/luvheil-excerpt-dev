@@ -1,0 +1,231 @@
+/* =====================================================================
+   hub parts · 허브 안 도구들이 함께 쓰는 조작 부품 (2026-12-15)
+   ds/hub.css 하나로 불러온다(tokens → base → color-picker → 이 파일).
+   이름은 모두 hub- 로 시작한다 — 도구들이 .btn/.tabs/.toast 같은 흔한 이름을 제각각 쓰고 있어서 겹치지 않게.
+   색·크기는 토큰만 쓴다. 상태는 class 가 아니라 속성으로 읽는다(aria-busy · aria-expanded · data-visible · data-tone · .on).
+   쓰는 곳: MO1 발췌기, 패스 메이커 (다음: 허브·프로필 메이커·채팅 발췌기)
+   ===================================================================== */
+
+/* ---------- 0. 화면에서만 숨기는 글자 (스크린리더는 읽는다) ---------- */
+.hub-sr{position:absolute!important;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+
+/* ---------- 1. 유리 판 (상단 바·편집 패널처럼 화면 틀이 되는 판) ---------- */
+.hub-glass{--c-track-edge:var(--c-track-edge-card);background:var(--c-glass);-webkit-backdrop-filter:var(--blur-glass);backdrop-filter:var(--blur-glass)}
+
+/* ---------- 2. 원형 아이콘 버튼 ----------
+   상단 바의 짧은 동작(저장·초기화·내보내기). 40px 원 · 흰 유리 · 아이콘 18px 선 1.8
+   <button class="hub-ibtn" data-icon="download" aria-label="PNG 저장"><svg …/><span class="hub-sr">PNG 저장</span></button>
+   aria-busy="true" → 아이콘 대신 도는 고리 · aria-expanded="true" → 메뉴가 열린 상태 · :disabled → 옅게 */
+.hub-ibtn{position:relative;flex:none;display:inline-grid;place-items:center;width:var(--h-md);height:var(--h-md);padding:0;border-radius:50%;
+  background:var(--c-glass-strong);border:1px solid var(--c-edge);color:var(--c-ink);box-shadow:var(--shadow-sm);cursor:pointer;
+  -webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);
+  transition:background var(--dur-2),border-color var(--dur-2),transform var(--dur-3) var(--spring)}
+.hub-ibtn svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;transition:transform var(--dur-3) var(--spring),opacity var(--dur-1)}
+@media (hover:hover) and (pointer:fine){
+  .hub-ibtn:not(:disabled):hover{background:#fff}
+  .hub-ibtn[data-icon="download"]:not(:disabled):hover svg{transform:translateY(1.5px)}
+  .hub-ibtn[data-icon="reset"]:not(:disabled):hover svg{transform:rotate(-40deg)}
+}
+.hub-ibtn:not(:disabled):active{transform:scale(var(--press))}
+.hub-ibtn[aria-expanded="true"]{background:#fff;border-color:var(--c-line-2)}
+.hub-ibtn:disabled{opacity:.4;cursor:not-allowed}
+.hub-ibtn:focus-visible{outline:2px solid var(--c-accent);outline-offset:2px}
+.hub-ibtn[aria-busy="true"] svg{opacity:0}
+.hub-ibtn[aria-busy="true"]::after,.hub-spin{content:"";position:absolute;width:16px;height:16px;border-radius:50%;border:2px solid var(--c-line-2);border-top-color:var(--c-ink);animation:hubSpin .8s linear infinite}
+@keyframes hubSpin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.hub-ibtn[aria-busy="true"]::after,.hub-spin{animation-duration:2.4s}}
+
+/* ---------- 3. 색 칸 + 색 고르기 팝오버 ----------
+   색 "값"은 둥근 사각 --r-sm (채팅 발췌기 .colorf · 색 고르기 .cp-sw 와 같게). 캐릭터 같은 "대상" 표시는 원(5. 칩)
+   <div class="hub-cwrap">
+     <button class="hub-ctrig" aria-haspopup="dialog" aria-expanded="false"><span class="hub-ctrig-sw"></span><span class="hub-ctrig-val">#2B4C8C</span><svg class="hub-ctrig-chev"…/></button>
+     <div class="hub-cpop">HubUI.colorPicker 가 안을 그린다</div>
+   </div>
+   열림: .hub-cpop.open + 버튼 aria-expanded="true". 칸 높이는 --hub-field-h(기본 40px)로 도구 옆 칸에 맞출 수 있다 */
+.hub-cwrap{position:relative;flex:1;min-width:0}
+.hub-ctrig{display:flex;align-items:center;gap:10px;width:100%;height:var(--hub-field-h,var(--h-md));padding:0 12px 0 8px;border:1px solid var(--c-edge);border-radius:var(--r-sm);
+  background:var(--c-glass-strong);box-shadow:var(--shadow-sm);color:var(--c-ink);text-align:left;cursor:pointer;
+  transition:background var(--dur-2),border-color var(--dur-2),box-shadow var(--dur-2),transform var(--dur-1) var(--spring)}
+.hub-ctrig-sw{flex:none;width:26px;height:26px;border-radius:var(--r-sm);box-shadow:inset 0 0 0 1px rgba(0,0,0,.08),var(--shadow-sm);transition:background-color var(--dur-2)}
+.hub-ctrig-val{flex:1;min-width:0;font-family:var(--font-mono);font-size:var(--fs-sm);letter-spacing:.04em;color:var(--c-ink-2)}
+.hub-ctrig-chev{width:14px;height:14px;flex:none;fill:none;stroke:var(--c-ink-3);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;transition:transform var(--dur-3) var(--spring),stroke var(--dur-2)}
+@media (hover:hover) and (pointer:fine){.hub-ctrig:hover{background:#fff}}
+.hub-ctrig:active{transform:scale(.985)}
+.hub-ctrig[aria-expanded="true"]{background:#fff;border-color:var(--green-400);box-shadow:0 0 0 3px rgba(106,168,122,.22)}
+.hub-ctrig[aria-expanded="true"] .hub-ctrig-chev{transform:rotate(180deg);stroke:var(--c-ink)}
+.hub-ctrig:focus-visible{outline:2px solid var(--c-accent);outline-offset:2px}
+.hub-cpop{position:absolute;z-index:var(--z-float);top:calc(100% + 8px);left:0;width:min(264px,100%);padding:14px;border:1px solid var(--c-line);border-radius:var(--r-md);
+  background:#fff;box-shadow:var(--shadow-pop);opacity:0;visibility:hidden;pointer-events:none;transform:translateY(-4px) scale(.98);transform-origin:top left;
+  transition:opacity var(--dur-2),transform var(--dur-3) var(--spring),visibility 0s var(--dur-2)}
+.hub-cpop.open{opacity:1;visibility:visible;pointer-events:auto;transform:none;transition:opacity var(--dur-2),transform var(--dur-3) var(--spring),visibility 0s}
+.hub-cpop .cp-title{font-family:var(--font-grotesk);font-weight:500;font-size:10px;letter-spacing:.1em}
+
+/* ---------- 4. 입력칸 ----------
+   흰 유리 · 포커스는 흰 바탕 + 녹색 고리 (ds .input 과 같은 값) */
+.hub-input{width:100%;min-height:var(--h-md);padding:9px 12px;border:1px solid var(--c-edge);border-radius:var(--r-sm);background:var(--c-glass-strong);box-shadow:var(--shadow-sm);
+  font:inherit;color:var(--c-ink);outline:none;transition:border-color var(--dur-2),background var(--dur-2),box-shadow var(--dur-2)}
+input.hub-input,select.hub-input{height:var(--h-md);padding-top:0;padding-bottom:0}
+textarea.hub-input{min-height:96px;line-height:1.6;resize:vertical}
+.hub-input::placeholder{color:var(--c-ink-3)}
+.hub-input:focus{background:#fff;border-color:var(--green-400);box-shadow:0 0 0 3px rgba(106,168,122,.22)}
+
+/* ---------- 5. 대상 칩 (캐릭터·페어처럼 "누구"를 고르는 칩) ----------
+   흰 유리 알약 + 원 점(대상 표시) + 이름 + 작은 번호.
+   고르면 연한 녹색 바탕 + 녹색 테두리 + 진한 녹색 글자 — 채팅 발췌기(메인 서비스) .char-chip.is-on 과 같은 부품이라 그 값을 따른다.
+   (허브 ds .chip.on 의 잉크 채움은 필터 칩 규칙이다. 캐릭터 칩은 메인에 원본이 있어 그쪽에 맞춘다)
+   <span class="hub-chip on"><button class="hub-chip-main"><i style="background:#2b4c8c"></i>Blackwood <span class="hub-chip-no">#9</span></button><button class="hub-chip-x">×</button></span> */
+.hub-chip{display:inline-flex;align-items:center;height:var(--h-sm);border:1px solid var(--c-edge);border-radius:var(--r-full);overflow:hidden;
+  background:var(--c-glass-strong);box-shadow:var(--shadow-sm);color:var(--c-ink);transition:background var(--dur-2),border-color var(--dur-2),color var(--dur-2)}
+.hub-chip-main{display:flex;align-items:center;gap:6px;height:100%;padding:0 12px 0 6px;font-size:var(--fs-sm);font-weight:600;color:inherit;background:none;border:0;cursor:pointer}
+.hub-chip-main i{width:18px;height:18px;flex:none;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(0,0,0,.1)}
+.hub-chip-no{font-weight:500;color:var(--c-ink-3)}
+.hub-chip-x{width:28px;height:100%;margin-left:-6px;font-size:17px;line-height:1;color:var(--c-ink-3);background:none;border:0;cursor:pointer}
+@media (hover:hover) and (pointer:fine){.hub-chip:not(.on):hover{background:#fff;border-color:#fff}.hub-chip-x:hover{color:var(--c-danger)}}
+.hub-chip.on{background:var(--c-primary-muted);border-color:var(--c-primary);color:var(--c-primary-text);box-shadow:none}
+.hub-chip.on .hub-chip-no,.hub-chip.on .hub-chip-x{color:var(--green-600)}
+.hub-chip.on .hub-chip-x:hover{color:var(--c-danger)}
+.hub-chip-add{display:inline-grid;place-items:center;width:var(--h-sm);height:var(--h-sm);flex:none;padding:0;border:1px dashed var(--c-line-2);border-radius:50%;
+  background:rgba(255,255,255,.35);color:var(--c-ink-2);cursor:pointer;transition:background var(--dur-2),border-color var(--dur-2),color var(--dur-2),transform var(--dur-3) var(--spring)}
+.hub-chip-add svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+@media (hover:hover) and (pointer:fine){.hub-chip-add:hover{background:#fff;border-color:var(--green-400);color:var(--c-accent-text)}}
+.hub-chip-add:active{transform:scale(var(--press))}
+.hub-chip-add:focus-visible{outline:2px solid var(--c-accent);outline-offset:2px}
+.hub-chip-main:focus-visible,.hub-chip-x:focus-visible{outline:2px solid var(--c-accent);outline-offset:-2px;border-radius:var(--r-full)}
+
+/* ---------- 6. 안내 (저장을 막는 이유처럼, 오류는 아니지만 알아야 하는 것) ----------
+   중립 글자 + 앞의 주황 점. 빈 칸을 보면 아는 것("내용을 입력해 주세요")은 적지 않는다 */
+/* (상단 안내 .hub-note 는 없앴다: 저장을 막는 이유 · 주의는 모두 .hub-toast 의 주황 점(data-tone="warn")으로 알린다) */
+
+/* ---------- 7. 알림 (토스트) ----------
+   아래 가운데에서 떠오르는 밝은 유리. 앞의 점: 성공 녹색 · 실패 빨강(data-tone="error") · 진행 중 도는 고리(data-busy="true")
+   보이기: data-visible="true". role="status" aria-live="polite" 를 꼭 단다 */
+.hub-toast{position:fixed;z-index:var(--z-toast);left:50%;bottom:calc(28px + env(safe-area-inset-bottom,0px));display:inline-flex;align-items:center;gap:10px;
+  max-width:calc(100vw - 32px);padding:10px 16px;border:1px solid var(--c-edge);border-radius:14px;background:rgba(255,255,255,.86);box-shadow:var(--shadow-pop);
+  -webkit-backdrop-filter:var(--blur-glass);backdrop-filter:var(--blur-glass);color:var(--c-ink);font:500 var(--fs-md)/1.4 var(--font-sans);white-space:nowrap;pointer-events:none;
+  transform:translate(-50%,20px);opacity:0;transition:transform var(--dur-3) var(--spring),opacity var(--dur-2)}
+.hub-toast[data-visible="true"]{transform:translate(-50%,0);opacity:1}
+.hub-toast::before{content:"";width:8px;height:8px;flex:none;border-radius:50%;background:var(--c-accent)}
+.hub-toast[data-tone="error"]::before{background:var(--c-danger)}
+.hub-toast[data-tone="warn"]::before{background:var(--c-warning)}   /* 막힘 · 주의: 저장 전에 채울 것, 칸 넘침 */
+.hub-toast[data-busy="true"]::before{width:12px;height:12px;background:none;border:2px solid var(--c-line-2);border-top-color:var(--c-ink);animation:hubSpin .8s linear infinite}
+html.in-hub .hub-toast{bottom:calc(28px + var(--hub-gnb-space,0px))}
+
+/* ---------- 8. 도구 화면 바탕 ----------
+   허브 .space 와 같은 그라데이션·하프톤 값(base.css). 도구는 body 가 그리드·플렉스라 판(div)을 끼우지 않고 body 자체에 깐다
+   <body class="hub-bg"> — 하프톤은 body::before(z-index:-1)라 내용 아래에 깔린다 */
+body.hub-bg{background:radial-gradient(1400px 860px at 80% -10%,var(--bg-glow-a) 0%,transparent 64%),
+  radial-gradient(1100px 860px at -10% 100%,var(--bg-glow-b) 0%,transparent 64%),var(--bg-base);background-attachment:fixed}
+body.hub-bg::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:var(--ht-opacity);
+  background:radial-gradient(circle at center,var(--ht-ink) 0 var(--ht-dot),transparent calc(var(--ht-dot) + .25px)) 0 0/var(--ht-cell) var(--ht-cell);
+  -webkit-mask-image:radial-gradient(ellipse 58% 62% at 100% 0,#000,transparent),radial-gradient(ellipse 60% 64% at 0 100%,#000,transparent);
+          mask-image:radial-gradient(ellipse 58% 62% at 100% 0,#000,transparent),radial-gradient(ellipse 60% 64% at 0 100%,#000,transparent)}
+
+/* ---------- 9. 테마(템플릿) 카드 ----------
+   채팅 발췌기 .theme-card 와 같은 부품: 80px 칸 · 안쪽 6px · 흰 바탕 + 회색 테두리 · 정사각 미리보기(오목한 회색 바탕).
+   이름은 적지 않는다(미리보기만). 이름은 aria-label · title 로 읽힌다. 고르면 녹색 테두리(.on 또는 aria-pressed="true")
+   <button class="hub-tcard on" aria-label="팀라디오(1)"><div class="hub-tcard-pv">…미리보기…</div></button> */
+.hub-tcards{display:flex;gap:var(--sp-2);overflow-x:auto}
+.hub-tcard{position:relative;flex:none;display:flex;flex-direction:column;width:80px;padding:6px;border:1px solid var(--c-border);border-radius:var(--r-sm);
+  background:var(--c-surface);cursor:pointer;text-align:left;transition:border-color var(--dur-2)}
+.hub-tcard-pv{position:relative;aspect-ratio:1;border-radius:var(--r-xs);background:var(--c-surface-sunken);overflow:hidden}
+@media (hover:hover) and (pointer:fine){.hub-tcard:not(.on):hover{border-color:var(--c-border-strong)}}
+.hub-tcard.on,.hub-tcard[aria-pressed="true"]{border-color:var(--c-primary)}
+.hub-tcard:focus-visible{outline:2px solid var(--c-accent);outline-offset:2px}
+
+/* ---------- 10. 작은 원형 버튼 · 미리보기 위 버튼 묶음 ----------
+   미리보기(사진 칸 · 자르기 틀) 오른쪽 아래에 띄우는 32px 원형 버튼. 채팅 발췌기 사진 칸의 바꾸기 · 삭제 버튼과 같은 자리 · 크기 */
+.hub-ibtn[data-size="sm"]{width:32px;height:32px;border:0;background:var(--c-surface-sunken);color:var(--c-ink-2);box-shadow:var(--shadow-pop);
+  transition:background var(--dur-1),color var(--dur-1),transform var(--dur-1) var(--ease-out)}
+.hub-ibtn[data-size="sm"] svg{width:15px;height:15px;stroke-width:2;transition:none}
+.hub-ibtn[data-tone="danger"]{background:var(--c-danger);color:#fff}
+/* 상태 = 채팅 발췌기 사진 칸 버튼(btn-quiet · btn-danger btn-fill)과 같다:
+   기본 회색(연필 · 되돌리기) / 빨강 채움 + 흰 아이콘(삭제) → 호버 한 단계 진하게 → 누르면 1px 내려앉음(커지거나 줄지 않음) */
+@media (hover:hover) and (pointer:fine){
+  .hub-ibtn[data-size="sm"]:not(:disabled):hover{background:var(--c-border)}
+  .hub-ibtn[data-tone="danger"]:not(:disabled):hover{background:var(--c-danger-hover,#B54A47)}
+  .hub-ibtn[data-size="sm"]:not(:disabled):hover svg{transform:none}
+}
+.hub-ibtn[data-size="sm"]:not(:disabled):active{transform:translateY(1px)}
+@media (prefers-reduced-motion:reduce){.hub-ibtn[data-size="sm"]:not(:disabled):active{transform:none}}
+
+/* ---------- 11. 슬라이더 줄 ----------
+   채팅 발췌기 .slideh 와 같은 모양: [라벨 · 값] 4px 회색 막대 · 녹색 손잡이(흰 테두리)
+   <label class="hub-slide"><span class="hub-slide-lab">확대</span><output class="hub-slide-val">100%</output><input class="hub-range" type="range"></label> */
+.hub-slide{display:flex;align-items:center;gap:6px}
+.hub-slide-lab{font-size:var(--fs-xs);color:var(--c-ink-2);white-space:nowrap}
+.hub-slide-val{min-width:4ch;margin-right:6px;font-size:var(--fs-xs);color:var(--c-ink-2);font-variant-numeric:tabular-nums}
+.hub-range{-webkit-appearance:none;appearance:none;flex:1;min-width:0;height:4px;margin:0;border-radius:var(--r-full);background:var(--c-border-strong);cursor:pointer}
+.hub-range::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:16px;border-radius:50%;background:var(--c-primary);border:2px solid #fff;box-shadow:var(--shadow-knob)}
+.hub-range::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:var(--c-primary);border:2px solid #fff;box-shadow:var(--shadow-knob)}
+.hub-range:focus-visible{outline:2px solid var(--c-accent);outline-offset:4px}
+
+/* ---------- 12. 확인 창(모달) ----------
+   채팅 발췌기 .modal-panel 과 같은 틀: 흰 판 420px · 큰 둥글기 · 제목(16px 굵게) + 보조문(11px) · 아래 같은 폭 버튼 두 개 */
+.hub-modal-panel{width:min(420px,calc(100vw - 32px));max-height:88dvh;overflow-y:auto;padding:18px;background:#fff;border-radius:var(--r-xl);box-shadow:var(--shadow-pop)}
+
+/* ---------- 13. 편집 패널 섹션 라벨 · 사진 올리기 칸 ----------
+   패스 메이커 편집 패널과 같은 모양. 패널은 판 없이 바탕 위에 바로, 섹션은 줄 대신 간격(22px)으로 나눈다.
+   라벨: Space Grotesk 10px · 자간 .1em · 오른쪽으로 옅어지는 선
+   사진 올리기: 유리 칸 + 점선 + 가운데 원형 + · 아래 작은 글
+   <div class="hub-sec-h">PHOTO</div>
+   <div class="hub-drop" role="button" tabindex="0"><span class="hub-drop-plus"><svg/></span><span class="hub-drop-text">사진 올리기</span></div> */
+.hub-sec-h{display:flex;align-items:center;gap:10px;margin-bottom:10px;font-family:var(--font-grotesk);font-weight:500;font-size:10px;letter-spacing:.1em;color:var(--c-ink-3)}
+.hub-sec-h::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,rgba(28,28,30,.08),transparent)}
+.hub-drop{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;width:100%;height:112px;border:1px dashed rgba(28,28,30,.14);border-radius:var(--r-md);
+  background:rgba(255,255,255,.55);cursor:pointer;transition:background var(--dur-2),border-color var(--dur-2),transform var(--dur-1)}
+.hub-drop-plus{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:rgba(255,255,255,.78);box-shadow:inset 0 1px 0 rgba(255,255,255,.95),inset 0 0 0 1px rgba(28,28,30,.08);
+  color:var(--c-ink-2);transition:transform var(--dur-3) var(--spring),background var(--dur-2)}
+.hub-drop-plus svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round}
+.hub-drop-text{font-size:var(--fs-xs);font-weight:500;color:var(--c-ink-3)}
+@media (hover:hover) and (pointer:fine){.hub-drop:hover{border-color:rgba(28,28,30,.24);background:rgba(255,255,255,.78)}.hub-drop:hover .hub-drop-plus{transform:translateY(-2px);background:#fff}}
+.hub-drop.over{border-color:var(--green-400);background:var(--c-accent-soft)}
+.hub-drop:active{transform:scale(.985)}
+.hub-drop:focus-visible{outline:2px solid var(--c-accent);outline-offset:2px}
+
+/* ---------- 14. 선택 버튼 묶음 (세그먼트) ----------
+   이름 있는 몇 가지 중 하나(또는 여럿)를 고르는 버튼 줄. 켬/끔 하나는 스위치(.switch)를 쓴다.
+   쓰는 곳: SOLO/COUPLE · VIP/STAFF(패스 메이커) · 캐릭터/유저(MO1) · 왼쪽/오른쪽 등 채팅 발췌기 .seg 전부
+   모양: 유리 판(--c-track) + 알약. 고른 칸 = 연한 녹색 바탕 + 녹색 테두리 + 진한 녹색 굵은 글자 (채팅 발췌기 .seg 의 선택 값)
+   고른 표시는 aria-pressed="true" 가 기본이고, 원래 도구 이름(.is-on 채팅 발췌기 · .on MO1 · .active 패스 메이커)도 받는다.
+   data-slide  : 둘 중 하나만 고르는 두 칸 → 선택칸이 미끄러져 옮겨 간다 (여럿 고르기 · 세 칸 이상에는 붙이지 않는다)
+   data-wide   : 줄 폭을 꽉 채운다(편집 패널)        data-latin : 영문 대문자 라벨(Space Grotesk · 자간)
+   data-size   : sm 24px(구석 · 카드 머리) / 기본 30px / lg 40px(편집 패널 첫 칸)
+   <div class="hub-seg" data-slide data-size="sm" role="group" aria-label="…"><button aria-pressed="true">SOLO</button><button aria-pressed="false">COUPLE</button></div> */
+.hub-seg{position:relative;isolation:isolate;display:inline-grid;grid-auto-flow:column;grid-auto-columns:1fr;width:max-content;max-width:100%;padding:2px;border-radius:var(--r-full);
+  background:var(--c-track);box-shadow:var(--c-track-edge);-webkit-backdrop-filter:var(--c-track-blur);backdrop-filter:var(--c-track-blur)}
+.hub-seg[data-wide]{display:grid;width:100%}
+.hub-seg>button{display:inline-flex;align-items:center;justify-content:center;gap:5px;min-width:0;height:30px;padding:0 14px;border:0;border-radius:var(--r-full);background:none;
+  font-family:inherit;font-size:var(--fs-md);font-weight:600;line-height:1.15;color:var(--c-ink-2);white-space:nowrap;cursor:pointer;
+  transition:color var(--dur-2),background var(--dur-2),box-shadow var(--dur-2)}
+.hub-seg>button:is([aria-pressed="true"],.is-on,.on,.active){background:var(--c-primary-muted);box-shadow:inset 0 0 0 1px var(--c-primary);color:var(--c-primary-text);font-weight:700}
+@media (hover:hover) and (pointer:fine){.hub-seg>button:not([aria-pressed="true"],.is-on,.on,.active):not(:disabled):hover{color:var(--c-ink)}}
+.hub-seg>button:active:not(:disabled){transform:translateY(1px)}
+.hub-seg>button:disabled{opacity:.4;cursor:not-allowed}
+.hub-seg>button:focus-visible{outline:2px solid var(--c-accent);outline-offset:1px}
+.hub-seg>button:has(small){flex-direction:column;gap:1px;height:auto;min-height:34px;padding:4px 6px;border-radius:var(--r-sm)}  /* 두 줄 라벨(비율 · 구분선 종류) */
+.hub-seg:has(>button>small){border-radius:calc(var(--r-sm) + 2px)}
+.hub-seg>button small{font-size:var(--fs-xs);font-weight:500;opacity:.7}
+.hub-seg>button svg{width:17px;height:17px;flex:none;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round}
+/* 미끄러지는 선택칸 */
+.hub-seg[data-slide]::before{content:"";position:absolute;z-index:-1;top:2px;bottom:2px;left:2px;width:calc(50% - 2px);border-radius:var(--r-full);
+  background:var(--c-primary-muted);box-shadow:inset 0 0 0 1px var(--c-primary);transition:transform var(--dur-3) var(--spring)}
+.hub-seg[data-slide]:has(>button:last-child:is([aria-pressed="true"],.is-on,.on,.active))::before{transform:translateX(100%)}
+.hub-seg[data-slide]>button:is([aria-pressed="true"],.is-on,.on,.active){background:none;box-shadow:none}
+/* 크기 · 글꼴 */
+.hub-seg[data-size="sm"]>button{height:24px;padding:0 10px;font-size:var(--fs-sm)}
+.hub-seg[data-size="lg"]>button{height:40px;padding:0 16px;font-size:var(--fs-base)}
+/* 한글(Pretendard)은 글꼴 상자 위쪽이 넓어(오름 11 · 내림 3) 글자 잉크가 칸 가운데보다 1px 남짓 위로 뜬다 → 위 여백 2px 로 가운데를 맞춘다 */
+.hub-seg:not([data-latin])>button{padding-top:2px}
+.hub-seg:not([data-latin])>button>:is(i,svg){margin-top:-2px}   /* 점 · 아이콘은 원래 가운데라 같이 내려가지 않게 */
+.hub-seg[data-latin]>button{font-family:var(--font-grotesk);letter-spacing:.08em}
+.hub-seg[data-latin][data-size="sm"]>button{font-size:10px}
+.hub-seg[data-latin]:not([data-size])>button{font-size:11px}
+@media (prefers-reduced-motion:reduce){.hub-seg::before,.hub-seg>button{transition:none}.hub-seg>button:active{transform:none}}
+
+/* ---------- 15. 상단 버튼 묶음 (도구 헤더 오른쪽) ----------
+   세 도구(채팅 발췌기 · 사진 발췌기 · 패스 메이커) 헤더는 같은 원형 버튼 .hub-ibtn 을 같은 순서로 쓴다: [선택 삭제] [초기화] [저장]
+   아이콘은 한 벌: 초기화 ↺ = rotate-ccw(M3 12a9 9 0 1 0 9-9 … / M3 3v5h5) · 저장 = 아래 화살표 + 받침 · 선택 삭제 = ×
+   선택 삭제처럼 켜고 끄는 위험 버튼: data-tone="danger-toggle" — 꺼짐은 유리 + 빨간 아이콘, 켜짐(aria-pressed · .is-on)은 빨강 채움 + 흰 아이콘 */
+.hub-ibtn[data-tone="danger-toggle"]{color:var(--c-danger)}
+.hub-ibtn[data-tone="danger-toggle"]:is([aria-pressed="true"],.is-on){background:var(--c-danger);border-color:var(--c-danger);color:#fff}
+@media (hover:hover) and (pointer:fine){.hub-ibtn[data-tone="danger-toggle"]:is([aria-pressed="true"],.is-on):not(:disabled):hover{background:var(--c-danger-hover,#B54A47)}}

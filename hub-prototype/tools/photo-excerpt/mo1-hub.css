@@ -1,0 +1,93 @@
+/* MO1 발췌기 · 이 도구만의 화면 배치 (2026-12-15)
+   공용 모양은 ../../ds/hub.css 하나가 맡는다(값 · 바탕 body.hub-bg · 유리 판 .hub-glass · 원형 버튼 .hub-ibtn · 색 칸 .hub-cwrap
+   · 입력 .hub-input · 대상 칩 .hub-chip · 알림 .hub-toast · 확인 창 .hub-modal-panel · 슬라이더 .hub-slide). 여기에는 그 부품으로 안 되는 이 화면의 자리 맞춤만 둔다.
+   템플릿(.tpl 이하)은 저장되는 결과물이라 건드리지 않는다 — 템플릿은 아래 UI 값(--ink 등)을 쓰지 않는다. */
+
+/* ① 원래 UI 값 이름 → 허브 값 (원래 CSS 가 이 이름으로 그려진 칸들을 허브 색으로) */
+:root{
+  --bg:transparent; --panel:var(--c-glass-strong); --sunken:rgba(255,255,255,.55);
+  --ink:var(--c-ink); --ink-2:var(--c-ink-2); --ink-3:#8E8E93;   /* 패독과 같은 값: 작은 라벨이 많아 --c-ink-3 은 너무 옅다 */
+  --line:var(--c-line); --line-2:var(--c-line-2);
+  --accent:var(--c-accent); --accent-hover:var(--green-700); --accent-soft:var(--c-accent-soft);
+  --r:var(--r-md); --font:var(--font-sans);
+}
+
+/* ② 판 경계선 · 캔버스 그림자 */
+.top{background:none;border-bottom:0;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}  /* 헤더: 판 없이 바탕 위에 바로(템플릿 줄과 한 면) */
+.top,.top[class]{height:var(--hub-head-h);min-height:0;padding:0 var(--hub-head-px);gap:var(--hub-head-gap)}  /* 헤더 한 줄 = ds --hub-head-h · 좌우 --hub-head-px (세 도구 같은 값, 모바일 포함) */
+@media (max-width:900px){.top{position:relative}}
+/* 데스크톱: 헤더는 미리보기 칸 위에만(패스 메이커처럼). 편집 패널은 화면 위 끝부터 아래 끝까지.
+   .main 을 풀어(display:contents) 헤더 · 미리보기 · 편집 패널을 body 격자 하나에 놓는다 */
+@media (min-width:901px){
+  body{display:grid;grid-template-columns:minmax(0,1fr) 380px;grid-template-rows:var(--hub-head-h) minmax(0,1fr);grid-template-areas:'top edit' 'stage edit'}
+  .main{display:contents}
+  .top{grid-area:top;position:relative}
+  .stage{grid-area:stage;min-height:0}
+  .edit{grid-area:edit;min-height:0}
+}  /* 모바일은 페이지가 통째로 내려가 판 없는 헤더가 글 위에 겹치므로 따라 올라가게 */
+.edit{background:none;border-left:0}  /* 편집 패널: 판 · 경계선 없이 바탕 위에 바로(패스 메이커 패널과 같은 면) */
+@media (max-width:900px){.edit{border-top:0}}
+.frame{box-shadow:var(--shadow-drop),var(--shadow-sm);border-radius:6px}
+.top .size{font-family:var(--font-mono);font-size:var(--fs-sm)}
+
+/* ③ 템플릿 고르기 줄: 카드는 ds parts .hub-tcard(채팅 발췌기 테마 카드와 같은 부품). 편집 패널 맨 위(캔버스 아래)에 바탕·구분선 없이 */
+.tabs.hub-tcards{flex:none;flex-wrap:wrap;overflow:visible;background:none;border:0;padding:18px 16px 0;gap:var(--sp-2)}  /* 패널 380 = 카드 4장(80×4 + 간격 8×3) + 양옆 16. 더 늘면 줄바꿈 */   /* 편집 패널 맨 위 — 아래 .form 여백(20)과 같은 가장자리 */
+.form{padding:20px 16px}   /* 템플릿 줄과 같은 가장자리(16) */
+@media (max-width:900px){.tabs.hub-tcards{padding:16px 16px 0;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}}  /* 좁은 화면: 한 줄로 두고 옆으로 밀기(3+1 로 끊기지 않게) */
+
+/* ④ 사진 편집 창 안의 글자 버튼(취소·적용 등). ds 의 글자 버튼(.btn)은 이름이 이 도구 .btn 과 겹쳐 아직 parts 로 못 옮겼다 → 값만 맞춘다 */
+.btn{height:var(--h-md);border-radius:var(--r-full);font-size:var(--fs-base);font-weight:600;
+  transition:background var(--dur-2),border-color var(--dur-2),transform var(--dur-3) var(--spring)}
+.btn:not(:disabled):active{transform:scale(var(--press))}
+.btn-primary{background:var(--c-accent);color:var(--c-accent-ink)}
+.btn-primary:hover{background:var(--green-700)}
+.btn-ghost{background:var(--c-glass-strong);border:1px solid var(--c-edge)}
+.btn-ghost:hover{background:#fff}
+.btn-sm{height:var(--h-xs);padding:0 12px;font-size:var(--fs-sm)}
+
+/* ⑤ 대사 카드·본문 블록 (카드 안 글칸은 테두리 없는 이 도구 고유 모양) */
+.line,.block-edit{--c-track-edge:var(--c-track-edge-card);border:1px solid var(--c-edge);border-radius:var(--r-md);background:var(--c-glass-strong);box-shadow:var(--shadow-sm)}
+.line-h{background:rgba(255,255,255,.6);border-bottom-color:var(--c-line)}
+.line textarea.tr{border-top-color:var(--c-line)}
+.line textarea::placeholder,.block-edit textarea::placeholder{color:var(--c-ink-3)}
+.block-edit.dragging{border-color:var(--green-400);box-shadow:var(--shadow-lg)}
+.add{height:var(--h-md);border:1px dashed var(--c-line-2);border-radius:var(--r-sm);background:rgba(255,255,255,.35);transition:border-color var(--dur-2),color var(--dur-2),background var(--dur-2)}
+.add:hover{border-color:var(--green-400);color:var(--c-accent-text);background:rgba(255,255,255,.6)}
+/* 캐릭터/유저 고르기: ds parts .hub-seg (채팅 발췌기 왼쪽/오른쪽 · 패스 메이커 VIP/STAFF 와 같은 부품) */
+
+/* ⑥ 캐릭터 칩 줄 · 색 칸 줄 (부품은 hub-chip · hub-cwrap, 여기는 줄 간격과 원래 입력 숨기기만) */
+.presets{gap:6px}
+.hub-color>input{display:none}          /* 원래 OS 색 창·HEX 칸: mo1-hub.js 가 값을 넣고 숨겨 둔다 */
+select.hub-input[data-k=team]{width:100%;height:var(--h-md);padding-top:0;padding-bottom:0}  /* 새 캐릭터의 팀 고르기 */
+
+/* ⑦ 사진 칸: 비었을 때는 ds parts .hub-drop(패스 메이커 사진 칸과 같은 부품).
+   넣은 뒤에는 같은 유리 칸 위에 결과 비율 그대로 흰 테두리 미리보기 + 오른쪽 아래 원형 버튼(채팅 발췌기 사진 칸 형식) */
+.pic{position:relative;display:grid;place-items:center;gap:0;padding:10px;border:1px solid rgba(28,28,30,.08);border-radius:var(--r-md);background:rgba(255,255,255,.55);box-shadow:none}
+.pic .th{display:block;padding:0;border-radius:var(--r-sm);background:#fff;box-shadow:inset 0 0 0 1px var(--c-border-strong);cursor:pointer;overflow:hidden}
+.pic .th:focus-visible{outline:2px solid var(--c-accent);outline-offset:2px}
+.stage-acts{position:absolute;right:8px;bottom:8px;z-index:4;display:flex;gap:6px}
+
+/* ⑧ 섹션: 줄 대신 간격으로 나누고, 라벨은 ds parts .hub-sec-h (패스 메이커와 같은 Space Grotesk 10px + 옅어지는 선) */
+.sec{padding-bottom:0;margin-bottom:22px;border-bottom:0}
+.sec-h.hub-sec-h{justify-content:flex-start;margin-bottom:10px;font-size:10px;font-weight:500;letter-spacing:.1em;color:var(--c-ink-3)}
+.lbl{margin:14px 0 6px;font-size:var(--fs-sm);font-weight:600;color:var(--c-ink-2)}  /* 칸 이름(이름 · 번호 / 지정 컬러): 섹션 라벨보다 한 단계 위, 본문보다 옅게 */
+.lbl:first-child{margin-top:0}
+
+/* ⑨ 사진 편집 창: 채팅 발췌기 자르기 창과 같은 형식 (ds parts .hub-modal-panel 값 · 슬라이더 .hub-slide · 원형 버튼 .hub-ibtn[data-size=sm])
+   흰 판 420px · 제목 + 보조문 · 회색 오목 판 안에 흰 테두리 자르기 틀 · 틀 오른쪽 아래 처음 상태로/바꾸기 · 아래 같은 폭 버튼 두 개 */
+.modal{padding:16px;background:rgba(20,20,24,.35);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
+.sheet-title{margin:0 0 14px;font-size:var(--fs-lg);font-weight:800}
+.crop-stage{position:relative;min-height:180px;padding:10px;background:var(--c-surface-sunken);border-radius:var(--r-md)}
+.crop{border-radius:var(--r-sm);background:#fff;box-shadow:inset 0 0 0 1px var(--c-border-strong)}
+.sheet .hub-slide{margin-top:12px}
+.sheet-f{display:flex;gap:8px;margin-top:16px}
+.sheet-f .btn{flex:1;height:42px}
+.sheet-f .btn-ghost{background:var(--c-surface-sunken);border-color:transparent;color:var(--c-ink-2)}  /* 취소 = 채팅 발췌기 btn-quiet: 흰 판 위라 유리 버튼은 안 보인다 */
+.sheet-f .btn-ghost:hover{background:var(--c-border)}
+@media (max-width:900px){.sheet.hub-modal-panel{width:calc(100vw - 24px)}}
+
+/* ⑩ 포커스는 녹색 */
+.btn:focus-visible,.add:focus-visible,.drag-handle:focus-visible{outline:2px solid var(--c-accent);outline-offset:2px}
+
+/* ⑫ 허브 안에서 열 때: 아래 떠 있는 GNB 에 가리지 않게 (값은 허브가 --hub-gnb-space 로 넣어 준다) */
+html.in-hub body{padding-bottom:var(--hub-gnb-space,0px)}
