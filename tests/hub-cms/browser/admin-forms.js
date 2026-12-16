@@ -103,17 +103,17 @@
     type($('#view input[name="since"]'), '2026-01-01');
 
     // B 이름을 바꾸면 대화 줄 who 와 대표 대사 이름도 같이 바뀐다
-    const before = await Api.get(PAIR);
-    const nB = before.talk.lines.filter(l => l.who === 'Nine').length, nR = before.radio.filter(r => r[0] === 'Nine').length;
-    assert(nB > 0 && nR > 0, '시험 전제: Nine 의 대화 줄·대표 대사 있음');
+    const before = await Api.get(PAIR), OB = before.b, OA = before.a;
+    const nB = before.talk.lines.filter(l => l.who === OB).length, nR = before.radio.filter(r => r[0] === OB).length;
+    assert(nB > 0 && nR > 0, '시험 전제: B 의 대화 줄·대표 대사 있음');
     type($('#view input[name="b"]'), 'Nina');
     $('#saveBtn').click();
     await until(() => status().includes('대화·페어 페이지 문구의 이름도 함께 바꿨어요'), '이름 바꿈 안내 (' + status() + ')');
     const after = await Api.get(PAIR);
     assert(after.b === 'Nina', 'b = Nina');
-    assert(after.talk.lines.filter(l => l.who === 'Nina').length === nB && !after.talk.lines.some(l => l.who === 'Nine'), '대화 줄 who 따라 바뀜');
-    assert(after.radio.filter(r => r[0] === 'Nina').length === nR && !after.radio.some(r => r[0] === 'Nine'), '대표 대사 이름 따라 바뀜');
-    assert(after.talk.lines.filter(l => l.who === 'Cloud').length === before.talk.lines.filter(l => l.who === 'Cloud').length, 'A 의 줄 그대로');
+    assert(after.talk.lines.filter(l => l.who === 'Nina').length === nB && !after.talk.lines.some(l => l.who === OB), '대화 줄 who 따라 바뀜');
+    assert(after.radio.filter(r => r[0] === 'Nina').length === nR && !after.radio.some(r => r[0] === OB), '대표 대사 이름 따라 바뀜');
+    assert(after.talk.lines.filter(l => l.who === OA).length === before.talk.lines.filter(l => l.who === OA).length, 'A 의 줄 그대로');
     assert($$('#view .radio-row input[name="who"]').some(i => i.value === 'Nina'), '화면의 대표 대사 이름도 바뀜');
 
     // 색 팝오버: 칸을 누르면 팔레트 → 고르면 칸 값 · 저장 안 됨. 안 건드린 색은 파일 글자 그대로

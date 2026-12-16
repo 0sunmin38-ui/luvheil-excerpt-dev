@@ -47,10 +47,10 @@
   const want = `${dt.getFullYear()}년 ${dt.getMonth() + 1}월 ${dt.getDate()}일 ${'일월화수목금토'[dt.getDay()]}요일`;
   assert($('#kkMsgs .kk-date').textContent === want, '날짜 칩 = talk.date (' + $('#kkMsgs .kk-date').textContent + ')');
   const first = $('#kkMsgs .kk-row:not(.kk-typing)');
-  assert(first.classList.contains('me') && !first.querySelector('.kk-name') && !first.querySelector('.kk-av') && first.querySelector('.kk-bub').textContent === '자?', '첫 줄 = Cloud(페소) 오른쪽');
+  assert(first.classList.contains('me') && !first.querySelector('.kk-name') && !first.querySelector('.kk-av') && first.querySelector('.kk-bub').textContent === '자?', '첫 줄 = 페소(a) 오른쪽');
   await until(() => $('#kkMsgs .kk-row.them:not(.kk-typing)'), '왼쪽 말풍선', 6000);
   const them = $('#kkMsgs .kk-row.them:not(.kk-typing)');
-  assert(them.querySelector('.kk-bub').textContent === '아니' && them.querySelector('.kk-name').textContent === 'Nine', 'Nine(캐릭터) = 왼쪽');
+  assert(them.querySelector('.kk-bub').textContent === '아니' && them.querySelector('.kk-name').textContent === c9.b, '캐릭터(b) = 왼쪽');
   assert(them.querySelector('.kk-av').getAttribute('style').includes(c9.talk.avatar || c9.cover), '왼쪽 프로필 = 캐릭터 사진, 없으면 표지');
   // 공개 글이 없으니 알림도 없다 (페어 들어가고 2.5초 뒤가 알림 자리)
   assert(!$('#kkNoti').classList.contains('on'), '글 없으면 알림 없음');

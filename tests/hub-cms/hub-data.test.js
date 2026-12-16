@@ -35,8 +35,8 @@ test('toPair: 글 날짜는 화면용 YYYY.MM.DD', () => {
 
 test('toPair: talk 이 실제 이름으로 들어 있다', () => {
   const p = H.toPair(read('pairs/cloud9.json'));
-  assert.equal(p.talk.lines[0].who, 'Cloud');
-  assert.equal(p.talk.lines[1].who, 'Nine');
+  assert.equal(p.talk.lines[0].who, p.a);
+  assert.equal(p.talk.lines[1].who, p.b);
   assert.equal(p.talk.status, p.radio[0][1]);
 });
 
