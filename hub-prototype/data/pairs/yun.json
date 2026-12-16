@@ -1,8 +1,8 @@
 {
   "id": "yun",
   "name": "昀",
-  "a": "캐릭터 A",
-  "b": "캐릭터 B",
+  "a": "문서윤",
+  "b": "최윤도",
   "owner": "ROMEC",
   "since": "2025-12-26",
   "grad": [
@@ -15,42 +15,34 @@
     "#FFE07A",
     "#FBF8E6"
   ],
-  "rel": "세 번째 페어의 관계 요약 자리입니다.",
-  "radio": [
-    [
-      "A",
-      "대표 대사 자리"
-    ],
-    [
-      "B",
-      "대표 대사 자리"
-    ]
-  ],
-  "cover": "assets/pair-cover-sample.jpg",
+  "rel": "",
+  "radio": [],
+  "cover": "media/yun/cover-c53694.jpg",
   "photos": [],
   "posts": [],
   "talk": {
     "status": "대표 대사 자리",
     "date": "2026-12-16",
-    "avatarA": "",
-    "avatarB": "",
     "lines": [
       {
-        "who": "캐릭터 A",
+        "who": "문서윤",
         "text": "대사 자리 1"
       },
       {
-        "who": "캐릭터 B",
+        "who": "최윤도",
         "text": "대사 자리 2"
       },
       {
-        "who": "캐릭터 B",
+        "who": "최윤도",
         "text": "대사 자리 3"
       },
       {
-        "who": "캐릭터 A",
+        "who": "문서윤",
         "text": "대사 자리 4"
       }
-    ]
-  }
+    ],
+    "avatar": ""
+  },
+  "bigTop": "昀",
+  "bigBottom": "園"
 }

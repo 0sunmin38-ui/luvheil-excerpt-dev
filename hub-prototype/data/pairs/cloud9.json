@@ -1,8 +1,8 @@
 {
   "id": "cloud9",
   "name": "Cloud 9",
-  "a": "Cloud",
-  "b": "Nine",
+  "a": "Claudia",
+  "b": "Nick",
   "owner": "hearts",
   "since": "2026-11-02",
   "grad": [
@@ -15,111 +15,17 @@
     "#F3A6B8",
     "#FBE7EE"
   ],
-  "rel": "한쪽은 조용히 오래 좋아하고, 한쪽은 그걸 뒤늦게 알아채는 사이. 여기에 관계 요약이 들어갑니다.",
-  "radio": [
-    [
-      "Cloud",
-      "You make me a nine."
-    ],
-    [
-      "Cloud",
-      "Perhaps, without you, I'm only eight."
-    ],
-    [
-      "Nine",
-      "So I guess that makes me your lucky nine."
-    ]
-  ],
-  "cover": "assets/cloud9/HZMKXuLb0AAn3Kc.jpeg",
-  "photos": [
-    {
-      "src": "assets/cloud9/HZMKXuLb0AAn3Kc.jpeg",
-      "by": "@hearts"
-    },
-    {
-      "src": "assets/cloud9/HXxl3UUbIAAlCYT.jpeg",
-      "by": "@hearts"
-    },
-    {
-      "src": "assets/cloud9/HZA_tSYasAAymMf.jpeg",
-      "by": "@hearts"
-    },
-    {
-      "src": "assets/cloud9/HZgREoPaIAEYeaF.jpeg",
-      "by": "@hearts"
-    },
-    {
-      "src": "assets/cloud9/HX-c1vCaIAAoKpE.jpeg",
-      "by": "@hearts"
-    },
-    {
-      "src": "assets/cloud9/HZA_tSlakAAedqO.jpeg",
-      "by": "@hearts"
-    }
-  ],
+  "rel": "",
+  "radio": [],
+  "cover": "media/cloud9/cover-7637c7.jpg",
+  "photos": [],
   "posts": [],
   "talk": {
-    "status": "You make me a nine.",
+    "status": "대표 대사 자리",
     "date": "2026-12-16",
-    "avatarA": "",
-    "avatarB": "",
-    "lines": [
-      {
-        "who": "Cloud",
-        "text": "자?"
-      },
-      {
-        "who": "Nine",
-        "text": "아니"
-      },
-      {
-        "who": "Nine",
-        "text": "왜"
-      },
-      {
-        "who": "Cloud",
-        "text": "그냥"
-      },
-      {
-        "who": "Cloud",
-        "text": "오늘 하늘 봤어?"
-      },
-      {
-        "who": "Nine",
-        "text": "구름 많던데"
-      },
-      {
-        "who": "Cloud",
-        "text": "You make me a nine."
-      },
-      {
-        "who": "Nine",
-        "text": "또 그 소리"
-      },
-      {
-        "who": "Cloud",
-        "text": "Perhaps, without you, I'm only eight."
-      },
-      {
-        "who": "Nine",
-        "text": "…"
-      },
-      {
-        "who": "Nine",
-        "text": "So I guess that makes me your lucky nine."
-      },
-      {
-        "who": "Cloud",
-        "text": "ㅋㅋㅋㅋ"
-      },
-      {
-        "who": "Cloud",
-        "text": "내일 봐"
-      },
-      {
-        "who": "Nine",
-        "text": "응 잘 자"
-      }
-    ]
-  }
+    "lines": [],
+    "avatar": "media/cloud9/best-quality-8k-highres-clean-lineart-de-f6c99e.jpg"
+  },
+  "bigTop": "Cloud",
+  "bigBottom": "Nine"
 }
