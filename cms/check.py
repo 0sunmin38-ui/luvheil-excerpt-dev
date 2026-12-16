@@ -14,6 +14,7 @@ SITE_KEYS = ["pairs", "about", "type"]
 PAIR_KEYS = ["id", "name", "a", "b", "cover", "photos", "posts", "talk"]
 POST_KEYS = ["id", "title", "kind", "date", "blocks"]
 
+ID_RE = re.compile(r"^[A-Za-z0-9_-]+$")
 errors, warnings = [], []
 
 
@@ -41,19 +42,26 @@ def need(rel, obj, keys):
 
 
 def marker_problems(text):
-    probs = []
-    n = text.count("**")
-    if n % 2:
-        probs.append("`**` 짝이 안 맞음")
+    """(오류, 경고) 목록. 렌더러는 짝 없는 * ~~ ++ == 를 그대로 글자로 두므로 경고만."""
+    errs, warns = [], []
+    if text.count("**") % 2:
+        errs.append("`**` 짝이 안 맞음")
     rest = text.replace("**", "")
     if rest.count("*") % 2:
-        probs.append("`*` 짝이 안 맞음")
+        warns.append("`*` 짝이 안 맞음 — 의도한 거면 괜찮아요")
     for m in ("++", "~~", "=="):
         if text.count(m) % 2:
-            probs.append("`%s` 짝이 안 맞음" % m)
+            warns.append("`%s` 짝이 안 맞음 — 의도한 거면 괜찮아요" % m)
     if len(re.findall(r"\[#[0-9A-Fa-f]{6}\]", text)) != text.count("[/]"):
-        probs.append("`[#색]` 과 `[/]` 개수가 다름")
-    return probs
+        errs.append("`[#색]` 과 `[/]` 개수가 다름")
+    return errs, warns
+
+
+def inside(hub, p):
+    try:
+        return (hub / p).resolve().is_relative_to(hub.resolve())
+    except (OSError, ValueError):
+        return False
 
 
 def main():
@@ -70,13 +78,17 @@ def main():
             err(d.relative_to(hub).as_posix(), "초안 폴더가 공개 폴더 안에 있음 (cms/drafts 로 옮길 것)")
 
     data = hub / "data"
+    if not data.is_dir():
+        err("data", "data 폴더가 없음")
     pair_posts = {}
     site_rel, site = load(hub, data / "site.json") if (data / "site.json").is_file() else ("data/site.json", None)
     if site is None and not (data / "site.json").is_file():
         err(site_rel, "파일이 없음")
     elif site is not None and need(site_rel, site, SITE_KEYS):
         for pid in site.get("pairs", []):
-            if not (data / "pairs" / (str(pid) + ".json")).is_file():
+            if not ID_RE.match(str(pid)):
+                err(site_rel, "페어 id 가 올바르지 않음 · %s" % pid)
+            elif not (data / "pairs" / (str(pid) + ".json")).is_file():
                 err(site_rel, "pairs 에 있는 %s 의 data/pairs/%s.json 이 없음" % (pid, pid))
 
     for path in sorted(data.rglob("*.json")):
@@ -104,8 +116,11 @@ def main():
                 if not isinstance(b, dict):
                     err(rel, "블록 %d 이 객체가 아님" % (i + 1))
                 elif b.get("t") == "line":
-                    for pr in marker_problems(str(b.get("text", ""))):
+                    es, ws = marker_problems(str(b.get("text", "")))
+                    for pr in es:
                         err(rel, "줄 %d · %s" % (i + 1, pr))
+                    for pr in ws:
+                        warnings.append("경고 · %s: 줄 %d · %s" % (rel, i + 1, pr))
                 elif b.get("t") == "image":
                     img(rel, b.get("src"))
 
@@ -113,12 +128,15 @@ def main():
     for pid, obj in pair_posts.items():
         ids = [p.get("id") for p in obj.get("posts") or [] if isinstance(p, dict)]
         for pid2 in ids:
+            if not ID_RE.match(str(pid2)):
+                err("data/pairs/%s.json" % pid, "글 id 가 올바르지 않음 · %s" % pid2)
+                continue
             if not (data / "posts" / pid / (str(pid2) + ".json")).is_file():
                 err("data/pairs/%s.json" % pid, "글 %s 의 파일 data/posts/%s/%s.json 이 없음" % (pid2, pid, pid2))
         pdir = data / "posts" / pid
         if pdir.is_dir():
             for f in pdir.glob("*.json"):
-                if f.stem not in ids:
+                if f.stem not in [str(i) for i in ids]:
                     err("data/posts/%s/%s" % (pid, f.name), "페어 %s 의 posts 목록에 없음" % pid)
     postsdir = data / "posts"
     if postsdir.is_dir():
@@ -128,6 +146,9 @@ def main():
 
     # 이미지 파일 존재
     for rel, p in images:
+        if not inside(hub, p):
+            err(rel, "이미지 경로가 공개 폴더 밖 · %s" % p)
+            continue
         f = hub / p
         if not f.is_file():
             err(rel, "이미지 파일이 없음 · %s" % p)

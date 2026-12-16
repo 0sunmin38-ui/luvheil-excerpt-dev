@@ -60,6 +60,33 @@ class CheckTest(unittest.TestCase):
         self.assertEqual(code, 1)
         self.assertIn("a1.json", out)
 
+    def set_text(self, t):
+        self.post["blocks"][0]["text"] = t
+        write(self.hub / "data" / "posts" / "p1" / "a1.json", self.post)
+
+    def test_literal_markers_only_warn(self):
+        self.set_text("5*3 은 15 그래~~ a == b a ++ b")
+        code, out = self.run_check()
+        self.assertEqual(code, 0, out)
+        self.assertIn("경고 · ", out)
+
+    def test_stray_bold_still_error(self):
+        self.set_text("5*3 그리고 **굵게")
+        self.assertEqual(self.run_check()[0], 1)
+
+    def test_cover_outside_hub(self):
+        d = self.hub / "data" / "pairs" / "p1.json"
+        o = json.loads(d.read_text(encoding="utf-8"))
+        o["cover"] = "../secret.jpg"
+        write(d, o)
+        code, out = self.run_check()
+        self.assertEqual(code, 1)
+        self.assertIn("../secret.jpg", out)
+
+    def test_missing_data_dir(self):
+        shutil.rmtree(self.hub / "data")
+        self.assertEqual(self.run_check()[0], 1)
+
     def test_unpaired_color(self):
         self.post["blocks"][0]["text"] = "[#FF0000]빨강"
         write(self.hub / "data" / "posts" / "p1" / "a1.json", self.post)
