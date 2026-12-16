@@ -1,0 +1,56 @@
+{
+  "id": "yun",
+  "name": "昀",
+  "a": "캐릭터 A",
+  "b": "캐릭터 B",
+  "owner": "ROMEC",
+  "since": "2025-12-26",
+  "grad": [
+    "#3FAE6A",
+    "#FFD84A"
+  ],
+  "pal": [
+    "#2E8F57",
+    "#8FD6A4",
+    "#FFE07A",
+    "#FBF8E6"
+  ],
+  "rel": "세 번째 페어의 관계 요약 자리입니다.",
+  "radio": [
+    [
+      "A",
+      "대표 대사 자리"
+    ],
+    [
+      "B",
+      "대표 대사 자리"
+    ]
+  ],
+  "cover": "assets/pair-cover-sample.jpg",
+  "photos": [],
+  "posts": [],
+  "talk": {
+    "status": "대표 대사 자리",
+    "date": "2026-12-16",
+    "avatarA": "",
+    "avatarB": "",
+    "lines": [
+      {
+        "who": "캐릭터 A",
+        "text": "대사 자리 1"
+      },
+      {
+        "who": "캐릭터 B",
+        "text": "대사 자리 2"
+      },
+      {
+        "who": "캐릭터 B",
+        "text": "대사 자리 3"
+      },
+      {
+        "who": "캐릭터 A",
+        "text": "대사 자리 4"
+      }
+    ]
+  }
+}

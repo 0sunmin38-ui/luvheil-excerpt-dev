@@ -1,0 +1,36 @@
+{
+  "pairs": [
+    "cloud9",
+    "joy",
+    "yun"
+  ],
+  "about": {
+    "name": "Didi.",
+    "handle": "nineaftereight",
+    "chars": [
+      {
+        "name": "티팟",
+        "color": "#4E9A63"
+      },
+      {
+        "name": "케덕",
+        "color": "#1C1C1E"
+      },
+      {
+        "name": "로관",
+        "color": "#F2C230"
+      },
+      {
+        "name": "유니",
+        "color": "#F08DB0"
+      }
+    ],
+    "intro": "반이입 오픈 CBC\n느리고 오래 감정을 적어내리는 중!"
+  },
+  "type": {
+    "font": "Pretendard",
+    "tracking": 0,
+    "leading": 1.85,
+    "width": 560
+  }
+}
