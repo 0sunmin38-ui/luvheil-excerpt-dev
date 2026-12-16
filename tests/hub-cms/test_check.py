@@ -27,7 +27,7 @@ class CheckTest(unittest.TestCase):
             "cover": "media/p1/c.jpg",
             "photos": [{"src": "media/p1/c.jpg", "by": "@o"}],
             "posts": [{"id": "a1", "title": "T", "kind": "로그", "date": "2026-01-02"}],
-            "talk": {"status": "", "date": "", "avatarA": "", "avatarB": "",
+            "talk": {"status": "", "date": "", "avatar": "",
                      "lines": [{"who": "A", "text": "hi"}, {"who": "B", "text": "yo"}]},
         })
         self.post = {"id": "a1", "title": "T", "kind": "로그", "date": "2026-01-02",
@@ -162,12 +162,25 @@ class CheckTest(unittest.TestCase):
             write(self.hub / "data" / "posts" / "p1" / "a1.json", dict(self.post, kind=kind))
             self.assertEqual(self.run_check()[0], 0, kind)
 
-    def test_no_b_lines_warns(self):
-        o = self.pair(b="Bee")
+    def test_no_a_lines_warns(self):
+        # 대화의 오른쪽("나")은 페소 a. a 의 줄이 하나도 없으면 경고 (b 만 바뀐 건 괜찮다)
+        self.pair(b="Bee")
+        code, out = self.run_check()
+        self.assertEqual(code, 0, out)
+        self.assertNotIn("경고", out)
+        self.pair(a="Ay")
         code, out = self.run_check()
         self.assertEqual(code, 0, out)
         self.assertIn("경고 · ", out)
-        self.assertIn("Bee", out)
+        self.assertIn("Ay", out)
+
+    def test_talk_avatar_path_checked(self):
+        o = self.pair()
+        o["talk"]["avatar"] = "media/p1/nope.jpg"
+        write(self.hub / "data" / "pairs" / "p1.json", o)
+        code, out = self.run_check()
+        self.assertEqual(code, 1, out)
+        self.assertIn("nope.jpg", out)
 
     def test_tmp_file_error(self):
         (self.hub / "data" / "pairs" / "p1.json.tmp").write_text("{}", encoding="utf-8")

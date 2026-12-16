@@ -7,7 +7,8 @@
       누르면 그 로그 글 창이 열린다. 저절로 사라지지 않는다:
       컴퓨터는 마우스를 올리면 나오는 × 로, 모바일은 옆·위로 밀어서 지운다.
    2. 독의 대화(창 제목 Talk): 목록 = 페어 목록. 페어를 누르면 채팅방이 열리고, 페어 파일의 대사(talk.lines)가
-      한 줄씩 천천히 들어온다(입력 중 … → 말풍선). 말한 사람이 p.b 면 오른쪽(노란 말풍선), 나머지는 왼쪽.
+      한 줄씩 천천히 들어온다(입력 중 … → 말풍선). 말한 사람이 페소(p.a, "나")면 오른쪽(노란 말풍선), 나머지는 왼쪽.
+      왼쪽 프로필은 캐릭터 사진 하나(talk.avatar). 비어 있으면 페어 표지.
       끝나면 처음부터 다시.
    본 스크립트의 PAIRS · pairOf · parse · pdWin · pdWireWin · pdOpen · pdNote 등을 그대로 쓴다.
    PAIRS 는 데이터를 읽은 뒤에 차므로 window.hubReady 를 기다렸다가 시작한다.
@@ -17,11 +18,9 @@ await window.hubReady;
 const FIRST_MS=30*1000, EVERY_MS=20*60*1000, PAIR_MS=2500;
 
 const KK_IC='<svg viewBox="0 0 32 32"><rect x="2.5" y="2.5" width="27" height="27" rx="8" fill="#FEE500"/><path d="M16 8.3c-5.1 0-9.2 3.2-9.2 7.2 0 2.6 1.7 4.8 4.3 6.1l-.9 3.4c-.1.3.3.5.5.3l4-2.7c.4 0 .9.1 1.3.1 5.1 0 9.2-3.2 9.2-7.2S21.1 8.3 16 8.3z" fill="#3C1E1E"/></svg>';
-const av=(p,side)=>{ // 프로필: talk.avatarA/B 사진이 있으면 그것. 없으면 a = 페어 표지, b = 팔레트 색 + 첫 글자
-  const src=(p.talk||{})[side==='b'?'avatarB':'avatarA'];
-  if(src)return `<span class="kk-av" style="--c:${p.pal[side==='b'?0:1]};--img:${esc(pdUrl(src))}" aria-hidden="true"></span>`;
-  if(side==='b')return `<span class="kk-av" style="--c:${p.pal[0]}" aria-hidden="true">${esc([...p.b][0]||'')}</span>`;
-  return `<span class="kk-av" style="--c:${p.pal[1]};--img:${esc(pdUrl(p.cover))}" aria-hidden="true"></span>`};
+const av=p=>{ // 프로필: 캐릭터 사진(talk.avatar). 없으면 페어 표지
+  const src=(p.talk||{}).avatar||p.cover;
+  return `<span class="kk-av" style="--c:${p.pal[1]};--img:${esc(pdUrl(src))}" aria-hidden="true"></span>`};
 const hhmm=()=>{const d=new Date(),h=d.getHours();return `${h<12?'오전':'오후'} ${h%12||12}:${String(d.getMinutes()).padStart(2,'0')}`};
 // 날짜 칩: talk.date(YYYY-MM-DD). 비었거나 잘못된 값이면 오늘
 const dateLine=s=>{let d=new Date((s||'')+'T00:00');if(isNaN(d))d=new Date();return `${d.getFullYear()}년 ${d.getMonth()+1}월 ${d.getDate()}일 ${'일월화수목금토'[d.getDay()]}요일`};
@@ -103,14 +102,14 @@ let cur=null,timer=null;
 function friends(){
   $('#kkFriends').innerHTML=`<div class="kk-head"><h3>페어 <span>${PAIRS.length}</span></h3></div>
   <div class="kk-list">
-   ${PAIRS.map(p=>`<button type="button" class="kk-friend" data-kk="${p.id}">${av(p,'a')}<span class="kk-who"><b>${esc(p.name)}</b><small>${esc(p.talk?.status||'')}</small></span></button>`).join('')}
+   ${PAIRS.map(p=>`<button type="button" class="kk-friend" data-kk="${p.id}">${av(p)}<span class="kk-who"><b>${esc(p.name)}</b><small>${esc(p.talk?.status||'')}</small></span></button>`).join('')}
   </div>`;
 }
 function bubble(p,m,prev){
-  const me=m.who===p.b,first=!prev||prev.who!==m.who||prev.typing;
+  const me=m.who===p.a,first=!prev||prev.who!==m.who||prev.typing;   // 페소 = 나 = 오른쪽
   const name=m.who;
   return `<div class="kk-row ${me?'me':'them'}${first?' first':''}${m.typing?' kk-typing':''}">
-   ${!me&&first?av(p,'a'):''}
+   ${!me&&first?av(p):''}
    <div class="kk-col">${!me&&first?`<span class="kk-name">${esc(name)}</span>`:''}
     <div class="kk-bub">${m.typing?'<i></i><i></i><i></i>':esc(m.text)}</div></div>
    ${m.typing?'':`<span class="kk-time">${m.time}</span>`}</div>`;

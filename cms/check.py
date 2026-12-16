@@ -126,13 +126,14 @@ def main():
                     img(rel, ph["src"])
             talk = obj.get("talk")
             if isinstance(talk, dict):
-                img(rel, talk.get("avatarA"))
-                img(rel, talk.get("avatarB"))
+                img(rel, talk.get("avatar"))
+                for old in ("avatarA", "avatarB"):  # 예전 키: 남아 있으면 그 경로도 확인 (관리 페이지가 저장할 때 avatar 로 옮긴다)
+                    img(rel, talk.get(old))
                 if talk.get("date") not in (None, "") and bad_date(talk.get("date")):
                     err(rel, "talk.date 가 YYYY-MM-DD 날짜가 아님 · %r" % (talk.get("date"),))
                 lines = [l for l in talk.get("lines") or [] if isinstance(l, dict)]
-                if lines and not any(l.get("who") == obj.get("b") for l in lines):
-                    warnings.append("경고 · %s: 대화 줄 중 B(%s) 의 줄이 없음 — 이름을 바꿨다면 대화의 이름도 확인" % (rel, obj.get("b")))
+                if lines and not any(l.get("who") == obj.get("a") for l in lines):
+                    warnings.append("경고 · %s: 대화 줄 중 페소 a(%s) 의 줄이 없음 — 이름을 바꿨다면 대화의 이름도 확인" % (rel, obj.get("a")))
         elif path.parent.parent == data / "posts":
             if not need(rel, obj, POST_KEYS):
                 continue
