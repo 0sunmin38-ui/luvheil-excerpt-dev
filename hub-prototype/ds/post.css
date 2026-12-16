@@ -9,9 +9,11 @@
 .hl{color:inherit;box-decoration-break:clone;-webkit-box-decoration-break:clone}
 .hl2{background:color-mix(in oklab,var(--hl) 70%,transparent)}
 .hl3{background:linear-gradient(transparent 70%,var(--hl) 70%)}
-.hl1{background:color-mix(in oklab,var(--hl) 45%,transparent);position:relative}
-.hl1{--hl-dark:color-mix(in oklab,var(--hl) 60%,#000)}
-.hl1::before,.hl1::after{content:"";position:absolute;top:0;bottom:0;width:6px;background-repeat:no-repeat}
+.hl1{background:color-mix(in oklab,var(--hl) 45%,transparent);--hl-dark:color-mix(in oklab,var(--hl) 60%,#000)}
+/* 손잡이는 글 흐름 안의 폭 0 인라인 조각(글자 이음 문자 U+2060 = 앞뒤로 줄이 안 갈림).
+   절대 위치로 그리면 줄이 넘어갈 때 첫 조각~끝 조각 전체 높이로 늘어나므로, 첫 조각 앞 · 끝 조각 뒤에만 그려지게 한다 */
+.hl1::before,.hl1::after{content:"\2060";padding:0 3px;margin:0 -3px;background-repeat:no-repeat;
+  background-image:linear-gradient(var(--hl-dark),var(--hl-dark)),radial-gradient(circle,var(--hl-dark) 3px,transparent 3.5px);background-size:2px 100%,6px 6px}
 /* 시작: 왼쪽 막대 + 위 동그라미, 끝: 오른쪽 막대 + 아래 동그라미 */
-.hl1::before{left:-3px;background-image:linear-gradient(var(--hl-dark),var(--hl-dark)),radial-gradient(circle,var(--hl-dark) 3px,transparent 3.5px);background-size:2px 100%,6px 6px;background-position:center,center top}
-.hl1::after{right:-3px;background-image:linear-gradient(var(--hl-dark),var(--hl-dark)),radial-gradient(circle,var(--hl-dark) 3px,transparent 3.5px);background-size:2px 100%,6px 6px;background-position:center,center bottom}
+.hl1::before{background-position:center,center top}
+.hl1::after{background-position:center,center bottom}

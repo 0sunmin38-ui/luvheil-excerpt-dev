@@ -634,6 +634,6 @@
     render();
   }
 
-  window.Admin = { views, state, h, field, input, textarea, card, colorInput, colorVal, rowList, moveEl, media, markDirty, setStatus, navTo, render };
+  window.Admin = { views, state, h, field, input, textarea, card, colorInput, colorVal, rowList, moveEl, media, markDirty, setStatus, navTo, render, loadFont, errMsg };
   window.adminReady = boot();
 })();
