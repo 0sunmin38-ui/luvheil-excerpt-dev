@@ -1,4 +1,4 @@
-/* Run with: agent-browser --session hcm open "http://127.0.0.1:8765/cms/admin.html" && agent-browser --session hcm eval --stdin < tests/hub-cms/browser/admin-posts.js
+/* Run with: agent-browser --session hcm open "http://127.0.0.1:8766/cms/admin.html" && agent-browser --session hcm eval --stdin < tests/hub-cms/browser/admin-posts.js
    관리 페이지 글: 새 글 → 붙여 넣기 → 줄 2개(대사/지문) · 서식 툴바(형광펜) · 미리보기 · 이미지 넣기 · 임시저장 · 공개하기 ·
    공개 글 고쳐 저장(목록 갱신) · 임시저장으로 돌리기 · 글 지우기. 페어 파일은 끝에 글자 그대로, 만든 글·사진은 지운다 */
 (async () => {
@@ -42,6 +42,18 @@
     assert(id === 'p' + (maxN + 1), '다음 번호 (' + id + ')');
     assert($('#view select[name="kind"]').value === '로그', '종류 기본 로그');
     assert($('#view input[name="date"]').value === today, '날짜 기본 오늘');
+
+    // 알림 한마디: 로그일 때만 보이고, 종류를 바꿔도 값은 남는다
+    const notice = $('#view input[name="notice"]'), noticeBox = notice.closest('.field');
+    assert(notice.placeholder === '알림에 띄울 한 줄 (비우면 본문에서 아무 줄이나)', '알림 칸 안내 문구');
+    assert(!noticeBox.hidden && noticeBox.offsetParent !== null, '로그 → 알림 칸 보임');
+    type(notice, '알림 시험');
+    const kindEl = $('#view select[name="kind"]');
+    kindEl.value = '소설'; kindEl.dispatchEvent(new Event('change', { bubbles: true }));
+    assert(noticeBox.hidden && noticeBox.offsetParent === null, '소설 → 알림 칸 숨김');
+    kindEl.value = '로그'; kindEl.dispatchEvent(new Event('change', { bubbles: true }));
+    assert(!noticeBox.hidden && notice.value === '알림 시험', '로그로 돌아오면 값 그대로');
+    type(notice, '');
     for (const n of ['font', 'tracking', 'leading', 'width']) assert($(`#view [name="${n}"]`).value === '', '글 설정 빈 값 = 기본 (' + n + ')');
 
     type($('#view input[name="title"]'), '시험 글');

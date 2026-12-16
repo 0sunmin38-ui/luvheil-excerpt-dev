@@ -692,7 +692,7 @@ function loadPostFont(post){
 }
 function fillAbout(a){
   about.querySelector('h3').textContent=a.name||'';
-  about.querySelector('.pill').textContent=a.handle?'@'+a.handle:'';
+  const pill=about.querySelector('.pill');pill.textContent=a.handle?'@'+a.handle:'';pill.style.display=a.handle?'':'none';
   if(!about.dataset.cms){about.dataset.cms='1';about.querySelector('.pill').addEventListener('click',cmsLink)}
   about.querySelector('.char-chips').innerHTML=(a.chars||[]).map(c=>`<li style="--dot:${esc(c.color)}">${esc(c.name)}</li>`).join('');
   about.querySelector('.body p').innerHTML=String(a.intro||'').split('\n').map(esc).join('<br>');

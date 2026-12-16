@@ -29,6 +29,7 @@ body{min-height:100vh;color:var(--c-ink);font-size:var(--fs-base)}
 .card h2{margin:0;font-size:var(--fs-base);font-weight:600}
 .card .lead{margin:-8px 0 0;font-size:var(--fs-md);color:var(--c-ink-2)}
 .field{align-content:start}
+.field[hidden]{display:none}
 .grid2,.grid4{align-items:start}
 .color-fields{display:flex;flex-wrap:wrap;gap:var(--sp-4) var(--sp-7)}
 .grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--sp-4)}

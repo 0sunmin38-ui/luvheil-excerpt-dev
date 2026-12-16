@@ -267,6 +267,11 @@
       });
     }
 
+    /* 알림 한마디: 대화 알림에 띄우는 한 줄. 로그만 알림에 쓰이니 로그일 때만 보이고, 값은 종류를 바꿔도 그대로 둔다 */
+    const noticeField = field('알림 한마디', input('notice', post.notice, { placeholder: '알림에 띄울 한 줄 (비우면 본문에서 아무 줄이나)' }));
+    const syncNotice = () => { noticeField.hidden = kindSel.value !== '로그'; };
+    kindSel.addEventListener('change', syncNotice);
+    syncNotice();
     box.append(
       card(null,
         h('div', { class: 'post-head' },
@@ -276,7 +281,7 @@
           field('제목', input('title', post.title, { placeholder: '제목' })),
           field('종류', kindSel),
           field('날짜', input('date', post.date, { type: 'date' }))),
-        field('알림 한마디', input('notice', post.notice, { placeholder: '글 머리에 짧게 띄울 말 (비우면 없음)' }))),
+        noticeField),
       card('글 설정', h('p', { class: 'lead' }, '비워 두면 기본 설정 값을 따라요.'),
         h('div', { class: 'grid4' },
           field('글꼴', fontSel),

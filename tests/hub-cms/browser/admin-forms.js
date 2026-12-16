@@ -1,4 +1,4 @@
-/* Run with: agent-browser --session hcm open "http://127.0.0.1:8765/cms/admin.html" && agent-browser --session hcm eval --stdin < tests/hub-cms/browser/admin-forms.js
+/* Run with: agent-browser --session hcm open "http://127.0.0.1:8766/cms/admin.html" && agent-browser --session hcm eval --stdin < tests/hub-cms/browser/admin-forms.js
    관리 페이지: About 저장 · 저장 실패 문구 · 기본 설정 미리보기 · 페어 정보 시작일 저장. 바꾼 데이터 파일은 끝에 글자 그대로 되돌린다 */
 (async () => {
   const assert = (c, m) => { if (!c) throw new Error('FAIL: ' + m); };
@@ -68,6 +68,28 @@
     const pj = await Api.get(PAIR);
     assert(pj.since === '2026-01-01', 'cloud9.json since 반영');
     assert(pj.photos.length === 6 && pj.talk && Array.isArray(pj.posts) && pj.radio.length === 3, '다른 칸 그대로');
+
+    // 시작일을 비우면 저장 거절, 입력 칸 그대로
+    type($('#view input[name="since"]'), '');
+    $('#saveBtn').click();
+    await until(() => status().includes('시작일을 넣어 주세요'), '빈 시작일 거절 문구');
+    assert($('#view input[name="since"]').value === '', '빈 시작일 칸 그대로');
+    assert((await Api.get(PAIR)).since === '2026-01-01', '거절하면 파일 그대로');
+    type($('#view input[name="since"]'), '2026-01-01');
+
+    // B 이름을 바꾸면 대화 줄 who 와 대표 대사 이름도 같이 바뀐다
+    const before = await Api.get(PAIR);
+    const nB = before.talk.lines.filter(l => l.who === 'Nine').length, nR = before.radio.filter(r => r[0] === 'Nine').length;
+    assert(nB > 0 && nR > 0, '시험 전제: Nine 의 대화 줄·대표 대사 있음');
+    type($('#view input[name="b"]'), 'Nina');
+    $('#saveBtn').click();
+    await until(() => status().includes('대화·대표 대사의 이름도 함께 바꿨어요'), '이름 바꿈 안내 (' + status() + ')');
+    const after = await Api.get(PAIR);
+    assert(after.b === 'Nina', 'b = Nina');
+    assert(after.talk.lines.filter(l => l.who === 'Nina').length === nB && !after.talk.lines.some(l => l.who === 'Nine'), '대화 줄 who 따라 바뀜');
+    assert(after.radio.filter(r => r[0] === 'Nina').length === nR && !after.radio.some(r => r[0] === 'Nine'), '대표 대사 이름 따라 바뀜');
+    assert(after.talk.lines.filter(l => l.who === 'Cloud').length === before.talk.lines.filter(l => l.who === 'Cloud').length, 'A 의 줄 그대로');
+    assert($$('#view .radio-row input[name="who"]').some(i => i.value === 'Nina'), '화면의 대표 대사 이름도 바뀜');
   } finally {
     Api.put = origPut;
     await origPut(SITE, JSON.parse(siteRaw));

@@ -1,4 +1,4 @@
-/* Run with: agent-browser --session hcm open "http://127.0.0.1:8765/cms/admin.html" && agent-browser --session hcm eval --stdin < tests/hub-cms/browser/admin-media.js
+/* Run with: agent-browser --session hcm open "http://127.0.0.1:8766/cms/admin.html" && agent-browser --session hcm eval --stdin < tests/hub-cms/browser/admin-media.js
    관리 페이지 사진 · 대화: 사진 올리기(여러 장, 실패한 파일은 이름과 함께) · 순서 · 표지 지우기 거절 · 지우기(파일까지) ·
    대화 붙여 넣기 저장 · 이름 없는 줄 거절. 페어 파일은 끝에 글자 그대로 되돌리고, 올린 사진은 지운다 */
 (async () => {
@@ -17,7 +17,7 @@
   await window.adminReady;
   window.confirm = () => true;
 
-  const PAIR = 'data/pairs/cloud9.json';
+  const PAIR = 'data/pairs/cloud9.json', DRAFT = 'drafts/cloud9/zz-media-test.json';
   const pairRaw = await text('/data/pairs/cloud9.json');
   const orig = JSON.parse(pairRaw);
   assert(orig.photos.length === 6 && orig.talk.lines.length === 14, '시작 데이터');
@@ -88,6 +88,23 @@
     assert(pj.photos.length === 6 && !pj.photos.some(x => x.src === added), '페어 파일에서 빠짐');
     assert(await statusOf('/' + added) === 404, '사진 파일 사라짐');
     uploaded.delete(added);
+
+    // 글(임시저장)이 쓰는 사진: 사진 목록에서는 빠져도 파일은 남는다
+    const dt2 = new DataTransfer();
+    dt2.items.add(new File([png], 'post use.png', { type: 'image/png' }));
+    fileIn.files = dt2.files;
+    fileIn.dispatchEvent(new Event('change', { bubbles: true }));
+    await until(() => tiles().length === 7, '두 번째 사진 들어감');
+    const shared = tiles()[6].dataset.src;
+    uploaded.add(shared);
+    $('#saveBtn').click();
+    await until(() => status() === '저장됨', '두 번째 사진 저장됨');
+    await Api.put(DRAFT, { id: 'zz-media-test', title: 't', kind: '로그', date: '2026-12-16', public: false, notice: '', blocks: [{ t: 'image', src: shared, alt: '' }] });
+    tiles()[6].querySelector('button.del').click();
+    await until(() => tiles().length === 6, '글이 쓰는 사진도 목록에서는 빠짐');
+    await until(() => status() === '사진을 지웠어요', '지우기 끝 (' + status() + ')');
+    assert(!(await Api.get(PAIR)).photos.some(x => x.src === shared), '페어 파일에서 빠짐');
+    assert(await statusOf('/' + shared) === 200, '글이 쓰는 사진 파일은 남음');
     window.confirm = () => true;
 
     // ---- 대화
@@ -125,6 +142,7 @@
     assert(rows().length === 2, '줄 지우기');
   } finally {
     await Api.put(PAIR, JSON.parse(pairRaw));
+    await Api.del(DRAFT).catch(() => {});
     for (const p of uploaded) await Api.remove(p).catch(() => {});
   }
   assert((await text('/data/pairs/cloud9.json')) === pairRaw, 'cloud9.json 원래대로');

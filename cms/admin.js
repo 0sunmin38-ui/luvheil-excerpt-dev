@@ -62,9 +62,9 @@
     $('#saveBtn').disabled = true;
     setStatus('저장하는 중…', 'busy');
     try {
-      await state.save();
+      const note = await state.save();
       if (hash !== state.hash) return;
-      if (seq === state.edits) { state.dirty = false; setStatus('저장됨', 'ok'); }
+      if (seq === state.edits) { state.dirty = false; setStatus(typeof note === 'string' && note ? note : '저장됨', 'ok'); }
       else setStatus('저장 안 됨', 'dirty');
     } catch (e) {
       if (hash === state.hash) setStatus('저장하지 못했어요 · ' + (e && e.message ? e.message : e), 'err');
@@ -311,16 +311,46 @@
         cover,
       };
       if (!fields.name) throw new Error('페어 이름을 적어 주세요');
-      if (fields.since && !/^\d{4}-\d{2}-\d{2}$/.test(fields.since)) throw new Error('시작일을 확인해 주세요');
+      if (!fields.since) throw new Error('시작일을 넣어 주세요');
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(fields.since)) throw new Error('시작일을 확인해 주세요');
       const latest = await Api.get(path);
+      /* A·B 이름을 바꾸면 대화 줄(who)과 대표 대사(radio[][0])도 같은 저장에서 새 이름으로 — 안 그러면 B 의 줄이 왼쪽으로 간다.
+         두 이름을 맞바꿔도 되도록 한 번에 옮긴다 */
+      const ren = new Map();
+      if (latest.a && fields.a && latest.a !== fields.a) ren.set(latest.a, fields.a);
+      if (latest.b && fields.b && latest.b !== fields.b) ren.set(latest.b, fields.b);
+      const swap = w => (ren.has(w) ? ren.get(w) : w);
+      let renamed = false;
+      if (ren.size) {
+        if (fields.radio.some(r => ren.has(r[0]))) renamed = true;
+        fields.radio = fields.radio.map(r => [swap(r[0]), r[1]]);
+        const lines = latest.talk && Array.isArray(latest.talk.lines) ? latest.talk.lines : [];
+        for (const l of lines) if (l && ren.has(l.who)) { l.who = ren.get(l.who); renamed = true; }
+      }
       Object.assign(latest, fields);
       await Api.put(path, latest);
       state.pairs[id] = latest;
+      if (ren.size) {
+        $$('.radio-row [name=who]', box).forEach(el => { el.value = swap(el.value.trim()); });
+        whoList.replaceChildren(...[latest.a, latest.b].filter(Boolean).map(n => h('option', { value: n })));
+      }
       const head = $(`#nav [data-pair-head="${CSS.escape(id)}"]`);
       if (head) head.textContent = latest.name;
       ctx.setTitle(latest.name + ' · 정보');
+      return renamed ? '저장됨 · 대화·대표 대사의 이름도 함께 바꿨어요' : '';
     });
   };
+
+  /* 이 페어의 공개 글·임시저장 글 중 하나라도 src 를 쓰면 true. 못 읽은 파일이 있으면 지우지 않도록 true */
+  async function usedByPosts(pair, posts, src) {
+    const needle = JSON.stringify(src);
+    try {
+      const paths = (posts || []).filter(x => x && x.id).map(x => 'data/posts/' + pair + '/' + x.id + '.json');
+      for (const n of await Api.list('drafts/' + pair)) paths.push('drafts/' + pair + '/' + n);
+      for (const p of paths) if (JSON.stringify(await Api.get(p)).includes(needle)) return true;
+      return false;
+    } catch (e) { return true; }
+  }
 
   /* 줄·칸 순서 바꾸기: el 을 앞(-1)이나 뒤(+1)로 한 칸 */
   function moveEl(el, dir) {
@@ -409,8 +439,9 @@
         state.pairs[id] = latest;
         $$('.photo-tile', grid).filter(x => x.dataset.src === src).forEach(x => x.remove());
         sync();
-        // 다른 칸(프로필 사진 등)이 아직 쓰는 파일이면 남긴다
-        if (/^media\//.test(src) && !JSON.stringify(latest).includes(JSON.stringify(src))) await Api.remove(src);
+        // 다른 칸(프로필 사진 등)이나 글(공개·임시저장)이 아직 쓰는 파일이면 남긴다
+        if (/^media\//.test(src) && !JSON.stringify(latest).includes(JSON.stringify(src))
+            && !(await usedByPosts(id, latest.posts, src))) await Api.remove(src);
         if (here()) setStatus(state.dirty ? '저장 안 됨' : '사진을 지웠어요', state.dirty ? 'dirty' : 'ok');
       } catch (e) {
         if (here()) setStatus('사진을 지우지 못했어요 · ' + errMsg(e), 'err');
