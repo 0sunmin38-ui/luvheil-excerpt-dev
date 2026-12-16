@@ -13,3 +13,4 @@ __pycache__/
 
 # 허브에서 쓰지 않는 3D 모델 (라이선스상 모델 파일 단독 배포 금지, 로컬에만 둔다)
 hub-prototype/bike_final_package/
+/bike_final_package/
