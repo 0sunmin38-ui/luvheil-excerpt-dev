@@ -16,7 +16,11 @@ run() {
   echo "$2: $out"; [ "$out" = '"ok"' ]
 }
 for f in tests/hub-cms/browser/*.js; do
-  [ -f "$f" ] && run "$B/" "$f"
+  [ -f "$f" ] || continue
+  case "$(basename "$f")" in
+    admin-*) run "$B/cms/admin.html" "$f" ;;
+    *) run "$B/" "$f" ;;
+  esac
 done
 agent-browser --session hcm close >/dev/null 2>&1 || true
 echo "all ok"
