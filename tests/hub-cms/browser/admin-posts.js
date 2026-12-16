@@ -95,7 +95,12 @@
     assert($('#view .preview mark.hl1').textContent === 'nine', 'mark 안 글자');
     // 포커스가 툴바로 가도 마지막 칸을 기억한다 + 색 고르기
     select(lineTa(1), '비');
-    type($('#view input[data-color="hl3"]'), '#aa3344');
+    $('#view button[data-color="hl3"]').click();
+    await until(() => $('.cp-pop .cp-pick'), '형광펜 3 색 팝오버');
+    $('.cp-pop .cp-pick').click();
+    type($('.cp-pop .cp-hex'), '#aa3344');
+    $('.cp-pop .cp-apply').click();
+    assert(!$('.cp-pop'), '적용하면 닫힘');
     $('#view button[data-fmt="hl3"]').click();
     assert(lineTa(1).value === '창밖에 ==[hl3#AA3344]비==.', 'hl3 고른 색 (' + lineTa(1).value + ')');
     select(lineTa(0), 'You');
@@ -112,6 +117,18 @@
     type($('#view input[name="width"]'), '480');
     await until(() => pb().includes('--post-width:480px'), '글 설정 너비 반영');
     type($('#view input[name="width"]'), '');
+    // 빈 칸에서 + 는 기본값에서 한 칸: 너비 기본 + 10
+    assert($('#view input[name="width"]').placeholder === String(ctxSiteWidth()), '빈 칸 안내 = 기본값');
+    $('#view input[name="width"]').closest('.step').querySelector('button.step-plus').click();
+    assert($('#view input[name="width"]').value === String(ctxSiteWidth() + 10), '빈 칸 + = 기본 + 10 (' + $('#view input[name="width"]').value + ')');
+    await until(() => pb().includes('--post-width:' + (ctxSiteWidth() + 10) + 'px'), '+ 도 미리보기에 바로');
+    type($('#view input[name="width"]'), '');
+    // 넓은 화면: 두 칸, 오른쪽 미리보기는 따라 내려온다
+    if (innerWidth >= 1100) {
+      const side = $('#view .pe-side'), main = $('#view .pe-main');
+      assert(side && main && side.getBoundingClientRect().left > main.getBoundingClientRect().right - 1, '미리보기 = 오른쪽 칸');
+      assert(getComputedStyle(side).position === 'sticky', '미리보기 sticky');
+    }
 
     // ---- 이미지 넣기 (첫 줄 아래)
     const fileIn = rows()[0].querySelector('input[type="file"]');

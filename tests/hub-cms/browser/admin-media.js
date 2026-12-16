@@ -112,7 +112,8 @@
     await until(() => $('#view [data-view="talk"]') && rows().length === 14, '대사 14줄');
     assert($('#view input[name="status"]').value === orig.talk.status, '상태 메시지 = 파일 값');
     assert($('#view input[name="date"]').type === 'date' && $('#view input[name="date"]').value === orig.talk.date, '날짜 = 파일 값');
-    assert(rows()[1].classList.contains('is-b') && !rows()[0].classList.contains('is-b'), 'B 줄은 오른쪽 표시');
+    assert(rows()[0].classList.contains('is-me') && !rows()[1].classList.contains('is-me'), '페소(a) 줄 = 오른쪽("나") 표시');
+    assert($$('#view .av-field').length === 1 && $$('#view .field > label').some(l => l.textContent === '캐릭터 프로필'), '프로필 칸 하나 = 캐릭터 프로필');
 
     type($('#view textarea[name="paste"]'), 'Cloud : 안녕\nNine : 응');
     $('#view button.paste-replace').click();
@@ -123,6 +124,7 @@
     pj = await Api.get(PAIR);
     assert(JSON.stringify(pj.talk.lines) === JSON.stringify([{ who: 'Cloud', text: '안녕' }, { who: 'Nine', text: '응' }]), 'talk.lines 2줄');
     assert(pj.talk.status === orig.talk.status && pj.talk.date === orig.talk.date && pj.photos.length === 6, '다른 칸 그대로');
+    assert('avatar' in pj.talk && !('avatarA' in pj.talk) && !('avatarB' in pj.talk), '프로필 키 = avatar 하나 (' + Object.keys(pj.talk) + ')');
 
     // 이름 없는 줄: 빨간 표시 + 저장 거절
     type($('#view textarea[name="paste"]'), '그냥 줄');

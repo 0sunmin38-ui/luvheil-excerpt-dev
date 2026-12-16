@@ -27,15 +27,120 @@
   const card = (title, ...kids) => h('section', { class: 'card glass' }, title ? h('h2', {}, title) : null, ...kids);
   const media = p => (!p ? '' : /^(https?:|data:|blob:|\/)/.test(p) ? p : '/' + p);
 
-  /* 색 칸: <input type=color> 는 소문자로 바꿔 버리니, 안 건드린 색은 파일 글자 그대로 돌려준다 */
-  function colorInput(name, value) {
-    const orig = /^#[0-9a-f]{6}$/i.test(value || '') ? value : '#000000';
-    const hex = h('span', { class: 'hex mono' }, orig.toUpperCase());
-    const el = h('input', { type: 'color', name, value: orig.toLowerCase(), dataset: { orig } });
-    el.addEventListener('input', () => { hex.textContent = el.value.toUpperCase(); });
-    return h('label', { class: 'swatch-in' }, el, hex);
+  /* 색 팝오버: 채팅 발췌기 openColorPop 을 옮긴 HubUI.colorPicker 를 버튼 아래에 띄운다.
+     1단계 팔레트(허브 색 + 내가 더한 색, + 로 더하고 × 로 빼기) → 2단계 직접 고르기(사각 · 띠 · HEX · 스포이드).
+     내가 더한 색은 이 브라우저에 남는다 (localStorage hubcms.palette) */
+  const PALETTE_BASE = [
+    '#FFFFFF', '#D1D1D6', '#636366', '#1C1C1E', '#C75B58', '#F3A6B8',
+    '#F3EEB6', '#D6CF7A', '#84BF93', '#356344', '#8FB2FF', '#2C4BE0',
+  ];
+  let pop = null;
+  function closeColorPop() {
+    if (!pop) return;
+    const { el, anchor, off } = pop;
+    pop = null;
+    off();
+    el.remove();
+    if (anchor.isConnected) anchor.setAttribute('aria-expanded', 'false');
   }
-  const colorVal = el => (el.value.toLowerCase() === el.dataset.orig.toLowerCase() ? el.dataset.orig : el.value.toUpperCase());
+  function openColorPop(anchor, value, title, onPick) {
+    const again = pop && pop.anchor === anchor;
+    closeColorPop();
+    if (again) return;   // 같은 칸을 다시 누르면 닫기만
+    const el = h('div', { class: 'cp-pop', role: 'dialog', 'aria-label': title || '색 고르기' });
+    document.body.append(el);
+    HubUI.colorPicker(el, {
+      value, title: title || '팔레트', presets: PALETTE_BASE, storageKey: 'hubcms.palette',
+      onPick: c => { closeColorPop(); onPick(c); anchor.focus(); },
+    });
+    /* 처음 열 때 아래/위를 정하고, 단계가 바뀌어 키가 달라져도 그쪽을 지킨다(넘치면 화면 안으로 민다) — 판이 튀지 않게 */
+    let side = null;
+    const place = () => {
+      const r = anchor.getBoundingClientRect(), w = el.offsetWidth, ht = el.offsetHeight, m = 8;
+      el.style.left = Math.min(Math.max(m, r.left), innerWidth - w - m) + 'px';
+      if (!side) side = r.bottom + 6 + ht <= innerHeight - m || r.top - 6 - ht < m ? 'below' : 'above';
+      const top = side === 'below' ? Math.min(r.bottom + 6, innerHeight - m - ht) : Math.max(m, r.top - 6 - ht);
+      el.style.top = Math.max(m, top) + 'px';
+    };
+    // 단계가 바뀌면 높이가 달라지니 다시 잰다
+    const ro = new ResizeObserver(place);
+    ro.observe(el);
+    const outside = e => { if (!el.contains(e.target) && !anchor.contains(e.target)) closeColorPop(); };
+    const key = e => { if (e.key === 'Escape') { e.stopPropagation(); closeColorPop(); anchor.focus(); } };
+    document.addEventListener('pointerdown', outside, true);
+    document.addEventListener('keydown', key, true);
+    window.addEventListener('resize', closeColorPop);
+    window.addEventListener('hashchange', closeColorPop);
+    pop = { el, anchor, off() {
+      ro.disconnect();
+      document.removeEventListener('pointerdown', outside, true);
+      document.removeEventListener('keydown', key, true);
+      window.removeEventListener('resize', closeColorPop);
+      window.removeEventListener('hashchange', closeColorPop);
+    } };
+    anchor.setAttribute('aria-expanded', 'true');
+    place();
+  }
+
+  /* 색 칸: 누르면 팝오버. 값은 data-value 에, 처음 값은 data-orig 에 —
+     안 건드린 색은 파일 글자 그대로(소문자 #84bf93 도 그대로) 돌려준다.
+     고르면 input 이벤트를 띄워서 "저장 안 됨" · 미리보기가 다른 칸과 똑같이 움직인다.
+     opts.compact: 글자 없이 동그란 점만 (서식 툴바) */
+  function colorInput(name, value, opts) {
+    opts = opts || {};
+    const orig = /^#[0-9a-f]{6}$/i.test(value || '') ? value : '#000000';
+    const chip = h('span', { class: 'chip-c' });
+    const hex = opts.compact ? null : h('span', { class: 'hex mono' });
+    const label = opts.label || '색';
+    const btn = h('button', { type: 'button', class: opts.compact ? 'fmt-swatch' : 'swatch-in', name, title: opts.compact ? label : null,
+      'aria-haspopup': 'dialog', 'aria-expanded': 'false', dataset: { orig, value: orig } }, chip, hex);
+    const paint = () => {
+      const v = btn.dataset.value.toUpperCase();
+      chip.style.background = v;
+      if (hex) hex.textContent = v;
+      btn.setAttribute('aria-label', label + ' ' + v);
+    };
+    btn.addEventListener('click', () => openColorPop(btn, btn.dataset.value, label, v => {
+      if (v.toUpperCase() === btn.dataset.value.toUpperCase()) return;
+      btn.dataset.value = v;
+      paint();
+      btn.dispatchEvent(new Event('input', { bubbles: true }));
+    }));
+    paint();
+    return btn;
+  }
+  const colorVal = el => (el.dataset.value.toLowerCase() === el.dataset.orig.toLowerCase() ? el.dataset.orig : el.dataset.value.toUpperCase());
+
+  /* 숫자 칸 + − / + (채팅 발췌기 .step). 칸은 글자 칸이라 비워 둘 수 있다.
+     o: { label, step, min, max, placeholder, base() } — 빈 칸에서 −/+ 를 누르면 base()(기본값)에서 한 칸 움직인다 */
+  function stepper(name, value, o) {
+    const dec = (String(o.step).split('.')[1] || '').length;
+    const inp = h('input', { class: 'input', name, id: 'st-' + name, type: 'text', inputmode: 'decimal', autocomplete: 'off',
+      value: value == null ? '' : String(value), placeholder: o.placeholder == null ? null : String(o.placeholder) });
+    const bump = d => {
+      const cur = parseFloat(inp.value);
+      let v = Number.isFinite(cur) ? cur : Number((o.base && o.base()) || 0);
+      v = Math.min(o.max == null ? Infinity : o.max, Math.max(o.min == null ? -Infinity : o.min, v + d * o.step));
+      inp.value = String(+v.toFixed(dec));
+      inp.dispatchEvent(new Event('input', { bubbles: true }));
+    };
+    return h('div', { class: 'step' },
+      h('button', { type: 'button', class: 'step-minus', 'aria-label': o.label + ' 줄이기', onclick: () => bump(-1) }, '−'),
+      inp,
+      h('button', { type: 'button', class: 'step-plus', 'aria-label': o.label + ' 늘리기', onclick: () => bump(1) }, '+'));
+  }
+  /* 이름 왼쪽 · 숫자 칸 오른쪽 한 줄 (채팅 발췌기 .steph) */
+  const stepRow = (label, unit, name, value, o) => h('div', { class: 'steph' },
+    h('label', { class: 'lab', for: 'st-' + name }, label, unit ? h('span', { class: 'lab-unit mono' }, unit) : null),
+    stepper(name, value, Object.assign({ label }, o)));
+  /* 글 간격 세 칸: 자간 0.01em · 행간 0.05 · 문단 너비 10px */
+  const TYPE_STEPS = {
+    tracking: { label: '자간', unit: 'em', step: 0.01, min: -0.2, max: 0.5 },
+    leading: { label: '행간', unit: '배', step: 0.05, min: 1, max: 3 },
+    width: { label: '문단 너비', unit: 'px', step: 10, min: 280, max: 1200 },
+  };
+  const typeSteps = (vals, opts) => h('div', { class: 'steps' }, Object.entries(TYPE_STEPS).map(([k, s]) =>
+    stepRow(s.label, s.unit, k, vals[k], Object.assign({}, s, opts ? opts(k) : null))));
 
   /* ---------- 상태 ---------- */
   const state = { site: null, pairs: {}, dirty: false, save: null, saving: false, edits: 0, hash: null };
@@ -162,7 +267,7 @@
       return row;
     };
     (values || []).forEach(add);
-    const addBtn = h('button', { type: 'button', class: 'btn glass-b sm', onclick: () => { const r = add(); ctx.dirty(); const f = r.querySelector('input:not([type=color])'); if (f) f.focus(); } }, '+ ' + addLabel);
+    const addBtn = h('button', { type: 'button', class: 'btn glass-b sm', onclick: () => { const r = add(); ctx.dirty(); const f = r.querySelector('input'); if (f) f.focus(); } }, '+ ' + addLabel);
     return h('div', { class: 'rows-wrap' }, list, addBtn);
   }
 
@@ -171,15 +276,15 @@
     const site = await Api.get('data/site.json');
     const a = site.about || {};
     const chars = rowList('char', a.chars, c => h('div', {},
-      colorInput('color', (c && c.color) || '#84BF93'),
-      input('cname', c ? c.name : '', { placeholder: '캐릭터 이름', 'aria-label': '캐릭터 이름' })), '캐릭터 추가', ctx);
+      colorInput('color', (c && c.color) || '#84BF93', { label: '플랫폼 색' }),
+      input('cname', c ? c.name : '', { placeholder: '플랫폼 이름', 'aria-label': '플랫폼 이름' })), '플랫폼 추가', ctx);
     box.append(
       card('프로필',
         h('div', { class: 'grid2' },
           field('이름', input('name', a.name)),
-          field('아이디', input('handle', a.handle, { placeholder: 'nineaftereight' }), '@ 없이 적어요')),
-        field('소개', textarea('intro', a.intro, { rows: 3 }), '줄바꿈이 허브에서도 그대로 보여요')),
-      card('캐릭터', chars));
+          field('아이디', input('handle', a.handle, { placeholder: 'nineaftereight' }))),
+        field('소개', textarea('intro', a.intro, { rows: 3 }))),
+      card('플랫폼', chars));
 
     ctx.onSave(async () => {
       const about = {
@@ -208,6 +313,9 @@
     { t: 'line', who: '', text: '창밖으로 늦은 버스가 지나가고, 둘은 한동안 아무 말도 하지 않았다. 글 본문은 이 글꼴과 간격으로 보여요.' },
   ] };
 
+  /* 글 기본값의 처음 값 (site.json 을 처음 만들 때 넣은 값과 같다) */
+  const FACTORY_TYPE = { font: 'Pretendard', tracking: 0, leading: 1.85, width: 560 };
+
   views.defaults = async (box, ctx) => {
     const site = await Api.get('data/site.json');
     const t = site.type || {};
@@ -216,7 +324,6 @@
       fonts.map(f => h('option', { value: f.family }, f.label + ' · ' + f.family)));
     if (t.font && !fonts.some(f => f.family === t.font)) sel.append(h('option', { value: t.font }, t.font));
     sel.value = t.font || 'Pretendard';
-    const num = (name, v, step, unit) => h('div', { class: 'unit' }, input(name, v, { type: 'number', step, inputmode: 'decimal' }), h('span', { class: 'mono' }, unit));
     const preview = h('div', { class: 'preview' });
     preview.innerHTML = PostFormat.renderPost(SAMPLE);
     const read = () => ({
@@ -230,13 +337,18 @@
       loadFont(v.font);
       $('.post-body', preview).setAttribute('style', PostFormat.typeVars(v, t));
     };
+    /* 초기화: 처음 값으로 칸만 돌린다. 저장은 저장 버튼으로 */
+    const reset = () => {
+      sel.value = FACTORY_TYPE.font;
+      for (const k of ['tracking', 'leading', 'width']) $(`[name=${k}]`, box).value = String(FACTORY_TYPE[k]);
+      paint();
+      ctx.dirty();
+    };
     box.append(
-      card('글 기본값', h('p', { class: 'lead' }, '글마다 따로 정하지 않으면 이 값으로 보여요.'),
-        h('div', { class: 'grid4' },
-          field('글꼴', sel),
-          field('자간', num('tracking', t.tracking, '0.005', 'em')),
-          field('행간', num('leading', t.leading, '0.05', '배')),
-          field('문단 너비', num('width', t.width, '10', 'px')))),
+      card(null,
+        h('div', { class: 'card-head' }, h('h2', {}, '글 기본값'), h('span', { class: 'grow' }),
+          h('button', { type: 'button', class: 'btn glass-b sm type-reset', onclick: reset }, '초기화')),
+        h('div', { class: 'type-grid' }, field('글꼴', sel), typeSteps(t))),
       card('미리보기', preview));
     box.addEventListener('input', paint);
     box.addEventListener('change', paint);
@@ -263,42 +375,56 @@
       input('who', r ? r[0] : '', { list: 'who-' + id, placeholder: '누가', 'aria-label': '누가', class: 'input who' }),
       input('line', r ? r[1] : '', { placeholder: '대사', 'aria-label': '대사' })), '줄 추가', ctx);
 
+    /* 표지: 사진을 고르면 편집 창(자르기 · 비율 · 확대)이 뜨고, 적용하면 자른 JPEG 를 올린다.
+       편집 = 지금 표지를 다시 자르기 */
+    const hash = state.hash;
     const img = h('img', { alt: '표지 사진', src: media(cover) || null });
     const file = h('input', { type: 'file', accept: 'image/*', hidden: true });
-    const pick = h('button', { type: 'button', class: 'btn glass-b sm', onclick: () => file.click() }, '바꾸기');
+    const pick = h('button', { type: 'button', class: 'btn glass-b sm cover-pick', onclick: () => file.click() }, '바꾸기');
+    const edit = h('button', { type: 'button', class: 'btn glass-b sm cover-edit', hidden: !cover, onclick: () => editCover(media(cover), null) }, '편집');
+    async function editCover(src, raw) {
+      const res = await Admin.openImageEditor(src, { title: '표지 사진' });
+      if (!res || state.hash !== hash) return;
+      const blob = res.raw ? raw : res.blob;
+      if (!blob) return;
+      pick.disabled = edit.disabled = true;
+      setStatus('사진 올리는 중…', 'busy');
+      try {
+        const r = await Api.upload(id, blob, res.raw ? raw.name : 'cover.jpg');
+        if (state.hash !== hash) return;
+        cover = r.path;
+        img.src = media(cover);
+        edit.hidden = false;
+        markDirty();
+      } catch (e) {
+        if (state.hash === hash) setStatus('사진을 올리지 못했어요 · ' + errMsg(e), 'err');
+      } finally { pick.disabled = edit.disabled = false; }
+    }
     file.addEventListener('change', async () => {
       const f = file.files && file.files[0];
       file.value = '';
       if (!f) return;
-      pick.disabled = true;
-      setStatus('사진 올리는 중…', 'busy');
-      try {
-        const r = await Api.upload(id, f);
-        cover = r.path;
-        img.src = media(cover);
-        markDirty();
-      } catch (e) {
-        setStatus('사진을 올리지 못했어요 · ' + e.message, 'err');
-      } finally { pick.disabled = false; }
+      const url = URL.createObjectURL(f);
+      try { await editCover(url, f); } finally { URL.revokeObjectURL(url); }
     });
 
-    const colors = (name, arr, n) => h('div', { class: 'swatches' }, Array.from({ length: n }, (_, i) => colorInput(name, (arr || [])[i])));
+    const colors = (name, arr, n, label) => h('div', { class: 'swatches' }, Array.from({ length: n }, (_, i) => colorInput(name, (arr || [])[i], { label: label + ' ' + (i + 1) })));
 
     box.append(
       card('기본 정보',
         h('div', { class: 'grid2' },
           field('페어 이름', input('name', p.name)),
-          field('만든 사람', input('owner', p.owner), '@ 없이 적어요'),
-          field('A', input('a', p.a)),
-          field('B', input('b', p.b), '대화에서 오른쪽에 서요'),
-          field('시작일', input('since', p.since, { type: 'date' }), '허브에 D+ 로 보여요')),
+          field('제작자', input('owner', p.owner)),
+          field('페소', input('a', p.a)),
+          field('캐릭터', input('b', p.b)),
+          field('시작일', input('since', p.since, { type: 'date' }))),
         field('관계 요약', textarea('rel', p.rel, { rows: 3 }))),
       card('색',
         h('div', { class: 'color-fields' },
-          field('페어 색 4', colors('pal', p.pal, 4)),
-          field('클로버 색 2', colors('grad', p.grad, 2)))),
-      card('표지 사진', h('div', { class: 'cover' }, h('div', { class: 'cover-img' }, img), h('div', { class: 'cover-side' }, pick, h('span', { class: 'hint' }, 'JPG · PNG · HEIC. 큰 사진은 줄여서 올려요')), file)),
-      card('대표 대사', whoList, radio));
+          field('페어 색 4', colors('pal', p.pal, 4, '페어 색')),
+          field('클로버 색 2', colors('grad', p.grad, 2, '클로버 색')))),
+      card('표지 사진', h('div', { class: 'cover' }, h('div', { class: 'cover-img' }, img), h('div', { class: 'cover-side' }, pick, edit), file)),
+      card(null, h('div', { class: 'card-head' }, h('h2', {}, '페어 페이지 문구'), h('span', { class: 'hint' }, '첫 줄은 맨 위, 마지막 줄은 맨 아래')), whoList, radio));
 
     ctx.onSave(async () => {
       const val = n => $(`[name=${n}]`, box).value.trim();
@@ -314,7 +440,7 @@
       if (!fields.since) throw new Error('시작일을 넣어 주세요');
       if (!/^\d{4}-\d{2}-\d{2}$/.test(fields.since)) throw new Error('시작일을 확인해 주세요');
       const latest = await Api.get(path);
-      /* A·B 이름을 바꾸면 대화 줄(who)과 대표 대사(radio[][0])도 같은 저장에서 새 이름으로 — 안 그러면 B 의 줄이 왼쪽으로 간다.
+      /* 페소(a)·캐릭터(b) 이름을 바꾸면 대화 줄(who)과 페어 페이지 문구(radio[][0])도 같은 저장에서 새 이름으로 — 안 그러면 페소의 줄이 왼쪽으로 간다.
          두 이름을 맞바꿔도 되도록 한 번에 옮긴다 */
       const ren = new Map();
       if (latest.a && fields.a && latest.a !== fields.a) ren.set(latest.a, fields.a);
@@ -337,7 +463,7 @@
       const head = $(`#nav [data-pair-head="${CSS.escape(id)}"]`);
       if (head) head.textContent = latest.name;
       ctx.setTitle(latest.name + ' · 정보');
-      return renamed ? '저장됨 · 대화·대표 대사의 이름도 함께 바꿨어요' : '';
+      return renamed ? '저장됨 · 대화·페어 페이지 문구의 이름도 함께 바꿨어요' : '';
     });
   };
 
@@ -516,16 +642,19 @@
     const t = p.talk || {};
     const hash = state.hash;
     const here = () => state.hash === hash;
-    const B = () => (state.pairs[id] || p).b;
+    const A = () => (state.pairs[id] || p).a;
 
-    /* 프로필 사진 A/B: 바꾸기 · 비우기(비우면 허브가 기본 모양을 쓴다) */
-    const avatars = {};
+    /* 캐릭터 프로필 사진 하나 (talk.avatar): 바꾸기 · 비우기(비우면 허브가 페어 표지를 쓴다).
+       예전 파일의 avatarA/avatarB 는 처음 값으로만 읽고, 저장하면 avatar 하나로 옮긴다 */
+    const avatars = { avatar: t.avatar || t.avatarA || t.avatarB || '' };
     function avatarField(key, who) {
-      avatars[key] = t[key] || '';
       const img = h('span', { class: 'av-img' });
       const paint = () => {
-        img.style.backgroundImage = avatars[key] ? 'url("' + media(avatars[key]).replace(/"/g, '%22') + '")' : '';
-        img.textContent = avatars[key] ? '' : [...(who || '?')][0] || '?';
+        // 비어 있으면 허브처럼 페어 표지를 흐리게 보여 준다 (표지도 없으면 첫 글자)
+        const src = avatars[key] || p.cover;
+        img.style.backgroundImage = src ? 'url("' + media(src).replace(/"/g, '%22') + '")' : '';
+        img.classList.toggle('is-fallback', !avatars[key]);
+        img.textContent = src ? '' : [...(who || '?')][0] || '?';
         clear.disabled = !avatars[key];
       };
       const file = h('input', { type: 'file', accept: 'image/*', hidden: true });
@@ -559,7 +688,7 @@
     const mark = row => {
       const who = $('[name=who]', row).value.trim();
       row.classList.toggle('noname', !who);
-      row.classList.toggle('is-b', !!who && who === B());
+      row.classList.toggle('is-me', !!who && who === A());
     };
     const syncAll = () => {
       const rs = $$('.talk-row', list);
@@ -600,10 +729,8 @@
           field('상태 메시지', input('status', t.status)),
           field('날짜', input('date', t.date, { type: 'date' }), '대화방 맨 위 날짜 칩. 비우면 그날 날짜')),
         h('div', { class: 'grid2' },
-          field('A 프로필', avatarField('avatarA', p.a), '비우면 페어 표지 사진'),
-          field('B 프로필', avatarField('avatarB', p.b), '비우면 페어 색 + 첫 글자'))),
+          field('캐릭터 프로필', avatarField('avatar', p.b), '비우면 페어 표지 사진'))),
       card('대사 붙여 넣기',
-        h('p', { class: 'lead' }, '한 줄에 하나씩 이름 : 대사 로 적어요. ' + (p.b || 'B') + ' 의 줄은 오른쪽 노란 말풍선, 나머지는 왼쪽에 서요.'),
         h('div', { dataset: { nodirty: '' } }, paste),
         h('div', { class: 'btns' },
           h('button', { type: 'button', class: 'btn glass-b sm paste-replace', onclick: () => take(true) }, '목록 바꾸기'),
@@ -630,10 +757,11 @@
       latest.talk = Object.assign({}, latest.talk, {
         status: $('[name=status]', box).value.trim(),
         date,
-        avatarA: avatars.avatarA,
-        avatarB: avatars.avatarB,
+        avatar: avatars.avatar,
         lines,
       });
+      delete latest.talk.avatarA;
+      delete latest.talk.avatarB;
       await Api.put(path, latest);
       state.pairs[id] = latest;
     });
@@ -665,6 +793,6 @@
     render();
   }
 
-  window.Admin = { views, state, h, field, input, textarea, card, colorInput, colorVal, rowList, moveEl, media, markDirty, setStatus, navTo, render, loadFont, errMsg };
+  window.Admin = { views, state, h, field, input, textarea, card, colorInput, colorVal, stepper, stepRow, typeSteps, TYPE_STEPS, rowList, moveEl, media, markDirty, setStatus, navTo, render, loadFont, errMsg };
   window.adminReady = boot();
 })();

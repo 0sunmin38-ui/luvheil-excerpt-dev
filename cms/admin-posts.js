@@ -2,7 +2,7 @@
    임시저장 = drafts/<pair>/<id>.json, 공개 = data/posts/<pair>/<id>.json + 페어 파일 posts 목록(서버 publish 가 맞춘다) */
 (function () {
   'use strict';
-  const { views, state, h, field, input, textarea, card, media, markDirty, setStatus, moveEl, loadFont, errMsg } = window.Admin;
+  const { views, state, h, field, input, textarea, card, media, markDirty, setStatus, moveEl, loadFont, errMsg, colorInput, typeSteps } = window.Admin;
   const $ = (s, el) => (el || document).querySelector(s);
   const $$ = (s, el) => [...(el || document).querySelectorAll(s)];
 
@@ -88,9 +88,11 @@
       fonts.map(f => h('option', { value: f.family }, f.label + ' · ' + f.family)));
     if (tp.font && !fonts.some(f => f.family === tp.font)) fontSel.append(h('option', { value: tp.font }, tp.font));
     fontSel.value = tp.font || '';
-    const num = (name, step, unit) => h('div', { class: 'unit' },
-      input(name, tp[name] == null ? '' : tp[name], { type: 'number', step, inputmode: 'decimal', placeholder: String(siteType()[name] == null ? '' : siteType()[name]) }),
-      h('span', { class: 'mono' }, unit));
+    /* 자간 · 행간 · 너비: 비우면 기본 설정 값 (칸에 흐리게 보인다). 빈 칸에서 −/+ 는 그 값에서 시작 */
+    const steps = typeSteps({ tracking: tp.tracking, leading: tp.leading, width: tp.width }, k => ({
+      placeholder: siteType()[k] == null ? '' : siteType()[k],
+      base: () => siteType()[k],
+    }));
 
     /* 붙여 넣기 */
     const paste = textarea('paste', '', { rows: 5, placeholder: (p.a || 'A') + ' : 자?\n' + (p.b || 'B') + ' : 아니\n창밖에 비가 왔다.' });
@@ -192,7 +194,7 @@
       return true;
     }
     const colors = {};
-    const hex = k => colors[k].value.toUpperCase();
+    const hex = k => colors[k].dataset.value.toUpperCase();
     const FMT = {
       b: () => ['**', '**'], i: () => ['*', '*'], u: () => ['++', '++'], s: () => ['~~', '~~'],
       color: () => ['[' + hex('color') + ']', '[/]'],
@@ -202,10 +204,11 @@
     const fbtn = (k, label, body) => h('button', { type: 'button', class: 'fmt-btn fmt-' + k, dataset: { fmt: k }, title: label, 'aria-label': label,
       onmousedown: e => e.preventDefault(), onclick: () => apply(k) }, body);
     const picker = (k, label, onPick) => {
-      const el = h('input', { type: 'color', value: COLOR_DEFAULT[k].toLowerCase(), dataset: { color: k }, 'aria-label': label + ' 색', title: label + ' 색' });
+      const el = colorInput(null, COLOR_DEFAULT[k], { compact: true, label: label + ' 색' });
+      el.dataset.color = k;
       colors[k] = el;
-      el.addEventListener('input', () => onPick && onPick(el.value.toUpperCase()));
-      return h('label', { class: 'fmt-swatch' }, el);
+      el.addEventListener('input', () => onPick && onPick(hex(k)));
+      return el;
     };
     const hlSample = k => h('mark', { class: 'hl ' + k, style: '--hl:' + COLOR_DEFAULT[k] }, '형광펜');
     const samples = { hl1: hlSample('hl1'), hl2: hlSample('hl2'), hl3: hlSample('hl3') };
@@ -272,7 +275,11 @@
     const syncNotice = () => { noticeField.hidden = kindSel.value !== '로그'; };
     kindSel.addEventListener('change', syncNotice);
     syncNotice();
-    box.append(
+    /* 넓은 화면(1100px 이상)에서는 두 칸: 왼쪽 = 정보 · 설정 · 붙여 넣기 · 본문, 오른쪽 = 미리보기(따라 내려온다) */
+    box.classList.add('post-edit');
+    const previewCard = card('미리보기', preview);
+    previewCard.classList.add('pe-side');
+    box.append(h('div', { class: 'pe-main' },
       card(null,
         h('div', { class: 'post-head' },
           h('a', { class: 'back', href: '#/pair/' + pair + '/posts' }, '← 글 목록'),
@@ -282,21 +289,16 @@
           field('종류', kindSel),
           field('날짜', input('date', post.date, { type: 'date' }))),
         noticeField),
-      card('글 설정', h('p', { class: 'lead' }, '비워 두면 기본 설정 값을 따라요.'),
-        h('div', { class: 'grid4' },
-          field('글꼴', fontSel),
-          field('자간', num('tracking', '0.005', 'em')),
-          field('행간', num('leading', '0.05', '배')),
-          field('문단 너비', num('width', '10', 'px')))),
+      card('글 설정',
+        h('div', { class: 'type-grid' }, field('글꼴', fontSel), steps)),
       card('붙여 넣기',
-        h('p', { class: 'lead' }, '한 줄에 하나씩. 이름 : 대사 는 대사, 나머지는 지문이 돼요. 이미 줄이 있으면 뒤에 붙어요.'),
         h('div', { dataset: { nodirty: '' } }, paste),
         h('div', { class: 'btns' }, h('button', { type: 'button', class: 'btn glass-b sm paste-split', onclick: split }, '줄로 나누기'))),
       card(null,
         h('div', { class: 'card-head' }, h('h2', {}, '본문'), count),
         bar, whoList, empty,
-        h('div', { class: 'rows-wrap' }, list, h('div', { class: 'btns' }, addLine, addImg, endPicker))),
-      card('미리보기', preview));
+        h('div', { class: 'rows-wrap' }, list, h('div', { class: 'btns' }, addLine, addImg, endPicker)))),
+      previewCard);
     syncState();
     sync();
     paint();

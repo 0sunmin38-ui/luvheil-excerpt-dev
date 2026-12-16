@@ -24,7 +24,8 @@
     put: (path, obj) => call('PUT', '/api/file?path=' + enc(path), obj),
     del: path => call('DELETE', '/api/file?path=' + enc(path)),
     list: dir => call('GET', '/api/list?dir=' + enc(dir)),
-    upload: (pair, file) => call('POST', '/api/media?pair=' + enc(pair) + '&name=' + enc(file.name || 'img'), file, true),
+    /* name: Blob(자른 사진 등)처럼 이름이 없을 때 붙일 파일 이름 */
+    upload: (pair, file, name) => call('POST', '/api/media?pair=' + enc(pair) + '&name=' + enc(name || file.name || 'img'), file, true),
     remove: mediaPath => call('DELETE', '/api/media?path=' + enc(mediaPath)),
     publish: (pair, id) => call('POST', '/api/publish', { pair, id }),
     unpublish: (pair, id) => call('POST', '/api/unpublish', { pair, id }),
