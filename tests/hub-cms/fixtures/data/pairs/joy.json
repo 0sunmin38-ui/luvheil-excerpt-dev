@@ -1,0 +1,60 @@
+{
+  "id": "joy",
+  "name": "Joy",
+  "a": "캐릭터 A",
+  "b": "캐릭터 B",
+  "owner": "YYG",
+  "since": "2026-07-14",
+  "grad": [
+    "#7CC4F2",
+    "#3A3E45"
+  ],
+  "pal": [
+    "#3F8FCB",
+    "#9ED3F5",
+    "#B9BFC7",
+    "#EEF2F5"
+  ],
+  "rel": "두 번째 페어의 관계 요약 자리입니다.",
+  "radio": [
+    [
+      "A",
+      "대표 대사 자리"
+    ],
+    [
+      "B",
+      "대표 대사 자리"
+    ]
+  ],
+  "cover": "assets/pair-cover-sample.jpg",
+  "photos": [],
+  "posts": [],
+  "talk": {
+    "status": "대표 대사 자리",
+    "date": "2026-12-16",
+    "avatarA": "",
+    "avatarB": "",
+    "lines": [
+      {
+        "who": "캐릭터 A",
+        "text": "대사 자리 1"
+      },
+      {
+        "who": "캐릭터 B",
+        "text": "대사 자리 2"
+      },
+      {
+        "who": "캐릭터 A",
+        "text": "대사 자리 3"
+      },
+      {
+        "who": "캐릭터 A",
+        "text": "대사 자리 4"
+      },
+      {
+        "who": "캐릭터 B",
+        "text": "대사 자리 5"
+      }
+    ]
+  }
+}

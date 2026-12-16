@@ -21,6 +21,10 @@ cleanup() {
 }
 trap cleanup EXIT
 rsync -a --exclude bike_final_package hub-prototype/ "$TMP/hub-prototype/"
+# 데이터는 주인이 고치는 실제 값 대신 고정된 사본(fixtures)으로 — 내용을 바꿔도 시험이 깨지지 않게
+rm -rf -- "$TMP/hub-prototype/data"
+cp -R tests/hub-cms/fixtures/data "$TMP/hub-prototype/data"
+mkdir -p "$TMP/hub-prototype/data/posts"
 rsync -a --exclude drafts --exclude __pycache__ cms/ "$TMP/cms/"
 mkdir -p "$TMP/cms/drafts"
 if curl -s -o /dev/null "$B/cms/ping"; then echo "port $PORT is already in use"; exit 1; fi

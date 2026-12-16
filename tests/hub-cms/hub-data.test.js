@@ -4,7 +4,8 @@ const fs = require('node:fs');
 const path = require('node:path');
 const H = require('../../hub-prototype/ds/hub-data.js');
 
-const read = f => JSON.parse(fs.readFileSync(path.join(__dirname, '../../hub-prototype/data', f), 'utf8'));
+// 주인이 관리 페이지에서 고치는 실제 데이터 대신, 고정된 사본(fixtures)을 읽는다
+const read = f => JSON.parse(fs.readFileSync(path.join(__dirname, 'fixtures/data', f), 'utf8'));
 
 test('toPair: 사진이 있으면 사진마다 한 컷 (개수는 주인이 고치는 값이라 모양만 본다)', () => {
   const j = read('pairs/cloud9.json');

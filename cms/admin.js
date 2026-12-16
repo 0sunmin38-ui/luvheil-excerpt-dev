@@ -419,6 +419,10 @@
           field('캐릭터', input('b', p.b)),
           field('시작일', input('since', p.since, { type: 'date' }))),
         field('관계 요약', textarea('rel', p.rel, { rows: 3 }))),
+      card('배경 큰 글자',
+        h('div', { class: 'grid2' },
+          field('위', input('bigTop', p.bigTop || '', { placeholder: p.a || '' })),
+          field('아래', input('bigBottom', p.bigBottom || '', { placeholder: p.b || '' })))),
       card('색',
         h('div', { class: 'color-fields' },
           field('페어 색 4', colors('pal', p.pal, 4, '페어 색')),
@@ -433,6 +437,7 @@
         pal: $$('[name=pal]', box).map(colorVal),
         grad: $$('[name=grad]', box).map(colorVal),
         rel: $('[name=rel]', box).value.trim(),
+        bigTop: val('bigTop'), bigBottom: val('bigBottom'),
         radio: $$('.radio-row', box).map(r => [$('[name=who]', r).value.trim(), $('[name=line]', r).value.trim()]).filter(r => r[1]),
         cover,
       };
