@@ -8,9 +8,10 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=IBM+Plex+Mono:wght@400;500&family=Lexend:wght@200;300&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
-<link rel="stylesheet" href="ds/hub-page.css?v=2">  <!-- 허브 화면 CSS 하나 (안에서 공용 hub.css 를 먼저 부른다) -->
+<link rel="stylesheet" href="ds/hub-page.css?v=3">  <!-- 허브 화면 CSS 하나 (안에서 공용 hub.css 를 먼저 부른다) -->
 <link rel="stylesheet" href="ds/talk.css?v=5">  <!-- 대화(Talk) 알림·창 (ds/talk.js 와 짝) -->
 <link rel="stylesheet" href="ds/note-win.css?v=4">  <!-- 글 창: 경로 + 왼쪽 목록 -->
+<link rel="stylesheet" href="ds/post.css?v=1">  <!-- 글 본문 서식 (ds/post-format.js 와 짝) -->
 </head>
 <body>
 <div class="space" aria-hidden="true"><canvas class="space-aura" id="spaceAura"></canvas></div>
@@ -20,12 +21,11 @@
 <aside class="about glass min" id="about" aria-label="페이지 주인 정보" aria-hidden="true" inert>
   <div class="pd-bar about-bar"><span class="pd-dots"><button type="button" aria-label="About 닫기" title="닫기"></button><i aria-hidden="true"></i><i aria-hidden="true"></i></span></div>
   <div class="body">
-    <h3>Didi.</h3>
-    <a class="pill" href="#" onclick="return false">@nineaftereight</a>
-    <ul class="char-chips" aria-label="캐릭터">
-      <li style="--dot:#4E9A63">티팟</li><li style="--dot:#1C1C1E">케덕</li><li style="--dot:#F2C230">로관</li><li style="--dot:#F08DB0">유니</li>
-    </ul>
-    <p>반이입 오픈 CBC<br>느리고 오래 감정을 적어내리는 중!</p>
+    <!-- 내용은 부팅 때 data/site.json 의 about 으로 채운다 (fillAbout) -->
+    <h3></h3>
+    <a class="pill" href="#" onclick="return false"></a>
+    <ul class="char-chips" aria-label="캐릭터"></ul>
+    <p></p>
   </div>
 </aside>
 
@@ -33,6 +33,8 @@
 
 <div class="toast glass" id="toast" role="status"></div>
 
+<script src="ds/post-format.js?v=1"></script>
+<script src="ds/hub-data.js?v=1"></script>
 <script>
 /* ===================== 홈 배경: 오라 + 그레인 =====================
    오라: 크기·방향이 다른 타원 8개를 아주 크게 흐려 겹친다. 바깥 녹색 → 안쪽 연노랑 → 가운데 흰빛. 색은 토큰
@@ -78,28 +80,16 @@ function grainOn(cv,dpr,seed0){
 }
 {let t;addEventListener('resize',()=>{clearTimeout(t);t=setTimeout(paintAura,150)});}
 addEventListener('DOMContentLoaded',paintAura);if(document.readyState!=='loading')paintAura();
-/* ===================== sample data (교체 대상) ===================== */
+/* ===================== tools ===================== */
 const TOOLS=[
  {id:'chat-excerpt',name:'채팅 발췌기',desc:'대화를 말풍선 이미지로',out:'PNG',src:'tools/chat-excerpt/index.html'},
  {id:'profile-maker',name:'프로필 메이커',desc:'블록을 넣고 빼며 테마·색 바꿔 프로필 카드 만들기',out:'PNG',src:'tools/profile-maker/index.html'},
  {id:'pass-maker',name:'MO1 패스 메이커',desc:'두 사람의 패덕 패스',out:'PNG · MP4',src:'tools/pass-maker/index.html'},
  {id:'photo-excerpt',name:'MO1 발췌기',desc:'사진에 팀 컬러 입히기',out:'PNG',src:'tools/photo-excerpt/index.html'},
 ];
-const PAIRS=[
- {id:'cloud9',name:'Cloud 9',a:'Cloud',b:'Nine',owner:'hearts',grad:['#3D63F0','#F9CFDD'],cover:'assets/cloud9/HZMKXuLb0AAn3Kc.jpeg',
-  photos:['HZMKXuLb0AAn3Kc.jpeg','HXxl3UUbIAAlCYT.jpeg','HZA_tSYasAAymMf.jpeg','HZgREoPaIAEYeaF.jpeg','HX-c1vCaIAAoKpE.jpeg','HZA_tSlakAAedqO.jpeg'].map(f=>'assets/cloud9/'+f),since:'2026-11-02',pal:['#2C4BE0','#8FB2FF','#F3A6B8','#FBE7EE'],
-  rel:'한쪽은 조용히 오래 좋아하고, 한쪽은 그걸 뒤늦게 알아채는 사이. 여기에 관계 요약이 들어갑니다.',
-  radio:[['Cloud','You make me a nine.'],['Cloud','Perhaps, without you, I\'m only eight.'],['Nine','So I guess that makes me your lucky nine.']]},
- {id:'joy',name:'Joy',a:'캐릭터 A',b:'캐릭터 B',owner:'YYG',grad:['#7CC4F2','#3A3E45'],cover:'assets/pair-cover-sample.jpg',since:'2026-07-14',pal:['#3F8FCB','#9ED3F5','#B9BFC7','#EEF2F5'],
-  rel:'두 번째 페어의 관계 요약 자리입니다.',radio:[['A','대표 대사 자리'],['B','대표 대사 자리']]},
- {id:'yun',name:'昀',a:'캐릭터 A',b:'캐릭터 B',owner:'ROMEC',grad:['#3FAE6A','#FFD84A'],cover:'assets/pair-cover-sample.jpg',since:'2025-12-26',pal:['#2E8F57','#8FD6A4','#FFE07A','#FBF8E6'],
-  rel:'세 번째 페어의 관계 요약 자리입니다.',radio:[['A','대표 대사 자리'],['B','대표 대사 자리']]},
-];
-const KINDS=['로그','썰','설정','소설'];
-PAIRS.forEach((p,pi)=>{
-  p.images=Array.from({length:p.photos?p.photos.length:12},(_,i)=>({i,by:p.photos?'@'+p.owner:'@artist',src:p.photos?.[i]}));
-  p.posts=Array.from({length:9},(_,i)=>({id:'p'+(i+1),kind:KINDS[(i+pi)%4],title:`${KINDS[(i+pi)%4]} 샘플 글 ${i+1}`,date:`2026.${String(12-(i%11)).padStart(2,'0')}.${String(28-i*3).padStart(2,'0')}`,len:(1.2+i*.7).toFixed(1)+'k'}));
-});
+/* 페어 · About · 글 설정은 data/*.json 에서 읽는다 (아래 "boot"). 그 전까지 PAIRS 는 비어 있다 */
+const PAIRS=[];
+let SITE=null;
 /* ===================== helpers ===================== */
 const $=s=>document.querySelector(s), app=$('#app');
 const pairOf=id=>PAIRS.find(p=>p.id===id);
@@ -161,10 +151,6 @@ function wireToolFrame(){
   toolSync=sync;
 }
 let toolSync=null;addEventListener('resize',()=>toolSync?.()); // 리스너는 한 번만
-function bodyText(p,po){return[
- `${po.title}의 첫 문단 자리입니다. 실제 글을 넣으면 목록에는 이 문단의 앞부분이 미리보기로 보여요.`,
- '여기에 본문이 이어집니다. 리더는 한 줄 길이를 62자 안쪽으로 묶어 긴 글도 눈이 덜 피곤하게 읽히도록 했습니다.',
- '로그 형식의 글은 아래처럼 말풍선으로 보여 줄 수 있어요.']}
 
 /* ===================== pair desktop · 창 · 독 =====================
    창은 화면 전체에 한 벌만 있는 층(#pdLayer)에 뜬다: 메모 폴더 · 포토부스 · 사진 폴더 · 미리보기 · 글 창(글마다 하나).
@@ -264,7 +250,7 @@ function pdList(m){
   if(!cur) // 모든 메모 = 커플 폴더들
     return `<h2>모든 메모<small>${list.length}개</small></h2><div class="pd-folders">${PAIRS.map(p=>`<button class="pd-fold" data-m="${p.id}" style="--f:${p.pal[1]}"><span class="ic"></span>${esc(p.name)}<small>${p.posts.length}개</small></button>`).join('')}</div>`;
   return `<h2><button class="pd-back" data-m="" aria-label="모든 메모로">‹</button>${esc(cur.name)}<small>${list.length}개</small></h2>
-    <div class="pd-rows"><div class="head"><span></span><span>이름</span><span>날짜</span></div>${list.map(({p,po})=>`<button class="row${readSet.has(p.id+po.id)?' read':''}" data-pair="${p.id}" data-post="${po.id}">${PD_FILE}<span>${esc(po.title)}</span><time>${po.date}</time></button>`).join('')}</div>`}
+    ${list.length?`<div class="pd-rows"><div class="head"><span></span><span>이름</span><span>날짜</span></div>${list.map(({p,po})=>`<button class="row${readSet.has(p.id+po.id)?' read':''}" data-pair="${p.id}" data-post="${po.id}">${PD_FILE}<span>${esc(po.title)}</span><time>${po.date}</time></button>`).join('')}</div>`:'<p class="pd-empty">아직 글이 없어요</p>'}`}
 function pdMemo(){
   const w=$('#pdMemo');
   w.querySelector('.pd-side').innerHTML=pdSide(pd.m);
@@ -323,8 +309,16 @@ function pdView(w,m,poid){
   w.querySelector('.pd-side').innerHTML=pdSide(m);
   w.querySelector('.pd-addr').innerHTML=pdCrumb(m,po);
   w.dataset.key=po?p.id+'/'+po.id:'';
-  main.innerHTML=po?`<article class="pd-post"><div class="meta">${esc(p.name)}</div><h3>${esc(po.title)}</h3>${bodyText(p,po).map(t=>`<p>${esc(t)}</p>`).join('')}</article>`:pdList(m);
+  main.innerHTML=po?`<article class="pd-post"><div class="meta">${esc(p.name)}</div><h3>${esc(po.title)}</h3><div class="post-body" aria-busy="true"></div></article>`:pdList(m);
   main.scrollTop=0;
+  if(po){ // 본문은 글 파일에서 (글을 열 때 읽는다). 그 사이 창이 다른 화면으로 바뀌었으면 버린다
+    const key=w.dataset.key;
+    HubData.post(p.id,po.id).then(post=>{
+      if(w.dataset.key!==key)return;
+      const html=PostFormat.renderPost(post).replace('<div class="post-body">',`<div class="post-body" style="${esc(PostFormat.typeVars(post.type,SITE.type))}">`);
+      main.querySelector('.post-body').outerHTML=html;
+    },()=>{if(w.dataset.key===key)main.querySelector('.post-body').outerHTML='<p class="pd-empty">글을 불러오지 못했어요</p>'});
+  }
   if(po){markRead(p.id+po.id);$$(`.row[data-pair="${p.id}"][data-post="${po.id}"]`).forEach(r=>r.classList.add('read'))}
 }
 /* 창이 놓일 틀 = 홈 맥 창·페어 바탕과 같은 자리 */
@@ -494,9 +488,14 @@ function initStage(){paintWinGrain();
 
 // 원형 캐러셀: 칸이 많을수록 원이 커지고 정면에서 평평하게 펴져 보인다. 칸 수는 페어 수의 배수로.
 const PHONE_SLOT_TARGET=30; // 칸이 많을수록 원이 커져 옆 폰이 덜 꺾인다 (30칸 → 옆 폰 12°)
-const PHONE_SLOT_COUNT=Math.max(PAIRS.length,Math.ceil(PHONE_SLOT_TARGET/PAIRS.length)*PAIRS.length), PHONE_GAP=250, PHONE_FRONT_Z=464, PHONE_TILT=0; // 칸 수: TARGET 근처의 페어 수 배수 / GAP: 이웃 폰 중심 간격(px, 240이면 딱 붙음) / TILT: 위에서 내려다보는 각도(°)
-const PHONE_R=PHONE_GAP/(2*Math.sin(Math.PI/PHONE_SLOT_COUNT)); // 원 반지름. 정면 폰은 늘 같은 깊이(FRONT_Z)·높이에 오도록 휠을 뒤로 밀고 들어 올린다
-const PHONE_T=PHONE_TILT*Math.PI/180, PHONE_SHIFT=PHONE_R*Math.cos(PHONE_T)-PHONE_FRONT_Z, PHONE_LIFT=PHONE_R*Math.sin(PHONE_T);
+const PHONE_GAP=250, PHONE_FRONT_Z=464, PHONE_TILT=0; // GAP: 이웃 폰 중심 간격(px, 240이면 딱 붙음) / TILT: 위에서 내려다보는 각도(°)
+const PHONE_T=PHONE_TILT*Math.PI/180;
+let PHONE_SLOT_COUNT=0,PHONE_R=0,PHONE_SHIFT=0,PHONE_LIFT=0;
+function phoneGeom(){ // 페어 수가 정해진 뒤(부팅) 한 번
+  PHONE_SLOT_COUNT=Math.max(PAIRS.length,Math.ceil(PHONE_SLOT_TARGET/PAIRS.length)*PAIRS.length); // 칸 수: TARGET 근처의 페어 수 배수
+  PHONE_R=PHONE_GAP/(2*Math.sin(Math.PI/PHONE_SLOT_COUNT)); // 원 반지름. 정면 폰은 늘 같은 깊이(FRONT_Z)·높이에 오도록 휠을 뒤로 밀고 들어 올린다
+  PHONE_SHIFT=PHONE_R*Math.cos(PHONE_T)-PHONE_FRONT_Z;PHONE_LIFT=PHONE_R*Math.sin(PHONE_T);
+}
 const PHONE_ARROW_SVG='<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M25 16H7m0 0 8-8m-8 8 8 8"/></svg>';
 let phoneIndex=0,phoneTurn=0,phoneTouch=null,phoneWheelAt=0,phonePointerAt=0,phoneUnloadTimer=null,phoneSuppressClick=false;
 // 막대 안에 들어갈 클로버 지름(px) → iframe 축소 비율. clover-scene 카메라(fov 35, 거리 7.3/8.8/12.3)와 클로버 지름(약 2.2)으로 계산
@@ -677,8 +676,20 @@ addEventListener('keydown',e=>{
 const cross=$('#cross');
 addEventListener('pointermove',e=>{cross.style.left=e.clientX+'px';cross.style.top=e.clientY+'px'});
 
-addEventListener('hashchange',route);route();
+/* ===================== boot =====================
+   data/site.json · 페어 파일을 읽어 PAIRS 를 채운 뒤 첫 화면을 그린다. window.hubReady = 그 약속 (ds/talk.js 가 기다린다) */
+function fillAbout(a){
+  about.querySelector('h3').textContent=a.name||'';
+  about.querySelector('.pill').textContent=a.handle?'@'+a.handle:'';
+  about.querySelector('.char-chips').innerHTML=(a.chars||[]).map(c=>`<li style="--dot:${esc(c.color)}">${esc(c.name)}</li>`).join('');
+  about.querySelector('.body p').innerHTML=String(a.intro||'').split('\n').map(esc).join('<br>');
+}
+window.hubReady=HubData.load().then(({site,pairs})=>{
+  PAIRS.push(...pairs);SITE=site;phoneGeom();fillAbout(site.about||{});
+  addEventListener('hashchange',route);route();
+});
+window.hubReady.catch(e=>{console.error(e);app.innerHTML=`<div class="wrap view" style="padding:120px 0"><p>데이터를 읽지 못했어요 (${esc(e.message)})</p></div>`});
 </script>
-<script src="ds/talk.js?v=5"></script>
+<script src="ds/talk.js?v=6"></script>
 </body>
 </html>

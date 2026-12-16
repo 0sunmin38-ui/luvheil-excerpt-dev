@@ -2,44 +2,46 @@
    talk.js · 허브 화면의 대화(Talk) 앱 흉내 (index.html 본 스크립트 다음에 부른다)
    1. 상단 알림: 화면이 켜져 있으면 30초 뒤 한 번. 그 뒤로는 알림을 끈(×·밀기·눌러 들어가기) 때부터 20분 뒤에
       다음 알림이 온다. 안 끄고 두면 다음 알림은 오지 않는다. 페어 페이지에 들어가면 하나 더.
-      페어 페이지에서 뜨는 알림은 언제나 그 페어 로그에서만 고른다.
-      로그 글에서 아무 문장 하나를 띄우고, 누르면 그 로그 글 창이 열린다. 저절로 사라지지 않는다:
+      페어 페이지에서 뜨는 알림은 언제나 그 페어 로그에서만 고른다. 로그 글이 하나도 없으면 띄우지 않는다.
+      로그 글 하나를 골라 그 글의 알림 한마디(notice)를, 비어 있으면 본문 아무 줄 하나를 띄우고,
+      누르면 그 로그 글 창이 열린다. 저절로 사라지지 않는다:
       컴퓨터는 마우스를 올리면 나오는 × 로, 모바일은 옆·위로 밀어서 지운다.
-   2. 독의 대화(창 제목 Talk): 목록 = 페어 목록. 페어를 누르면 채팅방이 열리고, 정해진 대화가
-      한 줄씩 천천히 들어온다(입력 중 … → 말풍선). 끝나면 처음부터 다시.
+   2. 독의 대화(창 제목 Talk): 목록 = 페어 목록. 페어를 누르면 채팅방이 열리고, 페어 파일의 대사(talk.lines)가
+      한 줄씩 천천히 들어온다(입력 중 … → 말풍선). 말한 사람이 p.b 면 오른쪽(노란 말풍선), 나머지는 왼쪽.
+      끝나면 처음부터 다시.
    본 스크립트의 PAIRS · pairOf · parse · pdWin · pdWireWin · pdOpen · pdNote 등을 그대로 쓴다.
+   PAIRS 는 데이터를 읽은 뒤에 차므로 window.hubReady 를 기다렸다가 시작한다.
    ===================================================================== */
-(()=>{
-/* ---------- sample data (교체 대상) ----------
-   페어마다 채팅방 대본. a = 왼쪽(흰 말풍선), b = 오른쪽(노란 말풍선). 끝까지 가면 처음부터 다시 흐른다. */
-const KK_SCRIPT={
- cloud9:[['a','자?'],['b','아니'],['b','왜'],['a','그냥'],['a','오늘 하늘 봤어?'],['b','구름 많던데'],['a','You make me a nine.'],['b','또 그 소리'],
-  ['a','Perhaps, without you, I\'m only eight.'],['b','…'],['b','So I guess that makes me your lucky nine.'],['a','ㅋㅋㅋㅋ'],['a','내일 봐'],['b','응 잘 자']],
- joy:[['a','대사 자리 1'],['b','대사 자리 2'],['a','대사 자리 3'],['a','대사 자리 4'],['b','대사 자리 5']],
- yun:[['a','대사 자리 1'],['b','대사 자리 2'],['b','대사 자리 3'],['a','대사 자리 4']],
-};
+(async()=>{
+await window.hubReady;
 const FIRST_MS=30*1000, EVERY_MS=20*60*1000, PAIR_MS=2500;
 
 const KK_IC='<svg viewBox="0 0 32 32"><rect x="2.5" y="2.5" width="27" height="27" rx="8" fill="#FEE500"/><path d="M16 8.3c-5.1 0-9.2 3.2-9.2 7.2 0 2.6 1.7 4.8 4.3 6.1l-.9 3.4c-.1.3.3.5.5.3l4-2.7c.4 0 .9.1 1.3.1 5.1 0 9.2-3.2 9.2-7.2S21.1 8.3 16 8.3z" fill="#3C1E1E"/></svg>';
-const av=(p,side)=>{ // 프로필: 페어 표지. b 쪽은 팔레트 색 + 첫 글자
+const av=(p,side)=>{ // 프로필: talk.avatarA/B 사진이 있으면 그것. 없으면 a = 페어 표지, b = 팔레트 색 + 첫 글자
+  const src=(p.talk||{})[side==='b'?'avatarB':'avatarA'];
+  if(src)return `<span class="kk-av" style="--c:${p.pal[side==='b'?0:1]};--img:${esc(pdUrl(src))}" aria-hidden="true"></span>`;
   if(side==='b')return `<span class="kk-av" style="--c:${p.pal[0]}" aria-hidden="true">${esc([...p.b][0]||'')}</span>`;
-  return `<span class="kk-av" style="--c:${p.pal[1]};--img:${pdUrl(p.cover)}" aria-hidden="true"></span>`};
+  return `<span class="kk-av" style="--c:${p.pal[1]};--img:${esc(pdUrl(p.cover))}" aria-hidden="true"></span>`};
 const hhmm=()=>{const d=new Date(),h=d.getHours();return `${h<12?'오전':'오후'} ${h%12||12}:${String(d.getMinutes()).padStart(2,'0')}`};
-const dateLine=()=>{const d=new Date();return `${d.getFullYear()}년 ${d.getMonth()+1}월 ${d.getDate()}일 ${'일월화수목금토'[d.getDay()]}요일`};
+// 날짜 칩: talk.date(YYYY-MM-DD). 비었거나 잘못된 값이면 오늘
+const dateLine=s=>{let d=new Date((s||'')+'T00:00');if(isNaN(d))d=new Date();return `${d.getFullYear()}년 ${d.getMonth()+1}월 ${d.getDate()}일 ${'일월화수목금토'[d.getDay()]}요일`};
 
 /* ===================== 1. 상단 알림 ===================== */
 document.body.insertAdjacentHTML('beforeend',`<div class="kk-noti" id="kkNoti" role="status" aria-live="polite">
  <button type="button" class="kk-noti-card" id="kkNotiCard"></button>
  <button type="button" class="kk-noti-x" id="kkNotiX" aria-label="알림 닫기">×</button></div>`);
 const noti=$('#kkNoti'),card=$('#kkNotiCard');let notiTarget=null;
-// 로그 글의 문장들: [{p,po,s}]
-function logLines(pairs){
-  return pairs.flatMap(p=>p.posts.filter(po=>po.kind==='로그').flatMap(po=>
-    bodyText(p,po).flatMap(t=>t.split(/(?<=[.!?…])\s+/)).map(s=>s.trim()).filter(Boolean).map(s=>({p,po,s}))));
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+// 로그 글마다 알림 문장 후보: [{p,po,lines}] — notice 가 있으면 그것 하나, 없으면 본문 줄들(서식 기호를 걷은 글자 그대로)
+async function logCands(pairs){
+  const logs=pairs.flatMap(p=>p.posts.filter(po=>po.kind==='로그').map(po=>({p,po})));
+  const got=await Promise.allSettled(logs.map(x=>HubData.post(x.p.id,x.po.id)));
+  return logs.map((x,i)=>{const post=got[i].status==='fulfilled'?got[i].value:null;if(!post)return null;
+    const n=String(post.notice||'').trim();return {...x,lines:n?[n]:PostFormat.logLines(post)}}).filter(x=>x&&x.lines.length);
 }
-function showNoti(pairs){
-  const all=logLines(pairs);if(!all.length)return;
-  const x=all[Math.floor(Math.random()*all.length)];notiTarget=x;
+async function showNoti(pairs){
+  const all=await logCands(pairs);if(!all.length)return;
+  const c=pick(all),x={p:c.p,po:c.po,s:pick(c.lines)};notiTarget=x;
   card.innerHTML=`<span class="kk-noti-ic" aria-hidden="true">${KK_IC}</span>
    <span class="kk-noti-txt"><span class="kk-noti-top"><span>Talk</span><time>지금</time></span>
    <strong>${esc(x.p.name)}</strong><span class="kk-noti-msg">${esc(x.s)}</span><span class="kk-noti-sub">${esc(x.po.title)}</span></span>`;
@@ -101,12 +103,12 @@ let cur=null,timer=null;
 function friends(){
   $('#kkFriends').innerHTML=`<div class="kk-head"><h3>페어 <span>${PAIRS.length}</span></h3></div>
   <div class="kk-list">
-   ${PAIRS.map(p=>`<button type="button" class="kk-friend" data-kk="${p.id}">${av(p,'a')}<span class="kk-who"><b>${esc(p.name)}</b><small>${esc(p.radio[0]?.[1]||p.rel)}</small></span></button>`).join('')}
+   ${PAIRS.map(p=>`<button type="button" class="kk-friend" data-kk="${p.id}">${av(p,'a')}<span class="kk-who"><b>${esc(p.name)}</b><small>${esc(p.talk?.status||'')}</small></span></button>`).join('')}
   </div>`;
 }
 function bubble(p,m,prev){
-  const me=m.who==='b',first=!prev||prev.who!==m.who||prev.typing;
-  const name=me?p.b:p.a;
+  const me=m.who===p.b,first=!prev||prev.who!==m.who||prev.typing;
+  const name=m.who;
   return `<div class="kk-row ${me?'me':'them'}${first?' first':''}${m.typing?' kk-typing':''}">
    ${!me&&first?av(p,'a'):''}
    <div class="kk-col">${!me&&first?`<span class="kk-name">${esc(name)}</span>`:''}
@@ -115,7 +117,7 @@ function bubble(p,m,prev){
 }
 function draw(){ // 방 전체 다시 그리기 (들어올 때만)
   const p=pairOf(cur),r=room(cur),box=$('#kkMsgs');
-  box.innerHTML=`<div class="kk-date">${dateLine()}</div>`+r.msgs.map((m,i)=>bubble(p,m,r.msgs[i-1])).join('');
+  box.innerHTML=`<div class="kk-date">${dateLine(p.talk?.date)}</div>`+r.msgs.map((m,i)=>bubble(p,m,r.msgs[i-1])).join('');
   box.scrollTop=box.scrollHeight;
 }
 function push(m){ // 한 줄 덧붙이기
@@ -129,8 +131,8 @@ function push(m){ // 한 줄 덧붙이기
 const open=()=>!win.classList.contains('closed')&&cur&&!$('#kkRoom').hidden;
 function step(){ // 다음 줄: 잠깐 쉼 → 입력 중 → 말풍선
   clearTimeout(timer);if(!open())return;
-  const r=room(cur),lines=KK_SCRIPT[cur]||[];if(!lines.length)return;
-  const [who,text]=lines[r.i%lines.length],again=r.i>0&&r.i%lines.length===0;
+  const r=room(cur),lines=pairOf(cur)?.talk?.lines||[];if(!lines.length)return;
+  const {who='',text=''}=lines[r.i%lines.length],again=r.i>0&&r.i%lines.length===0;
   const prev=r.msgs[r.msgs.length-1],same=prev&&prev.who===who;
   const rest=again?6000:same?500:1100+Math.random()*900;      // 한 바퀴 돌면 조금 길게 쉰다
   const type=Math.min(3200,700+[...text].length*55);          // 길수록 오래 친다
