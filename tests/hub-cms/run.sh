@@ -1,13 +1,35 @@
 #!/bin/bash
 # 허브 CMS 시험 전부: node 단위 시험 + 저장 서버 unittest + agent-browser 회귀(매번 새 브라우저 세션)
-# usage: bash tests/hub-cms/run.sh   (저장소 루트에서. 서버는 미리 ./serve.sh 8765 로 켜 둔다)
+# usage: bash tests/hub-cms/run.sh   (저장소 루트에서)
+# 브라우저 시험은 주인 데이터(:8765)를 건드리지 않는다: hub-prototype 과 cms 코드를 임시 폴더로 복사하고
+# (초안 폴더는 빈 채로) HUB_ROOT=<임시> 로 저장 서버를 :8766 에 직접 띄운 뒤, 끝나면 그 서버(PID)를 끄고 임시 폴더를 지운다.
 set -eo pipefail
 cd "$(dirname "$0")/../.."
-B=http://127.0.0.1:8765
+PORT=8766
+B=http://127.0.0.1:$PORT
 out=$(node --test "tests/hub-cms/*.test.js" 2>&1) || { echo "$out"; exit 1; }
 echo "node: ok"
 out=$(python3 -m unittest tests/hub-cms/test_server.py tests/hub-cms/test_check.py 2>&1) || { echo "$out"; exit 1; }
 echo "python: ok"
+
+TMP=$(mktemp -d "${TMPDIR:-/tmp}/hubcms-test.XXXXXX")
+SRV=
+cleanup() {
+  agent-browser --session hcm close >/dev/null 2>&1 || true
+  if [ -n "$SRV" ]; then kill "$SRV" 2>/dev/null || true; wait "$SRV" 2>/dev/null || true; fi
+  case "$TMP" in */hubcms-test.*) rm -rf -- "$TMP" ;; esac
+}
+trap cleanup EXIT
+rsync -a --exclude bike_final_package hub-prototype/ "$TMP/hub-prototype/"
+rsync -a --exclude drafts --exclude __pycache__ cms/ "$TMP/cms/"
+mkdir -p "$TMP/cms/drafts"
+if curl -s -o /dev/null "$B/cms/ping"; then echo "port $PORT is already in use"; exit 1; fi
+HUB_ROOT="$TMP" python3 cms/server.py "$PORT" &
+SRV=$!
+for _ in $(seq 1 50); do curl -sf "$B/cms/ping" >/dev/null 2>&1 && break; sleep 0.1; done
+curl -sf "$B/cms/ping" >/dev/null || { echo "test server did not start"; exit 1; }
+echo "server: $B (HUB_ROOT=$TMP)"
+
 run() {
   agent-browser --session hcm close >/dev/null 2>&1 || true
   agent-browser --session hcm set viewport 1440 900 >/dev/null 2>&1 || true
@@ -22,5 +44,4 @@ for f in tests/hub-cms/browser/*.js; do
     *) run "$B/" "$f" ;;
   esac
 done
-agent-browser --session hcm close >/dev/null 2>&1 || true
 echo "all ok"
