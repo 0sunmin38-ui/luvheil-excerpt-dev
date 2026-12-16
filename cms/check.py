@@ -3,6 +3,7 @@
 문제마다 `파일: 문제` 한 줄. 경고는 `경고 · ` 접두사. 오류가 하나라도 있으면 종료 코드 1."""
 import json
 import re
+from datetime import date
 import subprocess
 import sys
 from pathlib import Path
@@ -11,8 +12,10 @@ MAX_SIDE = 2000
 MAX_BYTES = 1_500_000  # 1.5MB
 IMG_EXT = {".jpg", ".jpeg", ".png", ".gif", ".webp"}
 SITE_KEYS = ["pairs", "about", "type"]
-PAIR_KEYS = ["id", "name", "a", "b", "cover", "photos", "posts", "talk"]
+PAIR_KEYS = ["id", "name", "a", "b", "since", "pal", "grad", "radio", "cover", "photos", "posts", "talk"]
 POST_KEYS = ["id", "title", "kind", "date", "blocks"]
+KINDS = ["로그", "썰", "설정", "소설"]
+DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 
 ID_RE = re.compile(r"^[A-Za-z0-9_-]+$")
 errors, warnings = [], []
@@ -57,6 +60,17 @@ def marker_problems(text):
     return errs, warns
 
 
+def bad_date(v):
+    """True unless v is a real YYYY-MM-DD date."""
+    if not isinstance(v, str) or not DATE_RE.match(v):
+        return True
+    try:
+        date.fromisoformat(v)
+        return False
+    except ValueError:
+        return True
+
+
 def inside(hub, p):
     try:
         return (hub / p).resolve().is_relative_to(hub.resolve())
@@ -81,6 +95,9 @@ def main():
     if not data.is_dir():
         err("data", "data 폴더가 없음")
     pair_posts = {}
+    if data.is_dir():
+        for t in sorted(data.rglob("*.tmp")):
+            err(t.relative_to(hub).as_posix(), "저장하다 남은 임시 파일 (.tmp) — 지울 것")
     site_rel, site = load(hub, data / "site.json") if (data / "site.json").is_file() else ("data/site.json", None)
     if site is None and not (data / "site.json").is_file():
         err(site_rel, "파일이 없음")
@@ -101,6 +118,8 @@ def main():
             if not need(rel, obj, PAIR_KEYS):
                 continue
             pair_posts[path.stem] = obj
+            if bad_date(obj.get("since")):
+                err(rel, "since 가 YYYY-MM-DD 날짜가 아님 · %r" % (obj.get("since"),))
             img(rel, obj.get("cover"))
             for ph in obj.get("photos") or []:
                 if need(rel, ph, ["src"]):
@@ -109,9 +128,18 @@ def main():
             if isinstance(talk, dict):
                 img(rel, talk.get("avatarA"))
                 img(rel, talk.get("avatarB"))
+                if talk.get("date") not in (None, "") and bad_date(talk.get("date")):
+                    err(rel, "talk.date 가 YYYY-MM-DD 날짜가 아님 · %r" % (talk.get("date"),))
+                lines = [l for l in talk.get("lines") or [] if isinstance(l, dict)]
+                if lines and not any(l.get("who") == obj.get("b") for l in lines):
+                    warnings.append("경고 · %s: 대화 줄 중 B(%s) 의 줄이 없음 — 이름을 바꿨다면 대화의 이름도 확인" % (rel, obj.get("b")))
         elif path.parent.parent == data / "posts":
             if not need(rel, obj, POST_KEYS):
                 continue
+            if bad_date(obj.get("date")):
+                err(rel, "date 가 YYYY-MM-DD 날짜가 아님 · %r" % (obj.get("date"),))
+            if obj.get("kind") not in KINDS:
+                err(rel, "kind 는 %s 중 하나 · %r" % ("/".join(KINDS), obj.get("kind")))
             for i, b in enumerate(obj.get("blocks") or []):
                 if not isinstance(b, dict):
                     err(rel, "블록 %d 이 객체가 아님" % (i + 1))

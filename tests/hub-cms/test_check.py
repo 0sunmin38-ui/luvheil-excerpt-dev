@@ -26,11 +26,11 @@ class CheckTest(unittest.TestCase):
             "grad": ["#000000", "#ffffff"], "pal": [], "rel": "", "radio": [],
             "cover": "media/p1/c.jpg",
             "photos": [{"src": "media/p1/c.jpg", "by": "@o"}],
-            "posts": [{"id": "a1", "title": "T", "kind": "일상", "date": "2026-01-02"}],
+            "posts": [{"id": "a1", "title": "T", "kind": "로그", "date": "2026-01-02"}],
             "talk": {"status": "", "date": "", "avatarA": "", "avatarB": "",
-                     "lines": [{"who": "A", "text": "hi"}]},
+                     "lines": [{"who": "A", "text": "hi"}, {"who": "B", "text": "yo"}]},
         })
-        self.post = {"id": "a1", "title": "T", "kind": "일상", "date": "2026-01-02",
+        self.post = {"id": "a1", "title": "T", "kind": "로그", "date": "2026-01-02",
                      "public": True, "notice": False, "type": "",
                      "blocks": [{"t": "line", "who": "A", "text": "**굵게** ok"},
                                 {"t": "image", "src": "media/p1/c.jpg", "alt": ""}]}
@@ -108,6 +108,72 @@ class CheckTest(unittest.TestCase):
         code, out = self.run_check()
         self.assertEqual(code, 1)
         self.assertIn("a1", out)
+
+    def pair(self, **kw):
+        p = self.hub / "data" / "pairs" / "p1.json"
+        o = json.loads(p.read_text(encoding="utf-8"))
+        for k, v in kw.items():
+            if v is None:
+                o.pop(k, None)
+            else:
+                o[k] = v
+        write(p, o)
+        return o
+
+    def test_ok_has_no_warning(self):
+        code, out = self.run_check()
+        self.assertEqual(code, 0, out)
+        self.assertNotIn("경고", out)
+
+    def test_since_required_and_valid(self):
+        for v in (None, "", "2026-13-01", "2026/01/01"):
+            self.setUp()
+            self.pair(since=v)
+            code, out = self.run_check()
+            self.assertEqual(code, 1, (v, out))
+            self.assertIn("since", out)
+
+    def test_pair_keys_required(self):
+        for k in ("pal", "grad", "radio"):
+            self.setUp()
+            self.pair(**{k: None})
+            code, out = self.run_check()
+            self.assertEqual(code, 1, k)
+            self.assertIn(k, out)
+
+    def test_talk_date(self):
+        o = self.pair()
+        o["talk"]["date"] = "어제"
+        write(self.hub / "data" / "pairs" / "p1.json", o)
+        self.assertEqual(self.run_check()[0], 1)
+        o["talk"]["date"] = "2026-12-16"
+        write(self.hub / "data" / "pairs" / "p1.json", o)
+        self.assertEqual(self.run_check()[0], 0)
+
+    def test_post_date_and_kind(self):
+        for k, v in (("date", ""), ("date", "2026-02-30"), ("kind", "일상"), ("kind", "")):
+            self.setUp()
+            post = dict(self.post, **{k: v})
+            write(self.hub / "data" / "posts" / "p1" / "a1.json", post)
+            code, out = self.run_check()
+            self.assertEqual(code, 1, (k, v, out))
+            self.assertIn(k, out)
+        for kind in ("로그", "썰", "설정", "소설"):
+            write(self.hub / "data" / "posts" / "p1" / "a1.json", dict(self.post, kind=kind))
+            self.assertEqual(self.run_check()[0], 0, kind)
+
+    def test_no_b_lines_warns(self):
+        o = self.pair(b="Bee")
+        code, out = self.run_check()
+        self.assertEqual(code, 0, out)
+        self.assertIn("경고 · ", out)
+        self.assertIn("Bee", out)
+
+    def test_tmp_file_error(self):
+        (self.hub / "data" / "pairs" / "p1.json.tmp").write_text("{}", encoding="utf-8")
+        code, out = self.run_check()
+        self.assertEqual(code, 1)
+        self.assertIn(".tmp", out)
 
     def test_draft_inside_hub(self):
         write(self.hub / "drafts" / "p1" / "z.json", {})
