@@ -38,3 +38,21 @@
   font:500 var(--fs-sm) var(--font-mono);letter-spacing:.04em;color:var(--c-ink);text-transform:uppercase}
 .cp-hex:focus{outline:none;border-color:var(--green-400);box-shadow:0 0 0 3px rgba(106,168,122,.22)}
 .cp-hex[aria-invalid="true"]{border-color:var(--c-danger)}
+/* 고칠 수 있는 팔레트 (storageKey) — 메인 .pop-cell · .pop-rm · .pop-add */
+.cp-cell{position:relative;aspect-ratio:1;min-width:0}
+.cp-cell .cp-sw{width:100%;height:100%}
+.cp-rm{position:absolute;top:-5px;right:-5px;z-index:1;width:16px;height:16px;padding:0;border-radius:50%;display:grid;place-items:center;
+  border:1px solid #fff;background:var(--c-danger);color:#fff;font:600 11px/1 var(--font-sans);box-shadow:var(--shadow-knob);cursor:pointer}
+/* 마우스로 쓸 때는 칸에 올리거나 초점이 갈 때만 × 를 보인다 (칸마다 빨간 점이 늘 떠 있으면 색이 안 보인다) */
+@media (hover:hover) and (pointer:fine){
+  .cp-rm{opacity:0;transition:opacity var(--dur-1)}
+  .cp-cell:hover .cp-rm,.cp-cell:focus-within .cp-rm{opacity:1}
+}
+.cp-add{display:grid;place-items:center;background:var(--c-surface-sunken,#F2F2F7);border:1px dashed var(--c-border-strong,#D1D1D6);
+  color:var(--c-ink-2);font:500 var(--fs-lg)/1 var(--font-sans)}
+.cp-rm:focus-visible,.cp-eye:focus-visible{outline:2px solid var(--c-accent);outline-offset:2px}
+/* 스포이드 (EyeDropper 가 있을 때만) */
+.cp-eye{flex:0 0 var(--h-sm);height:var(--h-sm);display:grid;place-items:center;padding:0;border:0;border-radius:var(--r-sm);
+  background:rgba(28,28,30,.06);color:var(--c-ink-2);cursor:pointer}
+@media (hover:hover) and (pointer:fine){.cp-eye:hover{background:rgba(28,28,30,.1);color:var(--c-ink)}}
+.cp-eye svg{width:15px;height:15px}
