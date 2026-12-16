@@ -83,10 +83,10 @@ function grainOn(cv,dpr,seed0){
 addEventListener('DOMContentLoaded',paintAura);if(document.readyState!=='loading')paintAura();
 /* ===================== tools ===================== */
 const TOOLS=[
- {id:'chat-excerpt',name:'채팅 발췌기',desc:'대화를 말풍선 이미지로',out:'PNG',src:'tools/chat-excerpt/index.html'},
- {id:'profile-maker',name:'프로필 메이커',desc:'블록을 넣고 빼며 테마·색 바꿔 프로필 카드 만들기',out:'PNG',src:'tools/profile-maker/index.html'},
- {id:'pass-maker',name:'MO1 패스 메이커',desc:'두 사람의 패덕 패스',out:'PNG · MP4',src:'tools/pass-maker/index.html'},
- {id:'photo-excerpt',name:'MO1 발췌기',desc:'사진에 팀 컬러 입히기',out:'PNG',src:'tools/photo-excerpt/index.html'},
+ /* locked = 준비 중(누르면 안내만) · url = 바깥 사이트로 새 탭 */
+ {id:'chat-excerpt',name:'채팅 발췌기',desc:'대화를 말풍선 이미지로',out:'PNG',src:'tools/chat-excerpt/index.html',locked:true},
+ {id:'pass-maker',name:'MO1 패스 메이커',desc:'두 사람의 패덕 패스',out:'PNG · MP4',url:'https://motivo1-pass-maker.pages.dev'},
+ {id:'photo-excerpt',name:'MO1 발췌기',desc:'사진에 팀 컬러 입히기',out:'PNG',url:'https://motivo1-excerpt.pages.dev'},
 ];
 /* 페어 · About · 글 설정은 data/*.json 에서 읽는다 (아래 "boot"). 그 전까지 PAIRS 는 비어 있다 */
 const PAIRS=[];
@@ -114,7 +114,7 @@ function parse(){
   if(parts[0]==='pair'){const p=pairOf(parts[1]);if(!p)return{view:'404'};
     // 예전 주소(/gallery · /posts · /read · /cut)는 모두 페어 페이지로. /gallery 는 사진 창을 열어 준다
     return{view:'pair',pair:p,page:parts[2]==='gallery'?'gallery':'main',base:`pair/${p.id}`}}
-  if(parts[0]==='tools'){const t=TOOLS.find(t=>t.id===parts[1]);if(!t)return{view:'404'};return{view:'tool',tool:t,theme:parts[2],base:`tools/${t.id}/${parts[2]||''}`}}
+  if(parts[0]==='tools'){const t=TOOLS.find(t=>t.id===parts[1]);if(!t||!t.src||t.locked)return{view:'404'};return{view:'tool',tool:t,theme:parts[2],base:`tools/${t.id}/${parts[2]||''}`}}
   return{view:'home',base:'home'};
 }
 function route(){
@@ -634,12 +634,12 @@ addEventListener('keydown',e=>{if(!$('#phoneOverlay')?.classList.contains('on'))
 
 /* subnav */
 // 잠시 툴로 가는 링크를 막는다. 다시 열려면 false 로
-const TOOL_LINKS_LOCKED=true;
 let subnavState='closed';
 function setSubnav(state,r){
   const sn=$('#subnav'),btn=$('#toolBtn'),cur=r&&r.view==='tool'?r.tool.id:null;
-  sn.innerHTML=TOOLS.map(t=>TOOL_LINKS_LOCKED
+  sn.innerHTML=TOOLS.map(t=>t.locked
     ?`<button type="button" class="tool-chip locked" aria-disabled="true" title="준비 중이에요"><b>${t.name}</b></button>`
+    :t.url?`<a class="tool-chip" href="${t.url}" target="_blank" rel="noopener"><b>${t.name}</b></a>`
     :`<a class="tool-chip${t.id===cur?' cur':''}" href="#/tools/${t.id}"${t.id===cur?' aria-current="page"':''}><b>${t.name}</b></a>`).join('');
   const open=state!=='closed';
   if(!open&&sn.contains(document.activeElement))btn.focus();
