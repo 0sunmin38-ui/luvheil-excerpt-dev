@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=IBM+Plex+Mono:wght@400;500&family=Lexend:wght@200;300&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
-<link rel="stylesheet" href="ds/hub-page.css?v=1">  <!-- 허브 화면 CSS 하나 (안에서 공용 hub.css 를 먼저 부른다) -->
+<link rel="stylesheet" href="ds/hub-page.css?v=2">  <!-- 허브 화면 CSS 하나 (안에서 공용 hub.css 를 먼저 부른다) -->
 </head>
 <body>
 <div class="space" aria-hidden="true"><canvas class="space-aura" id="spaceAura"></canvas></div>
@@ -235,14 +235,14 @@ document.body.insertAdjacentHTML('beforeend',`<div class="pd-layer" id="pdLayer"
   <div class="pd-stage" id="pdStage"><div class="pd-im" id="pdPim"></div><button class="pd-arrow l" id="pdL" aria-label="이전 사진">‹</button><button class="pd-arrow r" id="pdR" aria-label="다음 사진">›</button></div>
   <div class="pd-foot"><span id="pdBy"></span><span class="pd-pips" id="pdPips"></span><span id="pdNum"></span></div>`,true)}
 </div>
-<nav class="pd-dock" id="dock" aria-label="주 메뉴">
- <button class="pd-di" id="pdHome">${PD_IC.home}<b>홈</b></button>
- <button class="pd-di" data-open="memo">${PD_IC.memo}<b>메모</b></button>
- <button class="pd-di" data-open="booth">${PD_IC.booth}<b>포토부스</b></button>
- <button class="pd-di" data-open="photos">${PD_IC.photos}<b>사진</b></button>
- <span class="pd-dsep" aria-hidden="true"></span>
- <button class="pd-di" id="toolBtn" aria-expanded="false" aria-controls="subnav">${PD_IC.tools}<b>도구</b></button>
- <button class="pd-di" id="aboutTrigger" aria-label="About 열기" aria-expanded="false" aria-controls="about">${PD_IC.about}<b>About</b></button>
+<nav class="hub-dock" id="dock" aria-label="주 메뉴">
+ <button class="hub-dock-item" id="pdHome">${PD_IC.home}<b>홈</b></button>
+ <button class="hub-dock-item" data-open="memo">${PD_IC.memo}<b>메모</b></button>
+ <button class="hub-dock-item" data-open="booth">${PD_IC.booth}<b>포토부스</b></button>
+ <button class="hub-dock-item" data-open="photos">${PD_IC.photos}<b>사진</b></button>
+ <span class="hub-dock-sep" aria-hidden="true"></span>
+ <button class="hub-dock-item" id="toolBtn" aria-expanded="false" aria-controls="subnav">${PD_IC.tools}<b>도구</b></button>
+ <button class="hub-dock-item" id="aboutTrigger" aria-label="About 열기" aria-expanded="false" aria-controls="about">${PD_IC.about}<b>About</b></button>
 </nav>`);
 
 /* 메모 창: 왼쪽 = 모든 메모 · 커플 폴더 · 허브(홈). 오른쪽 = 글이 최신순으로 쌓인 목록. 글을 누르면 글 창이 새로 뜬다 */
@@ -275,7 +275,7 @@ function pdBoothFill(){
 }
 const pdW=a=>$(`.pd-win[data-app="${a}"]`);
 function pdFront(w){w.style.zIndex=++pd.z;$$('.pd-win').forEach(x=>x.classList.toggle('front',x===w))}
-function pdSyncDock(){$$('.pd-di[data-open]').forEach(d=>d.classList.toggle('on',!pdW(d.dataset.open).classList.contains('closed')));$('#pdHome').classList.toggle('on',parse().view==='home')}
+function pdSyncDock(){$$('.hub-dock-item[data-open]').forEach(d=>d.classList.toggle('on',!pdW(d.dataset.open).classList.contains('closed')));$('#pdHome').classList.toggle('on',parse().view==='home')}
 function pdOpen(a,quiet){const w=pdW(a);w.classList.remove('closed');pdFront(w);pdSyncDock();if(!quiet&&innerWidth<=820&&a!=='prev')w.scrollIntoView({behavior:'smooth',block:'start'})}
 function pdClose(a){const w=pdW(a);w.classList.add('closed');w.classList.remove('front');pdSyncDock()}
 function pdBoothTo(i){const ph=pdPhotos();if(!ph.length)return;pd.bi=i;$('#pdShot').setAttribute('style',pdIm(ph[i]));
@@ -410,7 +410,7 @@ function pdGlyph(){
   sg.addEventListener('pointerup',e=>{if(sx==null)return;const dx=e.clientX-sx;if(Math.abs(dx)>40)pdPrevTo(pd.pi+(dx<0?1:-1));sx=null});
   $$('#pdLayer .pd-win').forEach(pdWireWin);
   // 독
-  $$('.pd-di[data-open]').forEach(b=>b.onclick=()=>{pdOpen(b.dataset.open);b.classList.remove('bounce');void b.offsetWidth;b.classList.add('bounce')});
+  $$('.hub-dock-item[data-open]').forEach(b=>b.onclick=()=>{pdOpen(b.dataset.open);b.classList.remove('bounce');void b.offsetWidth;b.classList.add('bounce')});
   $('#pdHome').onclick=()=>{location.hash='#/'};
 })();
 addEventListener('resize',()=>{if(parse().view==='pair')pdGlyph()});

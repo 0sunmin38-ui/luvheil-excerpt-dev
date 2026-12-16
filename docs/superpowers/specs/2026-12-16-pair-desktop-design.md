@@ -51,6 +51,8 @@
 - `hub-prototype/index.html`: 화면 구조와 동작.
 - `hub-prototype/ds/hub-page.css`: 허브 화면이 부르는 CSS 하나. 안에서 공용 `hub.css`를 먼저 부른다.
 - 도구(`tools/*`)는 `ds/hub.css`만 부른다.
+- 독 모양은 `ds/parts.css` 16번(`.hub-dock` · `.hub-dock-item` · `.hub-dock-sep`) 한 곳에 있다. 허브와 디자인 시스템 페이지(`ds/index.html`)가 같이 쓴다. 화면 아래 고정 같은 자리는 `hub-page.css`가 정한다.
+- 창(`.pd-win`)은 아직 허브에만 있다. 디자인 시스템 페이지에 보여 주려면 같은 방식으로 `parts.css`로 옮긴다.
 - 그림:
   - `hub-prototype/assets/<페어>/`에 둔다. Cloud 9만 실제 그림 6장이 있다.
   - 실제 그림이 없는 페어는 표지 한 장을 잘라 쓴다.
@@ -58,6 +60,5 @@
 
 ## 남은 것
 
-- `ds/components.css`의 `.hub-dock`(디자인 시스템 카탈로그 데모)과 허브의 `.pd-dock`이 같은 모양을 따로 갖고 있다. 하나로 합칠지 정해야 한다.
 - 다른 페어(Joy, 昀)의 실제 그림과 글.
 - 도구 링크는 아직 잠겨 있다(`TOOL_LINKS_LOCKED`).
