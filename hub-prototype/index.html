@@ -179,9 +179,6 @@ const pdPhotos=()=>pdPairs().flatMap(pdPhotosOf);
 // 그림 주소는 절대 주소로: CSS 변수 속 url() 은 그 변수를 쓰는 CSS 파일(ds/) 기준으로 읽혀서 상대 주소면 깨진다
 const pdUrl=s=>`url('${new URL(s,location.href).href}')`;
 const pdIm=ph=>`--pos:${ph.pos};--zoom:${ph.zoom};--img:${pdUrl(ph.src)}`;
-function pdNext(p){ // 다음 기념일: 50일 단위
-  const d=+dday(p.since).replace(/\D/g,''),n=Math.ceil((d+1)/50)*50,t=new Date(p.since+'T00:00');t.setDate(t.getDate()+n-1);
-  return `D+${n} · ${String(t.getMonth()+1).padStart(2,'0')}.${String(t.getDate()).padStart(2,'0')}`}
 function pdWin(id,app,cls,bar,body,closed){
   return `<section class="pd-win ${cls}${closed?' closed':''}"${id?` id="${id}"`:''} data-app="${app}" aria-label="${app}"><div class="pd-bar"><span class="pd-dots"><button type="button" data-action="close" aria-label="창 닫기" title="닫기"></button><i aria-hidden="true"></i><button type="button" data-action="zoom" aria-label="창 크기 전환" title="크게"></button></span>${bar}</div>${body}</section>`}
 
@@ -200,7 +197,7 @@ function PairDesk(p){
    <div class="tag" style="right:22px;top:27%;flex-direction:row-reverse" aria-hidden="true"><i></i><span>· B</span><b>${esc(p.b)}</b></div>
    <aside class="pd-info" aria-label="페어 정보">
     <div><small>SINCE ${p.since.replaceAll('-','.')}</small><div class="dd">${dday(p.since)}</div></div>
-    <dl><dt>페어</dt><dd>${esc(p.name)}</dd><dt>페소</dt><dd>${esc(p.a)}</dd><dt>캐릭터</dt><dd>${esc(p.b)}</dd><dt>제작자</dt><dd>@${esc(p.owner)}</dd><dt>다음</dt><dd>${pdNext(p)}</dd></dl>
+    <dl><dt>페어</dt><dd>${esc(p.a)} × ${esc(p.b)}</dd><dt>제작자</dt><dd>@${esc(p.owner)}</dd></dl>
    </aside>
   </div></div></div>`;
 }
