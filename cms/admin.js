@@ -493,7 +493,6 @@
     const p = await Api.get(path);
     const hash = state.hash;
     const here = () => state.hash === hash;
-    const defaultBy = p.owner ? '@' + p.owner : '';
 
     const grid = h('div', { class: 'photo-grid' });
     const count = h('span', { class: 'hint' });
@@ -515,13 +514,12 @@
       t.append(
         h('div', { class: 'photo-img' }, h('img', { src: media(ph.src), alt: '', loading: 'lazy', draggable: 'false' })),
         h('figcaption', {},
-          input('by', ph.by, { placeholder: '크레딧', 'aria-label': '크레딧' }),
           h('div', { class: 'photo-tools' },
             h('button', { type: 'button', class: 'icon-btn left', 'aria-label': '앞으로', onclick: () => move(-1) }, '←'),
             h('button', { type: 'button', class: 'icon-btn right', 'aria-label': '뒤로', onclick: () => move(1) }, '→'),
             h('span', { class: 'photo-tools-gap' }),
             h('button', { type: 'button', class: 'icon-btn del', 'aria-label': '사진 지우기', onclick: () => remove(t) }, '✕'))));
-      // 크레딧 칸에서 글자를 고를 수 있게, 칸·버튼 위에서 누르면 끌지 않는다
+      // 버튼 위에서 누르면 끌지 않는다
       t.addEventListener('pointerdown', e => { t.draggable = !e.target.closest('input, button'); });
       t.addEventListener('dragstart', e => {
         dragTile = t;
@@ -593,7 +591,7 @@
         try {
           const r = await Api.upload(id, files[i]);
           if (!here()) continue;
-          grid.append(tile({ src: r.path, by: defaultBy }));
+          grid.append(tile({ src: r.path }));
           added++;
           sync();
         } catch (e) {
@@ -611,7 +609,6 @@
 
     const drop = card(null,
       h('div', { class: 'card-head' }, h('h2', {}, '사진'), count, h('span', { class: 'grow' }), pick, file),
-      h('p', { class: 'lead' }, '끌어서 순서를 바꿔요. 사진 파일을 이 칸에 끌어다 놓으면 추가돼요. 큰 사진은 줄여서 올려요.'),
       empty, grid);
     drop.classList.add('photo-drop');
     const hasFiles = e => e.dataTransfer && [...e.dataTransfer.types].includes('Files');
@@ -627,7 +624,7 @@
     sync();
 
     ctx.onSave(async () => {
-      const photos = $$('.photo-tile', grid).map(t => ({ src: t.dataset.src, by: $('[name=by]', t).value.trim() }));
+      const photos = $$('.photo-tile', grid).map(t => ({ src: t.dataset.src }));
       const latest = await Api.get(path);
       latest.photos = photos;
       await Api.put(path, latest);

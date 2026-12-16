@@ -8,8 +8,8 @@
     const photos = Array.isArray(j.photos) ? j.photos : [];
     const has = photos.length > 0;
     const images = Array.from({ length: has ? photos.length : 12 }, (_, i) => has
-      ? { i, by: photos[i].by || '@' + j.owner, src: photos[i].src }
-      : { i, by: '@artist', src: undefined });
+      ? { i, src: photos[i].src }
+      : { i, src: undefined });
     const out = Object.assign({}, j, {
       images,
       posts: (j.posts || []).map(po => Object.assign({}, po, { date: dot(po.date) })),

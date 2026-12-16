@@ -20,7 +20,8 @@
   const PAIR = 'data/pairs/cloud9.json', DRAFT = 'drafts/cloud9/zz-media-test.json';
   const pairRaw = await text('/data/pairs/cloud9.json');
   const orig = JSON.parse(pairRaw);
-  assert(orig.photos.length === 6 && orig.talk.lines.length === 14, '시작 데이터');
+  const N = orig.photos.length;   // 주인이 고치는 값이라 개수를 고정하지 않는다
+  assert(N >= 1 && orig.talk.lines.length === 14, '시작 데이터');
   const uploaded = new Set();
 
   // 시험용 PNG: canvas 로 그린다
@@ -31,9 +32,9 @@
   try {
     // ---- 사진
     location.hash = '#/pair/cloud9/photos';
-    await until(() => $('#view [data-view="photos"]') && tiles().length === 6, '사진 6장');
+    await until(() => $('#view [data-view="photos"]') && tiles().length === N, '사진 ' + N + '장');
     assert(tiles()[0].querySelector('img').getAttribute('src') === '/' + orig.photos[0].src, '사진 src = / + 파일 값');
-    assert(tiles()[0].querySelector('input[name="by"]').value === '@hearts', '크레딧 칸 = 파일 값');
+    assert(!$('#view input[name="by"]') && !$('#view .lead'), '크레딧 칸 · 안내 문구 없음');
 
     // 두 장 올리기: 글자 파일은 실패(이름 + 문구), 그림은 들어간다
     const fileIn = $('#view input[type="file"]');
@@ -43,8 +44,8 @@
     dt.items.add(new File([png], 'test shot.png', { type: 'image/png' }));
     fileIn.files = dt.files;
     fileIn.dispatchEvent(new Event('change', { bubbles: true }));
-    await until(() => tiles().length === 7 && status().includes('note.txt'), '한 장 들어가고 실패한 파일 이름 표시 (' + status() + ')');
-    const added = tiles()[6].dataset.src;
+    await until(() => tiles().length === N + 1 && status().includes('note.txt'), '한 장 들어가고 실패한 파일 이름 표시 (' + status() + ')');
+    const added = tiles()[N].dataset.src;
     uploaded.add(added);
     assert(/^media\/cloud9\/test-shot-[0-9a-f]{6}\.jpg$/.test(added), '올린 사진 경로 media/cloud9/….jpg (' + added + ')');
     assert(await statusOf('/' + added) === 200, '올린 사진 파일 있음');
@@ -52,40 +53,39 @@
     $('#saveBtn').click();
     await until(() => status() === '저장됨', '사진 저장됨 (' + status() + ')');
     let pj = await Api.get(PAIR);
-    assert(pj.photos.length === 7 && pj.photos[6].src === added, 'photos 끝에 새 사진');
-    assert(pj.photos[6].by === '@hearts', '새 사진 크레딧 기본값 = @만든 사람');
+    assert(pj.photos.length === N + 1 && pj.photos[N].src === added, 'photos 끝에 새 사진');
+    assert(pj.photos.every(ph => Object.keys(ph).join() === 'src'), '사진은 {src} 만 저장');
     assert(pj.talk.lines.length === 14 && pj.radio.length === 3 && pj.cover === orig.cover, '다른 칸 그대로');
 
-    // 순서: 마지막 사진을 ← 로 한 칸 앞으로 + 크레딧 고치기
-    tiles()[6].querySelector('button.left').click();
-    assert(tiles()[5].dataset.src === added, '← 로 한 칸 앞으로');
-    type(tiles()[5].querySelector('input[name="by"]'), '@tester');
+    // 순서: 마지막 사진을 ← 로 한 칸 앞으로
+    tiles()[N].querySelector('button.left').click();
+    assert(tiles()[N - 1].dataset.src === added, '← 로 한 칸 앞으로');
     assert(status() === '저장 안 됨', '고치면 저장 안 됨');
     $('#saveBtn').click();
     await until(() => status() === '저장됨', '순서 저장됨');
     pj = await Api.get(PAIR);
-    assert(pj.photos[5].src === added && pj.photos[5].by === '@tester' && pj.photos[6].src === orig.photos[5].src, '순서 · 크레딧 반영');
+    assert(pj.photos[N - 1].src === added && pj.photos[N].src === orig.photos[N - 1].src, '순서 반영');
 
     // 표지 사진은 지우지 않는다
     tiles()[0].querySelector('button.del').click();
     await until(() => status().includes('표지로 쓰는 사진이에요'), '표지 거절 문구');
-    assert(tiles().length === 7, '표지는 목록에 그대로');
+    assert(tiles().length === N + 1, '표지는 목록에 그대로');
 
     // 묻는 창에서 "아니오" 면 그대로
     window.confirm = () => false;
-    tiles()[5].querySelector('button.del').click();
+    tiles()[N - 1].querySelector('button.del').click();
     await wait(200);
-    assert(tiles().length === 7, '아니오 → 그대로');
+    assert(tiles().length === N + 1, '아니오 → 그대로');
 
     // 지우기 → 페어 파일에서 빠지고 파일도 사라짐
     let asked = 0;
     window.confirm = () => { asked++; return true; };
-    tiles()[5].querySelector('button.del').click();
-    await until(() => tiles().length === 6, '목록에서 빠짐');
+    tiles()[N - 1].querySelector('button.del').click();
+    await until(() => tiles().length === N, '목록에서 빠짐');
     assert(asked === 1, '지우기 전에 묻는다');
     await until(() => status() === '사진을 지웠어요', '지우기 끝 (' + status() + ')');
     pj = await Api.get(PAIR);
-    assert(pj.photos.length === 6 && !pj.photos.some(x => x.src === added), '페어 파일에서 빠짐');
+    assert(pj.photos.length === N && !pj.photos.some(x => x.src === added), '페어 파일에서 빠짐');
     assert(await statusOf('/' + added) === 404, '사진 파일 사라짐');
     uploaded.delete(added);
 
@@ -94,14 +94,14 @@
     dt2.items.add(new File([png], 'post use.png', { type: 'image/png' }));
     fileIn.files = dt2.files;
     fileIn.dispatchEvent(new Event('change', { bubbles: true }));
-    await until(() => tiles().length === 7, '두 번째 사진 들어감');
-    const shared = tiles()[6].dataset.src;
+    await until(() => tiles().length === N + 1, '두 번째 사진 들어감');
+    const shared = tiles()[N].dataset.src;
     uploaded.add(shared);
     $('#saveBtn').click();
     await until(() => status() === '저장됨', '두 번째 사진 저장됨');
     await Api.put(DRAFT, { id: 'zz-media-test', title: 't', kind: '로그', date: '2026-12-16', public: false, notice: '', blocks: [{ t: 'image', src: shared, alt: '' }] });
-    tiles()[6].querySelector('button.del').click();
-    await until(() => tiles().length === 6, '글이 쓰는 사진도 목록에서는 빠짐');
+    tiles()[N].querySelector('button.del').click();
+    await until(() => tiles().length === N, '글이 쓰는 사진도 목록에서는 빠짐');
     await until(() => status() === '사진을 지웠어요', '지우기 끝 (' + status() + ')');
     assert(!(await Api.get(PAIR)).photos.some(x => x.src === shared), '페어 파일에서 빠짐');
     assert(await statusOf('/' + shared) === 200, '글이 쓰는 사진 파일은 남음');
@@ -123,7 +123,7 @@
     await until(() => status() === '저장됨', '대화 저장됨 (' + status() + ')');
     pj = await Api.get(PAIR);
     assert(JSON.stringify(pj.talk.lines) === JSON.stringify([{ who: 'Cloud', text: '안녕' }, { who: 'Nine', text: '응' }]), 'talk.lines 2줄');
-    assert(pj.talk.status === orig.talk.status && pj.talk.date === orig.talk.date && pj.photos.length === 6, '다른 칸 그대로');
+    assert(pj.talk.status === orig.talk.status && pj.talk.date === orig.talk.date && pj.photos.length === N, '다른 칸 그대로');
     assert('avatar' in pj.talk && !('avatarA' in pj.talk) && !('avatarB' in pj.talk), '프로필 키 = avatar 하나 (' + Object.keys(pj.talk) + ')');
 
     // 이름 없는 줄: 빨간 표시 + 저장 거절

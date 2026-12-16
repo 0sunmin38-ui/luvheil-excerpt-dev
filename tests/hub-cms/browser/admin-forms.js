@@ -92,7 +92,7 @@
     await until(() => status() === '저장됨', '페어 저장됨');
     const pj = await Api.get(PAIR);
     assert(pj.since === '2026-01-01', 'cloud9.json since 반영');
-    assert(pj.photos.length === 6 && pj.talk && Array.isArray(pj.posts) && pj.radio.length === 3, '다른 칸 그대로');
+    assert(pj.photos.length >= 1 && pj.talk && Array.isArray(pj.posts) && pj.radio.length === 3, '다른 칸 그대로');
 
     // 시작일을 비우면 저장 거절, 입력 칸 그대로
     type($('#view input[name="since"]'), '');
@@ -162,7 +162,7 @@
     const pal1 = (await Api.get(PAIR)).pal;
     assert(pal1[0] === '#C75B58' && pal1[1] === '#AA3344' && pal1[2] === pal0[2] && pal1[3] === pal0[3], '팔레트 저장 · 안 건드린 색은 그대로 (' + pal1 + ')');
 
-    // 표지: 파일을 고르면 편집 창 → 1:1 → 적용 → 자른 JPEG 가 올라가 표지가 된다
+    // 표지: 파일을 고르면 편집 창 → 적용 → 자른 JPEG 가 올라가 표지가 된다
     const cv = document.createElement('canvas'); cv.width = 300; cv.height = 200;
     const cg = cv.getContext('2d'); cg.fillStyle = '#3D63F0'; cg.fillRect(0, 0, 300, 200); cg.fillStyle = '#F9CFDD'; cg.fillRect(100, 50, 100, 100);
     const big = await new Promise(r => cv.toBlob(r, 'image/png'));
@@ -171,12 +171,11 @@
     coverIn.files = dt.files;
     coverIn.dispatchEvent(new Event('change', { bubbles: true }));
     await until(() => $('.modal .image-editor') && !$('.modal .ie-apply').disabled, '편집 창 열림');
-    assert($$('.modal .crop-ratios button').map(b => b.textContent).join(' ') === '원본 1:1 4:5 3:4 16:9', '비율 버튼');
-    assert($('.modal .crop-ratios button.on').textContent === '원본' && $('.modal .crop-grid') && $('.modal .rng[type="range"]'), '원본 · 격자 · 확대 슬라이더');
-    $$('.modal .crop-ratios button').find(b => b.textContent === '1:1').click();
+    assert(!$('.modal .crop-ratios') && $('.modal .crop-grid') && $('.modal .rng[type="range"]'), '비율 버튼 없음 · 격자 · 확대 슬라이더');
+    assert($('.modal .ie-title').textContent === '표지 사진 편집', '제목 = 표지 사진 편집');
     await wait(80);
     const cr = $('.modal .crop').getBoundingClientRect();
-    assert(Math.abs(cr.width - cr.height) < 2, '1:1 틀 (' + cr.width + '×' + cr.height + ')');
+    assert(Math.abs(cr.width / cr.height - 13 / 19) < 0.01, '13:19 틀 (' + cr.width + '×' + cr.height + ')');
     const rng = $('.modal .rng');
     rng.value = '2'; rng.dispatchEvent(new Event('input', { bubbles: true }));
     assert($('.modal .slideh-value').textContent === '200%', '확대 200%');
@@ -188,7 +187,8 @@
     uploaded.add(newCover);
     assert(/^media\/cloud9\/cover-[0-9a-f]{6}\.jpg$/.test(newCover), '올린 이름 = cover-*.jpg (' + newCover + ')');
     await until(() => coverImg.complete && coverImg.naturalWidth, '표지 읽힘');
-    assert(coverImg.naturalWidth === coverImg.naturalHeight && coverImg.naturalWidth === 100, '1:1 · 200% 로 자른 크기 (' + coverImg.naturalWidth + '×' + coverImg.naturalHeight + ')');
+    // 300×200 원본을 13:19 로 꽉 채우면 세로 200, 200% 확대면 세로 100 (업스케일 없음)
+    assert(Math.abs(coverImg.naturalWidth / coverImg.naturalHeight - 13 / 19) < 0.02 && coverImg.naturalHeight === 100, '13:19 · 200% 로 자른 원본 픽셀 크기 (' + coverImg.naturalWidth + '×' + coverImg.naturalHeight + ')');
     assert(status() === '저장 안 됨', '표지 바꾸면 저장 안 됨');
     // 편집: 지금 표지로 다시 열고 취소하면 그대로
     $('#view button.cover-edit').click();

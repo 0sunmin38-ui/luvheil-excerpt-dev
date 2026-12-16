@@ -6,29 +6,30 @@ const H = require('../../hub-prototype/ds/hub-data.js');
 
 const read = f => JSON.parse(fs.readFileSync(path.join(__dirname, '../../hub-prototype/data', f), 'utf8'));
 
-test('toPair: 사진이 있으면 사진마다 한 컷, by 는 사진의 by', () => {
-  const p = H.toPair(read('pairs/cloud9.json'));
-  assert.equal(p.images.length, 6);
-  assert.equal(p.images[0].by, '@hearts');
-  assert.equal(p.images[0].src, 'assets/cloud9/HZMKXuLb0AAn3Kc.jpeg');
-  assert.equal(p.images[5].i, 5);
+test('toPair: 사진이 있으면 사진마다 한 컷 (개수는 주인이 고치는 값이라 모양만 본다)', () => {
+  const j = read('pairs/cloud9.json');
+  const p = H.toPair(j);
+  assert.ok(p.images.length >= 1);
+  assert.equal(p.images.length, j.photos.length);
+  assert.equal(p.images[0].src, j.photos[0].src);
+  assert.equal(p.images.at(-1).i, p.images.length - 1);
+  assert.ok(p.images.every(im => !('by' in im)));
 });
 
 test('toPair: 사진 없으면 표지 12컷 @artist, src 없음', () => {
   const p = H.toPair(read('pairs/joy.json'));
   assert.equal(p.images.length, 12);
-  assert.equal(p.images[0].by, '@artist');
   assert.equal(p.images[0].src, undefined);
 });
 
-test('toPair: 사진 by 가 없으면 @owner', () => {
-  const p = H.toPair({ id: 'x', owner: 'me', photos: [{ src: 'a.jpg' }], posts: [] });
-  assert.equal(p.images[0].by, '@me');
+test('toPair: 데이터에 by 가 남아 있어도 화면용 사진에는 싣지 않는다', () => {
+  const p = H.toPair({ id: 'x', owner: 'me', photos: [{ src: 'a.jpg', by: '@old' }], posts: [] });
+  assert.deepEqual(p.images[0], { i: 0, src: 'a.jpg' });
 });
 
 test('toPair: 글 날짜는 화면용 YYYY.MM.DD', () => {
   const j = read('pairs/joy.json');
-  j.posts = [{ id: 'p1', title: 't', kind: '로그', date: '2026-12-16' }];
+  j.posts = [{ id: 'p1', title: 't', date: '2026-12-16' }];
   assert.equal(H.toPair(j).posts[0].date, '2026.12.16');
 });
 

@@ -174,7 +174,7 @@ const $$=s=>[...document.querySelectorAll(s)];
 const pdPairs=()=>pd.scope?[pd.scope]:PAIRS;
 const pdName=()=>pd.scope?pd.scope.name:'전체';
 // 그림: 실제 그림(im.src)이 있으면 그것, 없으면 표지를 다른 자리·배율로 잘라 쓴다
-const pdPhotosOf=p=>p.images.map((im,i)=>{const[pos,zoom]=im.src?['center','cover']:PD_CROPS[i%PD_CROPS.length];return{pair:p,src:im.src||p.cover,pos,zoom,name:`${p.id}_${String(i+1).padStart(2,'0')}.jpg`,by:im.by}});
+const pdPhotosOf=p=>p.images.map((im,i)=>{const[pos,zoom]=im.src?['center','cover']:PD_CROPS[i%PD_CROPS.length];return{pair:p,src:im.src||p.cover,pos,zoom,name:`${p.id}_${String(i+1).padStart(2,'0')}.jpg`}});
 const pdPhotos=()=>pdPairs().flatMap(pdPhotosOf);
 // 그림 주소는 절대 주소로: CSS 변수 속 url() 은 그 변수를 쓰는 CSS 파일(ds/) 기준으로 읽혀서 상대 주소면 깨진다
 const pdUrl=s=>`url('${new URL(s,location.href).href}')`;
@@ -200,7 +200,7 @@ function PairDesk(p){
    <div class="tag" style="right:22px;top:27%;flex-direction:row-reverse" aria-hidden="true"><i></i><span>· B</span><b>${esc(p.b)}</b></div>
    <aside class="pd-info" aria-label="페어 정보">
     <div><small>SINCE ${p.since.replaceAll('-','.')}</small><div class="dd">${dday(p.since)}</div></div>
-    <dl><dt>페어</dt><dd>${esc(p.name)}</dd><dt>캐릭터</dt><dd>${esc(p.a)} · ${esc(p.b)}</dd><dt>만든 사람</dt><dd>@${esc(p.owner)}</dd><dt>다음</dt><dd>${pdNext(p)}</dd></dl>
+    <dl><dt>페어</dt><dd>${esc(p.name)}</dd><dt>페소</dt><dd>${esc(p.a)}</dd><dt>캐릭터</dt><dd>${esc(p.b)}</dd><dt>제작자</dt><dd>@${esc(p.owner)}</dd><dt>다음</dt><dd>${pdNext(p)}</dd></dl>
    </aside>
   </div></div></div>`;
 }
@@ -222,7 +222,7 @@ document.body.insertAdjacentHTML('beforeend',`<div class="pd-layer" id="pdLayer"
  ${pdWin('pdPhotos','photos','pd-folder','<div class="pd-addr"></div>','<div class="body"><div class="pd-main"></div></div>',true)}
  ${pdWin('pdPrev','prev','pd-prev','<span class="pd-ttl" id="pdPrevName"></span>',`
   <div class="pd-stage" id="pdStage"><div class="pd-im" id="pdPim"></div><button class="pd-arrow l" id="pdL" aria-label="이전 사진">‹</button><button class="pd-arrow r" id="pdR" aria-label="다음 사진">›</button></div>
-  <div class="pd-foot"><span id="pdBy"></span><span class="pd-pips" id="pdPips"></span><span id="pdNum"></span></div>`,true)}
+  <div class="pd-foot"><span class="pd-pips" id="pdPips"></span><span id="pdNum"></span></div>`,true)}
 </div>
 <nav class="hub-dock" id="dock" aria-label="주 메뉴">
  <button class="hub-dock-item" id="pdHome">${PD_IC.home}<b>홈</b></button>
@@ -281,7 +281,7 @@ function pdBoothTo(i){const ph=pdPhotos();if(!ph.length)return;pd.bi=i;$('#pdSho
 function pdPrevTo(i){const ph=pdPhotos();pd.pi=(i+ph.length)%ph.length;const x=ph[pd.pi],im=$('#pdPim');
   im.style.opacity=0;im.style.transform='scale(.98)';
   setTimeout(()=>{im.setAttribute('style',pdIm(x));im.style.opacity=1;im.style.transform='none'},120);
-  $('#pdPrevName').textContent=x.name;$('#pdBy').textContent=pd.scope?x.by:`${x.pair.name} · ${x.by}`;$('#pdNum').textContent=`${pd.pi+1} / ${ph.length}`;
+  $('#pdPrevName').textContent=x.name;$('#pdNum').textContent=`${pd.pi+1} / ${ph.length}`;
   $$('#pdPips i').forEach((e,k)=>e.classList.toggle('on',k===pd.pi))}
 /* 글 창: 글마다 하나. 이미 열린 글이면 앞으로만 */
 /* 글 창: 글을 열 때마다 새 창 하나. 이미 그 글을 띄운 창이 있으면 앞으로만.
