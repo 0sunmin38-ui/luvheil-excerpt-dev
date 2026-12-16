@@ -4,7 +4,8 @@
 set -eo pipefail
 cd "$(dirname "$0")/../.."
 B=http://127.0.0.1:8765
-node --test "tests/hub-cms/*.test.js" > /dev/null && echo "node: ok"
+out=$(node --test "tests/hub-cms/*.test.js" 2>&1) || { echo "$out"; exit 1; }
+echo "node: ok"
 out=$(python3 -m unittest tests/hub-cms/test_server.py 2>&1) || { echo "$out"; exit 1; }
 echo "python: ok"
 run() {
