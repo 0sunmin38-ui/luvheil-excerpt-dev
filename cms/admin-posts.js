@@ -6,7 +6,6 @@
   const $ = (s, el) => (el || document).querySelector(s);
   const $$ = (s, el) => [...(el || document).querySelectorAll(s)];
 
-  const KINDS = ['로그', '썰', '설정', '소설'];
   const TYPE_KEYS = ['font', 'tracking', 'leading', 'width'];
   const COLOR_DEFAULT = { color: '#C75B58', hl1: '#8FB2FF', hl2: '#FFE38A', hl3: '#F3A6B8' };
   const pairPath = pair => 'data/pairs/' + pair + '.json';
@@ -31,14 +30,13 @@
     const hash = state.hash;
     const { p, drafts, pubs } = await loadPair(pair);
     const draftItems = await Promise.all(drafts.map(f => Api.get(draftPath(pair, fileId(f)))
-      .then(d => ({ id: fileId(f), title: d.title, kind: d.kind, date: d.date, public: false }))
-      .catch(() => ({ id: fileId(f), title: '', kind: '', date: '', public: false, broken: true }))));
+      .then(d => ({ id: fileId(f), title: d.title, date: d.date, public: false }))
+      .catch(() => ({ id: fileId(f), title: '', date: '', public: false, broken: true }))));
     if (state.hash !== hash) return;
     const items = [...(p.posts || []).map(x => Object.assign({}, x, { public: true })), ...draftItems];
     items.sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')) || String(a.id).localeCompare(String(b.id)));
 
     const row = it => h('a', { class: 'post-item', href: '#/pair/' + pair + '/posts/' + encodeURIComponent(it.id) },
-      h('span', { class: 'kind' }, it.kind || '–'),
       h('span', { class: 'pi-title' + (it.title ? '' : ' untitled') }, it.broken ? '읽지 못한 글 · ' + it.id : it.title || '제목 없음'),
       h('span', { class: 'pi-date mono' }, it.date || ''),
       h('span', { class: 'pi-state' + (it.public ? ' on' : '') }, it.public ? '공개' : '임시저장'));
@@ -60,7 +58,7 @@
     let isDraft = !isPublic && drafts.includes(pid + '.json');
     let post = isPublic ? await Api.get(pubPath(pair, pid))
       : isDraft ? await Api.get(draftPath(pair, pid))
-      : { id: pid, title: '', kind: '로그', date: today(), public: false, notice: '', type: { font: '', tracking: '', leading: '', width: '' }, blocks: [] };
+      : { id: pid, title: '', date: today(), public: false, notice: '', type: { font: '', tracking: '', leading: '', width: '' }, blocks: [] };
     if (!here()) return;
     const siteType = () => (state.site && state.site.type) || {};
     const tp = post.type || {};
@@ -79,9 +77,6 @@
     }
 
     /* 글 정보 · 글 설정 */
-    const kindSel = h('select', { class: 'select', name: 'kind' }, KINDS.map(k => h('option', { value: k }, k)));
-    if (post.kind && !KINDS.includes(post.kind)) kindSel.append(h('option', { value: post.kind }, post.kind));
-    kindSel.value = post.kind || '로그';
     const fonts = window.FONTS || [];
     const fontSel = h('select', { class: 'select', name: 'font' },
       h('option', { value: '' }, '기본 · ' + (siteType().font || '')),
@@ -245,7 +240,6 @@
       return Object.assign({}, post, {
         id: pid,
         title: val('title'),
-        kind: kindSel.value,
         date: val('date'),
         public: isPublic,
         notice: val('notice'),
@@ -270,11 +264,8 @@
       });
     }
 
-    /* 알림 한마디: 대화 알림에 띄우는 한 줄. 로그만 알림에 쓰이니 로그일 때만 보이고, 값은 종류를 바꿔도 그대로 둔다 */
+    /* 알림 한마디: 대화 알림에 띄우는 한 줄 */
     const noticeField = field('알림 한마디', input('notice', post.notice, { placeholder: '알림에 띄울 한 줄 (비우면 본문에서 아무 줄이나)' }));
-    const syncNotice = () => { noticeField.hidden = kindSel.value !== '로그'; };
-    kindSel.addEventListener('change', syncNotice);
-    syncNotice();
     /* 넓은 화면(1100px 이상)에서는 두 칸: 왼쪽 = 정보 · 설정 · 붙여 넣기 · 본문, 오른쪽 = 미리보기(따라 내려온다) */
     box.classList.add('post-edit');
     const previewCard = card('미리보기', preview);
@@ -286,7 +277,6 @@
           badge, h('span', { class: 'mono hint' }, pid), h('span', { class: 'grow' }), actSlot, delBtn),
         h('div', { class: 'grid-meta' },
           field('제목', input('title', post.title, { placeholder: '제목' })),
-          field('종류', kindSel),
           field('날짜', input('date', post.date, { type: 'date' }))),
         noticeField),
       card('글 설정',

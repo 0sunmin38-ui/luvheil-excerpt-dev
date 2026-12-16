@@ -40,19 +40,15 @@
     assert(/^p\d+$/.test(id), '새 글 id = p+번호 (' + id + ')');
     const maxN = [...drafts0, ...pubs0].map(f => +(/^p(\d+)\.json$/.exec(f) || [0, 0])[1]).reduce((a, b) => Math.max(a, b), 0);
     assert(id === 'p' + (maxN + 1), '다음 번호 (' + id + ')');
-    assert($('#view select[name="kind"]').value === '로그', '종류 기본 로그');
+    assert(!$('#view select[name="kind"]'), '종류 칸 없음');
     assert($('#view input[name="date"]').value === today, '날짜 기본 오늘');
 
-    // 알림 한마디: 로그일 때만 보이고, 종류를 바꿔도 값은 남는다
+    // 알림 한마디: 늘 보인다
     const notice = $('#view input[name="notice"]'), noticeBox = notice.closest('.field');
     assert(notice.placeholder === '알림에 띄울 한 줄 (비우면 본문에서 아무 줄이나)', '알림 칸 안내 문구');
-    assert(!noticeBox.hidden && noticeBox.offsetParent !== null, '로그 → 알림 칸 보임');
+    assert(!noticeBox.hidden && noticeBox.offsetParent !== null, '알림 칸 보임');
     type(notice, '알림 시험');
-    const kindEl = $('#view select[name="kind"]');
-    kindEl.value = '소설'; kindEl.dispatchEvent(new Event('change', { bubbles: true }));
-    assert(noticeBox.hidden && noticeBox.offsetParent === null, '소설 → 알림 칸 숨김');
-    kindEl.value = '로그'; kindEl.dispatchEvent(new Event('change', { bubbles: true }));
-    assert(!noticeBox.hidden && notice.value === '알림 시험', '로그로 돌아오면 값 그대로');
+    assert(notice.value === '알림 시험', '알림 값');
     type(notice, '');
     for (const n of ['font', 'tracking', 'leading', 'width']) assert($(`#view [name="${n}"]`).value === '', '글 설정 빈 값 = 기본 (' + n + ')');
 
@@ -149,7 +145,7 @@
     assert((await Api.list('drafts/cloud9')).includes(id + '.json'), '초안 파일 있음');
     assert(await statusOf(`/data/posts/cloud9/${id}.json`) === 404, '공개 폴더엔 없음');
     let pj = await Api.get(`drafts/cloud9/${id}.json`);
-    assert(pj.id === id && pj.title === '시험 글' && pj.kind === '로그' && pj.date === today && pj.public === false && pj.notice === '', '초안 머리 값');
+    assert(pj.id === id && pj.title === '시험 글' && !('kind' in pj) && pj.date === today && pj.public === false && pj.notice === '', '초안 머리 값');
     assert(JSON.stringify(pj.type) === JSON.stringify({ font: '', tracking: '', leading: '', width: '' }), '글 설정 빈 값 (' + JSON.stringify(pj.type) + ')');
     assert(pj.blocks.length === 3 && pj.blocks[0].who === 'Cloud' && pj.blocks[0].text.includes('==[hl1#8FB2FF]nine==')
       && JSON.stringify(pj.blocks[1]) === JSON.stringify({ t: 'image', src: imgSrc, alt: '' })
@@ -163,18 +159,17 @@
     pj = await Api.get(`data/posts/cloud9/${id}.json`);
     assert(pj.public === true && pj.title === '시험 글', '공개 파일');
     let entry = (await Api.get(PAIR)).posts.find(p => p.id === id);
-    assert(entry && entry.title === '시험 글' && entry.kind === '로그' && entry.date === today, '페어 posts 에 있음');
+    assert(entry && entry.title === '시험 글' && !('kind' in entry) && entry.date === today, '페어 posts 에 있음');
     assert($('#view button.unpublish') && !$('#view button.publish'), '버튼 바뀜');
 
     // ---- 공개 글 고쳐 저장 → 그 자리 + 목록 갱신
     type($('#view input[name="title"]'), '고친 제목');
-    $('#view select[name="kind"]').value = '썰'; $('#view select[name="kind"]').dispatchEvent(new Event('change', { bubbles: true }));
     $('#saveBtn').click();
     await until(() => status() === '저장됨', '공개 글 저장됨 (' + status() + ')');
     assert(!(await Api.list('drafts/cloud9')).includes(id + '.json'), '초안 안 생김');
     assert((await Api.get(`data/posts/cloud9/${id}.json`)).title === '고친 제목', '공개 파일 고쳐짐');
     entry = (await Api.get(PAIR)).posts.find(p => p.id === id);
-    assert(entry && entry.title === '고친 제목' && entry.kind === '썰', '페어 목록 갱신');
+    assert(entry && entry.title === '고친 제목' && !('kind' in entry), '페어 목록 갱신');
 
     // ---- 임시저장으로 돌리기
     $('#view button.unpublish').click();

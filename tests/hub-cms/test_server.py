@@ -76,7 +76,7 @@ class ServerTest(unittest.TestCase):
                         json.dumps(obj, ensure_ascii=False).encode())
 
     def post(self, rel_pair, pid, title="제목", date="2026-12-01"):
-        return {"id": pid, "title": title, "kind": "note", "date": date, "public": False,
+        return {"id": pid, "title": title, "date": date, "public": False,
                 "notice": False, "type": "text", "blocks": []}
 
     def test_put_get_roundtrip(self):
@@ -146,7 +146,7 @@ class ServerTest(unittest.TestCase):
         self.assertFalse((self.root / "cms/drafts/cloud9/p1.json").exists())
         self.assertEqual([x["id"] for x in self.pair("cloud9")["posts"]], ["p2", "p1"])
         self.assertEqual(self.pair("cloud9")["posts"][1],
-                         {"id": "p1", "title": "하나", "kind": "note", "date": "2026-12-01"})
+                         {"id": "p1", "title": "하나", "date": "2026-12-01"})
         # republish already-public with edited file: refreshes entry
         d = json.loads(pub.read_text(encoding="utf-8"))
         d["title"] = "바뀜"

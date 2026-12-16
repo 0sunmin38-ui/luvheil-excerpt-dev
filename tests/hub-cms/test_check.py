@@ -26,11 +26,11 @@ class CheckTest(unittest.TestCase):
             "grad": ["#000000", "#ffffff"], "pal": [], "rel": "", "radio": [],
             "cover": "media/p1/c.jpg",
             "photos": [{"src": "media/p1/c.jpg", "by": "@o"}],
-            "posts": [{"id": "a1", "title": "T", "kind": "로그", "date": "2026-01-02"}],
+            "posts": [{"id": "a1", "title": "T", "date": "2026-01-02"}],
             "talk": {"status": "", "date": "", "avatar": "",
                      "lines": [{"who": "A", "text": "hi"}, {"who": "B", "text": "yo"}]},
         })
-        self.post = {"id": "a1", "title": "T", "kind": "로그", "date": "2026-01-02",
+        self.post = {"id": "a1", "title": "T", "date": "2026-01-02",
                      "public": True, "notice": False, "type": "",
                      "blocks": [{"t": "line", "who": "A", "text": "**굵게** ok"},
                                 {"t": "image", "src": "media/p1/c.jpg", "alt": ""}]}
@@ -151,14 +151,15 @@ class CheckTest(unittest.TestCase):
         self.assertEqual(self.run_check()[0], 0)
 
     def test_post_date_and_kind(self):
-        for k, v in (("date", ""), ("date", "2026-02-30"), ("kind", "일상"), ("kind", "")):
+        for k, v in (("date", ""), ("date", "2026-02-30")):
             self.setUp()
             post = dict(self.post, **{k: v})
             write(self.hub / "data" / "posts" / "p1" / "a1.json", post)
             code, out = self.run_check()
             self.assertEqual(code, 1, (k, v, out))
             self.assertIn(k, out)
-        for kind in ("로그", "썰", "설정", "소설"):
+        # 예전 kind 값이 남아 있어도 검사는 무시한다
+        for kind in ("로그", "일상", ""):
             write(self.hub / "data" / "posts" / "p1" / "a1.json", dict(self.post, kind=kind))
             self.assertEqual(self.run_check()[0], 0, kind)
 

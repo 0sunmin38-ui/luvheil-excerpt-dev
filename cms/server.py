@@ -98,7 +98,7 @@ def check_id(pid):
 
 
 def summary(post):
-    return {k: post.get(k) for k in ("id", "title", "kind", "date")}
+    return {k: post.get(k) for k in ("id", "title", "date")}
 
 
 def set_pair_posts(pair_file, entry, remove_id=None):

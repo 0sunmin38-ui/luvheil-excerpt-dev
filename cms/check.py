@@ -13,8 +13,7 @@ MAX_BYTES = 1_500_000  # 1.5MB
 IMG_EXT = {".jpg", ".jpeg", ".png", ".gif", ".webp"}
 SITE_KEYS = ["pairs", "about", "type"]
 PAIR_KEYS = ["id", "name", "a", "b", "since", "pal", "grad", "radio", "cover", "photos", "posts", "talk"]
-POST_KEYS = ["id", "title", "kind", "date", "blocks"]
-KINDS = ["로그", "썰", "설정", "소설"]
+POST_KEYS = ["id", "title", "date", "blocks"]
 DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 
 ID_RE = re.compile(r"^[A-Za-z0-9_-]+$")
@@ -139,8 +138,6 @@ def main():
                 continue
             if bad_date(obj.get("date")):
                 err(rel, "date 가 YYYY-MM-DD 날짜가 아님 · %r" % (obj.get("date"),))
-            if obj.get("kind") not in KINDS:
-                err(rel, "kind 는 %s 중 하나 · %r" % ("/".join(KINDS), obj.get("kind")))
             for i, b in enumerate(obj.get("blocks") or []):
                 if not isinstance(b, dict):
                     err(rel, "블록 %d 이 객체가 아님" % (i + 1))

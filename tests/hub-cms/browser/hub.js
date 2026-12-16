@@ -52,13 +52,13 @@
   const them = $('#kkMsgs .kk-row.them:not(.kk-typing)');
   assert(them.querySelector('.kk-bub').textContent === '아니' && them.querySelector('.kk-name').textContent === 'Nine', 'Nine(캐릭터) = 왼쪽');
   assert(them.querySelector('.kk-av').getAttribute('style').includes(c9.talk.avatar || c9.cover), '왼쪽 프로필 = 캐릭터 사진, 없으면 표지');
-  // 로그 글이 없으니 알림도 없다 (페어 들어가고 2.5초 뒤가 알림 자리)
-  assert(!$('#kkNoti').classList.contains('on'), '로그 없으면 알림 없음');
+  // 공개 글이 없으니 알림도 없다 (페어 들어가고 2.5초 뒤가 알림 자리)
+  assert(!$('#kkNoti').classList.contains('on'), '글 없으면 알림 없음');
 
   // 시험용 로그 글: 임시저장 → 공개 → 새로 연 허브(iframe)에서 확인
   const id = 'zz-hubtest-' + Date.now(), draft = `drafts/cloud9/${id}.json`;
   const before = await text('data/pairs/cloud9.json');
-  const post = { id, title: '시험 글 <i>', kind: '로그', date: '2026-12-16', public: false, notice: '<b>알림</b> 한마디',
+  const post = { id, title: '시험 글 <i>', date: '2026-12-16', public: false, notice: '<b>알림</b> 한마디',
     type: { font: '', tracking: null, leading: null, width: null },
     blocks: [{ t: 'line', who: 'Cloud', text: '**안녕**' }, { t: 'line', who: '', text: '지문' }] };
   let f = null;
