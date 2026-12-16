@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>페어 페이지 · 글래시 창 (목업)</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--p1:#2C4BE0;--p2:#8FB2FF;--p3:#F3A6B8;--p4:#FBE7EE;--ink:#1C1C1E;--ink2:#48484D;--ink3:#8E8E93;
+  --line:rgba(28,28,30,.1);--edge:rgba(255,255,255,.78);--hud:#48805A;
+  --glass:rgba(255,255,255,.5);--blur:blur(22px) saturate(1.35);
+  --shadow:0 24px 60px -20px rgba(20,24,60,.45),0 6px 16px -8px rgba(20,24,60,.25);
+  --spring:cubic-bezier(.34,1.4,.64,1);--soft:cubic-bezier(.2,.7,.2,1)}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%}
+body{font-family:Pretendard,-apple-system,sans-serif;color:var(--ink);overflow:hidden;
+  background:radial-gradient(120% 90% at 20% 0%,#F4F1E4,#E9EEE6 60%,#E4E8EF)}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+
+/* ---------- 바탕: 포스터 (pair-hero-v3 B안 그대로) — 고정 ---------- */
+.desk{position:fixed;inset:0;overflow:hidden;isolation:isolate;background:var(--p1);transition:inset .6s var(--soft),border-radius .6s var(--soft)}
+.desk .bg{position:absolute;inset:-60px;background:url(cover.jpg) center 30%/cover;filter:blur(46px) saturate(1.5);transform:scale(1.2);opacity:.9}
+.desk .tint{position:absolute;inset:0;background:radial-gradient(70% 60% at 50% 45%,rgba(143,178,255,.15),rgba(44,75,224,.55) 75%),linear-gradient(180deg,rgba(243,166,184,.25),transparent 40%,rgba(44,75,224,.35))}
+.desk canvas{position:absolute;inset:0;width:100%;height:100%}
+.desk .big{position:absolute;font-family:"Times New Roman",Georgia,serif;font-size:clamp(120px,min(17vw,30vh),300px);line-height:.8;letter-spacing:-.04em;color:rgba(255,250,240,.86);mix-blend-mode:screen;white-space:nowrap;pointer-events:none}
+.desk .big.t{left:-.07em;top:.1em}.desk .big.b{right:-.11em;bottom:-.07em}
+.desk .line{position:absolute;left:28px;right:28px;display:flex;justify-content:space-between;font:12px "Times New Roman",serif;color:rgba(255,255,255,.9);letter-spacing:.02em;pointer-events:none}
+.desk .line.t{top:14px}.desk .line.b{bottom:12px}
+.desk svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.desk .tag{position:absolute;font:10px "IBM Plex Mono",ui-monospace,monospace;color:#fff;letter-spacing:.06em;display:flex;align-items:center;gap:6px;text-transform:uppercase;pointer-events:none}
+.desk .tag b{font:500 15px Pretendard,-apple-system,sans-serif;letter-spacing:0;text-transform:none}
+.desk .tag i{width:7px;height:7px;border-radius:50%;background:#fff;box-shadow:0 0 0 3px rgba(255,255,255,.25)}
+.desk .dbar{display:none}
+/* 바탕을 큰 맥 창 안에 넣는 경우 (홈의 스테이지 창처럼) — 기본 */
+body.inwin .desk{inset:clamp(42px,7vh,76px) max(30px,calc((100vw - 1240px)/2)) 110px;border-radius:18px;box-shadow:0 0 0 1px var(--edge),var(--shadow)}
+body.inwin .desk .dbar{display:flex;position:absolute;inset:0 0 auto;z-index:2;height:34px;align-items:center;gap:8px;padding:0 14px;
+  background:rgba(255,255,255,.14);border-bottom:1px solid rgba(255,255,255,.35);backdrop-filter:blur(6px)}
+body.inwin .desk .line.t{top:46px}
+body.inwin .desk .big.t{top:calc(34px + .1em)}
+
+/* 페어 정보 상자: 원래 구조 그대로, 왼쪽 아래 구석. 포스터에 있던 made by · 디데이는 여기로 합침 */
+.info{position:absolute;left:22px;bottom:38px;z-index:1;width:230px;padding:16px 18px;border-radius:20px;color:#fff;
+  background:rgba(255,255,255,.16);-webkit-backdrop-filter:blur(18px) saturate(1.4);backdrop-filter:blur(18px) saturate(1.4);box-shadow:inset 0 0 0 1px rgba(255,255,255,.35)}
+.info small{font-family:"IBM Plex Mono",monospace;font-size:10px;letter-spacing:.18em;opacity:.8}
+.info .dd{font-family:"Instrument Serif",serif;font-size:56px;line-height:1;margin:4px 0 10px}
+.info dl{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;font-size:12px}
+.info dt{opacity:.7}
+
+/* 바탕 모드 스위치 (목업 전용) */
+.mode{position:fixed;left:16px;bottom:24px;z-index:99999;display:flex;gap:2px;padding:3px;border-radius:12px;background:rgba(255,255,255,.7);backdrop-filter:blur(12px);box-shadow:0 0 0 1px var(--line);font-size:12px}
+.mode button{padding:5px 10px;border-radius:9px;color:var(--ink2)}
+.mode button[aria-pressed="true"]{background:var(--ink);color:#fff}
+
+/* ---------- 창 공통: 메인과 같은 유리 ---------- */
+.win{position:absolute;display:flex;flex-direction:column;border-radius:18px;overflow:hidden;
+  background:var(--glass);-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);
+  border:1px solid var(--edge);box-shadow:var(--shadow);
+  transition:opacity .25s var(--soft),transform .45s var(--spring)}
+.win.closed{opacity:0;transform:scale(.92) translateY(18px);pointer-events:none;visibility:hidden;transition:opacity .2s,transform .2s,visibility 0s .2s}
+.win:not(.front){--glass:rgba(255,255,255,.4)}
+.bar{height:40px;flex:none;display:flex;align-items:center;gap:10px;padding:0 12px 0 14px;cursor:grab;user-select:none;border-bottom:1px solid rgba(255,255,255,.6)}
+.bar:active{cursor:grabbing}
+/* 점 세 개: 평소엔 메인처럼 첫 점만 녹색, 올리면 맥처럼 빨강·노랑·초록 (빨강 = 닫기) */
+.dots{display:flex;gap:7px;padding:4px 0}
+.dots i{width:10px;height:10px;border-radius:50%;background:rgba(28,28,30,.2);transition:background .15s}
+.dots i:first-child{background:var(--hud);cursor:pointer}
+.dots:hover i:nth-child(1){background:#FF5F57}.dots:hover i:nth-child(2){background:#FEBC2E}.dots:hover i:nth-child(3){background:#28C840}
+/* 주소칸: 브레드크럼 */
+.addr{flex:1;min-width:0;height:26px;display:flex;align-items:center;gap:5px;padding:0 12px;border-radius:9px;background:rgba(255,255,255,.55);
+  box-shadow:inset 0 0 0 1px rgba(28,28,30,.06);font-size:12px;color:var(--ink3);white-space:nowrap;overflow:hidden}
+.addr a{cursor:pointer;color:var(--ink2)}.addr a:hover{color:var(--ink);text-decoration:underline}
+.addr b{font-weight:600;color:var(--ink);overflow:hidden;text-overflow:ellipsis}
+.addr .sl{opacity:.5}
+.bar .ttl{flex:1;text-align:center;font-size:12px;font-weight:600;color:var(--ink2);margin-right:44px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* 처음 자리 (끌면 인라인 left/top 이 덮는다). 바탕이 창 안이면 큰 창 안쪽에서 시작 */
+:root{--ex:max(30px,calc((100vw - 1240px)/2));--ty:clamp(42px,7vh,76px)}
+#wMemo{left:4vw;top:9vh}#wBooth{right:5vw;top:8vh}#wPhotos{left:20vw;top:16vh}#wPrev{left:52vw;top:12vh}
+body.inwin #wMemo{left:calc(var(--ex) + 28px);top:calc(var(--ty) + 54px)}
+body.inwin #wBooth{right:calc(var(--ex) + 28px);top:calc(var(--ty) + 54px)}
+body.inwin #wPhotos{left:calc(var(--ex) + 16vw);top:calc(var(--ty) + 90px)}
+body.inwin #wPrev{left:48vw;top:calc(var(--ty) + 70px)}
+body.inwin #wMemo{height:max(300px,min(480px,calc(100vh - var(--ty) - 110px - 54px - 300px)))}
+body.inwin #wPhotos{height:min(480px,calc(100vh - var(--ty) - 200px))}
+body.inwin .booth{width:min(420px,32vw)}
+/* ---------- 1. 폴더 (메모 · 사진) ---------- */
+.folder{width:min(640px,50vw);height:min(500px,64vh)}
+.folder .body{flex:1;display:flex;min-height:0}
+.side{width:150px;flex:none;padding:12px 10px;background:rgba(255,255,255,.22);border-right:1px solid rgba(255,255,255,.55);display:flex;flex-direction:column;gap:2px;font-size:13px}
+.side h5{font-size:10px;font-weight:600;letter-spacing:.08em;color:var(--ink3);margin:6px 8px 4px}
+.side button{display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:8px;text-align:left;color:var(--ink2)}
+.side button svg{width:18px;height:18px}
+.side button:hover{background:rgba(255,255,255,.45)}
+.side button.cur{background:rgba(255,255,255,.8);color:var(--ink);box-shadow:0 1px 2px rgba(28,28,30,.08)}
+.main{flex:1;min-width:0;padding:20px 24px 24px;overflow:auto;background:rgba(255,255,255,.28)}
+.main h2{font-size:28px;font-weight:700;letter-spacing:-.02em;margin:0 0 18px;display:flex;align-items:center;gap:8px}
+.main h2 small{font-size:12px;font-weight:500;color:var(--ink3);letter-spacing:0;margin-left:4px}
+.back{width:28px;height:28px;border-radius:8px;display:grid;place-items:center;font-size:20px;color:var(--ink3)}
+.back:hover{background:rgba(255,255,255,.6);color:var(--ink)}
+.folders{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:16px 10px}
+.fold{display:flex;flex-direction:column;align-items:center;gap:7px;padding:10px 4px;border-radius:12px;font-size:13px}
+.fold:hover{background:rgba(255,255,255,.5)}
+.fold .ic{position:relative;width:78px;height:58px}
+.fold .ic:before{content:"";position:absolute;left:0;top:0;width:34px;height:13px;border-radius:5px 5px 0 0;background:color-mix(in oklab,var(--f) 80%,#000)}
+.fold .ic:after{content:"";position:absolute;inset:8px 0 0;border-radius:6px;background:linear-gradient(180deg,color-mix(in oklab,var(--f) 65%,#fff),var(--f));box-shadow:inset 0 1px 0 rgba(255,255,255,.6),0 3px 8px -4px rgba(28,28,30,.3)}
+.fold small{font-size:11px;color:var(--ink3);margin-top:-5px}
+.rows .head{display:grid;grid-template-columns:24px 1fr auto;gap:8px;padding:0 10px 6px;font-size:11px;color:var(--ink3);border-bottom:1px solid var(--line);margin-bottom:4px}
+.rows .row{display:grid;grid-template-columns:24px 1fr auto;align-items:center;gap:8px;width:100%;padding:9px 10px;border-radius:9px;text-align:left;font-size:13.5px}
+.rows .row:nth-child(even){background:rgba(255,255,255,.3)}
+.rows .row:hover{background:var(--ink);color:#fff}
+.rows .row:hover time{color:rgba(255,255,255,.7)}
+.rows time{font-family:"IBM Plex Mono",monospace;font-size:12px;color:var(--ink3)}
+/* 게시글 보기 (폴더 창 안에서 열림) */
+.post{max-width:520px}
+.post .meta{font-family:"IBM Plex Mono",monospace;font-size:11px;letter-spacing:.08em;color:var(--ink3);margin-bottom:6px}
+.post h3{font-size:24px;font-weight:700;letter-spacing:-.02em;margin-bottom:16px}
+.post p{font-size:14.5px;line-height:1.85;color:#2c2c30;white-space:pre-line}
+.post .nav{display:flex;justify-content:space-between;margin-top:26px;padding-top:14px;border-top:1px solid var(--line);font-size:12.5px;color:var(--ink2)}
+.post .nav button:hover{color:var(--ink)}
+/* 사진 폴더 = 갤러리 격자 */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:12px}
+.thumb{display:flex;flex-direction:column;gap:6px;font-size:11.5px;color:var(--ink2);text-align:center}
+.thumb .im{aspect-ratio:1;border-radius:10px;background:url(cover.jpg) var(--pos,center)/var(--zoom,cover) no-repeat #fff;box-shadow:0 0 0 1px rgba(255,255,255,.8),0 4px 12px -6px rgba(28,28,30,.35);transition:transform .35s var(--spring)}
+.thumb:hover .im{transform:translateY(-3px)}
+
+/* ---------- 2. 포토부스 ---------- */
+.booth{width:min(460px,36vw)}
+.booth .shot{position:relative;margin:10px 10px 0;aspect-ratio:4/3;border-radius:10px;overflow:hidden;background:url(cover.jpg) var(--pos,center)/var(--zoom,cover) no-repeat #fff}
+.booth .flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none}
+.booth .flash.go{animation:flash .5s ease-out}
+@keyframes flash{0%{opacity:1}100%{opacity:0}}
+/* 필름 띠: 좌우로 스크롤 (휠·끌기·트랙패드). 양끝은 흐리게, 스크롤바는 숨김 */
+.booth .strip{display:flex;gap:6px;padding:10px 10px 8px;overflow-x:auto;overscroll-behavior-x:contain;scroll-behavior:smooth;cursor:grab;
+  scrollbar-width:none;
+  -webkit-mask:linear-gradient(90deg,transparent,#000 18px,#000 calc(100% - 18px),transparent);mask:linear-gradient(90deg,transparent,#000 18px,#000 calc(100% - 18px),transparent)}
+.booth .strip.drag{cursor:grabbing;scroll-behavior:auto}
+.booth .strip::-webkit-scrollbar{display:none}
+.booth .strip button{flex:none;width:56px;height:42px;border-radius:7px;background:url(cover.jpg) var(--pos,center)/var(--zoom,cover) no-repeat #fff;opacity:.65;box-shadow:0 0 0 1px rgba(255,255,255,.8);transition:opacity .2s,transform .3s var(--spring)}
+.booth .strip button:hover{opacity:1;transform:translateY(-2px)}
+.booth .strip button.cur{opacity:1;box-shadow:0 0 0 2px var(--ink)}
+.booth .tools{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:4px 12px 12px}
+.pill{justify-self:start;height:30px;padding:0 13px;border-radius:15px;font-size:12px;font-weight:600;background:rgba(255,255,255,.75);box-shadow:0 0 0 1px rgba(28,28,30,.08);display:inline-flex;align-items:center;gap:6px}
+.pill:hover{background:#fff}
+.snap{width:44px;height:44px;border-radius:50%;background:#E5483F;display:grid;place-items:center;box-shadow:0 0 0 4px rgba(255,255,255,.7),0 4px 10px rgba(229,72,63,.45);transition:transform .3s var(--spring)}
+.snap:active{transform:scale(.9)}
+.snap svg{width:22px;height:22px}
+.count{justify-self:end;font-family:"IBM Plex Mono",monospace;font-size:11px;color:var(--ink3)}
+
+/* ---------- 3. 미리보기 (여러 장 넘기기) ---------- */
+.prev{width:min(420px,32vw)}
+.prev .stage{position:relative;margin:10px 10px 0;aspect-ratio:1;border-radius:10px;overflow:hidden;background:rgba(255,255,255,.5);touch-action:pan-y}
+.prev .stage .im{position:absolute;inset:0;background:url(cover.jpg) var(--pos,center)/var(--zoom,cover) no-repeat #fff;transition:opacity .25s,transform .45s var(--spring)}
+.prev .arrow{position:absolute;top:50%;translate:0 -50%;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-size:18px;
+  background:rgba(255,255,255,.75);backdrop-filter:blur(8px);box-shadow:0 2px 8px rgba(28,28,30,.2);opacity:0;transition:opacity .2s}
+.prev .stage:hover .arrow{opacity:1}
+@media(hover:none){.prev .arrow{opacity:1}}
+.prev .arrow.l{left:10px}.prev .arrow.r{right:10px}
+.prev .foot{display:flex;align-items:center;justify-content:space-between;padding:10px 14px 12px;font-family:"IBM Plex Mono",monospace;font-size:11px;color:var(--ink3)}
+.prev .pips{display:flex;gap:5px}.prev .pips i{width:6px;height:6px;border-radius:50%;background:rgba(28,28,30,.18)}.prev .pips i.on{background:var(--ink)}
+
+/* 크기 조절: 오른쪽·아래 가장자리와 오른쪽 아래 모서리를 끈다. 사진 창(포토부스·미리보기)은 너비만 바뀌고 높이는 비율대로 따라온다 */
+.rz{position:absolute;z-index:5}
+.rz.r{top:40px;right:-3px;bottom:14px;width:8px;cursor:ew-resize}
+.rz.b{left:14px;right:14px;bottom:-3px;height:8px;cursor:ns-resize}
+.rz.c{right:-2px;bottom:-2px;width:20px;height:20px;cursor:nwse-resize}
+.rz.c:after{content:"";position:absolute;right:6px;bottom:6px;width:8px;height:8px;border-right:2px solid rgba(28,28,30,.22);border-bottom:2px solid rgba(28,28,30,.22);border-radius:0 0 4px 0;opacity:0;transition:opacity .2s}
+.win:hover .rz.c:after{opacity:1}
+.booth .rz.b,.prev .rz.b{display:none}
+.win.resizing,.win.resizing *{user-select:none}
+.win.zooming{transition:left .4s var(--soft),top .4s var(--soft),width .4s var(--soft),height .4s var(--soft)}
+.dots i:nth-child(3){cursor:pointer}
+/* ---------- 독 ---------- */
+.dock-wrap{position:fixed;left:50%;bottom:16px;translate:-50% 0;z-index:9999}
+.dock{display:flex;align-items:flex-end;gap:6px;height:68px;padding:8px 10px;border-radius:24px;background:rgba(255,255,255,.38);
+  -webkit-backdrop-filter:blur(22px) saturate(1.6);backdrop-filter:blur(22px) saturate(1.6);
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.7),0 0 0 1px rgba(28,28,30,.1),0 14px 34px -12px rgba(28,28,30,.35)}
+.dsep{align-self:stretch;width:1px;margin:6px 4px;background:rgba(28,28,30,.2)}
+.di{position:relative;width:52px;height:52px;border-radius:14px;display:grid;place-items:center;
+  background:linear-gradient(180deg,#FFFFFF,#F1F1F4);box-shadow:inset 0 1px 0 #fff,0 0 0 .5px rgba(28,28,30,.14),0 4px 10px -4px rgba(28,28,30,.3);
+  transform-origin:50% 100%;transition:transform .45s var(--spring)}
+.di svg{width:34px;height:34px}
+.di:hover{transform:translateY(-8px) scale(1.28);z-index:1}
+.di:hover+.di,.di:has(+.di:hover){transform:translateY(-3px) scale(1.12)}
+.di>b{position:absolute;bottom:calc(100% + 10px);left:50%;transform:translateX(-50%) scale(.78);transform-origin:50% 100%;white-space:nowrap;padding:4px 10px;border-radius:8px;font-size:12px;font-weight:600;color:var(--ink);background:rgba(255,255,255,.75);backdrop-filter:blur(12px);box-shadow:0 0 0 1px var(--line);opacity:0;pointer-events:none;transition:opacity .2s}
+.di:hover>b{opacity:1}
+.di.on:after{content:"";position:absolute;bottom:-7px;left:50%;width:4px;height:4px;margin-left:-2px;border-radius:50%;background:var(--ink)}
+.di.bounce{animation:bounce .6s var(--spring)}
+@keyframes bounce{40%{transform:translateY(-14px)}}
+@media(hover:none){.di:hover,.di:hover+.di,.di:has(+.di:hover){transform:none}}
+
+/* ---------- 좁은 화면: 겹치지 않고 위아래로, 미리보기는 독 위 시트 ---------- */
+@media(max-width:820px){
+  body{overflow:auto}
+  body.inwin .desk{inset:0;border-radius:0}
+  .stack{position:relative;padding:170px 14px 120px;display:flex;flex-direction:column;gap:16px}
+  .win{position:relative!important;left:auto!important;right:auto!important;top:auto!important;width:100%!important}
+  .win.closed{display:none}
+  .rz{display:none}
+  .folder{height:auto;order:-1}.folder .side{display:none}.folder .main{min-height:300px}
+  .prev{position:fixed!important;left:10px!important;right:10px!important;top:auto!important;bottom:96px;width:auto!important;z-index:9000!important}
+  .info{position:fixed;left:14px;right:14px;top:58px;bottom:auto;width:auto;display:flex;align-items:center;gap:16px}
+  .info .dd{font-size:42px;margin:0}
+  .desk .tag{display:none}
+  .mode{bottom:auto;top:12px;left:50%;translate:-50% 0}
+  .di{width:44px;height:44px;border-radius:12px}.di svg{width:28px;height:28px}.dock{height:58px;padding:6px 8px}
+}
+</style></head>
+<body class="inwin">
+<div class="mode" role="group" aria-label="바탕 (목업 전용)"><button aria-pressed="false" data-mode="full">바탕 전체</button><button aria-pressed="true" data-mode="inwin">바탕 창 안</button></div>
+
+<div class="desk">
+  <div class="bg"></div><div class="tint"></div><canvas id="glyph" aria-hidden="true"></canvas>
+  <div class="dbar"><span class="dots"><i></i><i></i><i></i></span></div>
+  <div class="big t" aria-hidden="true">Cloud</div><div class="big b" aria-hidden="true">Nine</div>
+  <div class="line t" aria-hidden="true"><span>You</span><span>make</span><span>me</span><span>a</span><span>nine</span></div>
+  <div class="line b" aria-hidden="true"><span>so</span><span>I</span><span>guess</span><span>that</span><span>makes</span><span>me</span><span>your</span><span>lucky</span><span>nine</span></div>
+  <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><g fill="none" stroke="rgba(255,255,255,.55)" stroke-width="1" vector-effect="non-scaling-stroke"><ellipse cx="50" cy="52" rx="40" ry="30" vector-effect="non-scaling-stroke"/><ellipse cx="50" cy="52" rx="28" ry="42" transform="rotate(-18 50 52)" vector-effect="non-scaling-stroke"/><path d="M12 62 H30 L36 56" vector-effect="non-scaling-stroke"/><path d="M88 30 H72 L66 36" vector-effect="non-scaling-stroke"/></g></svg>
+  <div class="tag" style="left:22px;top:59%"><i></i><span>A ·</span><b>Cloud</b></div>
+  <div class="tag" style="right:22px;top:27%;flex-direction:row-reverse"><i></i><span>· B</span><b>Nine</b></div>
+  <aside class="info" aria-label="페어 정보">
+    <div><small>SINCE 2026.11.02</small><div class="dd" id="dday">D+44</div></div>
+    <dl><dt>페어</dt><dd>Cloud 9</dd><dt>캐릭터</dt><dd>Cloud · Nine</dd><dt>만든 사람</dt><dd>@hearts</dd><dt>다음</dt><dd>D+50 · 12.21</dd></dl>
+  </aside>
+</div>
+
+<div class="stack">
+  <!-- 1. 폴더 · 메모 -->
+  <section class="win folder" id="wMemo" data-app="memo">
+    <div class="bar"><span class="dots"><i title="닫기"></i><i></i><i></i></span><div class="addr"></div></div>
+    <div class="body"><nav class="side"></nav><div class="main"></div></div>
+  </section>
+
+  <!-- 2. 포토부스 -->
+  <section class="win booth" id="wBooth" data-app="booth">
+    <div class="bar"><span class="dots"><i title="닫기"></i><i></i><i></i></span><span class="ttl">Photo Booth</span></div>
+    <div class="shot" id="shot"><span class="flash" id="flash"></span></div>
+    <div class="strip" id="strip"></div>
+    <div class="tools">
+      <button class="pill" id="seeAll"><svg width="14" height="14" viewBox="0 0 16 16"><rect x="1.5" y="1.5" width="5.5" height="5.5" rx="1.5" fill="#1C1C1E"/><rect x="9" y="1.5" width="5.5" height="5.5" rx="1.5" fill="#1C1C1E"/><rect x="1.5" y="9" width="5.5" height="5.5" rx="1.5" fill="#1C1C1E"/><rect x="9" y="9" width="5.5" height="5.5" rx="1.5" fill="#1C1C1E"/></svg>전체 보기</button>
+      <button class="snap" id="snap" aria-label="찍기"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8"><path d="M4 8.5A1.5 1.5 0 0 1 5.5 7h2l1.5-2h6l1.5 2h2A1.5 1.5 0 0 1 20 8.5v9a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 17.5z"/><circle cx="12" cy="12.8" r="3.4"/></svg></button>
+      <span class="count" id="count">1 / 8</span>
+    </div>
+  </section>
+
+  <!-- 1'. 폴더 · 사진 (포토부스 "전체 보기"로 열림) -->
+  <section class="win folder closed" id="wPhotos" data-app="photos">
+    <div class="bar"><span class="dots"><i title="닫기"></i><i></i><i></i></span><div class="addr"></div></div>
+    <div class="body"><nav class="side"></nav><div class="main"></div></div>
+  </section>
+
+  <!-- 3. 미리보기 (사진 폴더에서 고르면 열림, 좌우로 넘김) -->
+  <section class="win prev closed" id="wPrev" data-app="prev">
+    <div class="bar"><span class="dots"><i title="닫기"></i><i></i><i></i></span><span class="ttl" id="prevName">cloud9_01.jpg</span></div>
+    <div class="stage" id="pstage"><div class="im" id="pim"></div><button class="arrow l" id="pl" aria-label="이전">‹</button><button class="arrow r" id="pr" aria-label="다음">›</button></div>
+    <div class="foot"><span id="pdate">2026.12.14</span><span class="pips" id="pips"></span><span id="pnum">1 / 8</span></div>
+  </section>
+</div>
+
+<div class="dock-wrap">
+  <nav class="dock" aria-label="독">
+    <button class="di" data-open="memo"><svg viewBox="0 0 32 32"><path d="M4 9a2 2 0 0 1 2-2h6.5l2.5 2.5H26a2 2 0 0 1 2 2V24a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z" fill="#E27A9F"/><path d="M4 13a2 2 0 0 1 2-2h20a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z" fill="#F7A8C2"/></svg><b>메모</b></button>
+    <button class="di" data-open="booth"><svg viewBox="0 0 32 32"><path d="M11 7.5h10l1.8 3H26a2.5 2.5 0 0 1 2.5 2.5v10A2.5 2.5 0 0 1 26 25.5H6A2.5 2.5 0 0 1 3.5 23V13A2.5 2.5 0 0 1 6 10.5h3.2z" fill="#E5483F"/><circle cx="16" cy="17.5" r="5.6" fill="#fff"/><circle cx="16" cy="17.5" r="3.4" fill="#2B2B2E"/><circle cx="24.5" cy="13.5" r="1.1" fill="#FFD3CF"/></svg><b>포토부스</b></button>
+    <button class="di" data-open="photos"><svg viewBox="0 0 32 32"><rect x="4" y="6" width="24" height="20" rx="3" fill="#7DB8F5"/><circle cx="21.5" cy="12" r="2.6" fill="#FFD24A"/><path d="M4 21.5 11 15l5 5 3.5-3L28 23a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3z" fill="#5DBB72"/></svg><b>사진</b></button>
+    <span class="dsep"></span>
+    <button class="di"><svg viewBox="0 0 32 32"><rect x="5" y="5" width="10" height="10" rx="3" fill="#6AA87A"/><rect x="17" y="5" width="10" height="10" rx="3" fill="#F2C230"/><rect x="5" y="17" width="10" height="10" rx="3" fill="#F08DB0"/><rect x="17" y="17" width="10" height="10" rx="3" fill="#5B8DEF"/></svg><b>도구</b></button>
+    <button class="di"><svg viewBox="0 0 32 32"><circle cx="16" cy="12" r="5.2" fill="#1C1C1E"/><path d="M6.5 26.5c1.4-4.8 5-7.3 9.5-7.3s8.1 2.5 9.5 7.3z" fill="#1C1C1E"/></svg><b>About</b></button>
+  </nav>
+</div>
+
+<script>
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+/* ---------- 가짜 데이터 ---------- */
+const MEMOS=[
+ {m:'2026.12',f:'#F3A6B8',items:[
+   {t:'You make me a nine',d:'12.14',b:'구름 위에 앉은 것처럼 하루가 가벼웠다.\n네가 웃을 때마다 숫자가 하나씩 올라가는 기분.\n\n오늘은 아홉까지 셌다.'},
+   {t:'여덟 번째 밤',d:'12.09',b:'잠이 오지 않아서 창문을 열었다.\n찬 공기가 들어와도 이상하게 춥지 않았다.'},
+   {t:'우산',d:'12.02',b:'하나밖에 없는 우산을 네 쪽으로 기울였다.\n어깨가 다 젖었는데 그건 말하지 않았다.'}]},
+ {m:'2026.11',f:'#E9B9A2',items:[
+   {t:'첫 장',d:'11.20',b:'첫 장을 넘기는 건 언제나 조금 무섭다.'},
+   {t:'새벽 통화',d:'11.08',b:'세 시 십 분. 아무 말 없이 숨소리만 들었다.'},
+   {t:'처음 만난 날',d:'11.02',b:'그날은 비가 왔고, 너는 우산이 없었다.'}]},
+ {m:'2026.10',f:'#C9A6E8',items:[{t:'프롤로그',d:'10.28',b:'아직 아무 일도 일어나지 않았다.'}]},
+];
+// 사진은 한 장뿐이라 같은 이미지를 다른 자리·배율로 잘라 여러 장처럼 쓴다
+const PHOTOS=[['50% 20%','cover'],['50% 0%','220%'],['30% 60%','260%'],['70% 30%','240%'],['50% 100%','180%'],['20% 30%','300%'],['80% 70%','280%'],['50% 45%','160%'],['40% 80%','240%'],['60% 10%','260%'],['10% 50%','320%'],['90% 40%','300%'],['50% 65%','200%'],['35% 25%','230%']]
+  .map(([pos,zoom],i)=>({pos,zoom,name:`cloud9_${String(i+1).padStart(2,'0')}.jpg`,date:`2026.12.${String(14-i).padStart(2,'0')}`}));
+const setIm=(el,p)=>{el.style.setProperty('--pos',p.pos);el.style.setProperty('--zoom',p.zoom)};
+
+/* ---------- 폴더 창 (메모·사진 두 개가 같은 틀) ---------- */
+const IC={memo:'<svg viewBox="0 0 32 32"><path d="M4 9a2 2 0 0 1 2-2h6.5l2.5 2.5H26a2 2 0 0 1 2 2V24a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z" fill="#E27A9F"/><path d="M4 13a2 2 0 0 1 2-2h20a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z" fill="#F7A8C2"/></svg>',
+ photos:'<svg viewBox="0 0 32 32"><rect x="4" y="6" width="24" height="20" rx="3" fill="#7DB8F5"/><circle cx="21.5" cy="12" r="2.6" fill="#FFD24A"/><path d="M4 21.5 11 15l5 5 3.5-3L28 23a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3z" fill="#5DBB72"/></svg>',
+ booth:'<svg viewBox="0 0 32 32"><path d="M11 7.5h10l1.8 3H26a2.5 2.5 0 0 1 2.5 2.5v10A2.5 2.5 0 0 1 26 25.5H6A2.5 2.5 0 0 1 3.5 23V13A2.5 2.5 0 0 1 6 10.5h3.2z" fill="#E5483F"/><circle cx="16" cy="17.5" r="5.6" fill="#fff"/><circle cx="16" cy="17.5" r="3.4" fill="#2B2B2E"/></svg>',
+ home:'<svg viewBox="0 0 32 32"><path d="M5 15 16 6l11 9v10a2 2 0 0 1-2 2h-6v-7h-6v7H7a2 2 0 0 1-2-2z" fill="#8E8E93"/></svg>'};
+const fileIc='<svg width="16" height="19" viewBox="0 0 16 19"><path d="M2 1.5h8l4 4v12H2z" fill="#fff" stroke="#b9b9bf"/><path d="M10 1.5v4h4" fill="none" stroke="#b9b9bf"/><path d="M4.5 9h7M4.5 11.5h7M4.5 14h4" stroke="#d0d0d6"/></svg>';
+const FS={wMemo:{mode:'memo'},wPhotos:{mode:'photos'}};
+const crumbs=parts=>parts.map((p,i)=>i===parts.length-1?`<b>${p[0]}</b>`:`<a data-go="${p[1]}">${p[0]}</a>`).join('<span class="sl">/</span>');
+function renderFolder(id){
+  const w=$('#'+id),s=FS[id],main=w.querySelector('.main');
+  w.querySelector('.side').innerHTML=`<h5>CLOUD 9</h5>
+    <button data-side="memo" class="${s.mode==='memo'?'cur':''}">${IC.memo}메모</button>
+    <button data-side="photos" class="${s.mode==='photos'?'cur':''}">${IC.photos}사진</button>
+    <button data-side="booth">${IC.booth}포토부스</button>
+    <h5>허브</h5><button data-side="home">${IC.home}홈</button>`;
+  const path=[['홈','home'],['Cloud 9','root']];let html='';
+  if(s.mode==='photos'){
+    path.push(['사진','']);
+    html=`<h2>사진<small>${PHOTOS.length}장</small></h2><div class="grid">${PHOTOS.map((p,i)=>`<button class="thumb" data-ph="${i}"><span class="im" style="--pos:${p.pos};--zoom:${p.zoom}"></span>${p.name}</button>`).join('')}</div>`;
+  }else if(s.post!=null){
+    const f=MEMOS[s.m],it=f.items[s.post];path.push(['메모','root'],[f.m,'month'],[it.t,'']);
+    const older=f.items[s.post+1],newer=f.items[s.post-1];
+    html=`<article class="post"><div class="meta">${f.m}.${it.d.split('.')[1]} · 메모</div><h3>${it.t}</h3><p>${it.b}</p>
+      <div class="nav"><button data-post="${s.post+1}" ${older?'':'style="visibility:hidden"'}>‹ ${older?older.t:''}</button><button data-post="${s.post-1}" ${newer?'':'style="visibility:hidden"'}>${newer?newer.t:''} ›</button></div></article>`;
+  }else if(s.m!=null){
+    const f=MEMOS[s.m];path.push(['메모','root'],[f.m,'']);
+    html=`<h2><button class="back" data-go="root" aria-label="뒤로">‹</button>${f.m}<small>${f.items.length}개</small></h2>
+      <div class="rows"><div class="head"><span></span><span>이름</span><span>날짜</span></div>${f.items.map((it,i)=>`<button class="row" data-post="${i}">${fileIc}<span>${it.t}</span><time>${it.d}</time></button>`).join('')}</div>`;
+  }else{
+    path.push(['메모','']);
+    html=`<h2>메모</h2><div class="folders">${MEMOS.map((f,i)=>`<button class="fold" data-m="${i}" style="--f:${f.f}"><span class="ic"></span>${f.m}<small>${f.items.length}개</small></button>`).join('')}</div>`;
+  }
+  w.querySelector('.addr').innerHTML=crumbs(path);
+  main.innerHTML=html;main.scrollTop=0;
+}
+['wMemo','wPhotos'].forEach(id=>{
+  const w=$('#'+id),s=FS[id];
+  w.addEventListener('click',e=>{
+    const t=e.target.closest('[data-side],[data-go],[data-m],[data-post],[data-ph]');if(!t)return;
+    if(t.dataset.side){const v=t.dataset.side;if(v==='home')return toast('홈으로 (목업)');if(v==='booth')return openWin('booth');s.mode=v;s.m=s.post=null}
+    else if(t.dataset.go){const g=t.dataset.go;if(g==='home')return toast('홈으로 (목업)');if(g==='root'){s.m=s.post=null}if(g==='month'){s.post=null}}
+    else if(t.dataset.m!=null){s.m=+t.dataset.m;s.post=null}
+    else if(t.dataset.post!=null){s.post=+t.dataset.post}
+    else if(t.dataset.ph!=null){return showPrev(+t.dataset.ph)}
+    renderFolder(id);
+  });
+  renderFolder(id);
+});
+
+/* ---------- 포토부스 ---------- */
+let bi=0;
+$('#strip').innerHTML=PHOTOS.map((p,i)=>`<button data-i="${i}" style="--pos:${p.pos};--zoom:${p.zoom}" aria-label="${p.name}"></button>`).join('');
+function boothTo(i){bi=i;setIm($('#shot'),PHOTOS[i]);$$('#strip button').forEach((b,k)=>{b.classList.toggle('cur',k===i);if(k===i){const st=$('#strip');st.scrollTo({left:b.offsetLeft-(st.clientWidth-b.offsetWidth)/2})}});$('#count').textContent=`${i+1} / ${PHOTOS.length}`}
+(()=>{const st=$('#strip');let x0=0,s0=0,moved=false,down=false;
+  // 세로 휠도 가로로 돌린다
+  st.addEventListener('wheel',e=>{if(Math.abs(e.deltaY)>Math.abs(e.deltaX)){e.preventDefault();st.scrollLeft+=e.deltaY}},{passive:false});
+  // 잡고 끌어서 넘기기 (조금이라도 끌었으면 클릭으로 치지 않음)
+  st.addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse')return;down=true;moved=false;x0=e.clientX;s0=st.scrollLeft});
+  addEventListener('pointermove',e=>{if(!down)return;const dx=e.clientX-x0;if(Math.abs(dx)>4){moved=true;st.classList.add('drag')}if(moved)st.scrollLeft=s0-dx});
+  addEventListener('pointerup',()=>{down=false;st.classList.remove('drag')});
+  st.addEventListener('click',e=>{if(moved){moved=false;return}const b=e.target.closest('button');if(b)boothTo(+b.dataset.i)});
+})();
+$('#snap').onclick=()=>{const f=$('#flash');f.classList.remove('go');void f.offsetWidth;f.classList.add('go')};
+$('#seeAll').onclick=()=>{FS.wPhotos.mode='photos';renderFolder('wPhotos');openWin('photos')};
+boothTo(0);
+
+/* ---------- 미리보기 ---------- */
+let pi=0;
+$('#pips').innerHTML=PHOTOS.map(()=>'<i></i>').join('');
+function prevTo(i){pi=(i+PHOTOS.length)%PHOTOS.length;const p=PHOTOS[pi],im=$('#pim');
+  im.style.opacity=0;im.style.transform='scale(.98)';
+  setTimeout(()=>{setIm(im,p);im.style.opacity=1;im.style.transform='none'},120);
+  $('#prevName').textContent=p.name;$('#pdate').textContent=p.date;$('#pnum').textContent=`${pi+1} / ${PHOTOS.length}`;
+  $$('#pips i').forEach((x,k)=>x.classList.toggle('on',k===pi))}
+function showPrev(i){prevTo(i);openWin('prev')}
+$('#pl').onclick=()=>prevTo(pi-1);$('#pr').onclick=()=>prevTo(pi+1);
+addEventListener('keydown',e=>{const w=$('#wPrev');if(w.classList.contains('closed')||!w.classList.contains('front'))return;
+  if(e.key==='ArrowLeft')prevTo(pi-1);if(e.key==='ArrowRight')prevTo(pi+1);if(e.key==='Escape')closeWin('prev')});
+(()=>{let x0=null;const st=$('#pstage');st.addEventListener('pointerdown',e=>{if(!e.target.closest('.arrow'))x0=e.clientX});
+  st.addEventListener('pointerup',e=>{if(x0==null)return;const dx=e.clientX-x0;if(Math.abs(dx)>40)prevTo(pi+(dx<0?1:-1));x0=null})})();
+
+/* ---------- 창: 열기·닫기·앞으로·끌기 ---------- */
+let z=10;
+const W=a=>$(`.win[data-app="${a}"]`);
+function front(w){w.style.zIndex=++z;$$('.win').forEach(x=>x.classList.toggle('front',x===w))}
+function syncDock(){$$('.di[data-open]').forEach(d=>d.classList.toggle('on',!W(d.dataset.open).classList.contains('closed')))}
+function openWin(a){const w=W(a);w.classList.remove('closed');front(w);syncDock();if(innerWidth<=820&&a!=='prev')w.scrollIntoView({behavior:'smooth',block:'start'})}
+function closeWin(a){W(a).classList.add('closed');W(a).classList.remove('front');syncDock()}
+$$('.win').forEach(w=>{
+  w.addEventListener('pointerdown',()=>front(w));
+  w.querySelector('.dots i').addEventListener('click',e=>{e.stopPropagation();closeWin(w.dataset.app)});
+  const bar=w.querySelector('.bar');
+  bar.addEventListener('pointerdown',e=>{if(innerWidth<=820||e.target.closest('.dots,.addr a'))return;const r=w.getBoundingClientRect(),dx=e.clientX-r.left,dy=e.clientY-r.top;bar.setPointerCapture(e.pointerId);
+    const mv=ev=>{w.style.left=Math.max(-r.width+90,Math.min(innerWidth-90,ev.clientX-dx))+'px';w.style.top=Math.max(0,Math.min(innerHeight-120,ev.clientY-dy))+'px';w.style.right='auto'};
+    const up=()=>{bar.removeEventListener('pointermove',mv);bar.removeEventListener('pointerup',up)};
+    bar.addEventListener('pointermove',mv);bar.addEventListener('pointerup',up)});
+});
+$$('.di[data-open]').forEach(b=>b.addEventListener('click',()=>{openWin(b.dataset.open);b.classList.remove('bounce');void b.offsetWidth;b.classList.add('bounce')}));
+front($('#wMemo'));syncDock();
+
+/* ---------- 크기 조절 · 초록 점 = 크게/되돌리기 ---------- */
+const MIN={memo:[420,300],photos:[420,300],booth:[300,0],prev:[260,0]};
+$$('.win').forEach(w=>{
+  const a=w.dataset.app,fixedRatio=(a==='booth'||a==='prev');
+  ['r','b','c'].forEach(k=>{const h=document.createElement('span');h.className='rz '+k;w.append(h);
+    h.addEventListener('pointerdown',e=>{if(innerWidth<=820)return;e.stopPropagation();e.preventDefault();front(w);
+      const r=w.getBoundingClientRect(),x0=e.clientX,y0=e.clientY;h.setPointerCapture(e.pointerId);w.classList.add('resizing');
+      w.style.left=r.left+'px';w.style.top=r.top+'px';w.style.right='auto';
+      const mv=ev=>{if(k!=='b')w.style.width=Math.max(MIN[a][0],Math.min(innerWidth-r.left-8,r.width+ev.clientX-x0))+'px';
+        if(k!=='r'&&!fixedRatio)w.style.height=Math.max(MIN[a][1],Math.min(innerHeight-r.top-8,r.height+ev.clientY-y0))+'px'};
+      const up=()=>{w.classList.remove('resizing');h.removeEventListener('pointermove',mv);h.removeEventListener('pointerup',up)};
+      h.addEventListener('pointermove',mv);h.addEventListener('pointerup',up)});
+  });
+  // 초록 점: 바탕 영역에 맞춰 크게 ↔ 원래대로
+  w.querySelector('.dots i:nth-child(3)').addEventListener('click',e=>{e.stopPropagation();if(innerWidth<=820)return;front(w);
+    w.classList.add('zooming');setTimeout(()=>w.classList.remove('zooming'),450);
+    if(w._saved){Object.assign(w.style,w._saved);w._saved=null;return}
+    const r=w.getBoundingClientRect();w._saved={left:r.left+'px',top:r.top+'px',width:r.width+'px',height:w.style.height,right:'auto'};
+    const d=document.body.classList.contains('inwin')?$('.desk').getBoundingClientRect():{left:0,top:0,width:innerWidth,height:innerHeight};
+    const pad=16,maxW=d.width-pad*2,maxH=d.height-pad*2-(document.body.classList.contains('inwin')?34:90);
+    let W2=maxW;if(fixedRatio){const chrome=w.offsetHeight-w.offsetWidth*(a==='prev'?1:.75);W2=Math.min(maxW,(maxH-chrome)/(a==='prev'?1:.75))}
+    Object.assign(w.style,{right:'auto',left:(d.left+(d.width-W2)/2)+'px',top:(d.top+pad+(document.body.classList.contains('inwin')?34:0))+'px',width:W2+'px',height:fixedRatio?'':maxH+'px'})});
+  w.querySelector('.bar').addEventListener('dblclick',e=>{if(!e.target.closest('.dots,.addr'))w.querySelector('.dots i:nth-child(3)').click()});
+});
+
+/* ---------- 바탕 모드 (목업 전용) ---------- */
+$$('.mode button').forEach(b=>b.onclick=()=>{$$('.mode button').forEach(x=>x.setAttribute('aria-pressed',x===b));document.body.classList.toggle('inwin',b.dataset.mode==='inwin');setTimeout(draw,650)});
+
+function toast(m){let t=$('#toast');if(!t){t=document.createElement('div');t.id='toast';t.style.cssText='position:fixed;left:50%;bottom:100px;translate:-50% 0;z-index:99999;padding:8px 14px;border-radius:12px;background:#1C1C1E;color:#fff;font-size:13px;transition:opacity .3s';document.body.append(t)}t.textContent=m;t.style.opacity=1;clearTimeout(t._h);t._h=setTimeout(()=>t.style.opacity=0,1400)}
+
+/* ---------- 디데이 ---------- */
+$('#dday').textContent='D+'+Math.floor((Date.now()-new Date('2026-11-02'))/864e5);
+
+/* ---------- 바탕: 커플샷을 글자 점묘로 (pair-hero-v3 B안) ---------- */
+const cv=$('#glyph'),img=new Image();img.src='cover.jpg';img.onload=()=>requestAnimationFrame(draw);addEventListener('resize',draw);
+function rnd(s){return()=>(s=(s*16807)%2147483647)/2147483647}
+function draw(){if(!img.complete||!img.naturalWidth)return;
+  const box=cv.getBoundingClientRect(),dpr=devicePixelRatio||1;cv.width=box.width*dpr;cv.height=box.height*dpr;
+  const g=cv.getContext('2d');g.scale(dpr,dpr);const W=box.width,H=box.height,R=rnd(9);
+  const ih=H*.98,iw=ih*img.naturalWidth/img.naturalHeight,ox=(W-iw)/2,oy=(H-ih)/2+10,cell=6;
+  const t=document.createElement('canvas'),cols=Math.floor(iw/cell),rows=Math.floor(ih/cell);t.width=cols;t.height=rows;
+  const tg=t.getContext('2d');tg.drawImage(img,0,0,cols,rows);const d=tg.getImageData(0,0,cols,rows).data;
+  const set=' .·-=+≡#';g.font=`${cell+2}px Menlo,monospace`;g.textBaseline='top';
+  for(let r=0;r<rows;r++)for(let c=0;c<cols;c++){const k=(r*cols+c)*4,l=(d[k]*.3+d[k+1]*.59+d[k+2]*.11)/255;
+    const v=Math.min(1,(1-l)*1.8+(l<.97?.25:0));if(l>.97||v<.1)continue;const ch=set[Math.min(set.length-1,Math.floor(v*set.length*1.25))];
+    const dx=c/cols-.5,dy=r/rows-.45,fall=Math.max(0,1-Math.hypot(dx*1.6,dy*1.2)*1.5);
+    g.fillStyle=`rgba(255,255,255,${Math.min(1,(.45+.6*v)*(.35+.65*fall))})`;g.fillText(ch,ox+c*cell,oy+r*cell)}
+  g.fillStyle='rgba(255,255,255,.2)';for(let y=8;y<H;y+=9)for(let x=8;x<W;x+=9)g.fillRect(x,y,1,1);
+  g.font='9px Menlo,monospace';g.fillStyle='rgba(255,255,255,.5)';for(let i=0;i<70;i++)g.fillText('+',R()*W,R()*H)}
+</script>
+</body></html>

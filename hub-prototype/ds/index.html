@@ -9,7 +9,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=IBM+Plex+Mono:wght@400;500&family=Lexend:wght@200;300&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
 <link rel="stylesheet" href="tokens.css?v=5">
-<link rel="stylesheet" href="components.css?v=6">
+<link rel="stylesheet" href="components.css?v=8">
 <link rel="stylesheet" href="color-picker.css?v=2">
 <link rel="stylesheet" href="parts.css?v=12">  <!-- hub- 공용 부품 (선택 버튼 묶음 .hub-seg 등) -->
 <style>
@@ -81,6 +81,7 @@ td code{font-family:var(--font-mono);font-size:12px}
   .tbl{overflow-x:auto}
   .ver{display:none}
 }
+.hub-dock-stage{display:flex;justify-content:center;align-items:flex-end;min-height:340px;padding:24px;border-radius:var(--r-lg,22px);background:radial-gradient(120% 90% at 30% 10%,#FBE7EE,#E6ECFF 55%,#F1F7F2)}
 </style>
 </head>
 <body data-crosshair>
@@ -239,12 +240,23 @@ td code{font-family:var(--font-mono);font-size:12px}
   <!-- 내비 -->
   <section id="nav">
     <div class="sect-head"><h2>내비게이션</h2><span class="sp"></span><span class="mono">06</span></div>
-    <span class="lbl">GNB · "도구"를 누르면 메뉴가 펼쳐집니다 (바깥 클릭·Esc로 닫힘)</span>
-    <nav class="gnb glass" style="max-width:820px"><a class="logo" href="#"><i></i>hub</a><span class="sp"></span><button class="gbtn active">페어</button><button class="gbtn">게시글</button><button class="gbtn" data-disclosure="#demoSub">도구 <span class="caret">▾</span></button><button class="gbtn">About</button></nav>
-    <div class="subnav glass reveal" id="demoSub" style="max-width:640px;margin:10px 0 0 120px">
-      <button class="tool-chip cur"><b>패독 패스</b><span class="mono">pass · card</span></button>
-      <button class="tool-chip"><b>프로필 메이커</b><span class="mono">profile · blocks · 3 themes</span></button>
-      <button class="tool-chip"><b>발췌 카드</b><span class="mono">excerpt · main</span></button>
+    <span class="lbl">독 (GNB) · 아이콘에 올리면 커지고 이름이 떠요. 열린 창이 있는 칸엔 아래 점. "도구"를 누르면 위로 메뉴가 펼쳐집니다 (바깥 클릭·Esc로 닫힘)</span>
+    <div class="hub-dock-stage">
+      <div class="hub-dock-wrap">
+        <nav class="hub-dock" aria-label="독">
+          <button class="hub-dock-item on" aria-label="메모"><svg viewBox="0 0 32 32"><path d="M4 9a2 2 0 0 1 2-2h6.5l2.5 2.5H26a2 2 0 0 1 2 2V24a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z" fill="#E27A9F"/><path d="M4 13a2 2 0 0 1 2-2h20a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z" fill="#F7A8C2"/></svg><b>메모</b></button>
+          <button class="hub-dock-item on" aria-label="포토부스"><svg viewBox="0 0 32 32"><path d="M11 7.5h10l1.8 3H26a2.5 2.5 0 0 1 2.5 2.5v10A2.5 2.5 0 0 1 26 25.5H6A2.5 2.5 0 0 1 3.5 23V13A2.5 2.5 0 0 1 6 10.5h3.2z" fill="#E5483F"/><circle cx="16" cy="17.5" r="5.6" fill="#fff"/><circle cx="16" cy="17.5" r="3.4" fill="#2B2B2E"/><circle cx="24.5" cy="13.5" r="1.1" fill="#FFD3CF"/></svg><b>포토부스</b></button>
+          <button class="hub-dock-item on" aria-label="미리보기"><svg viewBox="0 0 32 32"><rect x="4" y="6" width="24" height="20" rx="3" fill="#7DB8F5"/><circle cx="21.5" cy="12" r="2.6" fill="#FFD24A"/><path d="M4 21.5 11 15l5 5 3.5-3L28 23a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3z" fill="#5DBB72"/></svg><b>미리보기</b></button>
+          <span class="hub-dock-sep" aria-hidden="true"></span>
+          <button class="hub-dock-item" aria-label="도구" data-disclosure="#demoSub"><svg viewBox="0 0 32 32"><rect x="5" y="5" width="10" height="10" rx="3" fill="#6AA87A"/><rect x="17" y="5" width="10" height="10" rx="3" fill="#F2C230"/><rect x="5" y="17" width="10" height="10" rx="3" fill="#F08DB0"/><rect x="17" y="17" width="10" height="10" rx="3" fill="#5B8DEF"/></svg><b>도구</b></button>
+          <button class="hub-dock-item" aria-label="About"><svg viewBox="0 0 32 32"><circle cx="16" cy="12" r="5.2" fill="#1C1C1E"/><path d="M6.5 26.5c1.4-4.8 5-7.3 9.5-7.3s8.1 2.5 9.5 7.3z" fill="#1C1C1E"/></svg><b>About</b></button>
+        </nav>
+        <div class="subnav glass reveal" id="demoSub">
+          <button class="tool-chip cur"><b>패독 패스</b><span class="mono">pass · card</span></button>
+          <button class="tool-chip"><b>프로필 메이커</b><span class="mono">profile · blocks · 3 themes</span></button>
+          <button class="tool-chip"><b>발췌 카드</b><span class="mono">excerpt · main</span></button>
+        </div>
+      </div>
     </div>
     <div class="row" style="margin-top:28px;justify-content:space-between">
       <nav class="crumb"><a href="#">페어</a><span>/</span><a href="#">Ren &amp; Haru</a><span>/</span><span style="color:var(--c-ink)">게시글</span></nav>
