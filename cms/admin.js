@@ -322,6 +322,292 @@
     });
   };
 
+  /* 줄·칸 순서 바꾸기: el 을 앞(-1)이나 뒤(+1)로 한 칸 */
+  function moveEl(el, dir) {
+    const to = dir < 0 ? el.previousElementSibling : el.nextElementSibling;
+    if (!to) return false;
+    if (dir < 0) to.before(el); else to.after(el);
+    return true;
+  }
+  const errMsg = e => (e && e.message ? e.message : String(e));
+
+  /* ---------- 사진 ---------- */
+  views.photos = async (box, ctx) => {
+    const id = ctx.pair, path = 'data/pairs/' + id + '.json';
+    const p = await Api.get(path);
+    const hash = state.hash;
+    const here = () => state.hash === hash;
+    const defaultBy = p.owner ? '@' + p.owner : '';
+
+    const grid = h('div', { class: 'photo-grid' });
+    const count = h('span', { class: 'hint' });
+    const empty = h('p', { class: 'empty' }, '아직 사진이 없어요. 사진을 이 칸에 끌어다 놓거나 추가 버튼을 눌러요.');
+    const sync = () => {
+      const n = grid.children.length;
+      count.textContent = n ? n + '장' : '';
+      empty.hidden = n > 0;
+      [...grid.children].forEach((t, i) => {
+        $('button.left', t).disabled = i === 0;
+        $('button.right', t).disabled = i === n - 1;
+      });
+    };
+
+    let dragTile = null;
+    function tile(ph) {
+      const t = h('figure', { class: 'photo-tile', draggable: 'true', dataset: { src: ph.src } });
+      const move = dir => { if (moveEl(t, dir)) { sync(); ctx.dirty(); $(dir < 0 ? 'button.left' : 'button.right', t).focus(); } };
+      t.append(
+        h('div', { class: 'photo-img' }, h('img', { src: media(ph.src), alt: '', loading: 'lazy', draggable: 'false' })),
+        h('figcaption', {},
+          input('by', ph.by, { placeholder: '크레딧', 'aria-label': '크레딧' }),
+          h('div', { class: 'photo-tools' },
+            h('button', { type: 'button', class: 'icon-btn left', 'aria-label': '앞으로', onclick: () => move(-1) }, '←'),
+            h('button', { type: 'button', class: 'icon-btn right', 'aria-label': '뒤로', onclick: () => move(1) }, '→'),
+            h('span', { class: 'photo-tools-gap' }),
+            h('button', { type: 'button', class: 'icon-btn del', 'aria-label': '사진 지우기', onclick: () => remove(t) }, '✕'))));
+      // 크레딧 칸에서 글자를 고를 수 있게, 칸·버튼 위에서 누르면 끌지 않는다
+      t.addEventListener('pointerdown', e => { t.draggable = !e.target.closest('input, button'); });
+      t.addEventListener('dragstart', e => {
+        dragTile = t;
+        t.classList.add('dragging');
+        e.dataTransfer.effectAllowed = 'move';
+        e.dataTransfer.setData('text/plain', ph.src);
+      });
+      t.addEventListener('dragend', () => { t.classList.remove('dragging'); dragTile = null; });
+      return t;
+    }
+    grid.addEventListener('dragover', e => {
+      if (!dragTile) return;
+      e.preventDefault();
+      const over = e.target.closest('.photo-tile');
+      if (!over || over === dragTile) return;
+      const r = over.getBoundingClientRect();
+      const after = e.clientX > r.left + r.width / 2;
+      const before = after ? over.nextElementSibling : over;
+      if (before === dragTile || before === dragTile.nextElementSibling) return;
+      grid.insertBefore(dragTile, before);
+      sync();
+      ctx.dirty();
+    });
+    (p.photos || []).forEach(ph => grid.append(tile(ph)));
+
+    /* 지우기: 묻고 → 페어 파일에서 빼서 저장 → 저장되면 media/ 파일도 지운다. 표지 사진은 거절 */
+    async function remove(t) {
+      const src = t.dataset.src;
+      const cover = (state.pairs[id] || p).cover;
+      if (src === cover) { setStatus('표지로 쓰는 사진이에요 · 정보에서 표지를 바꾼 뒤 지워 주세요', 'err'); return; }
+      if (state.saving) return;
+      if (!window.confirm('이 사진을 지울까요?')) return;
+      state.saving = true;
+      $('#saveBtn').disabled = true;
+      setStatus('사진 지우는 중…', 'busy');
+      try {
+        const latest = await Api.get(path);
+        if (latest.cover === src) throw new Error('표지로 쓰는 사진이에요');
+        latest.photos = (latest.photos || []).filter(x => x.src !== src);
+        await Api.put(path, latest);
+        state.pairs[id] = latest;
+        $$('.photo-tile', grid).filter(x => x.dataset.src === src).forEach(x => x.remove());
+        sync();
+        // 다른 칸(프로필 사진 등)이 아직 쓰는 파일이면 남긴다
+        if (/^media\//.test(src) && !JSON.stringify(latest).includes(JSON.stringify(src))) await Api.remove(src);
+        if (here()) setStatus(state.dirty ? '저장 안 됨' : '사진을 지웠어요', state.dirty ? 'dirty' : 'ok');
+      } catch (e) {
+        if (here()) setStatus('사진을 지우지 못했어요 · ' + errMsg(e), 'err');
+      } finally {
+        state.saving = false;
+        if (here()) $('#saveBtn').disabled = !state.save;
+      }
+    }
+
+    /* 추가: 여러 장을 차례로 올린다. 실패한 파일은 이름과 문구를 모아 보여 주고 나머지는 계속 */
+    const file = h('input', { type: 'file', accept: 'image/*', multiple: true, hidden: true });
+    const pick = h('button', { type: 'button', class: 'btn glass-b sm', onclick: () => file.click() }, '+ 사진 추가');
+    let uploading = false;
+    async function addFiles(files) {
+      files = [...files];
+      if (!files.length || uploading) return;
+      uploading = true;
+      pick.disabled = true;
+      const failed = [];
+      let added = 0;
+      for (let i = 0; i < files.length; i++) {
+        if (here()) setStatus('사진 올리는 중… ' + (i + 1) + '/' + files.length, 'busy');
+        try {
+          const r = await Api.upload(id, files[i]);
+          if (!here()) continue;
+          grid.append(tile({ src: r.path, by: defaultBy }));
+          added++;
+          sync();
+        } catch (e) {
+          failed.push(files[i].name + ' (' + errMsg(e) + ')');
+        }
+      }
+      uploading = false;
+      pick.disabled = false;
+      if (!here()) return;
+      if (added) markDirty();
+      if (failed.length) setStatus('올리지 못한 사진 · ' + failed.join(', '), 'err');
+      else if (!added) setStatus(state.dirty ? '저장 안 됨' : '', state.dirty ? 'dirty' : '');
+    }
+    file.addEventListener('change', () => { const fs = [...(file.files || [])]; file.value = ''; addFiles(fs); });
+
+    const drop = card(null,
+      h('div', { class: 'card-head' }, h('h2', {}, '사진'), count, h('span', { class: 'grow' }), pick, file),
+      h('p', { class: 'lead' }, '끌어서 순서를 바꿔요. 사진 파일을 이 칸에 끌어다 놓으면 추가돼요. 큰 사진은 줄여서 올려요.'),
+      empty, grid);
+    drop.classList.add('photo-drop');
+    const hasFiles = e => e.dataTransfer && [...e.dataTransfer.types].includes('Files');
+    drop.addEventListener('dragover', e => { if (!hasFiles(e)) return; e.preventDefault(); drop.classList.add('over'); });
+    drop.addEventListener('dragleave', e => { if (!drop.contains(e.relatedTarget)) drop.classList.remove('over'); });
+    drop.addEventListener('drop', e => {
+      drop.classList.remove('over');
+      if (!hasFiles(e)) return;
+      e.preventDefault();
+      addFiles(e.dataTransfer.files);
+    });
+    box.append(drop);
+    sync();
+
+    ctx.onSave(async () => {
+      const photos = $$('.photo-tile', grid).map(t => ({ src: t.dataset.src, by: $('[name=by]', t).value.trim() }));
+      const latest = await Api.get(path);
+      latest.photos = photos;
+      await Api.put(path, latest);
+      state.pairs[id] = latest;
+    });
+  };
+
+  /* ---------- 대화 ---------- */
+  views.talk = async (box, ctx) => {
+    const id = ctx.pair, path = 'data/pairs/' + id + '.json';
+    const p = await Api.get(path);
+    const t = p.talk || {};
+    const hash = state.hash;
+    const here = () => state.hash === hash;
+    const B = () => (state.pairs[id] || p).b;
+
+    /* 프로필 사진 A/B: 바꾸기 · 비우기(비우면 허브가 기본 모양을 쓴다) */
+    const avatars = {};
+    function avatarField(key, who) {
+      avatars[key] = t[key] || '';
+      const img = h('span', { class: 'av-img' });
+      const paint = () => {
+        img.style.backgroundImage = avatars[key] ? 'url("' + media(avatars[key]).replace(/"/g, '%22') + '")' : '';
+        img.textContent = avatars[key] ? '' : [...(who || '?')][0] || '?';
+        clear.disabled = !avatars[key];
+      };
+      const file = h('input', { type: 'file', accept: 'image/*', hidden: true });
+      const pick = h('button', { type: 'button', class: 'btn glass-b sm', onclick: () => file.click() }, '바꾸기');
+      const clear = h('button', { type: 'button', class: 'btn ghost sm', onclick: () => { avatars[key] = ''; paint(); ctx.dirty(); } }, '비우기');
+      file.addEventListener('change', async () => {
+        const f = file.files && file.files[0];
+        file.value = '';
+        if (!f) return;
+        pick.disabled = true;
+        setStatus('사진 올리는 중…', 'busy');
+        try {
+          const r = await Api.upload(id, f);
+          if (!here()) return;
+          avatars[key] = r.path;
+          paint();
+          markDirty();
+        } catch (e) {
+          if (here()) setStatus('사진을 올리지 못했어요 · ' + errMsg(e), 'err');
+        } finally { pick.disabled = false; }
+      });
+      paint();
+      return h('div', { class: 'av-field' }, img, h('div', { class: 'av-side' }, h('strong', {}, who || key), h('div', { class: 'av-btns' }, pick, clear)), file);
+    }
+
+    /* 대사 목록 */
+    const whoId = 'talk-who-' + id;
+    const whoList = h('datalist', { id: whoId }, [p.a, p.b].filter(Boolean).map(n => h('option', { value: n })));
+    const list = h('div', { class: 'rows talk-list' });
+    const lineCount = h('span', { class: 'hint' });
+    const mark = row => {
+      const who = $('[name=who]', row).value.trim();
+      row.classList.toggle('noname', !who);
+      row.classList.toggle('is-b', !!who && who === B());
+    };
+    const syncAll = () => {
+      const rs = $$('.talk-row', list);
+      rs.forEach((r, i) => { mark(r); $('button.up', r).disabled = i === 0; $('button.down', r).disabled = i === rs.length - 1; });
+      lineCount.textContent = rs.length + '줄';
+    };
+    function lineRow(l) {
+      const row = h('div', { class: 'talk-row row' });
+      const move = dir => { if (moveEl(row, dir)) { syncAll(); ctx.dirty(); $(dir < 0 ? 'button.up' : 'button.down', row).focus(); } };
+      row.append(
+        input('who', l ? l.who : '', { list: whoId, placeholder: '누가', 'aria-label': '누가', class: 'input who' }),
+        input('text', l ? l.text : '', { placeholder: '대사', 'aria-label': '대사' }),
+        h('button', { type: 'button', class: 'icon-btn up', 'aria-label': '위로', onclick: () => move(-1) }, '↑'),
+        h('button', { type: 'button', class: 'icon-btn down', 'aria-label': '아래로', onclick: () => move(1) }, '↓'),
+        h('button', { type: 'button', class: 'icon-btn del', 'aria-label': '이 줄 지우기', onclick: () => { row.remove(); syncAll(); ctx.dirty(); } }, '✕'));
+      $('[name=who]', row).addEventListener('input', () => mark(row));
+      return row;
+    }
+    (t.lines || []).forEach(l => list.append(lineRow(l)));
+    const addLine = h('button', { type: 'button', class: 'btn glass-b sm', onclick: () => { const r = lineRow(); list.append(r); syncAll(); ctx.dirty(); $('[name=who]', r).focus(); } }, '+ 줄 추가');
+
+    /* 붙여 넣기: "이름 : 대사" 한 줄에 하나 */
+    const paste = textarea('paste', '', { rows: 5, placeholder: (p.a || 'A') + ' : 자?\n' + (p.b || 'B') + ' : 아니' });
+    const take = replace => {
+      const blocks = PostFormat.parsePaste(paste.value).filter(b => b.t === 'line');
+      if (!blocks.length) { paste.focus(); return; }
+      if (replace && list.children.length && !window.confirm('지금 목록을 붙여 넣은 대사로 바꿀까요?')) return;
+      if (replace) list.replaceChildren();
+      blocks.forEach(b => list.append(lineRow({ who: b.who, text: b.text })));
+      paste.value = '';
+      syncAll();
+      ctx.dirty();
+    };
+
+    box.append(
+      card('대화방',
+        h('div', { class: 'grid2' },
+          field('상태 메시지', input('status', t.status)),
+          field('날짜', input('date', t.date, { type: 'date' }), '대화방 맨 위 날짜 칩. 비우면 그날 날짜')),
+        h('div', { class: 'grid2' },
+          field('A 프로필', avatarField('avatarA', p.a), '비우면 페어 표지 사진'),
+          field('B 프로필', avatarField('avatarB', p.b), '비우면 페어 색 + 첫 글자'))),
+      card('대사 붙여 넣기',
+        h('p', { class: 'lead' }, '한 줄에 하나씩 이름 : 대사 로 적어요. ' + (p.b || 'B') + ' 의 줄은 오른쪽 노란 말풍선, 나머지는 왼쪽에 서요.'),
+        h('div', { dataset: { nodirty: '' } }, paste),
+        h('div', { class: 'btns' },
+          h('button', { type: 'button', class: 'btn glass-b sm paste-replace', onclick: () => take(true) }, '목록 바꾸기'),
+          h('button', { type: 'button', class: 'btn glass-b sm paste-append', onclick: () => take(false) }, '끝에 더하기'))),
+      card(null,
+        h('div', { class: 'card-head' }, h('h2', {}, '대사'), lineCount),
+        whoList,
+        h('div', { class: 'rows-wrap' }, list, addLine)));
+    syncAll();
+
+    ctx.onSave(async () => {
+      const lines = $$('.talk-row', list)
+        .map(r => ({ who: $('[name=who]', r).value.trim(), text: $('[name=text]', r).value.trim() }))
+        .filter(l => l.who || l.text);
+      syncAll();
+      if (lines.some(l => !l.who)) {
+        const first = $$('.talk-row.noname', list).find(r => $('[name=text]', r).value.trim());
+        if (first) { first.scrollIntoView({ block: 'center' }); $('[name=who]', first).focus(); }
+        throw new Error('이름 없는 줄이 있어요');
+      }
+      const date = $('[name=date]', box).value.trim();
+      if (date && !/^\d{4}-\d{2}-\d{2}$/.test(date)) throw new Error('날짜를 확인해 주세요');
+      const latest = await Api.get(path);
+      latest.talk = Object.assign({}, latest.talk, {
+        status: $('[name=status]', box).value.trim(),
+        date,
+        avatarA: avatars.avatarA,
+        avatarB: avatars.avatarB,
+        lines,
+      });
+      await Api.put(path, latest);
+      state.pairs[id] = latest;
+    });
+  };
+
   /* ---------- 시작 ---------- */
   function buildNav() {
     const wrap = $('#navPairs');
@@ -348,6 +634,6 @@
     render();
   }
 
-  window.Admin = { views, state, h, field, input, textarea, card, colorInput, colorVal, rowList, media, markDirty, setStatus, navTo, render };
+  window.Admin = { views, state, h, field, input, textarea, card, colorInput, colorVal, rowList, moveEl, media, markDirty, setStatus, navTo, render };
   window.adminReady = boot();
 })();

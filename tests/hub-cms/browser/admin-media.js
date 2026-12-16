@@ -1,0 +1,132 @@
+/* Run with: agent-browser --session hcm open "http://127.0.0.1:8765/cms/admin.html" && agent-browser --session hcm eval --stdin < tests/hub-cms/browser/admin-media.js
+   관리 페이지 사진 · 대화: 사진 올리기(여러 장, 실패한 파일은 이름과 함께) · 순서 · 표지 지우기 거절 · 지우기(파일까지) ·
+   대화 붙여 넣기 저장 · 이름 없는 줄 거절. 페어 파일은 끝에 글자 그대로 되돌리고, 올린 사진은 지운다 */
+(async () => {
+  const assert = (c, m) => { if (!c) throw new Error('FAIL: ' + m); };
+  const wait = ms => new Promise(r => setTimeout(r, ms));
+  const until = async (f, m, ms = 8000) => { const t = Date.now(); while (!f()) { if (Date.now() - t > ms) throw new Error('FAIL(waited): ' + m); await wait(30); } };
+  const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+  const text = async url => (await fetch(url, { cache: 'no-store' })).text();
+  const statusOf = async url => (await fetch(url, { cache: 'no-store' })).status;
+  const type = (el, v) => { el.value = v; el.dispatchEvent(new Event('input', { bubbles: true })); el.dispatchEvent(new Event('change', { bubbles: true })); };
+  const status = () => $('#saveStatus').textContent;
+  const tiles = () => $$('#view .photo-tile');
+  const rows = () => $$('#view .talk-row');
+
+  await until(() => window.adminReady, 'window.adminReady 있음');
+  await window.adminReady;
+  window.confirm = () => true;
+
+  const PAIR = 'data/pairs/cloud9.json';
+  const pairRaw = await text('/data/pairs/cloud9.json');
+  const orig = JSON.parse(pairRaw);
+  assert(orig.photos.length === 6 && orig.talk.lines.length === 14, '시작 데이터');
+  const uploaded = new Set();
+
+  // 시험용 PNG: canvas 로 그린다
+  const c = document.createElement('canvas'); c.width = 64; c.height = 48;
+  const g = c.getContext('2d'); g.fillStyle = '#3D63F0'; g.fillRect(0, 0, 64, 48); g.fillStyle = '#F9CFDD'; g.fillRect(8, 8, 30, 20);
+  const png = await new Promise(r => c.toBlob(r, 'image/png'));
+
+  try {
+    // ---- 사진
+    location.hash = '#/pair/cloud9/photos';
+    await until(() => $('#view [data-view="photos"]') && tiles().length === 6, '사진 6장');
+    assert(tiles()[0].querySelector('img').getAttribute('src') === '/' + orig.photos[0].src, '사진 src = / + 파일 값');
+    assert(tiles()[0].querySelector('input[name="by"]').value === '@hearts', '크레딧 칸 = 파일 값');
+
+    // 두 장 올리기: 글자 파일은 실패(이름 + 문구), 그림은 들어간다
+    const fileIn = $('#view input[type="file"]');
+    assert(fileIn && fileIn.multiple, '여러 장 고르는 칸');
+    const dt = new DataTransfer();
+    dt.items.add(new File(['not an image'], 'note.txt', { type: 'text/plain' }));
+    dt.items.add(new File([png], 'test shot.png', { type: 'image/png' }));
+    fileIn.files = dt.files;
+    fileIn.dispatchEvent(new Event('change', { bubbles: true }));
+    await until(() => tiles().length === 7 && status().includes('note.txt'), '한 장 들어가고 실패한 파일 이름 표시 (' + status() + ')');
+    const added = tiles()[6].dataset.src;
+    uploaded.add(added);
+    assert(/^media\/cloud9\/test-shot-[0-9a-f]{6}\.jpg$/.test(added), '올린 사진 경로 media/cloud9/….jpg (' + added + ')');
+    assert(await statusOf('/' + added) === 200, '올린 사진 파일 있음');
+
+    $('#saveBtn').click();
+    await until(() => status() === '저장됨', '사진 저장됨 (' + status() + ')');
+    let pj = await Api.get(PAIR);
+    assert(pj.photos.length === 7 && pj.photos[6].src === added, 'photos 끝에 새 사진');
+    assert(pj.photos[6].by === '@hearts', '새 사진 크레딧 기본값 = @만든 사람');
+    assert(pj.talk.lines.length === 14 && pj.radio.length === 3 && pj.cover === orig.cover, '다른 칸 그대로');
+
+    // 순서: 마지막 사진을 ← 로 한 칸 앞으로 + 크레딧 고치기
+    tiles()[6].querySelector('button.left').click();
+    assert(tiles()[5].dataset.src === added, '← 로 한 칸 앞으로');
+    type(tiles()[5].querySelector('input[name="by"]'), '@tester');
+    assert(status() === '저장 안 됨', '고치면 저장 안 됨');
+    $('#saveBtn').click();
+    await until(() => status() === '저장됨', '순서 저장됨');
+    pj = await Api.get(PAIR);
+    assert(pj.photos[5].src === added && pj.photos[5].by === '@tester' && pj.photos[6].src === orig.photos[5].src, '순서 · 크레딧 반영');
+
+    // 표지 사진은 지우지 않는다
+    tiles()[0].querySelector('button.del').click();
+    await until(() => status().includes('표지로 쓰는 사진이에요'), '표지 거절 문구');
+    assert(tiles().length === 7, '표지는 목록에 그대로');
+
+    // 묻는 창에서 "아니오" 면 그대로
+    window.confirm = () => false;
+    tiles()[5].querySelector('button.del').click();
+    await wait(200);
+    assert(tiles().length === 7, '아니오 → 그대로');
+
+    // 지우기 → 페어 파일에서 빠지고 파일도 사라짐
+    let asked = 0;
+    window.confirm = () => { asked++; return true; };
+    tiles()[5].querySelector('button.del').click();
+    await until(() => tiles().length === 6, '목록에서 빠짐');
+    assert(asked === 1, '지우기 전에 묻는다');
+    await until(() => status() === '사진을 지웠어요', '지우기 끝 (' + status() + ')');
+    pj = await Api.get(PAIR);
+    assert(pj.photos.length === 6 && !pj.photos.some(x => x.src === added), '페어 파일에서 빠짐');
+    assert(await statusOf('/' + added) === 404, '사진 파일 사라짐');
+    uploaded.delete(added);
+    window.confirm = () => true;
+
+    // ---- 대화
+    location.hash = '#/pair/cloud9/talk';
+    await until(() => $('#view [data-view="talk"]') && rows().length === 14, '대사 14줄');
+    assert($('#view input[name="status"]').value === orig.talk.status, '상태 메시지 = 파일 값');
+    assert($('#view input[name="date"]').type === 'date' && $('#view input[name="date"]').value === orig.talk.date, '날짜 = 파일 값');
+    assert(rows()[1].classList.contains('is-b') && !rows()[0].classList.contains('is-b'), 'B 줄은 오른쪽 표시');
+
+    type($('#view textarea[name="paste"]'), 'Cloud : 안녕\nNine : 응');
+    $('#view button.paste-replace').click();
+    await until(() => rows().length === 2, '붙여 넣기 → 2줄');
+    assert(rows()[0].querySelector('input[name="who"]').value === 'Cloud' && rows()[1].querySelector('input[name="text"]').value === '응', '줄 내용');
+    $('#saveBtn').click();
+    await until(() => status() === '저장됨', '대화 저장됨 (' + status() + ')');
+    pj = await Api.get(PAIR);
+    assert(JSON.stringify(pj.talk.lines) === JSON.stringify([{ who: 'Cloud', text: '안녕' }, { who: 'Nine', text: '응' }]), 'talk.lines 2줄');
+    assert(pj.talk.status === orig.talk.status && pj.talk.date === orig.talk.date && pj.photos.length === 6, '다른 칸 그대로');
+
+    // 이름 없는 줄: 빨간 표시 + 저장 거절
+    type($('#view textarea[name="paste"]'), '그냥 줄');
+    $('#view button.paste-append').click();
+    await until(() => rows().length === 3, '끝에 더하기 → 3줄');
+    assert(rows()[2].classList.contains('noname'), '이름 없는 줄 표시');
+    $('#saveBtn').click();
+    await until(() => status().includes('이름 없는 줄이 있어요'), '이름 없는 줄 거절');
+    assert((await Api.get(PAIR)).talk.lines.length === 2, '거절하면 파일 그대로');
+    type(rows()[2].querySelector('input[name="who"]'), 'Joy');
+    assert(!rows()[2].classList.contains('noname'), '이름 넣으면 표시 사라짐');
+
+    // 순서 · 지우기
+    rows()[2].querySelector('button.up').click();
+    assert(rows()[1].querySelector('input[name="who"]').value === 'Joy', '↑ 로 한 줄 위로');
+    rows()[1].querySelector('button.del').click();
+    assert(rows().length === 2, '줄 지우기');
+  } finally {
+    await Api.put(PAIR, JSON.parse(pairRaw));
+    for (const p of uploaded) await Api.remove(p).catch(() => {});
+  }
+  assert((await text('/data/pairs/cloud9.json')) === pairRaw, 'cloud9.json 원래대로');
+  return 'ok';
+})();

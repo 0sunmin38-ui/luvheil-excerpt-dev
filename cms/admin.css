@@ -68,6 +68,42 @@ body{min-height:100vh;color:var(--c-ink);font-size:var(--fs-base)}
 .preview{padding:var(--sp-5);border-radius:var(--r-sm);background:#fff;border:1px solid var(--c-line);overflow:auto}
 .preview .post-body{margin:0 auto;display:grid;gap:10px;font-size:var(--fs-lg)}
 
+/* 카드 머리 (제목 · 개수 · 버튼) */
+.card-head{display:flex;align-items:center;gap:var(--sp-3)}
+.card-head .hint{font-size:var(--fs-sm);color:var(--c-ink-3)}
+.card-head .grow{flex:1}
+.btns{display:flex;flex-wrap:wrap;gap:var(--sp-2)}
+
+/* 사진 */
+.photo-drop{transition:box-shadow var(--dur-1)}
+.photo-drop.over{box-shadow:0 0 0 3px var(--green-400)}
+.photo-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:var(--sp-4)}
+.photo-tile{margin:0;display:grid;gap:var(--sp-2);cursor:grab}
+.photo-tile.dragging{opacity:.4}
+.photo-img{aspect-ratio:1;border-radius:var(--r-sm);overflow:hidden;background:var(--c-glass-strong);border:1px solid var(--c-edge)}
+.photo-img img{width:100%;height:100%;object-fit:cover;display:block}
+.photo-tile figcaption{display:grid;gap:6px}
+.photo-tile .input{height:var(--h-sm);font-size:var(--fs-md)}
+.photo-tools{display:flex;align-items:center;gap:4px}
+.photo-tools-gap{flex:1}
+.photo-tools .icon-btn{color:var(--c-ink-2)}
+.photo-tools .icon-btn:disabled{opacity:.3;cursor:default}
+.photo-tools .del{color:var(--c-ink-3)}
+.photo-tools .del:hover{color:var(--c-danger)}
+
+/* 대화 */
+.av-field{display:flex;align-items:center;gap:var(--sp-3)}
+.av-img{flex:none;width:56px;height:56px;border-radius:18px;display:grid;place-items:center;background:var(--c-glass-strong) center/cover no-repeat;border:1px solid var(--c-edge);font-weight:600;color:var(--c-ink-3)}
+.av-side{display:grid;gap:6px;justify-items:start}
+.av-btns{display:flex;gap:var(--sp-2)}
+.talk-list{gap:6px}
+.talk-row{padding:4px 4px 4px 10px;border-radius:var(--r-sm);border-left:3px solid transparent}
+.talk-row.is-b{border-left-color:#FEE500;background:rgba(254,229,0,.10)}
+.talk-row.noname{border-left-color:var(--c-danger);background:rgba(199,91,88,.08)}
+.talk-row.noname .input.who{border-color:var(--c-danger)}
+.talk-row .icon-btn{flex:none;color:var(--c-ink-3)}
+.talk-row .icon-btn:disabled{opacity:.3;cursor:default}
+
 @media (max-width:860px){
   .admin{grid-template-columns:1fr}
   .side{position:static;max-height:none}
