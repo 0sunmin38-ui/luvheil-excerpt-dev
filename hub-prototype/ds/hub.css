@@ -7,6 +7,6 @@
    이름을 hub- 로 옮기면서 하나씩 parts.css 로 합친다.
    ===================================================================== */
 @import url("tokens.css?v=6");
-@import url("base.css?v=2");
+@import url("base.css?v=3");
 @import url("color-picker.css?v=3");
 @import url("parts.css?v=13");

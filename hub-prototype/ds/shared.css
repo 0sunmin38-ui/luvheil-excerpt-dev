@@ -1,0 +1,31 @@
+/* 허브 화면·카탈로그·프로필 메이커가 함께 쓰는 기본 부품 */
+*{box-sizing:border-box}
+body{margin:0}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;padding:0}
+a{color:inherit;text-decoration:none}
+:focus-visible{outline:2px solid var(--c-accent);outline-offset:3px;border-radius:6px}
+.mono{font-family:var(--font-mono);font-size:var(--fs-xs);letter-spacing:.02em;color:var(--c-ink-2)}
+.glass{--c-track-edge:var(--c-track-edge-card);background:var(--c-glass);
+  -webkit-backdrop-filter:var(--blur-glass);backdrop-filter:var(--blur-glass);
+  border:1px solid var(--c-edge);box-shadow:var(--shadow-float);border-radius:var(--r-lg)}
+.win-bar{display:flex;align-items:center;gap:var(--sp-2);padding:10px 14px;border-bottom:1px solid var(--c-edge)}
+.win-bar .dot{width:9px;height:9px;border-radius:50%;background:var(--c-line-2)}
+.win-bar .dot.on{background:var(--c-accent)}
+.pill{display:inline-flex;align-items:center;gap:6px;height:var(--h-xs);padding:0 12px;border-radius:14px;
+  border:1px solid var(--c-line-2);font-size:var(--fs-sm);background:var(--c-glass-strong)}
+.linkbtn{display:inline-flex;align-items:center;gap:var(--sp-2);height:36px;padding:0 14px;border-radius:var(--r-full);font-size:var(--fs-md);font-weight:500;
+  background:var(--c-glass-strong);border:1px solid var(--c-edge);transition:transform var(--dur-3) var(--spring),background var(--dur-2)}
+.linkbtn:hover{transform:translateY(-2px);background:#fff}
+.linkbtn:active{transform:scale(var(--press))}
+.subnav{display:flex;gap:6px;padding:var(--sp-2);border-radius:24px;overflow-x:auto;scrollbar-width:none;box-shadow:var(--shadow-glass)}
+.tool-chip{flex:1 0 auto;display:flex;flex-direction:column;align-items:center;text-align:center;gap:2px;padding:10px 16px;border-radius:18px;
+  transition:background .3s var(--soft),transform var(--dur-3) var(--spring),box-shadow .3s}
+.tool-chip:hover{background:rgba(255,255,255,.65);transform:translateY(-3px);box-shadow:0 8px 20px rgba(30,55,38,.1)}
+.tool-chip:active{transform:scale(.97)}
+.tool-chip b{font-size:var(--fs-md);font-weight:500;letter-spacing:-.005em}
+.about h3{margin:0;font-family:var(--font-display);font-size:var(--fd-md);font-weight:400;line-height:1}
+.about p{margin:0;font-size:var(--fs-md);line-height:var(--lh-body);color:var(--c-ink-2)}
+.toast{position:fixed;z-index:var(--z-toast);left:50%;bottom:28px;display:inline-flex;align-items:center;gap:10px;
+  padding:10px 16px;border-radius:14px;font-size:var(--fs-md);transform:translate(-50%,20px);opacity:0;pointer-events:none;
+  transition:transform var(--dur-4) var(--spring),opacity .3s}
+.toast.on{transform:translate(-50%,0);opacity:1}

@@ -48,7 +48,7 @@
   transition:background var(--dur-2),border-color var(--dur-2),box-shadow var(--dur-2),transform var(--dur-1) var(--spring)}
 .hub-ctrig-sw{flex:none;width:26px;height:26px;border-radius:var(--r-sm);box-shadow:inset 0 0 0 1px rgba(0,0,0,.08),var(--shadow-sm);transition:background-color var(--dur-2)}
 .hub-ctrig-val{flex:1;min-width:0;font-family:var(--font-mono);font-size:var(--fs-sm);letter-spacing:.04em;color:var(--c-ink-2)}
-.hub-ctrig-chev{width:14px;height:14px;flex:none;fill:none;stroke:var(--c-ink-3);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;transition:transform var(--dur-3) var(--spring),stroke var(--dur-2)}
+.hub-ctrig-chev{width:14px;height:14px;flex:none;fill:none;stroke:var(--gray-500);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;transition:transform var(--dur-3) var(--spring),stroke var(--dur-2)}
 @media (hover:hover) and (pointer:fine){.hub-ctrig:hover{background:#fff}}
 .hub-ctrig:active{transform:scale(.985)}
 .hub-ctrig[aria-expanded="true"]{background:#fff;border-color:var(--green-400);box-shadow:0 0 0 3px rgba(106,168,122,.22)}
@@ -79,7 +79,7 @@ textarea.hub-input{min-height:96px;line-height:1.6;resize:vertical}
 .hub-chip-main{display:flex;align-items:center;gap:6px;height:100%;padding:0 12px 0 6px;font-size:var(--fs-sm);font-weight:600;color:inherit;background:none;border:0;cursor:pointer}
 .hub-chip-main i{width:18px;height:18px;flex:none;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(0,0,0,.1)}
 .hub-chip-no{font-weight:500;color:var(--c-ink-3)}
-.hub-chip-x{width:28px;height:100%;margin-left:-6px;font-size:17px;line-height:1;color:var(--c-ink-3);background:none;border:0;cursor:pointer}
+.hub-chip-x{width:28px;height:100%;margin-left:-6px;font-size:17px;line-height:1;color:var(--gray-500);background:none;border:0;cursor:pointer}
 @media (hover:hover) and (pointer:fine){.hub-chip:not(.on):hover{background:#fff;border-color:#fff}.hub-chip-x:hover{color:var(--c-danger)}}
 .hub-chip.on{background:var(--c-primary-muted);border-color:var(--c-primary);color:var(--c-primary-text);box-shadow:none}
 .hub-chip.on .hub-chip-no,.hub-chip.on .hub-chip-x{color:var(--green-600)}

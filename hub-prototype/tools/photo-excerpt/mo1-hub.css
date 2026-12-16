@@ -6,7 +6,7 @@
 /* ① 원래 UI 값 이름 → 허브 값 (원래 CSS 가 이 이름으로 그려진 칸들을 허브 색으로) */
 :root{
   --bg:transparent; --panel:var(--c-glass-strong); --sunken:rgba(255,255,255,.55);
-  --ink:var(--c-ink); --ink-2:var(--c-ink-2); --ink-3:#8E8E93;   /* 패독과 같은 값: 작은 라벨이 많아 --c-ink-3 은 너무 옅다 */
+  --ink:var(--c-ink); --ink-2:var(--c-ink-2); --ink-3:var(--c-ink-3);   /* 작은 라벨: 읽어야 하는 보조 정보 */
   --line:var(--c-line); --line-2:var(--c-line-2);
   --accent:var(--c-accent); --accent-hover:var(--green-700); --accent-soft:var(--c-accent-soft);
   --r:var(--r-md); --font:var(--font-sans);

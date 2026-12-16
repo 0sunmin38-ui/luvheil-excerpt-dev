@@ -60,7 +60,7 @@
 .pm-brow{display:flex;align-items:center;gap:8px;min-height:44px;padding:4px 6px 4px 4px;border-radius:12px;background:var(--c-glass-strong);border:1px solid var(--c-edge);cursor:pointer;transition:box-shadow var(--dur-2)}
 .pm-brow.on{box-shadow:0 0 0 2px var(--c-accent)}
 .pm-brow.is-dragging{opacity:.6;box-shadow:var(--shadow-lg)}
-.pm-grip{width:24px;height:32px;display:grid;place-items:center;color:var(--c-ink-3);cursor:grab;touch-action:none}
+.pm-grip{width:24px;height:32px;display:grid;place-items:center;color:var(--gray-500);cursor:grab;touch-action:none}
 .pm-grip svg{width:14px;height:14px;fill:currentColor}
 .pm-brow .nm{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
 .pm-brow .nm b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px;font-weight:500}
@@ -114,7 +114,7 @@
 .pm-colorf .lbl{display:flex;align-items:baseline;gap:8px;min-width:0}
 .pm-colorf .lbl b{font-size:14px;font-weight:600;color:var(--c-text)}
 .pm-colorf .hex{font:500 11px/1 var(--font-mono);letter-spacing:.04em;color:var(--c-text-tertiary)}
-.pm-colorf::after{content:'';margin-left:auto;width:7px;height:7px;margin-top:-4px;border-right:1.5px solid var(--c-ink-3);border-bottom:1.5px solid var(--c-ink-3);transform:rotate(45deg)}
+.pm-colorf::after{content:'';margin-left:auto;width:7px;height:7px;margin-top:-4px;border-right:1.5px solid var(--gray-500);border-bottom:1.5px solid var(--gray-500);transform:rotate(45deg)}
 .pm-colorf[aria-expanded="true"]::after{transform:rotate(-135deg);margin-top:4px}
 /* 색 팝오버 — 메인 서비스 .pop */
 .pm-popmask{position:fixed;inset:0;z-index:calc(var(--z-toast,90) + 1)}

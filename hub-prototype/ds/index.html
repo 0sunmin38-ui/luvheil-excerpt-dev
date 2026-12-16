@@ -81,7 +81,7 @@ td code{font-family:var(--font-mono);font-size:12px}
   .tbl{overflow-x:auto}
   .ver{display:none}
 }
-.hub-dock-stage{display:flex;justify-content:center;align-items:flex-end;min-height:340px;padding:24px;border-radius:var(--r-lg,22px);background:radial-gradient(120% 90% at 30% 10%,#FBE7EE,#E6ECFF 55%,#F1F7F2)}
+.hub-dock-stage{display:flex;justify-content:center;align-items:flex-end;min-height:340px;padding:24px;border-radius:var(--r-lg,22px);background:var(--bg-base)}
 </style>
 </head>
 <body data-crosshair>
@@ -160,7 +160,7 @@ td code{font-family:var(--font-mono);font-size:12px}
       <div style="background:var(--c-mark);color:var(--c-mark-text)"><code>--c-mark</code><b>표시</b><span>D-day, 형광펜, 새 글. 허브의 핑크 자리</span></div>
       <div style="background:var(--c-accent-soft);color:var(--c-accent-text)"><code>--c-accent-soft</code><b>연한 강조</b><span>글 종류 배지, 인라인 코드</span></div>
       <div class="glass" style="border-radius:16px"><code>--c-glass</code><b>유리</b><span>카드, 창, GNB 바탕</span></div>
-      <div style="background:#fff;box-shadow:inset 0 0 0 1px var(--c-line)"><code>--c-ink-2 · --c-ink-3</code><b style="color:var(--c-ink-2)">보조 글 <span style="color:var(--c-ink-3)">· 힌트</span></b><span style="color:var(--c-ink-2)">ink-3은 본문에 쓰지 않습니다</span></div>
+      <div style="background:#fff;box-shadow:inset 0 0 0 1px var(--c-line)"><code>--c-ink-2 · --c-ink-3</code><b style="color:var(--c-ink-2)">보조 글 <span style="color:var(--c-ink-3)">· 작은 정보</span></b><span style="color:var(--c-ink-2)">ink-3은 본문에 쓰지 않습니다. 연한 장식 아이콘은 gray-500을 씁니다</span></div>
       <div style="background:var(--c-danger);color:#fff"><code>--c-danger</code><b>위험</b><span>삭제, 오류. 메인 서비스 값</span></div>
     </div>
   </section>
@@ -252,9 +252,10 @@ td code{font-family:var(--font-mono);font-size:12px}
           <button class="hub-dock-item" aria-label="About"><svg viewBox="0 0 32 32"><circle cx="16" cy="12" r="5.2" fill="#1C1C1E"/><path d="M6.5 26.5c1.4-4.8 5-7.3 9.5-7.3s8.1 2.5 9.5 7.3z" fill="#1C1C1E"/></svg><b>About</b></button>
         </nav>
         <div class="subnav glass reveal" id="demoSub">
-          <button class="tool-chip cur"><b>패독 패스</b><span class="mono">pass · card</span></button>
-          <button class="tool-chip"><b>프로필 메이커</b><span class="mono">profile · blocks · 3 themes</span></button>
-          <button class="tool-chip"><b>발췌 카드</b><span class="mono">excerpt · main</span></button>
+          <button type="button" class="tool-chip" aria-disabled="true"><b>채팅 발췌기</b></button>
+          <button type="button" class="tool-chip" aria-disabled="true"><b>프로필 메이커</b></button>
+          <button type="button" class="tool-chip" aria-disabled="true"><b>MO1 패스 메이커</b></button>
+          <button type="button" class="tool-chip" aria-disabled="true"><b>MO1 발췌기</b></button>
         </div>
       </div>
     </div>
@@ -346,7 +347,7 @@ td code{font-family:var(--font-mono);font-size:12px}
         <tr><td><b>커버플로</b></td><td><code>[data-coverflow] &gt; .slide</code></td><td>끌면 손을 따라오고, 놓으면 가까운 칸에 붙음. 옆 칸 누르면 가운데로, 가운데 칸 누르면 링크 이동(+<code>slideopen</code>)</td><td>.5s spring</td><td>6px 넘게 움직여야 드래그, ←→ 키</td></tr>
         <tr><td><b>드로어</b></td><td><code>HubUI.drawer(el, opt)</code><br><code>[data-open-drawer]</code></td><td>넓으면 오른쪽, 좁으면 아래에서. 읽은 만큼 진행바, 글자 14~22px 저장, 이전·다음 글. <code>onRequestClose</code>를 주면 주소로 여닫음</td><td>.5s spring</td><td>바깥·Esc로 닫힘, 좁으면 120px 끌어내려 닫기, 포커스 돌려줌</td></tr>
         <tr><td><b>라이트박스</b></td><td><code>HubUI.lightbox(el, opt)</code><br><code>[data-lightbox]</code></td><td>그림이 90%에서 커지며 등장. <code>onNav</code>를 주면 넘길 때 주소를 바꿈</td><td>.5s spring / 바탕 .25s</td><td>←→ 키, 50px 스와이프, Esc</td></tr>
-        <tr><td><b>토스트</b></td><td><code>HubUI.toast()</code>, <code>[data-toast]</code></td><td>아래에서 20px 떠올라 1.8초 뒤 사라짐</td><td>.4s spring</td><td><code>role="status"</code></td></tr>
+        <tr><td><b>토스트</b></td><td><code>HubUI.toast()</code>, <code>[data-toast]</code></td><td>아래에서 20px 떠올라 1.8초 뒤 사라짐</td><td>.5s spring</td><td><code>role="status"</code></td></tr>
         <tr><td><b>전체 화면</b></td><td><code>[data-fullscreen="#ws"]</code></td><td>도구 워크스페이스를 화면에 꽉 채움, 버튼 글자 바뀜</td><td>즉시</td><td>Esc가 가장 먼저 풂</td></tr>
         <tr><td><b>HUD</b></td><td><code>[data-hud-xy] [data-hud-time] [data-hud-loc]</code></td><td>커서 십자선과 좌표, 시계(30초), 현재 주소</td><td>즉시</td><td>장식이라 <code>aria-hidden</code></td></tr>
         <tr><td><b>스테이지</b></td><td>홈 전용 (index.html)</td><td>끌어 돌리기 → 관성 → 느린 자동 회전, 프레임 던지기</td><td>스프링 물리</td><td>Y축만 회전, 동작 줄이기면 자동 회전 끔</td></tr>

@@ -15,7 +15,7 @@
   --line-3:var(--green-400);
   --text-1:var(--c-ink);         /* #1C1C1E */
   --text-2:var(--c-ink-2);       /* #636366 */
-  --text-3:#8E8E93;              /* 9~10px 라벨이 많아 --c-ink-3(#AEAEB2)은 너무 옅다 */
+  --text-3:var(--c-ink-3);       /* 9~10px 라벨: 읽어야 하는 작은 정보 */
   --popover-bg:#fff;
   --highlight:inset 0 1px 0 rgba(255,255,255,.9);
   /* 움직임: 허브와 같은 얕은 스프링, 같은 시간 */

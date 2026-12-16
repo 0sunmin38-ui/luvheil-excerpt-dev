@@ -165,7 +165,7 @@ function fullscreen(btn,sig){
 
 /* 11. 토스트 */
 function toast(text){let t=$('.toast.float');if(!t){t=document.createElement('div');t.className='toast float glass';t.setAttribute('role','status');document.body.appendChild(t)}
-  t.innerHTML='<i></i>';t.append(text);t.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove('on'),TOAST_MS)}
+  t.textContent=text;t.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove('on'),TOAST_MS)}
 
 /* 12. HUD: 커서 십자선 · [data-hud-xy] 좌표 · [data-hud-time] 시계 · [data-hud-loc] 현재 주소 */
 function hud(sig){
