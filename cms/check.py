@@ -1,0 +1,170 @@
+#!/usr/bin/env python3
+"""허브 데이터 올리기 전 검사. usage: python3 cms/check.py [hub-prototype 경로]
+문제마다 `파일: 문제` 한 줄. 경고는 `경고 · ` 접두사. 오류가 하나라도 있으면 종료 코드 1."""
+import json
+import re
+import subprocess
+import sys
+from pathlib import Path
+
+MAX_SIDE = 2000
+MAX_BYTES = 1_500_000  # 1.5MB
+IMG_EXT = {".jpg", ".jpeg", ".png", ".gif", ".webp"}
+SITE_KEYS = ["pairs", "about", "type"]
+PAIR_KEYS = ["id", "name", "a", "b", "cover", "photos", "posts", "talk"]
+POST_KEYS = ["id", "title", "kind", "date", "blocks"]
+
+errors, warnings = [], []
+
+
+def err(f, msg):
+    errors.append("%s: %s" % (f, msg))
+
+
+def load(hub, path):
+    rel = path.relative_to(hub).as_posix()
+    try:
+        return rel, json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError) as e:
+        err(rel, "JSON 을 읽을 수 없음 (%s)" % e)
+        return rel, None
+
+
+def need(rel, obj, keys):
+    if not isinstance(obj, dict):
+        err(rel, "객체가 아님")
+        return False
+    for k in keys:
+        if k not in obj:
+            err(rel, "필수 키 없음 · %s" % k)
+    return True
+
+
+def marker_problems(text):
+    probs = []
+    n = text.count("**")
+    if n % 2:
+        probs.append("`**` 짝이 안 맞음")
+    rest = text.replace("**", "")
+    if rest.count("*") % 2:
+        probs.append("`*` 짝이 안 맞음")
+    for m in ("++", "~~", "=="):
+        if text.count(m) % 2:
+            probs.append("`%s` 짝이 안 맞음" % m)
+    if len(re.findall(r"\[#[0-9A-Fa-f]{6}\]", text)) != text.count("[/]"):
+        probs.append("`[#색]` 과 `[/]` 개수가 다름")
+    return probs
+
+
+def main():
+    hub = Path(sys.argv[1]).resolve() if len(sys.argv) > 1 else Path(__file__).resolve().parent.parent / "hub-prototype"
+    used = set()
+    images = []  # (file, path)
+
+    def img(rel, p):
+        if isinstance(p, str) and p:
+            images.append((rel, p))
+
+    for d in hub.rglob("drafts"):
+        if d.is_dir():
+            err(d.relative_to(hub).as_posix(), "초안 폴더가 공개 폴더 안에 있음 (cms/drafts 로 옮길 것)")
+
+    data = hub / "data"
+    pair_posts = {}
+    site_rel, site = load(hub, data / "site.json") if (data / "site.json").is_file() else ("data/site.json", None)
+    if site is None and not (data / "site.json").is_file():
+        err(site_rel, "파일이 없음")
+    elif site is not None and need(site_rel, site, SITE_KEYS):
+        for pid in site.get("pairs", []):
+            if not (data / "pairs" / (str(pid) + ".json")).is_file():
+                err(site_rel, "pairs 에 있는 %s 의 data/pairs/%s.json 이 없음" % (pid, pid))
+
+    for path in sorted(data.rglob("*.json")):
+        if path.name in ("site.json",) and path.parent == data:
+            continue
+        rel, obj = load(hub, path)
+        if obj is None:
+            continue
+        if path.parent == data / "pairs":
+            if not need(rel, obj, PAIR_KEYS):
+                continue
+            pair_posts[path.stem] = obj
+            img(rel, obj.get("cover"))
+            for ph in obj.get("photos") or []:
+                if need(rel, ph, ["src"]):
+                    img(rel, ph["src"])
+            talk = obj.get("talk")
+            if isinstance(talk, dict):
+                img(rel, talk.get("avatarA"))
+                img(rel, talk.get("avatarB"))
+        elif path.parent.parent == data / "posts":
+            if not need(rel, obj, POST_KEYS):
+                continue
+            for i, b in enumerate(obj.get("blocks") or []):
+                if not isinstance(b, dict):
+                    err(rel, "블록 %d 이 객체가 아님" % (i + 1))
+                elif b.get("t") == "line":
+                    for pr in marker_problems(str(b.get("text", ""))):
+                        err(rel, "줄 %d · %s" % (i + 1, pr))
+                elif b.get("t") == "image":
+                    img(rel, b.get("src"))
+
+    # 페어 posts <-> data/posts 파일
+    for pid, obj in pair_posts.items():
+        ids = [p.get("id") for p in obj.get("posts") or [] if isinstance(p, dict)]
+        for pid2 in ids:
+            if not (data / "posts" / pid / (str(pid2) + ".json")).is_file():
+                err("data/pairs/%s.json" % pid, "글 %s 의 파일 data/posts/%s/%s.json 이 없음" % (pid2, pid, pid2))
+        pdir = data / "posts" / pid
+        if pdir.is_dir():
+            for f in pdir.glob("*.json"):
+                if f.stem not in ids:
+                    err("data/posts/%s/%s" % (pid, f.name), "페어 %s 의 posts 목록에 없음" % pid)
+    postsdir = data / "posts"
+    if postsdir.is_dir():
+        for d in postsdir.iterdir():
+            if d.is_dir() and d.name not in pair_posts:
+                err("data/posts/%s" % d.name, "해당 페어 파일이 없음")
+
+    # 이미지 파일 존재
+    for rel, p in images:
+        f = hub / p
+        if not f.is_file():
+            err(rel, "이미지 파일이 없음 · %s" % p)
+        else:
+            used.add(f.resolve())
+
+    # media 크기 · 미사용
+    media = hub / "media"
+    have_sips = True
+    if media.is_dir():
+        for f in sorted(media.rglob("*")):
+            if not f.is_file() or f.suffix.lower() not in IMG_EXT:
+                continue
+            rel = f.relative_to(hub).as_posix()
+            if f.stat().st_size > MAX_BYTES:
+                err(rel, "파일이 1.5MB 보다 큼 (%.1fMB)" % (f.stat().st_size / 1e6))
+            if have_sips:
+                try:
+                    pr = subprocess.run(["sips", "-g", "pixelWidth", "-g", "pixelHeight", str(f)],
+                                        capture_output=True, text=True, timeout=60)
+                    dims = [int(x) for x in re.findall(r"pixel(?:Width|Height):\s*(\d+)", pr.stdout)]
+                    if len(dims) == 2 and max(dims) > MAX_SIDE:
+                        err(rel, "긴 변이 %dpx (최대 %d)" % (max(dims), MAX_SIDE))
+                except (OSError, subprocess.TimeoutExpired):
+                    have_sips = False
+                    warnings.append("경고 · sips 가 없어 사진 크기(긴 변) 검사를 건너뜀")
+            if f.resolve() not in used:
+                warnings.append("경고 · %s: 어디서도 쓰지 않는 파일" % rel)
+
+    for line in warnings + errors:
+        print(line)
+    if errors:
+        print("실패 · 문제 %d건" % len(errors))
+        return 1
+    print("통과")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

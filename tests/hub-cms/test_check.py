@@ -1,0 +1,91 @@
+import json
+import shutil
+import subprocess
+import tempfile
+import unittest
+from pathlib import Path
+
+REPO = Path(__file__).resolve().parent.parent.parent
+CHECK = REPO / "cms" / "check.py"
+
+
+def write(p, obj):
+    p.parent.mkdir(parents=True, exist_ok=True)
+    p.write_text(json.dumps(obj, ensure_ascii=False), encoding="utf-8")
+
+
+class CheckTest(unittest.TestCase):
+    def setUp(self):
+        self.tmp = Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, self.tmp, True)
+        self.hub = self.tmp / "hub-prototype"
+        d = self.hub / "data"
+        write(d / "site.json", {"pairs": ["p1"], "about": {"name": "x"}, "type": {}})
+        write(d / "pairs" / "p1.json", {
+            "id": "p1", "name": "P", "a": "A", "b": "B", "owner": "o", "since": "2026-01-01",
+            "grad": ["#000000", "#ffffff"], "pal": [], "rel": "", "radio": [],
+            "cover": "media/p1/c.jpg",
+            "photos": [{"src": "media/p1/c.jpg", "by": "@o"}],
+            "posts": [{"id": "a1", "title": "T", "kind": "일상", "date": "2026-01-02"}],
+            "talk": {"status": "", "date": "", "avatarA": "", "avatarB": "",
+                     "lines": [{"who": "A", "text": "hi"}]},
+        })
+        self.post = {"id": "a1", "title": "T", "kind": "일상", "date": "2026-01-02",
+                     "public": True, "notice": False, "type": "",
+                     "blocks": [{"t": "line", "who": "A", "text": "**굵게** ok"},
+                                {"t": "image", "src": "media/p1/c.jpg", "alt": ""}]}
+        write(d / "posts" / "p1" / "a1.json", self.post)
+        m = self.hub / "media" / "p1"
+        m.mkdir(parents=True)
+        (m / "c.jpg").write_bytes(b"\xff\xd8\xff\xd9")
+
+    def run_check(self):
+        r = subprocess.run(["python3", str(CHECK), str(self.hub)], capture_output=True, text=True)
+        return r.returncode, r.stdout + r.stderr
+
+    def test_ok(self):
+        code, out = self.run_check()
+        self.assertEqual(code, 0, out)
+
+    def test_missing_cover(self):
+        (self.hub / "media" / "p1" / "c.jpg").unlink()
+        code, out = self.run_check()
+        self.assertEqual(code, 1)
+        self.assertIn("media/p1/c.jpg", out)
+
+    def test_unpaired_bold(self):
+        self.post["blocks"][0]["text"] = "**굵게"
+        write(self.hub / "data" / "posts" / "p1" / "a1.json", self.post)
+        code, out = self.run_check()
+        self.assertEqual(code, 1)
+        self.assertIn("a1.json", out)
+
+    def test_unpaired_color(self):
+        self.post["blocks"][0]["text"] = "[#FF0000]빨강"
+        write(self.hub / "data" / "posts" / "p1" / "a1.json", self.post)
+        self.assertEqual(self.run_check()[0], 1)
+
+    def test_unused_media_warns(self):
+        (self.hub / "media" / "p1" / "extra.jpg").write_bytes(b"\xff\xd8\xff\xd9")
+        code, out = self.run_check()
+        self.assertEqual(code, 0, out)
+        self.assertIn("경고 · ", out)
+        self.assertIn("extra.jpg", out)
+
+    def test_bad_json(self):
+        (self.hub / "data" / "pairs" / "p1.json").write_text("{", encoding="utf-8")
+        self.assertEqual(self.run_check()[0], 1)
+
+    def test_pair_post_mismatch(self):
+        (self.hub / "data" / "posts" / "p1" / "a1.json").unlink()
+        code, out = self.run_check()
+        self.assertEqual(code, 1)
+        self.assertIn("a1", out)
+
+    def test_draft_inside_hub(self):
+        write(self.hub / "drafts" / "p1" / "z.json", {})
+        self.assertEqual(self.run_check()[0], 1)
+
+
+if __name__ == "__main__":
+    unittest.main()
