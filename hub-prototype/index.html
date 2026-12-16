@@ -35,6 +35,7 @@
 
 <script src="ds/post-format.js?v=1"></script>
 <script src="ds/hub-data.js?v=1"></script>
+<script src="ds/fonts.js?v=1"></script>
 <script>
 /* ===================== 홈 배경: 오라 + 그레인 =====================
    오라: 크기·방향이 다른 타원 8개를 아주 크게 흐려 겹친다. 바깥 녹색 → 안쪽 연노랑 → 가운데 흰빛. 색은 토큰
@@ -315,6 +316,7 @@ function pdView(w,m,poid){
     const key=w.dataset.key;
     HubData.post(p.id,po.id).then(post=>{
       if(w.dataset.key!==key)return;
+      loadPostFont(post);
       const html=PostFormat.renderPost(post).replace('<div class="post-body">',`<div class="post-body" style="${esc(PostFormat.typeVars(post.type,SITE.type))}">`);
       main.querySelector('.post-body').outerHTML=html;
     },()=>{if(w.dataset.key===key)main.querySelector('.post-body').outerHTML='<p class="pd-empty">글을 불러오지 못했어요</p>'});
@@ -678,9 +680,20 @@ addEventListener('pointermove',e=>{cross.style.left=e.clientX+'px';cross.style.t
 
 /* ===================== boot =====================
    data/site.json · 페어 파일을 읽어 PAIRS 를 채운 뒤 첫 화면을 그린다. window.hubReady = 그 약속 (ds/talk.js 가 기다린다) */
+/* @아이디 → 로컬 CMS. /cms/ping 이 JSON {ok:true} 일 때만 (없는 주소에 index.html 을 돌려주는 호스팅 대비) */
+function cmsLink(){
+  fetch('/cms/ping',{cache:'no-store'}).then(r=>r.json()).then(j=>{if(j&&j.ok===true)location.href='/cms/admin.html'}).catch(()=>{});
+}
+/* 글 창이 쓰는 글꼴 css 는 그때 한 번만 붙인다 */
+function loadPostFont(post){
+  const fam=(post.type&&post.type.font)||(SITE.type&&SITE.type.font),f=(window.FONTS||[]).find(x=>x.family===fam);
+  if(!f||[...document.querySelectorAll('link[data-font]')].some(l=>l.dataset.font===f.family))return;
+  const l=document.createElement('link');l.rel='stylesheet';l.href=f.css;l.dataset.font=f.family;document.head.append(l);
+}
 function fillAbout(a){
   about.querySelector('h3').textContent=a.name||'';
   about.querySelector('.pill').textContent=a.handle?'@'+a.handle:'';
+  if(!about.dataset.cms){about.dataset.cms='1';about.querySelector('.pill').addEventListener('click',cmsLink)}
   about.querySelector('.char-chips').innerHTML=(a.chars||[]).map(c=>`<li style="--dot:${esc(c.color)}">${esc(c.name)}</li>`).join('');
   about.querySelector('.body p').innerHTML=String(a.intro||'').split('\n').map(esc).join('<br>');
 }

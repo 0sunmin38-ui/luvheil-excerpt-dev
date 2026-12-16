@@ -1,5 +1,5 @@
 /* 글에 고를 수 있는 글꼴 목록 (메인 서비스 FONTS 에서 가져옴). 브라우저: window.FONTS / node: require
-   css 가 http 로 시작하지 않으면 hub-prototype 기준 상대 경로다 (fonts/ 파일은 나중에 옮겨 온다) */
+   css 가 http 로 시작하지 않으면 hub-prototype 기준 상대 경로다 */
 (function (root) {
   'use strict';
   const FONTS = [
