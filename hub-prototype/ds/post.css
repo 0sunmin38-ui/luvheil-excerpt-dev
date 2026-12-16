@@ -1,0 +1,17 @@
+/* 글 본문 서식 (post-format.js 가 만든 마크업용) */
+.post-body{max-width:var(--post-width);font-family:var(--post-font);letter-spacing:var(--post-track);line-height:var(--post-lead)}
+.pl{display:grid;grid-template-columns:5.5em 1fr;gap:12px}
+.pl .who{font-weight:600}
+.pl.narr .say{color:var(--c-ink-2)}
+.pimg img{width:100%;border-radius:10px}
+
+/* 형광펜: hl2 = 전체 배경, hl3 = 아래 30% 밑줄, hl1 = 선택 영역 모양 */
+.hl{color:inherit;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+.hl2{background:color-mix(in oklab,var(--hl) 70%,transparent)}
+.hl3{background:linear-gradient(transparent 70%,var(--hl) 70%)}
+.hl1{background:color-mix(in oklab,var(--hl) 45%,transparent);position:relative}
+.hl1{--hl-dark:color-mix(in oklab,var(--hl) 60%,#000)}
+.hl1::before,.hl1::after{content:"";position:absolute;top:0;bottom:0;width:6px;background-repeat:no-repeat}
+/* 시작: 왼쪽 막대 + 위 동그라미, 끝: 오른쪽 막대 + 아래 동그라미 */
+.hl1::before{left:-3px;background-image:linear-gradient(var(--hl-dark),var(--hl-dark)),radial-gradient(circle,var(--hl-dark) 3px,transparent 3.5px);background-size:2px 100%,6px 6px;background-position:center,center top}
+.hl1::after{right:-3px;background-image:linear-gradient(var(--hl-dark),var(--hl-dark)),radial-gradient(circle,var(--hl-dark) 3px,transparent 3.5px);background-size:2px 100%,6px 6px;background-position:center,center bottom}
