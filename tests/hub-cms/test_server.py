@@ -191,6 +191,20 @@ class ServerTest(unittest.TestCase):
         self.assertEqual(s, 200)
         self.assertFalse(f.exists())
 
+    def test_media_small_not_enlarged_and_ascii_slug(self):
+        s, got, _ = self.req("POST", "/api/media?pair=cloud9&name=" + urllib.parse.quote("My Photo.png"),
+                             png(100, 50))
+        self.assertEqual(s, 200, got)
+        self.assertRegex(got["path"], r"^media/cloud9/my-photo-[0-9a-f]{6}\.jpg$")
+        self.assertEqual(self.sips_width(self.root / "hub-prototype" / got["path"]), 100)
+        s, got, _ = self.req("POST", "/api/media?pair=cloud9&name=" + urllib.parse.quote("사진 컷.PNG"),
+                             png(100, 50))
+        self.assertRegex(got["path"], r"^media/cloud9/img-[0-9a-f]{6}\.jpg$")
+
+    def test_static_py_case_variants(self):
+        for p in ("/cms/server.PY", "/cms/server.Py", "/cms/server.py"):
+            self.assertEqual(self.req("GET", p, raw=True)[0], 404, p)
+
     def test_media_rejects_non_image(self):
         s, _, _ = self.req("POST", "/api/media?pair=cloud9&name=a.txt", b"hello not an image")
         self.assertEqual(s, 400)

@@ -148,7 +148,7 @@ def do_unpublish(pair, pid):
 
 def slugify(name):
     stem = Path(name).stem.lower()
-    slug = re.sub(r"[^\w-]+", "-", stem, flags=re.UNICODE).strip("-_")
+    slug = re.sub(r"[^a-z0-9]+", "-", stem).strip("-")
     return slug[:40] or "img"
 
 
@@ -165,10 +165,15 @@ def do_media(pair, name, data):
         out = tmpdir / "out.jpg"
         src.write_bytes(data)
         try:
-            r = subprocess.run(
-                ["sips", "-s", "format", "jpeg", "-s", "formatOptions", "82", "-Z", "2000",
-                 str(src), "--out", str(out)],
-                capture_output=True, timeout=120)
+            probe = subprocess.run(["sips", "-g", "pixelWidth", "-g", "pixelHeight", str(src)],
+                                   capture_output=True, text=True, timeout=60)
+            dims = [int(x) for x in re.findall(r"pixel(?:Width|Height):\s*(\d+)", probe.stdout)]
+            if probe.returncode != 0 or len(dims) != 2:
+                raise HttpError(400, "not an image")
+            cmd = ["sips", "-s", "format", "jpeg", "-s", "formatOptions", "82"]
+            if max(dims) > 2000:
+                cmd += ["-Z", "2000"]
+            r = subprocess.run(cmd + [str(src), "--out", str(out)], capture_output=True, timeout=120)
         except (OSError, subprocess.TimeoutExpired):
             raise HttpError(500, "image conversion unavailable")
         if r.returncode != 0 or not out.is_file() or out.stat().st_size == 0:
@@ -324,7 +329,7 @@ class Handler(BaseHTTPRequestHandler):
             raise HttpError(404, "not found")
         if base == CMS and (rel.parts[:1] and rel.parts[0].casefold() == "drafts"):
             raise HttpError(404, "not found")
-        if not real.is_file() or real.suffix == ".py":
+        if not real.is_file() or real.suffix.lower() in (".py", ".pyc"):
             raise HttpError(404, "not found")
         ctype = mimetypes.guess_type(real.name)[0] or "application/octet-stream"
         if ctype.startswith("text/") or ctype in ("application/json", "application/javascript"):
