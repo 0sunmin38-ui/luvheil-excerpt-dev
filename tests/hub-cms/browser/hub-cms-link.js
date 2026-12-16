@@ -1,11 +1,11 @@
-/* Run with: agent-browser --session hcm open "http://127.0.0.1:8765/" && agent-browser --session hcm eval --stdin < tests/hub-cms/browser/hub-cms-link.js
+/* Run with: agent-browser --session hcm open "http://127.0.0.1:8766/" && agent-browser --session hcm eval --stdin < tests/hub-cms/browser/hub-cms-link.js
    허브 About @아이디 → /cms/admin.html (ping 이 JSON ok 일 때만) + 글 창이 글 글꼴 css 를 붙이는지 */
 (async () => {
   const assert = (c, m) => { if (!c) throw new Error('FAIL: ' + m); };
   const wait = ms => new Promise(r => setTimeout(r, ms));
   const until = async (f, m, ms = 4000) => { const t = Date.now(); while (!f()) { if (Date.now() - t > ms) throw new Error('FAIL(waited): ' + m); await wait(40); } };
   const call = async (method, url, body) => {
-    const r = await fetch(url, { method, headers: { 'Content-Type': 'application/json' }, body: body === undefined ? undefined : JSON.stringify(body) });
+    const r = await fetch(url, { method, headers: { 'Content-Type': 'application/json', 'X-Hub-CMS': '1' }, body: body === undefined ? undefined : JSON.stringify(body) });
     if (!r.ok) throw new Error(`FAIL: ${method} ${url} ${r.status} ${await r.text()}`);
   };
   const text = async url => (await fetch(url, { cache: 'no-store' })).text();
@@ -54,8 +54,8 @@
     await until(() => [...d.fonts].some(x => x.family.replace(/"/g, '') === 'Chosun Myungjo' && x.status === 'loaded'), 'FontFace 로드됨', 8000);
   } finally {
     if (f) f.remove();
-    await fetch('/api/unpublish', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ pair: 'cloud9', id }) });
-    await fetch('/api/file?path=' + encodeURIComponent(draft), { method: 'DELETE' });
+    await fetch('/api/unpublish', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Hub-CMS': '1' }, body: JSON.stringify({ pair: 'cloud9', id }) });
+    await fetch('/api/file?path=' + encodeURIComponent(draft), { method: 'DELETE', headers: { 'X-Hub-CMS': '1' } });
   }
   assert((await text('data/pairs/cloud9.json')) === before, '페어 파일 원래대로');
   return 'ok';

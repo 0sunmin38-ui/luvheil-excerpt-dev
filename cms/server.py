@@ -181,8 +181,9 @@ def do_media(pair, name, data):
         digest = hashlib.sha1(out.read_bytes()).hexdigest()[:6]
         rel = "media/%s/%s-%s.jpg" % (pair, slugify(name), digest)
         dest = resolve("media", rel)
-        dest.parent.mkdir(parents=True, exist_ok=True)
-        shutil.move(str(out), str(dest))
+        with LOCK:  # only the final move into media/ is serialized; sips runs unlocked
+            dest.parent.mkdir(parents=True, exist_ok=True)
+            shutil.move(str(out), str(dest))
         return {"path": rel}
     finally:
         shutil.rmtree(tmpdir, ignore_errors=True)
@@ -239,6 +240,8 @@ class Handler(BaseHTTPRequestHandler):
             else:
                 raise HttpError(405, "method not allowed")
         except HttpError as e:
+            if e.status == 403:
+                self.close_connection = True  # the body was not read; don't reuse the connection
             self.send_json(e.status, {"error": e.message})
         except Exception as e:  # keep the server alive
             self.send_json(500, {"error": "server error: %s" % e})
@@ -246,7 +249,20 @@ class Handler(BaseHTTPRequestHandler):
     do_GET = do_PUT = do_POST = do_DELETE = do_HEAD = dispatch
 
     # -- api
+    def guard(self):
+        """Refuse cross-site and DNS-rebinding requests to the save API."""
+        port = self.server.server_address[1]
+        allowed = ("127.0.0.1:%d" % port, "localhost:%d" % port)
+        if (self.headers.get("Host") or "").lower() not in allowed:
+            raise HttpError(403, "forbidden host")
+        origin = self.headers.get("Origin")
+        if origin is not None and origin.lower() not in tuple("http://" + a for a in allowed):
+            raise HttpError(403, "forbidden origin")
+        if self.command not in ("GET", "HEAD") and self.headers.get("X-Hub-CMS") != "1":
+            raise HttpError(403, "missing X-Hub-CMS header")
+
     def api(self, path, q):
+        self.guard()
         m = self.command
 
         def rp(kind, key):
@@ -281,8 +297,7 @@ class Handler(BaseHTTPRequestHandler):
         elif path == "/api/media":
             if m == "POST":
                 data = self.read_body()
-                with LOCK:
-                    return self.send_json(200, do_media(q.get("pair", ""), q.get("name", ""), data))
+                return self.send_json(200, do_media(q.get("pair", ""), q.get("name", ""), data))
             if m == "DELETE":
                 f = rp("media", "path")
                 if not f.is_file():

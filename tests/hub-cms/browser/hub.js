@@ -1,4 +1,4 @@
-/* Run with: agent-browser --session hcm open "http://127.0.0.1:8765/" && agent-browser --session hcm eval --stdin < tests/hub-cms/browser/hub.js
+/* Run with: agent-browser --session hcm open "http://127.0.0.1:8766/" && agent-browser --session hcm eval --stdin < tests/hub-cms/browser/hub.js
    허브가 data/*.json 을 읽어 그리는지. 시험용 로그 글 하나를 API 로 만들어 공개하고, 끝에 내리고 지운다 (페어 파일은 원래 글자 그대로) */
 (async () => {
   const assert = (c, m) => { if (!c) throw new Error('FAIL: ' + m); };
@@ -6,7 +6,7 @@
   const until = async (f, m, ms = 3000) => { const t = Date.now(); while (!f()) { if (Date.now() - t > ms) throw new Error('FAIL(waited): ' + m); await wait(30); } };
   const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
   const call = async (method, url, body) => {
-    const r = await fetch(url, { method, headers: { 'Content-Type': 'application/json' }, body: body === undefined ? undefined : JSON.stringify(body) });
+    const r = await fetch(url, { method, headers: { 'Content-Type': 'application/json', 'X-Hub-CMS': '1' }, body: body === undefined ? undefined : JSON.stringify(body) });
     if (!r.ok) throw new Error(`FAIL: ${method} ${url} ${r.status} ${await r.text()}`);
     return r;
   };
@@ -19,6 +19,11 @@
   assert(typeof bodyText === 'undefined', 'bodyText 없음');
   assert($('#about h3').textContent === 'Didi.', 'About 이름');
   assert($('#about .pill').textContent === '@nineaftereight', 'About 아이디');
+  const site0 = JSON.parse(await text('/data/site.json'));
+  fillAbout(Object.assign({}, site0.about, { handle: '' }));
+  assert(getComputedStyle($('#about .pill')).display === 'none', '빈 아이디 → 알약 숨김');
+  fillAbout(site0.about);
+  assert(getComputedStyle($('#about .pill')).display !== 'none' && $('#about .pill').textContent === '@nineaftereight', '아이디 다시 보임');
   assert($$('.char-chips li').length === 4 && $$('.char-chips li')[0].textContent === '티팟', '캐릭터 칩 4개');
   assert($$('.char-chips li')[0].style.getPropertyValue('--dot').toUpperCase() === '#4E9A63', '칩 색');
   assert($('#about .body p').innerHTML === '반이입 오픈 CBC<br>느리고 오래 감정을 적어내리는 중!', 'About 소개 줄바꿈');
@@ -82,8 +87,8 @@
     assert(body.style.getPropertyValue('--post-lead') === '1.85' && body.style.getPropertyValue('--post-width') === '560px', '빈 글 설정 = site.type');
   } finally {
     if (f) f.parentNode.removeChild(f);
-    await fetch('/api/unpublish', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ pair: 'cloud9', id }) });
-    await fetch('/api/file?path=' + encodeURIComponent(draft), { method: 'DELETE' });
+    await fetch('/api/unpublish', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Hub-CMS': '1' }, body: JSON.stringify({ pair: 'cloud9', id }) });
+    await fetch('/api/file?path=' + encodeURIComponent(draft), { method: 'DELETE', headers: { 'X-Hub-CMS': '1' } });
   }
   assert((await text('data/pairs/cloud9.json')) === before, '페어 파일 원래대로');
   assert(!(await fetch(`data/posts/cloud9/${id}.json`, { cache: 'no-store' })).ok, '공개 글 파일 없어짐');

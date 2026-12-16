@@ -4,10 +4,10 @@
   const enc = encodeURIComponent;
 
   async function call(method, url, body, raw) {
-    const opts = { method, cache: 'no-store' };
+    const opts = { method, cache: 'no-store', headers: { 'X-Hub-CMS': '1' } };
     if (body !== undefined) {
       opts.body = raw ? body : JSON.stringify(body);
-      if (!raw) opts.headers = { 'Content-Type': 'application/json' };
+      if (!raw) opts.headers['Content-Type'] = 'application/json';
     }
     let r;
     try { r = await fetch(url, opts); }

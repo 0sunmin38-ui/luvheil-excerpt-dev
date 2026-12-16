@@ -56,10 +56,11 @@ class ServerTest(unittest.TestCase):
         self.srv.server_close()
         shutil.rmtree(self.tmp, ignore_errors=True)
 
-    def req(self, method, path, body=None, raw=False):
+    def req(self, method, path, body=None, raw=False, headers=None):
         c = http.client.HTTPConnection("127.0.0.1", self.port)
         data = body if isinstance(body, (bytes, type(None))) else json.dumps(body).encode()
-        c.request(method, path, body=data)
+        hdrs = {"X-Hub-CMS": "1"} if headers is None else headers
+        c.request(method, path, body=data, headers=hdrs)
         r = c.getresponse()
         b = r.read()
         c.close()
@@ -217,6 +218,7 @@ class ServerTest(unittest.TestCase):
     def test_body_limit(self):
         c = http.client.HTTPConnection("127.0.0.1", self.port)
         c.putrequest("POST", "/api/media?pair=cloud9&name=a.png")
+        c.putheader("X-Hub-CMS", "1")
         c.putheader("Content-Length", str(31 * 1024 * 1024))
         c.endheaders()
         self.assertEqual(c.getresponse().status, 413)
@@ -237,6 +239,38 @@ class ServerTest(unittest.TestCase):
         for p in ("/cms/drafts/cloud9/p1.json", "/cms/drafts/", "/cms/%64rafts/cloud9/p1.json",
                   "/cms/./drafts/cloud9/p1.json", "/cms/x/../drafts/cloud9/p1.json"):
             self.assertEqual(self.req("GET", p, raw=True)[0], 404, p)
+
+    def test_api_rejects_foreign_host(self):
+        for host in ("evil.example:%d" % self.port, "127.0.0.1:1", "localhost", ""):
+            s, got, _ = self.req("GET", "/api/list?dir=data/pairs", headers={"Host": host})
+            self.assertEqual(s, 403, host)
+        s, got, _ = self.req("GET", "/api/list?dir=data/pairs", headers={"Host": "localhost:%d" % self.port})
+        self.assertEqual(s, 200)
+
+    def test_api_write_needs_header(self):
+        s, _, _ = self.req("PUT", "/api/file?path=drafts/cloud9/x.json", {"a": 1}, headers={})
+        self.assertEqual(s, 403)
+        self.assertFalse((self.root / "cms/drafts/cloud9/x.json").exists())
+        s, _, _ = self.req("POST", "/api/publish", {"pair": "cloud9", "id": "x"}, headers={})
+        self.assertEqual(s, 403)
+        s, _, _ = self.req("POST", "/api/media?pair=cloud9&name=a.png", png(10, 10), headers={})
+        self.assertEqual(s, 403)
+        s, _, _ = self.req("GET", "/api/list?dir=data/pairs", headers={})
+        self.assertEqual(s, 200)
+
+    def test_api_rejects_foreign_origin(self):
+        s, _, _ = self.req("PUT", "/api/file?path=drafts/cloud9/x.json", {"a": 1},
+                           headers={"X-Hub-CMS": "1", "Origin": "https://evil.example"})
+        self.assertEqual(s, 403)
+        s, _, _ = self.req("GET", "/api/list?dir=data/pairs", headers={"Origin": "null"})
+        self.assertEqual(s, 403)
+        s, _, _ = self.req("PUT", "/api/file?path=drafts/cloud9/x.json", {"a": 1},
+                           headers={"X-Hub-CMS": "1", "Origin": "http://127.0.0.1:%d" % self.port})
+        self.assertEqual(s, 200)
+
+    def test_static_not_guarded(self):
+        s, _, _ = self.req("GET", "/", raw=True, headers={"Host": "other:1"})
+        self.assertEqual(s, 200)
 
     def test_binds_localhost(self):
         self.assertEqual(self.srv.server_address[0], "127.0.0.1")
