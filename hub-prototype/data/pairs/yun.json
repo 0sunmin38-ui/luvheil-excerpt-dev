@@ -189,8 +189,15 @@
         "text": "간다."
       }
     ],
-    "avatar": "",
-    "nick": "남자친구"
+    "avatar": "media/yun/avatar-ca4508.jpg",
+    "nick": "남자친구",
+    "avatarSrc": "media/yun/img-1057-b93680.jpg",
+    "avatarCrop": {
+      "x": 0.15136,
+      "y": 0.03898,
+      "width": 0.84864,
+      "height": 0.56576
+    }
   },
   "bigTop": "昀",
   "bigBottom": "園",

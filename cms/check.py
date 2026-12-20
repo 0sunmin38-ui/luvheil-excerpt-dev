@@ -8,6 +8,9 @@ import subprocess
 import sys
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import jpegmeta  # noqa: E402  (같은 cms 폴더)
+
 MAX_SIDE = 2000
 MAX_BYTES = 1_500_000  # 1.5MB
 IMG_EXT = {".jpg", ".jpeg", ".png", ".gif", ".webp"}
@@ -211,6 +214,8 @@ def main():
             rel = f.relative_to(hub).as_posix()
             if f.stat().st_size > MAX_BYTES:
                 err(rel, "파일이 1.5MB 보다 큼 (%.1fMB)" % (f.stat().st_size / 1e6))
+            if f.suffix.lower() in (".jpg", ".jpeg") and jpegmeta.has_meta(f.read_bytes()):
+                err(rel, "메타데이터(AI 프롬프트·GPS 등)가 남아 있음 — python3 cms/jpegmeta.py hub-prototype/media 로 지우기")
             if have_sips:
                 try:
                     pr = subprocess.run(["sips", "-g", "pixelWidth", "-g", "pixelHeight", str(f)],

@@ -6,6 +6,15 @@ import unittest
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parent.parent.parent
+
+
+def load_dirty():
+    """메타데이터가 든 시험용 JPEG 만들기 (test_jpegmeta 와 같은 것)"""
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("test_jpegmeta", Path(__file__).with_name("test_jpegmeta.py"))
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod.dirty
 CHECK = REPO / "cms" / "check.py"
 
 
@@ -46,6 +55,13 @@ class CheckTest(unittest.TestCase):
     def test_ok(self):
         code, out = self.run_check()
         self.assertEqual(code, 0, out)
+
+    def test_metadata_left_is_error(self):
+        dirty = load_dirty()
+        (self.hub / "media" / "p1" / "c.jpg").write_bytes(dirty())
+        code, out = self.run_check()
+        self.assertEqual(code, 1)
+        self.assertIn("메타데이터", out)
 
     def test_missing_cover(self):
         (self.hub / "media" / "p1" / "c.jpg").unlink()

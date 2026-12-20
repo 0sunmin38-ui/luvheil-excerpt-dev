@@ -125,8 +125,15 @@
         "text": "You didn't pull me out. I came out. Toward you. \n(아빠가 나를 꺼내준 게 아니에요. 내가 스스로 나왔어요. 아빠를 향해서.)"
       }
     ],
-    "avatar": "",
-    "nick": "Daddy"
+    "avatar": "media/joy/avatar-4a25ce.jpg",
+    "nick": "Daddy",
+    "avatarSrc": "media/joy/img-0798-218bfc.jpg",
+    "avatarCrop": {
+      "x": 0.01271,
+      "y": 0.09116,
+      "width": 0.76602,
+      "height": 0.52406
+    }
   },
   "bigTop": "Abraxas",
   "bigBottom": "und Vogel",

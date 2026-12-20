@@ -15,6 +15,9 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, unquote, urlsplit
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import jpegmeta  # noqa: E402  (같은 cms 폴더)
+
 ROOT = Path(os.environ.get("HUB_ROOT") or Path(__file__).resolve().parent.parent)
 HUB = ROOT / "hub-prototype"
 CMS = ROOT / "cms"
@@ -178,6 +181,8 @@ def do_media(pair, name, data):
             raise HttpError(500, "image conversion unavailable")
         if r.returncode != 0 or not out.is_file() or out.stat().st_size == 0:
             raise HttpError(400, "not an image")
+        # 메타데이터(AI 프롬프트·GPS·카메라 정보 등)는 공개 사이트에 올리지 않는다
+        out.write_bytes(jpegmeta.strip(out.read_bytes()))
         digest = hashlib.sha1(out.read_bytes()).hexdigest()[:6]
         rel = "media/%s/%s-%s.jpg" % (pair, slugify(name), digest)
         dest = resolve("media", rel)

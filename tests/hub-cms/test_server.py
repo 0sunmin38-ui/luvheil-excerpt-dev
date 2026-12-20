@@ -15,6 +15,15 @@ from pathlib import Path
 REPO = Path(__file__).resolve().parent.parent.parent
 
 
+def load_dirty():
+    """메타데이터가 든 시험용 JPEG 만들기 (test_jpegmeta 와 같은 것)"""
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("test_jpegmeta", Path(__file__).with_name("test_jpegmeta.py"))
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod.dirty
+
+
 def load_server(root):
     os.environ["HUB_ROOT"] = str(root)
     spec = importlib.util.spec_from_file_location("hub_cms_server", REPO / "cms" / "server.py")
@@ -205,6 +214,14 @@ class ServerTest(unittest.TestCase):
     def test_static_py_case_variants(self):
         for p in ("/cms/server.PY", "/cms/server.Py", "/cms/server.py"):
             self.assertEqual(self.req("GET", p, raw=True)[0], 404, p)
+
+    def test_media_strips_metadata(self):
+        dirty = load_dirty()
+        s, got, _ = self.req("POST", "/api/media?pair=cloud9&name=a.jpg", dirty())
+        self.assertEqual(s, 200, got)
+        saved = (self.root / "hub-prototype" / got["path"]).read_bytes()
+        self.assertNotIn(b"secret prompt", saved)
+        self.assertNotIn(b"Exif", saved)
 
     def test_media_rejects_non_image(self):
         s, _, _ = self.req("POST", "/api/media?pair=cloud9&name=a.txt", b"hello not an image")

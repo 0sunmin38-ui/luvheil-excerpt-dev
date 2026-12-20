@@ -9,7 +9,7 @@ PORT=8766
 B=http://127.0.0.1:$PORT
 out=$(node --test "tests/hub-cms/*.test.js" 2>&1) || { echo "$out"; exit 1; }
 echo "node: ok"
-out=$(python3 -m unittest tests/hub-cms/test_server.py tests/hub-cms/test_check.py 2>&1) || { echo "$out"; exit 1; }
+out=$(python3 -m unittest tests/hub-cms/test_server.py tests/hub-cms/test_check.py tests/hub-cms/test_jpegmeta.py 2>&1) || { echo "$out"; exit 1; }
 echo "python: ok"
 
 TMP=$(mktemp -d "${TMPDIR:-/tmp}/hubcms-test.XXXXXX")
