@@ -22,7 +22,7 @@
   /* ── 색상 시스템: Mint + Pear ── */
   --c-primary:#84BF93;
   --c-primary-hover:#6AA87A;
-  --c-primary-muted:rgba(132,191,147,0.18);
+  --c-primary-muted:rgba(132,191,147,.20);
   --c-primary-text:#356344;
   --c-primary-fill:#48805A;
   --c-primary-fill-hover:#3F724F;
@@ -72,8 +72,16 @@
   --editor-ctl-shadow-hover:0 2px 5px rgba(30,55,38,.15);
 
   /* ── 호환성 레이어 (기존 변수 매핑) ── */
-  --green-500:var(--c-primary); --green-050:var(--c-primary-muted); --green-100:#DAEDDF; --green-200:#BEDDC7;
-  --green-600:var(--c-primary-hover); --green-700:var(--c-primary-text);
+  /* 녹색 단계 — 허브 ds/tokens.css 와 같은 팔레트. 메인 #84BF93 이 400, 글자색 #356344 가 800 */
+  --green-050:#F1F7F2; --green-100:#DAEDDF; --green-200:#BEDDC7; --green-300:#A3CFAE;
+  --green-400:#84BF93; --green-500:#6AA87A; --green-600:#48805A; --green-700:#3F724F;
+  --green-800:#356344; --green-900:#1E3A28; --green-950:#0F1F15;
+  /* 화면 바탕 — 허브와 같은 그라데이션 두 겹 + 모서리 하프톤 */
+  --bg-glow-a:#F3EEB6;                     /* 오른쪽 위 빛 (pear-200) */
+  --bg-glow-b:var(--green-100);            /* 왼쪽 아래 빛 */
+  --bg-base:linear-gradient(180deg,#F1F5EE,#E4EBE2);
+  --ht-ink:color-mix(in srgb,var(--green-800) 26%,transparent);
+  --ht-cell:8px; --ht-dot:.75px; --ht-opacity:.9;
   --surface:var(--c-surface); --surface-sunken:var(--c-surface-sunken); --surface-app:#EFEFF1;
   --border:var(--c-border); --border-strong:var(--c-border-strong);
   --text-strong:var(--c-text); --text:#333333; --text-muted:var(--c-text-secondary); --text-hint:var(--c-text-tertiary);
@@ -93,7 +101,7 @@
   --fs-xs:10px; --fs-ctl:11px; --fs-sm:12px; --fs-md:14px; --fs-lg:16px; --fs-xl:18px;
   /* 굵기 4단계: 본문 400 · 컨트롤/비활성 탭 500 · 레이블 700 · 제목/활성 탭 800 */
   --fw-normal:400; --fw-medium:500; --fw-bold:700; --fw-heavy:800;
-  --lh-body:1.5; --lh-tight:1.25;
+  --lh-body:1.7; --lh-tight:1.25;
 
   /* ── 그림자 ── 편집 패널(--editor-lift)과 같은 녹색 기운 rgba(30,55,38). 녹색이 검정보다 옅어 보여 진하기를 조금 올렸다 */
   --shadow-sm:0 1px 2px rgba(30,55,38,.07);
@@ -151,24 +159,17 @@ input:focus-visible,textarea:focus-visible,select:focus-visible,
    .app 은 남은 높이를 받아 쓰고, PC 에서는 미리보기와 편집 패널을 나란히 둔다. */
 .shell{position:relative;isolation:isolate;display:flex;flex-direction:column;height:100vh;height:var(--app-vh,100dvh);min-height:100vh;overflow:hidden;
   --app-shadow-color:color-mix(in srgb,var(--c-primary-text) 13%,transparent);
-  background-color:#fff;
-  background-image:
-    radial-gradient(ellipse 52% 62% at 1% 4%,color-mix(in srgb,var(--c-primary) 14%,white),transparent 80%),
-    radial-gradient(ellipse 56% 59% at 100% 100%,color-mix(in srgb,var(--c-primary) 12%,white),transparent 82%),
-    linear-gradient(135deg,#fff 0%,#fff 45%,color-mix(in srgb,var(--c-primary) 2%,white) 100%);
+  background:
+    radial-gradient(1400px 860px at 80% -10%,var(--bg-glow-a) 0%,transparent 64%),
+    radial-gradient(1100px 860px at -10% 100%,var(--bg-glow-b) 0%,transparent 64%),
+    var(--bg-base);
 }
-/* 참고 프레임의 모서리 하프톤을 작은 고정 크기 점으로 옮긴다.
-   점의 크기와 간격은 유지하고 농도만 모서리에서 안쪽으로 사라지게 한다. */
+/* 모서리 하프톤 — 허브 base.css .space:before 와 같은 칸 · 점 · 농도. 빛이 고인 오른쪽 위 · 왼쪽 아래에만 */
 .shell::before{
-  content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
-  background:radial-gradient(circle at center,color-mix(in srgb,var(--c-primary-text) 18%,transparent) 0 .75px,transparent 1px) 0 0/8px 8px;
-  -webkit-mask-image:
-    radial-gradient(ellipse 44% 48% at 0 0,#000,transparent),
-    radial-gradient(ellipse 47% 49% at 100% 100%,#000,transparent);
-  mask-image:
-    radial-gradient(ellipse 44% 48% at 0 0,#000,transparent),
-    radial-gradient(ellipse 47% 49% at 100% 100%,#000,transparent);
-  opacity:.7;
+  content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;opacity:var(--ht-opacity);
+  background:radial-gradient(circle at center,var(--ht-ink) 0 var(--ht-dot),transparent calc(var(--ht-dot) + .25px)) 0 0/var(--ht-cell) var(--ht-cell);
+  -webkit-mask-image:radial-gradient(ellipse 58% 62% at 100% 0,#000,transparent),radial-gradient(ellipse 60% 64% at 0 100%,#000,transparent);
+          mask-image:radial-gradient(ellipse 58% 62% at 100% 0,#000,transparent),radial-gradient(ellipse 60% 64% at 0 100%,#000,transparent);
 }
 .app{display:flex;flex-direction:column;flex:1;min-height:0;overflow:hidden}
 
