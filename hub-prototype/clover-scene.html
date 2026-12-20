@@ -12,9 +12,9 @@
   #scene canvas{display:block;width:100%;height:100%;touch-action:pan-y}
   #markers{position:fixed;inset:0;pointer-events:none;overflow:hidden;font-family:Arial,'Pretendard',sans-serif}
   body.phone-focus #markers{opacity:0}
-  .pair-tag{position:absolute;display:flex;align-items:center;gap:0;transform:translateY(-50%);white-space:nowrap;pointer-events:none;opacity:0;transition:opacity .22s ease}
+  .pair-tag{position:absolute;display:flex;align-items:center;gap:0;white-space:nowrap;pointer-events:none;opacity:0;transition:opacity .22s ease}
   .pair-tag.visible{opacity:1}
-  .pair-tag[data-side="left"]{flex-direction:row-reverse;transform:translate(-100%,-50%)}
+  .pair-tag[data-side="left"]{flex-direction:row-reverse}
   /* 연결선: 고리 위 녹색 점 → 이름표. 이름표는 늘 클로버 바깥에 둔다 */
   #leaders{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
   #leaders path{fill:none;stroke:#8ad7ac;stroke-width:1.2;stroke-linecap:round;stroke-linejoin:round;opacity:0;transition:opacity .22s ease}
@@ -59,11 +59,14 @@
   camera.position.set(.45,.24,7.3);
 
   /* ---------- 환경별 가볍게 그리기 (등급) ----------
-     0 높음 · 1 중간 · 2 낮음. 점 개수(n: 전체 대비), 빛무리 점 겹 그리기(halo), 화질 배율 상한(dpr), 초당 그리기(fps).
+     0 높음 · 1 중간 · 2 낮음. 점 개수(n: 전체 대비), 빛무리 점 겹 그리기(halo), 고리 번짐 두 겹(glow),
+     유리 면의 반사 코팅(glass: 끄면 가벼운 재질로 바꾼다), 화질 배율 상한(dpr), 초당 그리기(fps). 계단 다듬기(antialias)는 높음에서만.
      처음 등급은 기기 정보로 짐작하고(guessTier), 그려 보면서 버벅이면 한 단계씩 내린다(watchSpeed).
      내린 등급은 이 브라우저에 사흘 기억해 다음 방문에 그 등급으로 시작한다. 주소에 ?tier=0|1|2 를 붙이면 그 등급으로 고정(확인용).
      점은 무작위 순서로 뿌려져 있어서 앞에서부터 일부만 그려도 클로버 전체가 고르게 성겨진다 → 모양은 그대로 */
-  const TIERS=[{n:1,halo:true,dpr:2,fps:60},{n:.58,halo:true,dpr:1.5,fps:60},{n:.3,halo:false,dpr:1,fps:30}];
+  const TIERS=[{n:1,halo:true,glow:true,glass:true,dpr:2,fps:60},
+               {n:.35,halo:false,glow:false,glass:false,dpr:1.25,fps:60},
+               {n:.14,halo:false,glow:false,glass:false,dpr:1,fps:30}];
   const TIER_KEY='hub-clover-tier',TIER_DAYS=3;
   const forcedTier=(()=>{const t=new URLSearchParams(location.search).get('tier');return /^[012]$/.test(t||'')?+t:null})();
   function guessTier(){
@@ -81,7 +84,7 @@
     return t;
   }
   const startTier=guessTier();let tier=startTier;
-  const renderer=new THREE.WebGLRenderer({alpha:true,antialias:startTier<2});
+  const renderer=new THREE.WebGLRenderer({alpha:true,antialias:startTier===0});
   renderer.setClearColor(0x000000,0);
   renderer.setPixelRatio(Math.min(devicePixelRatio,TIERS[startTier].dpr));
   renderer.setSize(innerWidth,innerHeight);
@@ -128,7 +131,7 @@
     {color:LINE_CORE,width:.015,opacity:.30,soft:true},
     {color:new THREE.Color('#8ad7ac'),width:1,px:true,opacity:.4}, // 심선: 클로버 민트. 1px보다 가는 선은 픽셀 사이에서 끊겨 보여서, 화면 1px 선을 40% 불투명도로 그려 0.3~0.4px 느낌을 낸다
   ];
-  const ringMats=[];
+  const ringMats=[],glowLines=[];
   function dotTexture(fill,halo){ // 클로버 민트 단색으로 채운 납작한 원 + 둘레 은은한 빛무리
     const N=128,c=document.createElement('canvas');c.width=c.height=N;const g=c.getContext('2d'),m=N/2;
     const css=col=>'#'+col.getHexString(THREE.SRGBColorSpace);
@@ -156,7 +159,7 @@
           '#ifdef SOFT_GLOW\n\t\t\t\talpha *= exp( - norm * norm * 18.0 );\n\t\t\t#endif\n\t\t\tgl_FragColor = vec4( diffuseColor.rgb, alpha );')};
         m.customProgramCacheKey=()=>'line-soft-glow';}
       m.resolution.set(innerWidth,innerHeight);ringMats.push(m);
-      for(const geo of geos){const ln=new Line2(geo,m);ln.renderOrder=7+k;ln.raycast=()=>{};g.add(ln)} // renderOrder: 가림막(6.5) 다음
+      for(const geo of geos){const ln=new Line2(geo,m);ln.renderOrder=7+k;ln.raycast=()=>{};g.add(ln);if(L.soft)glowLines.push(ln)} // renderOrder: 가림막(6.5) 다음
     });
     // 고리 위 녹색 점: 고리 각도(rad)에 붙는 스프라이트(항상 화면을 본다). 고리와 같이 기울고, 클로버 뒤로 가면 가려진다
     for(const a of r.marks){
@@ -329,6 +332,7 @@
 
   const {dots,body}=makePoints(s,true,Math.round(s.points*TIERS[startTier].n));
   const fill=new THREE.MeshPhysicalMaterial({color:'#8ad7ac',metalness:.12,roughness:.055,clearcoat:1,clearcoatRoughness:.02,transparent:true,opacity:.25,side:THREE.DoubleSide,depthWrite:false});
+  const fillLite=new THREE.MeshLambertMaterial({color:'#8ad7ac',transparent:true,opacity:.25,side:THREE.DoubleSide,depthWrite:false});
   const fillMesh=new THREE.Mesh(body,fill);fillMesh.renderOrder=0;cloud.add(fillMesh);
   // 고리 가림막: 클로버(점·면·테두리)와 핀을 다 그린 뒤 깊이만 남기는 보이지 않는 면 → 클로버 뒤를 지나는 고리 선만 가려진다. 클로버 모양에는 영향 없음
   const ringOccluder=new THREE.Mesh(body,new THREE.MeshBasicMaterial({colorWrite:false,depthWrite:true,transparent:true,side:THREE.DoubleSide}));
@@ -345,7 +349,7 @@
     renderer.setPixelRatio(dpr);renderer.setSize(innerWidth,innerHeight);
     dots.setDrawRange(0,Math.min(dots.attributes.position.count,Math.round(s.points*T.n)));
     for(const m of pointMats){m.uniforms.uPixel.value=dpr;m.uniforms.uSize.value=s.size*Math.pow(1/T.n,.25)}
-    haloPoints.visible=T.halo;
+    haloPoints.visible=T.halo;fillMesh.material=T.glass?fill:fillLite;for(const ln of glowLines)ln.visible=T.glow;
     document.documentElement.dataset.tier=String(i);
   }
   applyTier(startTier);
@@ -391,7 +395,8 @@
     measureTags();
   }
   // 이름표 실제 너비 (화면 안에 들어가는지 잴 때). 페어가 바뀌거나 화면 크기가 바뀔 때만 잰다
-  function measureTags(){for(const m of markerDefs)m.w=m.tag.offsetWidth||0}
+  function measureTags(){for(const m of markerDefs){m.w=m.tag.offsetWidth||0;m.h=m.tag.offsetHeight||0}}
+  document.fonts?.ready.then(measureTags); // 글꼴이 늦게 오면 너비가 바뀐다
   /* 클로버 전체가 클릭 영역: 누른 지점에서 가장 가까운 잎의 페어를 연다 (드래그는 그대로 회전) */
   const ray=new THREE.Raycaster(),rayNdc=new THREE.Vector2(),hitLocal=new THREE.Vector3();
   const angleGap=(a,b)=>Math.abs(Math.atan2(Math.sin(a-b),Math.cos(a-b)));
@@ -471,7 +476,7 @@
       m.tag.classList.toggle('visible',visible);m.path.classList.toggle('visible',visible);
       if(m.tag.inert===visible){m.tag.inert=!visible;m.tag.setAttribute('aria-hidden',String(!visible))}
       if(!visible)continue;
-      m.tag.dataset.side=m.side;m.tag.style.left=m.tx+'px';m.tag.style.top=m.ty+'px';
+      m.tag.dataset.side=m.side;m.tag.style.left=Math.round(m.side==='left'?m.tx-m.w:m.tx)+'px';m.tag.style.top=Math.round(m.ty-m.h/2)+'px'; // 정수 px: 별표가 떨리지 않게
       // 선: 예전 이름표 선과 같은 모양 — 점에서 수평(45%) → 사선으로 이름표 높이까지(22%) → 수평으로 이름표까지
       const dir=m.side==='left'?-1:1,len=Math.abs(m.tx-m.px),x1=m.px+dir*len*.45,x2=m.px+dir*len*.67;
       m.path.setAttribute('d',`M${m.px.toFixed(1)} ${m.py.toFixed(1)} H${x1.toFixed(1)} L${x2.toFixed(1)} ${m.ty.toFixed(1)} H${m.tx.toFixed(1)}`);
