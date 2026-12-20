@@ -55,8 +55,11 @@
   const them = $('#kkMsgs .kk-row.them:not(.kk-typing)');
   assert(them.querySelector('.kk-bub').textContent === '아니' && them.querySelector('.kk-name').textContent === c9.b, '캐릭터(b) = 왼쪽');
   assert(them.querySelector('.kk-av').getAttribute('style').includes(c9.talk.avatar || c9.cover), '왼쪽 프로필 = 캐릭터 사진, 없으면 표지');
-  // 공개 글이 없으니 알림도 없다 (페어 들어가고 2.5초 뒤가 알림 자리)
-  assert(!$('#kkNoti').classList.contains('on'), '글 없으면 알림 없음');
+  // 로그 글이 없어도 대화 첫 줄은 본 것으로 기억된다: 대화방에서 첫 줄을 봤으니 알림으로는 다시 안 뜬다
+  const firstKey = 'cloud9\n' + c9.talk.lines[0].who + '\n' + c9.talk.lines[0].text.trim();
+  assert(JSON.parse(localStorage.getItem('hub-talk-seen') || '[]').includes(firstKey), '첫 줄 = 본 것으로 기억');
+  if ($('#kkNoti').classList.contains('on')) assert($('.kk-noti-msg').textContent === c9.talk.lines[0].text.trim() && !$('.kk-noti-sub'), '대화 알림 = 첫 줄만 (글 제목 줄 없음)');
+  $('#kkNotiX').click();
 
   // 시험용 로그 글: 임시저장 → 공개 → 새로 연 허브(iframe)에서 확인
   const id = 'zz-hubtest-' + Date.now(), draft = `drafts/cloud9/${id}.json`;
@@ -68,6 +71,8 @@
   try {
     await call('PUT', '/api/file?path=' + encodeURIComponent(draft), post);
     await call('POST', '/api/publish', { pair: 'cloud9', id });
+    // 대화 첫 줄은 본 것으로 → 새 허브의 알림 후보는 로그 글뿐
+    localStorage.setItem('hub-talk-seen', JSON.stringify([firstKey]));
     f = document.createElement('iframe');
     f.style.cssText = 'position:fixed;left:0;top:0;width:1280px;height:800px;border:0;z-index:99999;background:#fff';
     f.src = './?t=' + Date.now() + '#/pair/cloud9';

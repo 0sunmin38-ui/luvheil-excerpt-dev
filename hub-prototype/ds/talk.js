@@ -2,9 +2,12 @@
    talk.js · 허브 화면의 대화(Talk) 앱 흉내 (index.html 본 스크립트 다음에 부른다)
    1. 상단 알림: 화면이 켜져 있으면 30초 뒤 한 번. 그 뒤로는 알림을 끈(×·밀기·눌러 들어가기) 때부터 20분 뒤에
       다음 알림이 온다. 안 끄고 두면 다음 알림은 오지 않는다. 페어 페이지에 들어가면 하나 더.
-      페어 페이지에서 뜨는 알림은 언제나 그 페어 로그에서만 고른다. 로그 글이 하나도 없으면 띄우지 않는다.
-      로그 글 하나를 골라 그 글의 알림 한마디(notice)를, 비어 있으면 본문 아무 줄 하나를 띄우고,
-      누르면 그 로그 글 창이 열린다. 저절로 사라지지 않는다:
+      페어 페이지에서 뜨는 알림은 언제나 그 페어 것에서만 고른다. 후보는 두 가지:
+      · 로그 글: 그 글의 알림 한마디(notice), 비어 있으면 본문 아무 줄 하나. 누르면 그 로그 글 창이 열린다.
+      · 대화 첫 줄: 페어마다 대화(talk.lines)의 첫 줄 하나만. 누르면 대화 창의 그 방이 열린다.
+        페어마다 한 번 뜨면 끝: 이 브라우저에 기억해 두고(localStorage 'hub-talk-seen') 다시 띄우지 않는다.
+        대화방에서 그 줄을 말풍선으로 이미 봤어도 띄우지 않는다. 첫 줄을 바꾸면 새 줄로 쳐서 한 번 더 뜬다.
+      후보가 하나도 없으면 띄우지 않는다. 저절로 사라지지 않는다:
       컴퓨터는 마우스를 올리면 나오는 × 로, 모바일은 옆·위로 밀어서 지운다.
    2. 독의 대화(창 제목 Talk): 목록 = 페어 목록. 페어를 누르면 채팅방이 열리고, 페어 파일의 대사(talk.lines)가
       한 줄씩 천천히 들어온다(입력 중 … → 말풍선). 말한 사람이 페소(p.a, "나")면 오른쪽(노란 말풍선), 나머지는 왼쪽.
@@ -27,6 +30,7 @@ const kkName=p=>String(p.talk?.name||'').trim()||p.name;                        
 const kkWho=(p,who)=>(who===p.b&&String(p.talk?.nick||'').trim())||who;                     // 말풍선 위 이름
 const hhmm=()=>{const d=new Date(),h=d.getHours();return `${h<12?'오전':'오후'} ${h%12||12}:${String(d.getMinutes()).padStart(2,'0')}`};
 // 날짜 칩: talk.date(YYYY-MM-DD). 비었거나 잘못된 값이면 오늘
+const NO_REPLY=/^\(\s*답장\s*없음\s*\)$/; // 쓰다가 마는 줄
 const dateLine=s=>{let d=new Date((s||'')+'T00:00');if(isNaN(d))d=new Date();return `${d.getFullYear()}년 ${d.getMonth()+1}월 ${d.getDate()}일 ${'일월화수목금토'[d.getDay()]}요일`};
 
 /* ===================== 1. 상단 알림 ===================== */
@@ -42,13 +46,21 @@ async function logCands(pairs){
   return logs.map((x,i)=>{const post=got[i].status==='fulfilled'?got[i].value:null;if(!post)return null;
     const n=String(post.notice||'').trim();return {...x,lines:n?[n]:PostFormat.logLines(post)}}).filter(x=>x&&x.lines.length);
 }
+// 이미 본 대화 첫 줄 (알림으로 떴거나 대화방에서 말풍선으로 본 것). 첫 줄이 바뀌면 새 줄로 친다
+const SEEN_KEY='hub-talk-seen',talkKey=(p,l)=>p.id+'\n'+(l.who||'')+'\n'+String(l.text||'').trim();
+const seen=(()=>{try{return new Set(JSON.parse(localStorage.getItem(SEEN_KEY))||[])}catch{return new Set()}})();
+const markSeen=k=>{if(seen.has(k))return;seen.add(k);try{localStorage.setItem(SEEN_KEY,JSON.stringify([...seen].slice(-500)))}catch{}};
+// 페어마다 대화 첫 줄 하나 (아직 안 봤을 때만)
+const talkCands=pairs=>pairs.map(p=>{
+  const l=(p.talk?.lines||[])[0],t=String(l?.text||'').trim();
+  return t&&!NO_REPLY.test(t)&&!seen.has(talkKey(p,l))&&{p,s:t,key:talkKey(p,l)}}).filter(Boolean);
 async function showNoti(pairs){
-  const all=await logCands(pairs);if(!all.length)return;
-  const c=pick(all),x={p:c.p,po:c.po,s:pick(c.lines)};notiTarget=x;
+  const all=[...(await logCands(pairs)).map(c=>({p:c.p,po:c.po,s:pick(c.lines)})),...talkCands(pairs)];if(!all.length)return;
+  const x=pick(all);notiTarget=x;if(x.key)markSeen(x.key);
   card.innerHTML=`<span class="kk-noti-ic" aria-hidden="true">${KK_IC}</span>
    <span class="kk-noti-txt"><span class="kk-noti-top"><span>Talk</span><time>지금</time></span>
-   <strong>${esc(kkName(x.p))}</strong><span class="kk-noti-msg">${esc(x.s)}</span><span class="kk-noti-sub">${esc(x.po.title)}</span></span>`;
-  card.setAttribute('aria-label',`대화 알림. ${kkName(x.p)}: ${x.s}. 눌러서 ${x.po.title} 열기`);
+   <strong>${esc(kkName(x.p))}</strong><span class="kk-noti-msg">${esc(x.s)}</span>${x.po?`<span class="kk-noti-sub">${esc(x.po.title)}</span>`:''}</span>`;
+  card.setAttribute('aria-label',`대화 알림. ${kkName(x.p)}: ${x.s}. 눌러서 ${x.po?x.po.title:'대화'} 열기`);
   card.style.transform='';card.style.opacity='';
   noti.classList.remove('on');void noti.offsetWidth;noti.classList.add('on');
 }
@@ -67,7 +79,7 @@ const swEnd=e=>{if(!sw||e.pointerId!==sw.id)return;const dx=e.clientX-sw.x,dy=e.
   else{card.style.transform='';card.style.opacity=''}};
 card.addEventListener('pointerup',swEnd);card.addEventListener('pointercancel',swEnd);
 card.onclick=()=>{if(swiped){swiped=false;return}const x=notiTarget;hideNoti();if(!x)return;
-  const open=()=>pdNote(x.p.id,x.po.id);
+  const open=()=>x.po?pdNote(x.p.id,x.po.id):openRoom(x.p.id);
   if(parse().view==='tool'){location.hash='#/';setTimeout(open,60)}else open()}; // 도구 화면은 창 층을 덮으니 홈으로 나와서 연다
 
 // 화면이 켜져 있을 때만 센다: 숨은 동안 때가 되면 다시 보일 때 띄운다
@@ -132,7 +144,6 @@ function push(m){ // 한 줄 덧붙이기
   if(near)box.scrollTop=box.scrollHeight;
 }
 const open=()=>!win.classList.contains('closed')&&cur&&!$('#kkRoom').hidden;
-const NO_REPLY=/^\(\s*답장\s*없음\s*\)$/; // 쓰다가 마는 줄
 function step(){ // 다음 줄: 잠깐 쉼 → 입력 중 → 말풍선
   clearTimeout(timer);if(!open())return;
   const r=room(cur),lines=pairOf(cur)?.talk?.lines||[];if(r.i>=lines.length)return;   // 마지막 줄까지 왔으면 끝
@@ -142,7 +153,7 @@ function step(){ // 다음 줄: 잠깐 쉼 → 입력 중 → 말풍선
   const type=none?1800+Math.random()*1400:Math.min(3200,700+[...text].length*55);   // 길수록 오래 친다 · 답장 없음은 쓰다가 만다
   timer=setTimeout(()=>{if(!open())return;push({who,typing:true});
     timer=setTimeout(()=>{if(!open())return;r.i++;
-      if(none)$('#kkMsgs .kk-typing')?.remove();else push({who,text,time:hhmm()});
+      if(none)$('#kkMsgs .kk-typing')?.remove();else{push({who,text,time:hhmm()});if(r.i===1)markSeen(talkKey(pairOf(cur),{who,text}))}
       step()},type)},rest);
 }
 function enter(id){
@@ -161,6 +172,7 @@ let placed=false;
 function place(){if(placed||innerWidth<=820)return;placed=true;
   const f=pdFrame(),w=360,h=Math.min(600,innerHeight-170);
   Object.assign(win.style,{left:Math.max(8,f.right-w-40)+'px',top:Math.max(8,Math.min(f.top+40,innerHeight-h-100))+'px'})}
+function openRoom(id){place();pdOpen('kakao');if(cur!==id)enter(id);else step()}
 dockBtn.onclick=()=>{place();pdOpen('kakao');if(cur)step();dockBtn.classList.remove('bounce');void dockBtn.offsetWidth;dockBtn.classList.add('bounce')};
 // 창을 닫으면 대화가 멈춘다 (닫기 버튼은 본 스크립트가 처리 → 클래스가 바뀌는 것만 본다)
 new MutationObserver(()=>{if(win.classList.contains('closed'))clearTimeout(timer)}).observe(win,{attributes:true,attributeFilter:['class']});
