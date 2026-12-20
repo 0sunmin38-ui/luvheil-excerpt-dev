@@ -71,8 +71,8 @@
     renderCanvas();
     syncThemeEditFormV2();
     const decorSettings = document.querySelector('.theme-decor-settings');
-    assert(decorSettings.querySelectorAll('.theme-decor-image-actions button[aria-label]').length === 2,
-      '이미지 미리보기의 변경·삭제 SVG 버튼이 없습니다');
+    assert(decorSettings.querySelectorAll('.theme-decor-image-actions button[aria-label]').length === 3,
+      '이미지 미리보기의 처음 상태로·바꾸기·삭제 SVG 버튼이 없습니다');
     assert(DECOR_SIZES.some(([key]) => key === t.decorImage.size) && !('ratio' in t.decorImage),
       '예전 비율이 가장 가까운 크기로 옮겨지지 않았습니다');
     const sizeButtons = [...decorSettings.querySelectorAll('.crop-ratios button')];

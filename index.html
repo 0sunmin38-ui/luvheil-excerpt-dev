@@ -47,7 +47,8 @@
 
   --c-text:#1C1C1E;
   --c-text-secondary:#636366;
-  --c-text-tertiary:#AEAEB2;
+  --c-text-tertiary:#8E8E93;   /* 흐린 글자: 안내·부제·입력칸 안내 — 읽어야 하는 글자 */
+  --c-icon-muted:#AEAEB2;      /* 흐린 장식 아이콘: 글자 옆 보조 표시·빈 칸 아이콘. 아이콘만으로 뜻을 전하는 버튼에는 쓰지 않는다 */
   --c-text-inverse:#FFFFFF;
 
   --c-success:#4A9B8E;
@@ -275,14 +276,10 @@ input:focus-visible,textarea:focus-visible,select:focus-visible,
 .decoration-photo{display:grid;gap:8px}
 .decoration-photo-stage{min-height:0}
 .decoration-photo-stage .crop{max-width:min(100%,calc(180px * var(--ar,1)),calc(36dvh * var(--ar,1)))}
-.decoration-photo:not(.has-photo) :is(.decoration-photo-stage,.slideh,.decoration-photo-remove){display:none}
+.decoration-photo:not(.has-photo) :is(.decoration-photo-stage,.slideh){display:none}
+.decoration-photo.has-photo .decoration-photo-actions{display:none} /* 사진이 있으면 사진 위 버튼만 */
 .decoration-photo-actions{display:flex;gap:8px}
 .decoration-photo-actions .btn{flex:1;min-height:36px}
-.decoration-photo:not(.has-photo) .decoration-photo-pick{
-  min-height:44px;justify-content:flex-start;padding-inline:var(--sp-md);
-  border:1px dashed var(--c-border-strong);background:var(--c-surface)
-}
-@media (hover:hover) and (pointer:fine){ .decoration-photo:not(.has-photo) .decoration-photo-pick:hover{background:var(--c-surface-sunken)} }
 /* 선택 작업 바는 미리보기 상단에 둔다. */
 .preview-controls{
   position:fixed;top:calc(env(safe-area-inset-top) + 54px);left:calc((100vw - var(--sheet-w,0px))/2);
@@ -1714,7 +1711,7 @@ body:has(.sheet.is-settling) .stage{transition:none}
 .sheet .section-header[aria-disabled="true"],
 .sheet .section-header[aria-disabled="true"]:hover{cursor:default;opacity:.5;color:inherit}
 .section-header h3{font-size:var(--fs-sm);font-weight:var(--fw-bold);display:flex;align-items:center;gap:var(--sp-sm)}
-.section-header .caret{width:16px;height:16px;color:var(--c-text-tertiary,#AEAEB2);transition:transform var(--dur-normal) var(--ease-out)}
+.section-header .caret{width:16px;height:16px;color:var(--c-icon-muted);transition:transform var(--dur-normal) var(--ease-out)}
 .section.open .section-header .caret{transform:rotate(180deg)}
 .section-body{display:none;padding-bottom:var(--sp-lg)}
 .section.open .section-body{display:block}
@@ -1821,14 +1818,14 @@ body:has(.sheet.is-settling) .stage{transition:none}
 @media (hover:hover) and (pointer:fine){ .char-add:hover{border-color:var(--c-primary,#84BF93);color:var(--c-primary-text,#356344);background:var(--c-primary-muted)} }
 .char-add svg{
   width:40px;height:40px;padding:10px;border-radius:var(--r-full);background:var(--c-surface-sunken,#F2F2F7);
-  stroke:currentColor;fill:none;stroke-width:1.8;flex-shrink:0;
+  stroke:var(--c-icon-muted);fill:none;stroke-width:1.8;flex-shrink:0;
 }
-@media (hover:hover) and (pointer:fine){ .char-add:hover svg{background:var(--c-primary-muted)} }
+@media (hover:hover) and (pointer:fine){ .char-add:hover svg{background:var(--c-primary-muted);stroke:currentColor} }
 .char-add .icon{
   width:40px;height:40px;border-radius:var(--r-full);background:var(--c-surface-sunken);
-  display:grid;place-items:center;flex-shrink:0;
+  display:grid;place-items:center;flex-shrink:0;color:var(--c-icon-muted);
 }
-@media (hover:hover) and (pointer:fine){ .char-add:hover .icon{background:var(--c-primary-muted)} }
+@media (hover:hover) and (pointer:fine){ .char-add:hover .icon{background:var(--c-primary-muted);color:currentColor} }
 
 .theme-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(80px,1fr));gap:var(--sp-sm)}
 .theme-card{
@@ -1904,7 +1901,7 @@ body:has(.sheet.is-settling) .stage{transition:none}
 .sign-card .name{overflow-wrap:anywhere}
 /* 테마 편집의 서명 칸 — 고른 서명은 카드처럼, 없으면 추가 칸처럼 보이고 누르면 서명 탭으로 간다 */
 .sign-pick{width:100%;font:inherit;text-align:left}
-.sign-pick .chev{width:16px;height:16px;flex-shrink:0;stroke:var(--c-text-tertiary);fill:none;stroke-width:2}
+.sign-pick .chev{width:16px;height:16px;flex-shrink:0;stroke:var(--c-icon-muted);fill:none;stroke-width:2}
 
 .theme-card .edit-btn{
   position:absolute;top:5px;right:5px;width:28px;height:28px;border-radius:50%;
@@ -1913,7 +1910,7 @@ body:has(.sheet.is-settling) .stage{transition:none}
 }
 .theme-card .edit-btn svg{width:14px;height:14px;stroke:var(--c-text-secondary);fill:none;stroke-width:2}
 .theme-card.is-add{border-style:dashed;border-color:var(--c-border-strong,#D1D1D6)}
-.theme-card.is-add .preview{background:var(--c-surface-drop,#F8F8FA);color:var(--c-text-tertiary,#AEAEB2);font-size:24px}
+.theme-card.is-add .preview{background:var(--c-surface-drop,#F8F8FA);color:var(--c-icon-muted);font-size:24px}
 
 /* ═══════════════════════════════════════════════════════════════
    v2 컴포넌트: 비율 탭, 꼬리 선택
@@ -1934,7 +1931,7 @@ body:has(.sheet.is-settling) .stage{transition:none}
 }
 .bgimg-drop.has-img{border-style:solid}
 .bgimg-drop img{width:100%;height:100%;object-fit:cover;position:absolute;inset:0}
-.bgimg-drop svg{width:24px;height:24px;stroke:var(--c-text-tertiary,#AEAEB2);fill:none;stroke-width:1.5;margin-bottom:var(--sp-xs)}
+.bgimg-drop svg{width:24px;height:24px;stroke:var(--c-icon-muted);fill:none;stroke-width:1.5;margin-bottom:var(--sp-xs)}
 
 .composer{display:flex;gap:10px;align-items:flex-end;padding:0 var(--pad)}
 /* 리치 작성창 — textarea 가 아니라 contenteditable 이라 서식이 적용된 채로 보인다.
@@ -2200,9 +2197,25 @@ button:disabled:not(.tgl-text button){opacity:0.5;cursor:default}
 .theme-decor-settings .crop-ratios{margin:0;gap:4px;padding:4px;border-radius:var(--r-sm);background:var(--c-surface)}
 .theme-decor-settings .crop-ratios button{margin:0;min-height:34px;background:transparent;font-size:var(--fs-ctl)}
 .theme-decor-settings .crop-ratios button.on{background:var(--c-primary-muted);border-color:var(--c-primary);color:var(--c-primary-text)}
-.theme-decor-image-actions{position:absolute;right:8px;bottom:8px;z-index:4;display:flex;gap:6px}
-.theme-decor-image-actions button{width:32px;height:32px;padding:0;display:grid;place-items:center;box-shadow:var(--shadow-pop)}
-.theme-decor-image-actions svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:2}
+/* 사진 위 버튼 묶음 — 사진을 넣는 모든 자리 공용 [photoBtn] */
+.photo-actions{position:absolute;right:8px;bottom:8px;z-index:4;display:flex;gap:6px}
+.photo-actions[hidden],.photo-actions>[hidden]{display:none}
+.photo-btn{width:32px;height:32px;padding:0;display:grid;place-items:center;box-shadow:var(--shadow-pop)}
+.photo-btn svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:2}
+/* 빈 이미지 자리 = 점선 (캐릭터 추가 · 테마 추가 카드와 같은 규칙) */
+.crop-empty{color:var(--c-text-secondary)}
+.crop-empty svg{width:24px;height:24px;stroke:var(--c-icon-muted);fill:none;stroke-width:1.5}
+.crop.is-empty{box-shadow:none;outline:1px dashed var(--c-border-strong);outline-offset:-1px;background:var(--c-surface-drop,#F8F8FA);cursor:pointer}
+.bg-image-preview.is-empty{outline:1px dashed var(--c-border-strong);outline-offset:-1px}
+.btn.photo-slot-btn{width:100%;min-height:44px;justify-content:flex-start;gap:8px;padding-inline:var(--sp-md);
+  border:1px dashed var(--c-border-strong);background:var(--c-surface);color:var(--c-text-secondary)}
+.photo-slot-btn svg{width:16px;height:16px;flex-shrink:0;stroke:var(--c-icon-muted);fill:none;stroke-width:1.8}
+@media (hover:hover) and (pointer:fine){ .btn.photo-slot-btn:hover{background:var(--c-surface-sunken)} }
+/* 끌어다 놓는 중: 받을 수 있는 칸은 초록 점선, 손이 올라간 칸은 진하게 */
+body.is-photo-dragging [data-photo-drop]{outline:1px dashed var(--c-primary);outline-offset:-1px}
+body.is-photo-dragging :is(.photo-slot-btn,.bgimg-drop)[data-photo-drop]{outline:none;border-color:var(--c-primary)}
+body.is-photo-dragging [data-photo-drop].is-drop-over{outline:2px dashed var(--c-primary);outline-offset:-2px;background-color:var(--c-primary-muted)}
+body.is-photo-dragging :is(.photo-slot-btn,.bgimg-drop)[data-photo-drop].is-drop-over{outline:none;border:2px dashed var(--c-primary)}
 .theme-decor-settings > .field > .lab{font-size:var(--fs-ctl);font-weight:var(--fw-bold);color:var(--c-text-secondary);margin:0 0 6px}
 .theme-decor-settings > .setting-group{border-top:1px solid var(--c-divider);padding-top:12px}
 .canvas-theme-image-modal .theme-decor-settings > .setting-group{border-top:0;padding-top:0}
@@ -2402,7 +2415,8 @@ button:disabled:not(.tgl-text button){opacity:0.5;cursor:default}
 }
 .crop.grab{cursor:grabbing}
 .crop img{position:absolute;left:0;top:0;transform-origin:0 0;user-select:none;-webkit-user-drag:none;pointer-events:none}
-.crop-empty{position:absolute;inset:0;display:grid;place-items:center;color:var(--c-text-tertiary);font-size:var(--fs-sm);text-align:center;padding:20px;background:transparent}
+.crop-empty[hidden]{display:none}
+.crop-empty{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:var(--sp-xs);pointer-events:none;color:var(--c-text-tertiary);font-size:var(--fs-sm);text-align:center;padding:20px;background:transparent}
 .crop-grid{position:absolute;inset:0;pointer-events:none;
   background:
     linear-gradient(to right,transparent calc(33.333% - .5px),rgba(255,255,255,.55) calc(33.333% - .5px) calc(33.333% + .5px),transparent calc(33.333% + .5px)),
@@ -2440,6 +2454,7 @@ button:disabled:not(.tgl-text button){opacity:0.5;cursor:default}
 }
 .savesheet-title{font-size:var(--fs-lg);font-weight:var(--fw-heavy);margin:0 0 4px}
 .savesheet-sub{font-size:var(--fs-xs);color:var(--c-text-tertiary);margin:0 0 12px}
+.savesheet-title + .savesheet-prev{margin-top:12px} /* 안내 문구가 없을 때도 제목 아래 간격 유지 */
 .savesheet-prev{
   flex:1;min-height:0;overflow:auto;-webkit-overflow-scrolling:touch;
   display:flex;flex-direction:column;align-items:center;gap:10px;
@@ -3003,7 +3018,7 @@ button:disabled:not(.tgl-text button){opacity:0.5;cursor:default}
               </div>
               <div style="flex:1;">
                 <span class="lab">이름</span>
-                <input type="text" class="inp" id="charNameV2" placeholder="예) 사해이">
+                <input type="text" class="inp" id="charNameV2" placeholder="예) 디디">
               </div>
             </div>
             <div class="tgl-inline setting-trigger" style="margin-top:var(--sp-md);padding:0 var(--sp-md);">
@@ -3054,7 +3069,7 @@ button:disabled:not(.tgl-text button){opacity:0.5;cursor:default}
               <button type="button" class="btn btn-fill" id="btnSignSaveV2" data-edit-icon="confirm" title="저장"></button>
             </div>
             <div class="setting-grid">
-              <div class="field"><label class="lab" for="signNameV2">이름</label><input type="text" class="inp" id="signNameV2" placeholder="예) 해이"></div>
+              <div class="field"><label class="lab" for="signNameV2">이름</label><input type="text" class="inp" id="signNameV2" placeholder="예) 디디"></div>
               <div class="field"><label class="lab" for="signMakerV2">제작자</label><input type="text" class="inp" id="signMakerV2" placeholder="예) @아이디"></div>
             </div>
           </div>
@@ -7797,6 +7812,7 @@ function renderBlock(b, th, f, prev, next) {
    메신저 화면·신문 제호를 흉내 낸 껍데기. 캔버스 맨 위에 붙는다.
    아이콘은 전부 여기서 그린다 — 글꼴에 딸린 문자를 쓰면 기기마다 다른 그림이 나오고,
    저장본에도 그 차이가 그대로 실린다. 선 두께·색은 CSS 가 currentColor 로 맞춘다. */
+const LOCK_FG_DEFAULT = '#FFFFFF'; // 잠금화면 글자색 기본값
 const HEADS = [['none', '없음'], ['imessage', 'iMessage'], ['kakao', 'Kakaotalk'], ['insta-dm', 'Instagram DM'], ['bubble', 'Bubble'], ['lock-clock', 'Lock Screen'], ['paper', 'Article']];
 /* 신문 머리는 테마가 고른 글꼴을 안 따른다 — 신문의 얼굴은 결국 그 글꼴이다.
    · 제호(mark) 는 플레이페어의 «보통 굵기» 다 [NEWS_MARK_W]. 획 대비가 큰 디도풍
@@ -8065,7 +8081,7 @@ function ensureNewsFont() {
    빈칸에 '이름' 같은 대신 글자를 넣으면 그것이 저장본에 그대로 찍힌다. */
 /* 제목 장식의 렌더링과 직접 편집은 같은 내용 필드를 읽는다. */
 const TITLE_HEADER_FIELDS = {
-  bubble: [['headerTitle', '이름', '예) 사해이'], ['bubbleHeaderSubtitle', '기념일', '예) 1226']],
+  bubble: [['headerTitle', '이름', '예) 디디'], ['bubbleHeaderSubtitle', '기념일', '예) 1226']],
   'lock-clock': [['lockDate', '날짜', '예) 12월 26일 금요일'], ['lockTime', '시간', '예) 3:08']],
   'paper': [['paperJournal', '소제목', '예) 이혜미'],
     ['paperTitle', '제목', '예) 뜻밖의 바닐라']]
@@ -8104,10 +8120,31 @@ function decorationConfig(th) {
   const { frame, head } = decorationLayout(th);
   return DECORATION_EDIT[frame === 'none' ? head : frame];
 }
+/* 장식 칸 기본 내용(프리필). 테마에도 문서에도 값이 없을 때만 채운다.
+   사용자가 일부러 지운 칸(빈 문자열 저장)은 그대로 비워 둔다. */
+const DECORATION_DEFAULTS = {
+  imessage: { headerTitle: '대화상대' },
+  'insta-dm': { headerTitle: '대화상대' },
+  kakao: { headerTitle: '대화상대' },
+  buddy: { headerTitle: '대화상대' },
+  cyworld: { headerTitle: '대화상대', frameMood: '(｡•ᴗ•｡)♡' },
+  bubble: { headerTitle: '대화상대', bubbleHeaderSubtitle: '100' },
+  'lock-clock': { lockDate: '3월 1일 금요일', lockTime: '12:26' },
+  paper: { paperJournal: '이혜미', paperTitle: '뜻밖의 바닐라' }
+};
+function decorationDefaults(th) {
+  const { frame, head } = decorationLayout(th);
+  const defaults = DECORATION_DEFAULTS[frame === 'none' ? head : frame];
+  if (!defaults) return th;
+  const filled = { ...th };
+  for (const [key, value] of Object.entries(defaults)) if (!titleHeaderValue(th, key)) filled[key] = value;
+  return filled;
+}
 function decorationTheme(th) {
   const values = !exportBusy && decorationDraft?.id === th.id
     ? decorationDraft.values : S.decorationContentByTheme[th.id];
-  return values ? { ...th, ...values } : th;
+  const base = decorationDefaults(th);
+  return values ? { ...base, ...values } : base;
 }
 function markEditTarget(node, rect, useTextCenter = false) {
   if (useTextCenter && rect.width && rect.height) {
@@ -8184,7 +8221,8 @@ function openDecorationEditor() {
   decorationDraft = draft;
   const body = el('div', 'stack decoration-fields');
   let photo, pickedPhoto = false;
-  const valueOf = key => draft.values[key] ?? titleHeaderValue(base, key);
+  const filled = decorationDefaults(base); // 프리필 값이 편집 칸에도 그대로 보이게
+  const valueOf = key => draft.values[key] ?? titleHeaderValue(filled, key);
   const preview = () => renderCanvas();
 
   const close = () => {
@@ -8195,7 +8233,7 @@ function openDecorationEditor() {
   };
   root._onCancel = close;
   const setValue = (key, value) => {
-    if (value === titleHeaderValue(base, key)) delete draft.values[key];
+    if (value === titleHeaderValue(filled, key)) delete draft.values[key];
     else draft.values[key] = value;
     preview();
   };
@@ -8212,11 +8250,13 @@ function openDecorationEditor() {
       stage.appendChild(photo);
       const zoomRow = cropZoomSlider(photo, () => { if (pickedPhoto) photo._center(); });
       const actions = el('div', 'decoration-photo-actions');
-      const pick = el('button', 'btn btn-quiet decoration-photo-pick');
-      const remove = el('button', 'btn btn-quiet decoration-photo-remove', '사진 지우기');
+      const pick = photoSlotBtn(f => readImageFile(f, src => {
+        if (!panel.isConnected) return;
+        photo._setSrc(src); onPick();
+      }));
+      pick.classList.add('decoration-photo-pick');
       const syncPhotoControls = () => {
         controls.classList.toggle('has-photo', !!photo._src);
-        pick.textContent = photo._src ? '사진 변경' : '사진 선택';
       };
       const onPick = () => {
         pickedPhoto = true;
@@ -8230,15 +8270,19 @@ function openDecorationEditor() {
         photo._setSrc(src);
         onPick();
       });
-      remove.onclick = () => {
+      const removePhoto = () => {
         photo._setSrc('');
         pickedPhoto = false;
         syncPhotoControls();
         setValue(key, '');
         pick.focus();
       };
+      const overlay = el('div', 'photo-actions');
+      overlay.append(...photoButtons(photo, () => pick.onclick(), removePhoto));
+      stage.style.position = 'relative';
+      stage.appendChild(overlay);
       syncPhotoControls();
-      actions.append(pick, remove);
+      actions.append(pick);
       controls.append(stage, zoomRow, actions);
       field.append(el('span', 'lab', label), controls);
       body.appendChild(field);
@@ -8300,12 +8344,6 @@ function openDecorationEditor() {
     close();
   };
   foot.append(cancel, confirm);
-  if (config === DECORATION_EDIT.paper || config === DECORATION_EDIT.buddy) {
-    const note = el('p', 'lab-sub', config === DECORATION_EDIT.paper
-      ? '저자는 도구의 서명 탭에서 편집할 수 있습니다.'
-      : '만든이는 선택한 서명을 사용합니다.');
-    body.appendChild(note);
-  }
   panel.append(body, foot);
 }
 
@@ -8363,7 +8401,9 @@ function titleHeaderControls(t, kind, up) {
     };
     wrap.appendChild(makeColor());
     */
-    wrap.appendChild(colorField('글자색', t.lockFg || '', value => { t.lockFg = value; up(); }));
+    /* 글자색이 비어 있으면 기본값(흰색)을 실제 값으로 채워 둔다 — 칸이 빈 채로 보이지 않게 */
+    if (!t.lockFg) t.lockFg = LOCK_FG_DEFAULT;
+    wrap.appendChild(colorField('글자색', t.lockFg, value => { t.lockFg = value; up(); }));
   }
   return wrap;
 }
@@ -8408,9 +8448,9 @@ function headerNode(th) {
     head.dataset.align = th.paperAlign || 'left';
     head.style.textAlign = head.dataset.align;
   }
-  /* 잠금화면 시간은 별도 글자 색상 지원 — lockFg가 있으면 그것을 사용 */
-  if (kind === 'lock-clock' && th.lockFg) {
-    head.style.color = th.lockFg;
+  /* 잠금화면 시간은 별도 글자 색상 지원 — lockFg가 없으면 기본값(흰색) */
+  if (kind === 'lock-clock') {
+    head.style.color = th.lockFg || LOCK_FG_DEFAULT;
   } else {
     head.style.color = th.fg;
   }
@@ -8441,9 +8481,7 @@ function headerNode(th) {
       const node = Object.assign(el('div', classes[i]), { textContent: titleHeaderValue(th, key) });
       if (kind === 'lock-clock' && i === 1) {
         node.classList.toggle('is-glass', th.lockGlass !== false);
-        if (th.lockFg) {
-          node.style.setProperty('--lock-glass-color', th.lockFg);
-        }
+        node.style.setProperty('--lock-glass-color', th.lockFg || LOCK_FG_DEFAULT);
         const face = el('span', 'lock-time-face');
         node.textContent.split(/(:)/).forEach(part => {
           face.append(part === ':' ? el('span', 'lock-time-colon', part) : document.createTextNode(part));
@@ -9366,8 +9404,7 @@ function commitCharDraft() {
 /* 저장하지 않은 캐릭터 편집이 있을 때 확인 모달 */
 function confirmDiscardCharDraft(onDiscard) {
   if (!charDraftDirty()) return false;
-  const p = modal('저장하지 않은 캐릭터 수정이 있습니다',
-    '저장하지 않을 경우, 지금까지 입력한 내용은 삭제됩니다.');
+  const p = modal('저장하지 않은 캐릭터 수정이 있습니다');
   const foot = el('div', 'modal-foot');
   const resume = el('button', 'btn btn-quiet', '계속 편집');
   resume.onclick = closeModal;
@@ -9412,8 +9449,7 @@ function commitThemeDraft() {
 }
 function confirmDiscardThemeDraft(onDiscard) {
   if (!themeDraftDirty()) return false;
-  const p = modal('저장하지 않은 테마 수정이 있습니다',
-    '저장하지 않을 경우, 지금까지 입력한 내용은 삭제됩니다.');
+  const p = modal('저장하지 않은 테마 수정이 있습니다');
   const foot = el('div', 'modal-foot');
   const resume = el('button', 'btn btn-quiet', '계속 편집');
   resume.onclick = closeModal;
@@ -9609,7 +9645,7 @@ function commitWithCleanup() {
   const items = found.map(([k, name, desc]) => [k, name, desc + `  (${hit[k]}군데)`, true]);
   pickerModal(
     '아래의 내용을 제거하고 올릴까요?',
-    '원하지 않는 서식을 걷어내고 캔버스에 올릴 수 있습니다.',
+    '',
     items, '정리해서 올리기', 'btn-primary',
     selected => {
       junkStrip(ta, selected);
@@ -10134,7 +10170,7 @@ function openCharacterPosition(anchor, character) {
   pop.setAttribute('role', 'group');
   pop.setAttribute('aria-label', title);
   pop.appendChild(el('div', 'pop-title', title));
-  const choices = el('div', 'seg');
+  const choices = el('div', 'seg hub-seg'); choices.dataset.slide = '';
   [['left', '왼쪽'], ['right', '오른쪽']].forEach(([value, label]) => {
     const active = (character.position || 'left') === value;
     const button = el('button', active ? 'is-on' : '', label);
@@ -10217,7 +10253,7 @@ function openColorPop(anchor, cur, title, onPick, clearable) {
         rm.setAttribute('aria-label', `${c} 삭제`);
         rm.onclick = e => {
           e.stopPropagation();
-          const p = modal('팔레트 색상을 삭제할까요?', `${c} 색상을 팔레트에서 제거합니다.`);
+          const p = modal('팔레트 색상을 삭제할까요?');
           const foot = el('div', 'modal-foot');
           const cancel = el('button', 'btn btn-quiet', '취소');
           cancel.onclick = closeModal;
@@ -10445,7 +10481,7 @@ function openResetModal() {
   if (confirmDiscardSettingsDraft(openResetModal)) return;
   pickerModal(
     '초기화할 항목을 선택하세요',
-    '선택한 항목만 기본 상태로 되돌립니다. 선택하지 않은 항목은 그대로 유지됩니다.',
+    '',
     [
       ['characters', '캐릭터 프리셋', '등록한 캐릭터 목록을 삭제합니다.'],
       ['signatures', '서명 프리셋', '저장한 서명을 모두 지우고 서명 없음으로 되돌립니다.'],
@@ -10719,7 +10755,8 @@ function cropField(src, ratio, options = {}) {
     lastW = lastH = 0; st.natW = st.natH = 0; st.touched = false;
     box.innerHTML = '';
     box._src = s || '';
-    if (!s) { box.appendChild(el('div', 'crop-empty', '이미지를 선택하세요')); img = null; return; }
+    box.classList.toggle('is-empty', !s);
+    if (!s) { box.appendChild(photoEmptyLabel()); img = null; return; }
     img = el('img'); img.src = s;
     const sourceImage = img;
     img.onload = () => {
@@ -10843,6 +10880,7 @@ function cropField(src, ratio, options = {}) {
   box._restore = crop => { pendingCrop = crop || null; };
   /* 창에 떨군 사진을 이 틀이 받는다 — 받은 뒤 무엇을 더 할지는 모달이 정한다(_onPick) */
   box._dropFile = f => readImageFile(f, d => { setSrc(d); if (box._onPick) box._onPick(d); });
+  box.dataset.photoDrop = '';
   box._maxPx = 1024;                 /* 구워 낼 최대 변 길이 — 캐릭터 이미지는 더 작게 잡는다 */
   box._export = (force = false) => {
     if (!img || !st.natW) return box._src || null;
@@ -10947,7 +10985,7 @@ function buildEditHeader(host, block, onConfirm) {
       backToDefault();
     } else {
       /* 기존 블록 — 삭제 확인 */
-      confirmDelete('블록 삭제', '이 블록을 삭제하시겠습니까?', () => {
+      confirmDelete('이 블록을 삭제할까요?', '', () => {
         S.blocks = S.blocks.filter(x => x.id !== block.id);
         save(); backToDefault(); toast('블록을 삭제했습니다');
       });
@@ -11006,11 +11044,13 @@ function buildMusicEditor(host, block) {
       i.style.cssText = 'width:100%;height:100%;object-fit:cover;display:block';
       prev.appendChild(i);
     } else {
-      prev.innerHTML = '<svg viewBox="0 0 24 24" style="width:24px;height:24px;stroke:var(--c-text-tertiary,#AEAEB2);fill:none;stroke-width:1.5;"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>';
+      prev.innerHTML = '<svg viewBox="0 0 24 24" style="width:24px;height:24px;stroke:var(--c-icon-muted);fill:none;stroke-width:1.5;"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>';
     }
   };
   paintCov();
   prev.onclick = openCover;
+  prev.dataset.photoDrop = '';
+  prev._dropFile = f => { openCover(); $('#modalRoot .crop')?._dropFile(f); };
   /* 노래 정보 */
   const infoCol = el('div');
   infoCol.style.cssText = 'flex:1;display:flex;flex-direction:column;gap:var(--sp-sm,8px);justify-content:center;';
@@ -11251,20 +11291,9 @@ function buildImageEditor(host, block, initialSrc) {
   const pick = () => pickImage(d => { took(d); crop._setSrc(d); });
   crop.addEventListener('click', e => { if (!draft.src) { e.stopPropagation(); pick(); } });
   if (!draft.src) crop.style.cursor = 'pointer';
-  const imgBtns = el('div');
-  imgBtns.style.cssText = 'position:absolute;right:8px;bottom:8px;z-index:4;display:flex;gap:6px;';
+  const imgBtns = el('div', 'photo-actions');
   imgBtns.hidden = !draft.src;
-  const reBtn = el('button', 'btn btn-quiet');
-  reBtn.style.cssText = 'box-shadow:var(--shadow-pop);width:32px;height:32px;padding:0;';
-  reBtn.innerHTML = '<svg viewBox="0 0 24 24" style="width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:2"><path d="M17 3a2.85 2.85 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg>';
-  reBtn.title = '바꾸기';
-  reBtn.onclick = e => { e.stopPropagation(); pick(); };
-  const rmBtn = el('button', 'btn btn-danger btn-fill');
-  rmBtn.style.cssText = 'box-shadow:var(--shadow-pop);width:32px;height:32px;padding:0;';
-  rmBtn.innerHTML = '<svg viewBox="0 0 24 24" style="width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:2"><path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>';
-  rmBtn.title = '삭제';
-  rmBtn.onclick = e => { e.stopPropagation(); draft.src = ''; syncConfirm(); crop._setSrc(''); imgBtns.hidden = true; crop.style.cursor = 'pointer'; preview(); };
-  imgBtns.append(reBtn, rmBtn);
+  imgBtns.append(...photoButtons(crop, pick, () => { draft.src = ''; syncConfirm(); crop._setSrc(''); imgBtns.hidden = true; crop.style.cursor = 'pointer'; preview(); }));
 
   const stage = el('div', 'crop-stage'); stage.style.position = 'relative';
   /* 크기(%)는 캔버스에서 차지할 폭이다. 틀을 그만큼 좁혀 실제 크기를 눈으로 보게 한다. */
@@ -11443,7 +11472,7 @@ function buildDividerEditor(host, block) {
   /* 선택 항목 자체가 종류를 설명하므로 이름은 접근성 그룹에만 둔다. */
 
   /* segment 버튼들 */
-  const seg = el('div', 'seg');
+  const seg = el('div', 'seg hub-seg');
   seg.setAttribute('role', 'group');
   seg.setAttribute('aria-label', '구분선 종류');
   DIVIDER_STYLES.forEach(ds => {
@@ -11722,7 +11751,7 @@ function openAvatarModal(cur, onDone, opts) {
      미니홈피 대문 사진은 4:3 이고 캔버스에서 훨씬 크게 나온다. 자르는 «일» 은 같으므로
      창을 새로 만들지 않고 이 둘만 받는다. */
   const R = o.ratio || '1:1', MAX = o.maxPx || 256;
-  const p = modal(o.title || '캐릭터 이미지', '드래그로 이동 · Shift+드래그나 두 손가락 스와이프로 확대');
+  const p = modal(o.title || '캐릭터 이미지');
   const crop = cropField(cur, R);
   let pickedNewImage = false;
   crop._maxPx = MAX;
@@ -11731,24 +11760,13 @@ function openAvatarModal(cur, onDone, opts) {
   const body = el('div', 'stack');
   const stage = el('div', 'crop-stage'); stage.style.position = 'relative';
   /* 미리보기를 누르면 곧바로 이미지 선택 — 별도 버튼도 파일/링크 탭도 두지 않는다 */
-  const imgBtns = el('div');
-  imgBtns.style.cssText = 'position:absolute;right:8px;bottom:8px;z-index:4;display:flex;gap:6px;';
+  const imgBtns = el('div', 'photo-actions');
   imgBtns.hidden = !cur;
   crop._onPick = () => { pickedNewImage = true; imgBtns.hidden = false; };
   const pick = () => pickImage(d => { pickedNewImage = true; crop._setSrc(d); imgBtns.hidden = false; });
   crop.style.cursor = 'pointer';
   crop.addEventListener('click', e => { if (!crop._src) { e.stopPropagation(); pick(); } });
-  const reBtn = el('button', 'btn btn-quiet');
-  reBtn.style.cssText = 'box-shadow:var(--shadow-pop);width:32px;height:32px;padding:0;';
-  reBtn.innerHTML = '<svg viewBox="0 0 24 24" style="width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:2"><path d="M17 3a2.85 2.85 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg>';
-  reBtn.title = '바꾸기';
-  reBtn.onclick = e => { e.stopPropagation(); pick(); };
-  const rmBtn = el('button', 'btn btn-danger btn-fill');
-  rmBtn.style.cssText = 'box-shadow:var(--shadow-pop);width:32px;height:32px;padding:0;';
-  rmBtn.innerHTML = '<svg viewBox="0 0 24 24" style="width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:2"><path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>';
-  rmBtn.title = '삭제';
-  rmBtn.onclick = e => { e.stopPropagation(); crop._setSrc(''); imgBtns.hidden = true; };
-  imgBtns.append(reBtn, rmBtn);
+  imgBtns.append(...photoButtons(crop, pick, () => { crop._setSrc(''); imgBtns.hidden = true; }));
   stage.append(crop, imgBtns);
   body.append(stage, zoomWrap);
   p.appendChild(body);
@@ -11800,7 +11818,7 @@ function openBgImageModal(cur, onDone, t, options = {}) {
   const body = el('div', 'settings-flow settings-stack bg-image-settings');
   const RSUB = { '9:16': '스토리', '3:4': '세로', '1:1': '정사각', '4:3': '가로', '16:9': '와이드' };
 
-  /* 테마가 주어지면 CSS 기반 미리보기, 아니면 기존 cropField */
+  /* 테마의 CSS 배경 미리보기 (호출하는 곳은 모두 테마를 넘긴다) */
   let currentSrc = cur || '';
   let previewEl = null, imgLayer = null, overlayLayer = null;
 
@@ -11846,38 +11864,51 @@ function openBgImageModal(cur, onDone, t, options = {}) {
     };
 
     /* 이미지 선택/변경 버튼 */
-    const imgBtns = el('div');
-    imgBtns.style.cssText = 'position:absolute;right:8px;bottom:8px;z-index:4;display:flex;gap:6px;';
+    const imgBtns = el('div', 'photo-actions');
     /* 배경 이미지도 압축 적용 — localStorage 용량 및 렌더링 성능 개선 */
-    const pick = () => pickImage(async rawData => {
+    const takeBg = async rawData => {
       const d = await shrinkImage(rawData, 2048);
+      if (!p.isConnected) return;
       currentSrc = d;
       /* 항상 S.ui.themeDraft를 수정해야 renderCanvas()에서 반영됨 */
       if (S.ui.themeDraft) S.ui.themeDraft.bgImage = d;
       t.bgImage = d; /* 미리보기용 */
       c.mode = 'ratio';
       if (!RATIOS[c.ratio]) c.ratio = '9:16';
-      imgBtns.querySelector('.rm-btn').hidden = !d;
+      syncImgBtns();
       syncPreview();
       up();
+    };
+    const pick = () => pickImage(takeBg);
+    /* 사진이 없을 때는 이미지 블록 · 캐릭터 이미지 창처럼 빈 틀을 누르거나 파일을 끌어다 놓아 넣는다 */
+    const emptyLabel = photoEmptyLabel();
+    stage.dataset.photoDrop = '';
+    stage._dropFile = f => readImageFile(f, takeBg);
+    stage.addEventListener('click', e => {
+      if (currentSrc || e.target.closest('button')) return;
+      e.stopPropagation(); pick();
     });
-    const pickBtn = el('button', 'btn btn-quiet');
-    pickBtn.style.cssText = 'box-shadow:var(--shadow-pop);height:32px;padding:0 12px;';
-    pickBtn.textContent = currentSrc ? '변경' : '이미지 선택';
-    pickBtn.onclick = pick;
-    const rmBtn = el('button', 'btn btn-danger btn-fill rm-btn');
-    rmBtn.style.cssText = 'box-shadow:var(--shadow-pop);width:32px;height:32px;padding:0;';
-    rmBtn.innerHTML = '<svg viewBox="0 0 24 24" style="width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:2"><path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>';
-    rmBtn.title = '삭제';
-    rmBtn.hidden = !currentSrc;
-    rmBtn.onclick = () => { currentSrc = ''; if (S.ui.themeDraft) S.ui.themeDraft.bgImage = ''; t.bgImage = ''; rmBtn.hidden = true; pickBtn.textContent = '이미지 선택'; syncPreview(); up(); };
-    imgBtns.append(pickBtn, rmBtn);
+    /* 처음 상태로: 배경은 잘라 굽지 않고 CSS 로 놓으므로 위치·확대 값을 기본으로 되돌린다 */
+    const resetBg = () => {
+      t.bgSize = 100; t.bgX = 50; t.bgY = 50; gestureSize = 100;
+      zoomSlider?._setValue(100);
+      syncPreview(); up();
+    };
+    const removeBg = () => { currentSrc = ''; if (S.ui.themeDraft) S.ui.themeDraft.bgImage = ''; t.bgImage = ''; syncImgBtns(); syncPreview(); up(); };
+    const photoBtns = [photoBtn('reset', '처음 상태로', resetBg), photoBtn('edit', '이미지 바꾸기', pick), photoBtn('trash', '이미지 삭제', removeBg)];
+    function syncImgBtns() {
+      imgBtns.hidden = !currentSrc;
+      emptyLabel.hidden = !!currentSrc;
+      stage.classList.toggle('is-empty', !currentSrc);
+      stage.style.cursor = currentSrc ? 'grab' : 'pointer';
+    }
+    imgBtns.append(...photoBtns);
+    syncImgBtns();
 
-    stage.append(imgLayer, overlayLayer, imgBtns);
+    stage.append(imgLayer, overlayLayer, emptyLabel, imgBtns);
     syncPreview();
 
     /* 배경 사진의 위치·확대를 미리보기에서 직접 조절한다. */
-    stage.style.cursor = 'grab';
     let zoomSlider = null;
     let gestureSize = t.bgSize ?? 100;
     const zoomBg = next => {
@@ -12017,55 +12048,6 @@ function openBgImageModal(cur, onDone, t, options = {}) {
     additional.append(columns, overlay);
     body.appendChild(additional);
 
-  } else {
-    /* ══ 기존 cropField 방식 (테마 없이 호출될 때) ══ */
-    const crop = cropField(cur || '', c.ratio || '9:16');
-    crop._maxPx = 1600;
-
-    const ratios = el('div', 'crop-ratios');
-    Object.keys(RATIOS).forEach(r => {
-      const b = el('button', ((c.ratio || '9:16') === r) ? 'on' : '');
-      b.innerHTML = `${r}<small>${RSUB[r]}</small>`;
-      b.onclick = () => {
-        c.mode = 'ratio'; c.ratio = r;
-        [...ratios.children].forEach(x => x.classList.toggle('on', x === b));
-        crop._setRatio(r);
-        up();
-      };
-      ratios.appendChild(b);
-    });
-
-    const zoomWrap = cropZoomSlider(crop, () => crop._center());
-
-    const stage = el('div', 'crop-stage'); stage.style.position = 'relative';
-    const imgBtns = el('div');
-    imgBtns.style.cssText = 'position:absolute;right:8px;bottom:8px;z-index:4;display:flex;gap:6px;';
-    imgBtns.hidden = !cur;
-    crop._onPick = () => { imgBtns.hidden = false; };
-    const pick = () => pickImage(async d => { const src = await shrinkImage(d, 2048); crop._setSrc(src); imgBtns.hidden = false; });
-    crop.style.cursor = 'pointer';
-    crop.addEventListener('click', e => { if (!crop._src) { e.stopPropagation(); pick(); } });
-    const reBtn = el('button', 'btn btn-quiet');
-    reBtn.style.cssText = 'box-shadow:var(--shadow-pop);width:32px;height:32px;padding:0;';
-    reBtn.innerHTML = '<svg viewBox="0 0 24 24" style="width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:2"><path d="M17 3a2.85 2.85 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg>';
-    reBtn.title = '바꾸기';
-    reBtn.onclick = e => { e.stopPropagation(); pick(); };
-    const rmBtn = el('button', 'btn btn-danger btn-fill');
-    rmBtn.style.cssText = 'box-shadow:var(--shadow-pop);width:32px;height:32px;padding:0;';
-    rmBtn.innerHTML = '<svg viewBox="0 0 24 24" style="width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:2"><path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>';
-    rmBtn.title = '삭제';
-    rmBtn.onclick = e => { e.stopPropagation(); crop._setSrc(''); imgBtns.hidden = true; };
-    imgBtns.append(reBtn, rmBtn);
-    stage.append(crop, imgBtns);
-
-    const ratioGroup = settingGroup();
-    ratios.setAttribute('role', 'group');
-    ratios.setAttribute('aria-label', '배경 이미지 비율');
-    ratioGroup.appendChild(ratios);
-    const imageGroup = settingGroup();
-    imageGroup.append(stage, zoomWrap);
-    body.append(ratioGroup, imageGroup);
-    previewEl = { crop };
   }
 
   p.appendChild(body);
@@ -12091,12 +12073,6 @@ function openBgImageModal(cur, onDone, t, options = {}) {
       }
       up(); closeModal(true);
       onDone(currentSrc, false);
-    } else {
-      /* 크롭 모드 */
-      const out = previewEl.crop._src ? (previewEl.crop._export() || previewEl.crop._src) : '';
-      if (out) { c.mode = 'ratio'; if (!RATIOS[c.ratio]) c.ratio = '9:16'; }
-      closeModal(true);
-      onDone(out, out !== (cur || ''));
     }
   };
   foot.append(cancel, ok); p.appendChild(foot);
@@ -12172,8 +12148,6 @@ function fontControls(g, up, light) {
   const steps = weightSteps(g.font);
   f2.appendChild(segment(steps, snapWeight(g.font, g.weight),
     v => { g.weight = +v; clearBlockOwn('bold', '굵기'); up(); }));
-  /* 굵기가 하나뿐인 글꼴은 «왜 단추가 하나뿐인가» 를 적어 준다 */
-  if (steps.length < 2) f2.appendChild(el('span', 'lab-sub', '이 글꼴은 굵기가 하나뿐입니다'));
   r1.append(f1, f2); sec.appendChild(r1);
 
   /* 글 정렬 */
@@ -12447,7 +12421,7 @@ function commitSignDraft() {
 }
 function confirmDiscardSignDraft(onDone) {
   if (!signDraftDirty()) return false;
-  const p = modal('저장하지 않은 서명 수정이 있습니다', '저장하지 않을 경우, 지금까지 입력한 내용은 삭제됩니다.');
+  const p = modal('저장하지 않은 서명 수정이 있습니다');
   const foot = el('div', 'modal-foot');
   const resume = el('button', 'btn btn-quiet', '계속 편집'); resume.onclick = closeModal;
   const leave = el('button', 'btn btn-danger', '나가기');
@@ -12527,7 +12501,7 @@ function saveSignEditV2() {
 }
 function deleteSignEditV2() {
   const d = S.ui.signDraft; if (!d || d.__for === 'new') return;
-  confirmDelete('서명 삭제', '이 서명을 삭제하시겠습니까?', () => {
+  confirmDelete('이 서명을 삭제할까요?', '', () => {
     const i = S.signatures.findIndex(x => x.id === d.id);
     if (i < 0) return;
     S.signatures.splice(i, 1);
@@ -12732,7 +12706,7 @@ function deleteCharEditV2() {
   const c = S.ui.charDraft;
   if (!c || S.ui.editingCharacterId === 'new') return;
 
-  confirmDelete('캐릭터 삭제', `"${c.name || '이름 없음'}" 캐릭터를 삭제하시겠습니까?`, () => {
+  confirmDelete(`"${c.name || '이름 없음'}" 캐릭터를 삭제할까요?`, '', () => {
     const idx = S.characters.findIndex(x => x.id === c.id);
     if (idx >= 0) {
       S.characters.splice(idx, 1);
@@ -13082,9 +13056,11 @@ function themeDecorImageControls(t, up, rerender, showHeading = true) {
     rerender();
   };
   const pick = () => pickImage(setImage);
+  /* 끌어다 놓은 사진은 장식 이미지로 받는다 — 버튼 형태라도 놓기는 받는다 [drop 처리] */
+  group.dataset.photoFallback = '';
+  group._dropFile = f => readImageFile(f, setImage);
   if (!d?.src) {
-    const select = el('button', 'btn btn-quiet', '이미지 선택');
-    select.style.width = '100%';
+    const select = photoSlotBtn(group._dropFile);
     select.onclick = pick;
     group.appendChild(select);
     return group;
@@ -13117,20 +13093,8 @@ function themeDecorImageControls(t, up, rerender, showHeading = true) {
   rounded.querySelector('.tgl')?.classList.add('tgl-sm');
   const stage = el('div', 'crop-stage decoration-photo-stage');
   stage.style.position = 'relative';
-  const actions = el('div', 'theme-decor-image-actions');
-  const change = el('button', 'btn btn-quiet');
-  change.type = 'button';
-  change.title = '이미지 변경';
-  change.setAttribute('aria-label', '이미지 변경');
-  change.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 3a2.85 2.85 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg>';
-  change.onclick = event => { event.stopPropagation(); pick(); };
-  const remove = el('button', 'btn btn-danger btn-fill');
-  remove.type = 'button';
-  remove.title = '이미지 삭제';
-  remove.setAttribute('aria-label', '이미지 삭제');
-  remove.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>';
-  remove.onclick = event => { event.stopPropagation(); delete t.decorImage; rerender(); };
-  actions.append(change, remove);
+  const actions = el('div', 'photo-actions theme-decor-image-actions');
+  actions.append(...photoButtons(crop, pick, () => { delete t.decorImage; rerender(); }));
   stage.append(crop, actions);
   crop._onPick = setImage;
   /* 크기 — 상단·하단은 캔버스 높이, 좌측·우측은 캔버스 폭의 몇 분의 몇 */
@@ -13369,7 +13333,7 @@ function syncThemeEditFormV2() {
     delBtn.title = '삭제';
     setEditHeaderIcon(delBtn, 'delete');
     delBtn.onclick = () => {
-      confirmDelete('테마 삭제', '이 테마를 삭제하시겠습니까?', () => {
+      confirmDelete('이 테마를 삭제할까요?', '', () => {
         S.themes = S.themes.filter(x => x.id !== t.id);
         if (S.activeThemeId === t.id) S.activeThemeId = S.themes[0]?.id;
         S.ui.editingThemeId = null;
@@ -13517,7 +13481,7 @@ function syncThemeEditFormV2() {
     /* 크기 설정 탭: 내용 맞춤 / 페이지 분할 */
     const modeField = el('div', 'field');
     modeField.appendChild(el('label', 'lab', '크기 설정'));
-    const modeTabs = el('div', 'seg');
+    const modeTabs = el('div', 'seg hub-seg'); modeTabs.dataset.slide = '';
     const fitBtn = el('button', (c.mode || 'ratio') === 'fit' ? 'is-on' : '', '내용 맞춤');
     const splitBtn = el('button', (c.mode || 'ratio') !== 'fit' ? 'is-on' : '', '페이지 분할');
     fitBtn.onclick = () => { c.mode = 'fit'; save(); rerender(); };
@@ -13544,7 +13508,7 @@ function syncThemeEditFormV2() {
 
       ratioField.appendChild(el('label', 'lab', '비율'));
       const RSUB = { '9:16': '스토리', '3:4': '세로', '1:1': '정사각', '4:3': '가로', '16:9': '와이드' };
-      const ratioTabs = el('div', 'seg');
+      const ratioTabs = el('div', 'seg hub-seg');
       Object.keys(RATIOS).forEach(k => {
         const b = el('button', c.ratio === k ? 'is-on' : '');
         b.innerHTML = `${k}<small>${RSUB[k]}</small>`;
@@ -13585,11 +13549,10 @@ function syncThemeEditFormV2() {
       input.title = `${names[key]} 여백 최대 ${limits[key]}px`;
       input.setAttribute('aria-label', `${names[key]} 여백, 현재 판형 최대 ${limits[key]}px`);
     }
-    marginLimit.textContent = c.marginLink
-      ? `현재 판형 최대 · 상하 ${limits.mt}px · 좌우 ${limits.ml}px`
-      : `현재 판형 최대 · 위 ${limits.mt} · 아래 ${limits.mb} · 좌 ${limits.ml} · 우 ${limits.mr}px`;
+    /* 상한 숫자는 늘 띄우지 않는다 (입력칸 툴팁에 있음). 값이 상한을 넘을 때만 경고 */
     const exceeded = Object.keys(names).some(key => (Number(c[key]) || 0) > limits[key]);
-    if (exceeded) marginLimit.textContent += ' · 현재 값이 상한을 넘습니다';
+    marginLimit.textContent = exceeded ? '현재 값이 상한을 넘습니다' : '';
+    marginLimit.hidden = !exceeded;
     marginLimit.style.color = exceeded ? 'var(--c-danger)' : '';
   };
   const mkMargin = (lab, key, linked) => {
@@ -13712,8 +13675,10 @@ function syncThemeEditFormV2() {
   } else {
     const bgiField = el('div', 'setting-group theme-bg-source');
     bgiField.appendChild(el('label', 'lab', '배경 이미지'));
-    const pickBtn = el('button', 'btn btn-quiet', t.bgImage ? '이미지 변경' : '이미지 선택');
+    const dropBg = f => { pickBtn.onclick(); $('#modalRoot [data-photo-drop]')?._dropFile(f); };
+    const pickBtn = t.bgImage ? el('button', 'btn btn-quiet', '이미지 변경') : photoSlotBtn(dropBg);
     pickBtn.style.width = '100%';
+    pickBtn.dataset.photoDrop = ''; pickBtn._dropFile = dropBg;
     pickBtn.onclick = () => openBgImageModal(t.bgImage || '', (d, cropped) => {
       t.bgImage = d;
       if (cropped) { t.bgSize = 100; t.bgX = 50; t.bgY = 50; }
@@ -13751,7 +13716,7 @@ function syncThemeEditFormV2() {
   grouping.appendChild(groupingToggle);
   styleHead.appendChild(grouping);
   styleField.appendChild(styleHead);
-  const styleSeg = el('div', 'seg');
+  const styleSeg = el('div', 'seg hub-seg');
   [['bubble', '말풍선'], ['script', '각본'], ['notif', '알림'], ['sns', '트윗'], ['plain', '없음']].forEach(([v, l]) => {
     const b = el('button', (t.bubbleStyle || 'bubble') === v ? 'is-on' : '', l);
     b.onclick = () => {
@@ -14067,10 +14032,7 @@ function syncThemeEditFormV2() {
   }
   pick.onclick = () => switchSettingsTab(2);
   signBody.appendChild(pick);
-  if (!sign) {
-    if (decor) signBody.appendChild(el('div', 'lab-sub', frameKind(t) === 'buddy'
-      ? '서명이 없으면 대화명이 표시됩니다.' : '서명이 없으면 가운데 칸이 비어 있습니다.'));
-  } else if (!decor) {
+  if (sign && !decor) {
     const signTgl = el('div', 'tgl-inline setting-trigger');
     signTgl.appendChild(el('span', 'lab', '서명 표시'));
     const signBtn = el('div', 'tgl tgl-sm' + (t.signShow ? ' is-on' : ''));
@@ -14176,7 +14138,7 @@ function deleteThemeEditV2() {
     return;
   }
 
-  confirmDelete('테마 삭제', `"${t.name || '이름 없음'}" 테마를 삭제하시겠습니까?`, () => {
+  confirmDelete(`"${t.name || '이름 없음'}" 테마를 삭제할까요?`, '', () => {
     const idx = S.themes.findIndex(x => x.id === t.id);
     if (idx >= 0) {
       S.themes.splice(idx, 1);
@@ -14612,7 +14574,7 @@ function signatureSeparator(cur, on) {
   return group;
 }
 function signatureStyles(bold, italic, on) {
-  const group = el('div', 'seg');
+  const group = el('div', 'seg hub-seg');
   group.setAttribute('role', 'group');
   group.setAttribute('aria-label', '서식');
   [['bold', '볼드', '<b>B</b>', bold], ['italic', '이탤릭', '<i>I</i>', italic]].forEach(([key, label, icon, value]) => {
@@ -14632,7 +14594,7 @@ function signatureStyles(bold, italic, on) {
   return group;
 }
 function segment(items, cur, on) {
-  const s = el('div', 'seg');
+  const s = el('div', 'seg hub-seg');
   items.forEach(([v, l, isHtml]) => {
     const b = el('button', String(cur) === String(v) ? 'is-on' : '');
     if (isHtml) b.innerHTML = l; else b.textContent = l;
@@ -14723,6 +14685,50 @@ function sliderH(label, val, min, max, step, on, suffix, format = Math.round) {
   row._setValue(val);
   row.append(caption, input);
   return row;
+}
+/* 사진 위 작은 버튼 — 사진을 넣는 모든 자리가 같은 순서 · 같은 아이콘 · 같은 모양을 쓴다.
+   [↺ 처음 상태로(위치 · 확대만 되돌림)] [✎ 바꾸기] [🗑 삭제] */
+const PHOTO_SVG = {
+  reset: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>',
+  edit: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 3a2.85 2.85 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg>',
+  trash: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>',
+  image: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.09-3.09a2 2 0 0 0-2.82 0L6 21"/></svg>'
+};
+/* 빈 이미지 자리 — 앱 전체 규칙 «비어 있는 자리 = 점선» 을 따른다.
+   틀 형태(이미지 전용 창)는 photoEmptyLabel, 버튼 형태(설정 속 한 항목)는 photoSlotBtn.
+   둘 다 data-photo-drop 을 달아 파일을 끌어다 놓으면 그 자리가 받는다 [initDropImage]. */
+function photoEmptyLabel() {
+  const d = el('div', 'crop-empty');
+  d.innerHTML = PHOTO_SVG.image + '<span>이미지 선택</span>';
+  return d;
+}
+function photoSlotBtn(onDrop, label = '이미지 선택') {
+  const b = el('button', 'btn btn-quiet photo-slot-btn');
+  b.type = 'button';
+  b.innerHTML = PHOTO_SVG.image;
+  b.appendChild(el('span', '', label));
+  if (onDrop) { b.dataset.photoDrop = ''; b._dropFile = onDrop; }
+  return b;
+}
+function photoBtn(kind, title, onClick) {
+  const b = el('button', kind === 'trash' ? 'btn btn-danger btn-fill photo-btn' : 'btn btn-quiet photo-btn');
+  b.type = 'button';
+  b.title = title; b.setAttribute('aria-label', title);
+  b.innerHTML = PHOTO_SVG[kind];
+  b.onclick = e => { e.stopPropagation(); onClick(e); };
+  return b;
+}
+/* 자르기 틀(cropField)을 쓰는 자리의 세 버튼 */
+function photoButtons(crop, onChange, onRemove) {
+  return [photoBtn('reset', '처음 상태로', () => cropReset(crop)),
+    photoBtn('edit', '이미지 바꾸기', onChange),
+    photoBtn('trash', '이미지 삭제', onRemove)];
+}
+/* 처음 상태로: 틀을 꽉 채우는 최소 배율 + 가운데 */
+function cropReset(crop) {
+  const st = crop._state; if (!st || !st.natW) return;
+  crop._zoom(st.base); crop._center();
+  if (crop._onChange) crop._onChange();   /* 미리보기 · 저장값을 다시 맞춘다 */
 }
 function cropZoomSlider(crop, onScale) {
   let base = 1;
@@ -14851,23 +14857,51 @@ $('#filePick').onchange = e => {
    모달이 열려 있으면 새로 만들지 않고 지금 자르고 있는 틀의 그림을 갈아 끼운다. */
 (function initDropImage() {
   const veil = el('div', 'drop-veil', '사진을 놓으면 이미지 블록으로 추가됩니다');
-  let depth = 0;
+  let depth = 0, over = null;
   const hasFiles = e => {
     const dt = e.dataTransfer;
     if (!dt) return false;
     if (dt.types && [...dt.types].indexOf('Files') >= 0) return true;
     return !!(dt.files && dt.files.length);
   };
+  /* 지금 화면에서 사진을 받을 수 있는 칸들. 창이 떠 있으면 그 창 안만 본다.
+     숨은 칸(display:none · 다른 탭)은 뺀다. */
+  const zonesNow = () => {
+    const modalRoot = $('#modalRoot');
+    let zones;
+    if (modalRoot.firstChild) zones = [...modalRoot.querySelectorAll('[data-photo-drop]')];
+    else {
+      const wrap = $('#formatWrap');
+      zones = wrap && !wrap.hidden ? [...wrap.querySelectorAll('[data-photo-drop]')] : [];
+      if ($('#tabSlider')?.dataset.active === '3') zones.push(...$('#themeEditContent').querySelectorAll('[data-photo-drop]'));
+    }
+    return zones.filter(z => z.getClientRects().length && z._dropFile);
+  };
+  const setOver = z => {
+    if (over === z) return;
+    over?.classList.remove('is-drop-over');
+    over = z; over?.classList.add('is-drop-over');
+  };
+  /* 받을 칸이 보이면 칸들을 초록 점선으로 띄우고, 없을 때만 «이미지 블록으로 추가» 안내를 덮는다 */
   const show = on => {
-    if (on && !veil.parentNode) document.body.appendChild(veil);
-    if (!on && veil.parentNode) veil.remove();
-    const cv = $('#canvas'); if (cv) cv.classList.toggle('is-drop', on);
+    const zoned = on && zonesNow().length > 0;
+    document.body.classList.toggle('is-photo-dragging', zoned);
+    const veilOn = on && !zoned;
+    if (veilOn && !veil.parentNode) document.body.appendChild(veil);
+    if (!veilOn && veil.parentNode) veil.remove();
+    const cv = $('#canvas'); if (cv) cv.classList.toggle('is-drop', veilOn);
+    if (!on) setOver(null);
+  };
+  const zoneAt = e => {
+    const z = e.target instanceof Element ? e.target.closest('[data-photo-drop]') : null;
+    return z && zonesNow().includes(z) ? z : null;
   };
   addEventListener('dragenter', e => { if (!hasFiles(e)) return; e.preventDefault(); depth++; show(true); });
   addEventListener('dragover', e => {
     if (!hasFiles(e)) return;
     e.preventDefault();
     try { e.dataTransfer.dropEffect = 'copy'; } catch (_) { }
+    setOver(zoneAt(e));
   });
   addEventListener('dragleave', e => {
     if (!hasFiles(e)) return;
@@ -14877,11 +14911,19 @@ $('#filePick').onchange = e => {
   addEventListener('drop', e => {
     if (!hasFiles(e)) return;
     e.preventDefault();
+    const zone = zoneAt(e);
     depth = 0; show(false);
     const f = imageFileOf(e.dataTransfer);
     if (!f) { toast('이미지 파일만 넣을 수 있습니다'); return; }
-    const crop = document.querySelector('#modalRoot .crop, #formatWrap .crop');
-    if (crop && crop._dropFile) { crop._dropFile(f); return; }
+    /* ① 놓은 그 칸 */
+    if (zone) { zone._dropFile(f); return; }
+    /* ② 칸 밖: 떠 있는 창 → 이미지 블록 편집 → 테마 편집(장식 이미지).
+       테마 편집은 창이 아닌 옆 패널이라 따로 찾는다 — 없으면 새 이미지 블록이 생겨 버렸다. */
+    const themeEditing = $('#tabSlider')?.dataset.active === '3';
+    const target = document.querySelector('#modalRoot [data-photo-drop], #modalRoot .crop')
+      || document.querySelector('#formatWrap .crop')
+      || (themeEditing && document.querySelector('#themeEditContent [data-photo-fallback]'));
+    if (target && target._dropFile) { target._dropFile(f); return; }
     if ($('#modalRoot').firstChild) return;      /* 다른 모달이 떠 있으면 건드리지 않는다 */
     readImageFile(f, d => startNew('image', d));
   });
@@ -16142,11 +16184,9 @@ function openSaveSheet(items) {
   const panel = el('div', 'savesheet-panel');
   panel.appendChild(el('div', 'savesheet-title',
     items.length > 1 ? `이미지 ${items.length}장이 완성됐습니다` : '이미지가 완성됐습니다'));
-  panel.appendChild(el('p', 'savesheet-sub', isIOS()
-    ? '공유를 눌러 “이미지 저장”을 고르면 사진첩에 들어갑니다. 아래 이미지를 길게 눌러 저장해도 됩니다.'
-    : isDesktopSafari()
-      ? '완성된 이미지를 확인한 뒤 내려받기를 눌러주세요.'
-      : '내려받거나 다른 앱으로 보낼 수 있습니다.'));
+  /* iPhone 만 사진첩 저장 방법이 화면에 드러나지 않아 안내를 남긴다 */
+  if (isIOS()) panel.appendChild(el('p', 'savesheet-sub',
+    '공유를 눌러 “이미지 저장”을 고르면 사진첩에 들어갑니다. 아래 이미지를 길게 눌러 저장해도 됩니다.'));
 
   const prev = el('div', 'savesheet-prev');
   items.forEach(s => { const i = el('img'); i.src = s.url; i.alt = s.name; prev.appendChild(i); });
