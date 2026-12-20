@@ -96,6 +96,8 @@
   --r-xs:4px; --r-card:14px; --r-sheet:24px;
   --r-field:6px;      /* 입력칸 · 선택칸 · 숫자칸 — 버튼(8px)보다 한 단계 단정하게 */
   --r-field-lg:10px;  /* 여러 줄 글 작성창 */
+  --r-composer-mobile:14px; /* 휴대폰 하단 글 작성창. 서식 · 올리기 같은 동그란 아이콘 버튼을 칸 안에 늘 품는
+                               «도구 막대형 입력» 이라, 안쪽 동그란 버튼과 바깥 모서리의 곡률을 맞춘다 (메신저 입력창 형태) */
   --r-topbar:10px;    /* 상단바 버튼 (32px) — 아이콘만 남는 휴대폰에서도 정사각으로 보이지 않게 */
 
   /* ── 글꼴 ── */
@@ -266,18 +268,22 @@ input:focus-visible,textarea:focus-visible,select:focus-visible,
 }
 .decoration-fields{margin-top:12px;gap:12px}
 .decoration-fields .field{margin:0}
-.decoration-input{position:relative}
-.decoration-input .inp{padding-inline-end:42px}
-.decoration-clear{
+/* 한 줄 글자 입력칸의 지우기(X) — 공용 규칙 [clearableInput]
+   대상: 글자를 받는 한 줄 .inp (이름 · 제목 · 곡명 …). 제외: 색상 코드 · 숫자 조절 · 선택 · 여러 줄.
+   값이 있을 때만 보인다 — :placeholder-shown 으로 가려서 코드가 값을 바꿔도 따로 맞출 일이 없다.
+   칸 안 아이콘이지만 글자가 있을 때만 잠깐 나오는 보조 표시라 칸 모서리(--r-field)는 그대로 둔다. */
+.inp-clear-wrap{position:relative;display:block;width:100%;min-width:0}
+.inp-clear-wrap .inp{padding-inline-end:42px}
+.inp-clear{
   position:absolute;inset-inline-end:2px;inset-block:0;display:grid;place-items:center;width:36px;
-  background:none;border:0;border-radius:var(--r-sm);color:var(--c-text-secondary);cursor:pointer
+  background:none;border:0;border-radius:var(--r-field);color:var(--c-text-secondary);cursor:pointer
 }
-.decoration-clear[hidden]{display:none}
-.decoration-clear svg{width:20px;height:20px}
-.decoration-clear circle{fill:currentColor;opacity:.12}
-.decoration-clear:focus-visible circle{opacity:.22}
-@media (hover:hover) and (pointer:fine){ .decoration-clear:hover circle{opacity:.22} }
-.decoration-clear path{fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round}
+.inp-clear-wrap .inp:placeholder-shown + .inp-clear{display:none}
+.inp-clear svg{width:20px;height:20px}
+.inp-clear circle{fill:currentColor;opacity:.12}
+.inp-clear:focus-visible circle{opacity:.22}
+@media (hover:hover) and (pointer:fine){ .inp-clear:hover circle{opacity:.22} }
+.inp-clear path{fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round}
 .decoration-photo{display:grid;gap:8px}
 .decoration-photo-stage{min-height:0}
 .decoration-photo-stage .crop{max-width:min(100%,calc(180px * var(--ar,1)),calc(36dvh * var(--ar,1)))}
@@ -2592,6 +2598,7 @@ body.is-photo-dragging :is(.photo-slot-btn,.bgimg-drop)[data-photo-drop].is-drop
   border-radius:var(--r-field-lg);border-color:var(--editor-line);box-shadow:var(--editor-lift);
   transition:border-color var(--dur-fast),box-shadow var(--dur-fast);
 }
+@media (max-width:899px){ .sheet .inp-group{border-radius:var(--r-composer-mobile)} }
 .sheet .inp-group:focus-within{
   border-color:var(--c-primary-hover);box-shadow:var(--editor-focus),var(--editor-lift);
 }
@@ -8275,30 +8282,17 @@ function openDecorationEditor() {
     }
     const field = el('div', 'field');
     const caption = el('label', 'lab', label);
-    const control = el('div', 'decoration-input');
     const input = el('input', 'inp');
     input.id = 'decoration-' + key;
     caption.htmlFor = input.id;
     input.value = valueOf(key);
     input.placeholder = placeholder || '';
     if (key === 'bubbleHeaderSubtitle') input.inputMode = 'numeric';
-    const clear = el('button', 'decoration-clear');
-    clear.type = 'button';
-    clear.setAttribute('aria-label', label + ' 지우기');
-    clear.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m9 9 6 6m0-6-6 6"/></svg>';
-    clear.hidden = !input.value;
     input.oninput = () => {
       if (key === 'bubbleHeaderSubtitle') input.value = input.value.replace(/[^0-9]/g, '');
-      clear.hidden = !input.value;
       setValue(key, input.value);
     };
-    clear.onclick = () => {
-      input.value = '';
-      input.focus({ preventScroll: true });
-      input.dispatchEvent(new Event('input', { bubbles: true }));
-    };
-    control.append(input, clear);
-    field.append(caption, control);
+    field.append(caption, clearableInput(input, label));
     body.appendChild(field);
   }
   const foot = el('div', 'modal-foot');
@@ -11042,7 +11036,7 @@ function buildMusicEditor(host, block) {
   const mkInput = (key, ph) => {
     const i = el('input', 'inp'); i.value = block[key] || ''; i.placeholder = ph;
     i.oninput = () => { block[key] = i.value; save(); renderCanvas(); };
-    return i;
+    return clearableInput(i, ph);
   };
   infoCol.append(mkInput('title', '곡명'), mkInput('artist', '아티스트'));
   topRow.append(prev, infoCol);
@@ -13356,7 +13350,7 @@ function syncThemeEditFormV2() {
   nameInp.value = t.name || '';
   nameInp.placeholder = '테마명';
   nameInp.oninput = () => { t.name = nameInp.value; };
-  nameField.appendChild(nameInp);
+  nameField.appendChild(clearableInput(nameInp, '테마 이름'));
   body.appendChild(nameField);
 
   /* ═══ 장식 (프레임 + 헤더 통합) ═══ */
@@ -14672,6 +14666,25 @@ function sliderH(label, val, min, max, step, on, suffix, format = Math.round) {
   row._setValue(val);
   row.append(caption, input);
   return row;
+}
+/* 한 줄 글자 입력칸 + 지우기(X) — 글자를 받는 한 줄 .inp 는 모두 이것으로 감싼다 [.inp-clear-wrap].
+   지우면 input 이벤트를 다시 보내 칸마다 달린 oninput(저장 · 미리보기)이 그대로 돈다.
+   이미 화면에 꽂힌 칸이면 그 자리에서 감싼다. */
+function clearableInput(input, label) {
+  const wrap = el('div', 'inp-clear-wrap');
+  if (!input.placeholder) input.placeholder = ' ';   /* :placeholder-shown 이 «비었음» 을 알 수 있게 */
+  const clear = el('button', 'inp-clear');
+  clear.type = 'button';
+  clear.setAttribute('aria-label', label + ' 지우기');
+  clear.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m9 9 6 6m0-6-6 6"/></svg>';
+  clear.onclick = () => {
+    input.value = '';
+    input.focus({ preventScroll: true });
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+  };
+  if (input.parentNode) input.parentNode.insertBefore(wrap, input);
+  wrap.append(input, clear);
+  return wrap;
 }
 /* 사진 위 작은 버튼 — 사진을 넣는 모든 자리가 같은 순서 · 같은 아이콘 · 같은 모양을 쓴다.
    [↺ 처음 상태로(위치 · 확대만 되돌림)] [✎ 바꾸기] [🗑 삭제] */
@@ -17437,6 +17450,8 @@ $('#btnSettings').setAttribute('aria-controls', 'settingsPanel');
 $('#btnAdd').setAttribute('aria-controls', 'actionMenu');
 syncBtnAddState();
 $('#charNameV2').setAttribute('aria-label', '캐릭터 이름');
+[['#charNameV2', '캐릭터 이름'], ['#signNameV2', '서명 이름'], ['#signMakerV2', '제작자']]
+  .forEach(([selector, label]) => clearableInput($(selector), label));
 $('#btnCharAvatarV2').setAttribute('role', 'button');
 $('#btnCharAvatarV2').tabIndex = 0;
 $('#btnCharAvatarV2').setAttribute('aria-label', '캐릭터 이미지 편집');
