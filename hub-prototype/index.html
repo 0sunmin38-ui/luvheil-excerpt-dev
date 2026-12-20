@@ -390,7 +390,7 @@ function pdBoothFit(){
     const bw=Math.round(Math.max(300,Math.min(600,innerWidth*.45,((bottom-r.top-chrome)*ar+20)*1.15)));
     // 그래도 길면(아주 긴 세로 사진) 창을 위로 올린다. 홈에서는 오른쪽에 붙어 있으니 오른쪽 끝을 지킨다
     const bh=chrome+(bw-20)/ar,top=Math.max(8,Math.min(r.top,bottom-bh));
-    Object.assign(w.style,{width:bw+'px',right:'auto',top:top+'px',left:(pd.scope?r.left:Math.max(8,r.right-bw))+'px'});
+    Object.assign(w.style,{width:bw+'px',right:'auto',top:top+'px',left:(pd.scope?(w._auto?pdSideX('booth',bw):r.left):Math.max(8,r.right-bw))+'px'});
   };
   img.src=x.src;
 }
@@ -431,22 +431,27 @@ function pdFrame(){
   const d=$('.pd-desk')||$('.stage-window');if(d){const b=d.getBoundingClientRect();if(b.width)return b}
   const ex=Math.max(30,(innerWidth-1240)/2),ty=Math.min(76,Math.max(42,innerHeight*.07)),sb=Math.min(142,Math.max(100,innerHeight*.14));
   return{left:ex,top:ty,right:innerWidth-ex,bottom:innerHeight-sb,width:innerWidth-ex*2,height:innerHeight-ty-sb}}
+/* 페어 페이지 가로 자리: 포토부스는 바탕 창 왼쪽 밖에 걸치고(안쪽으로 80px 겹침), 폴더는 오른쪽 밖으로 200px 나간다.
+   화면 끝 16px 에서 막히니, 화면이 좁을수록 바탕 창 안으로 밀려 들어온다 */
+function pdSideX(a,w,f=pdFrame()){
+  return a==='booth'?Math.max(16,f.left-w+80):Math.max(16,Math.min(innerWidth-16-w,f.right-w+200))}
+addEventListener('resize',()=>{if(innerWidth<=820||!pd.scope)return;const f=pdFrame();
+  ['booth','memo'].forEach(a=>{const w=pdW(a);if(w._auto)w.style.left=pdSideX(a,w.offsetWidth,f)+'px'})});
 /* 처음 자리: 조금씩 불규칙하게. 화면이 넉넉하면(바탕 창 옆 여백이 넓으면) 바탕 창 밖으로 걸치기도 한다 */
 function pdPlace(){
   if(innerWidth<=820)return;
   const f=pdFrame(),R=(a,b)=>a+Math.random()*(b-a),side=f.left,over=side>=130?Math.min(side-24,220):0;
-  const put=(a,o)=>{const w=pdW(a);w._saved=null;w.classList.remove('sized');Object.assign(w.style,{right:'auto',width:'',height:''},o)};
+  const put=(a,o)=>{const w=pdW(a);w._saved=null;w._auto=!!pd.scope;w.classList.remove('sized');Object.assign(w.style,{right:'auto',width:'',height:''},o)};
   // 폴더 창 처음 크기: 폴더 세 개가 한 줄에 들어가는 너비(왼쪽 목록 150 + 안쪽 여백 48 + 폴더 104×3 + 사이 10×2 + 테두리),
   // 높이는 그 한 줄이 들어가는 만큼만 (PD_MIN 의 최소 높이)
   const mw=540,mh=PD_MIN.memo[1],b=pdW('booth');
   if(pd.scope){
     // 페어 페이지: 포토부스는 왼쪽 위, 메모(글 목록)는 오른쪽 아래. 포토부스는 페어 정보 상자 위에서 멈추는 크기로
     const info=$('.pd-info')?.getBoundingClientRect(),infoTop=info&&info.height?info.top:f.bottom-250;
-    const bx=f.left+(over?R(-over,30):R(18,50)),by=f.top+R(30,over?70:50);
+    const by=f.top+R(30,over?70:50);
     const bw=Math.max(300,Math.min(460,innerWidth*.34,(infoTop-14-by-152)/.75)); // 152 = 제목줄·필름 띠·버튼 높이
-    put('booth',{left:bx+'px',top:by+'px',width:bw+'px'});
-    const mx=f.right-mw+(over?R(-30,over):-R(18,50));
-    put('memo',{left:mx+'px',top:Math.max(8,f.bottom-mh-R(18,over?60:40))+'px',width:mw+'px',height:mh+'px'});
+    put('booth',{left:pdSideX('booth',bw,f)+'px',top:by+'px',width:bw+'px'});
+    put('memo',{left:pdSideX('memo',mw,f)+'px',top:Math.max(8,f.bottom-mh-R(18,over?60:40))+'px',width:mw+'px',height:mh+'px'});
   }else{
     // 홈·도구 화면: 메모 왼쪽 위, 포토부스 오른쪽 위
     const mx=f.left+(over?R(-over,40):R(18,60)),my=f.top+R(36,over?120:80);
@@ -481,19 +486,19 @@ function pdWireWin(w){
       (target||$('#pdHome')).focus()}});
   zm.addEventListener('click',e=>{e.stopPropagation();if(innerWidth<=820)return;pdFront(w);w.classList.add('zooming');setTimeout(()=>w.classList.remove('zooming'),450);
     if(w._saved){Object.assign(w.style,w._saved);if(!w._saved.height)w.classList.remove('sized');w._saved=null;return}
-    const r0=w.getBoundingClientRect();w._saved={left:r0.left+'px',top:r0.top+'px',width:w.style.width,height:w.style.height,right:'auto'};
+    const r0=w.getBoundingClientRect();w._auto=false;w._saved={left:r0.left+'px',top:r0.top+'px',width:w.style.width,height:w.style.height,right:'auto'};
     const d=pdFrame(),pad=16,maxW=d.width-pad*2,maxH=d.height-pad*2-34;
     let W2=maxW;if(ratio){const k=a==='prev'?1:.75,chrome=w.offsetHeight-w.offsetWidth*k;W2=Math.min(maxW,(maxH-chrome)/k)}
     if(!ratio)w.classList.add('sized');Object.assign(w.style,{right:'auto',left:(d.left+(d.width-W2)/2)+'px',top:(d.top+pad+34)+'px',width:W2+'px',height:ratio?'':maxH+'px'})});
   const bar=w.querySelector('.pd-bar');
   bar.addEventListener('dblclick',e=>{if(!e.target.closest('.pd-dots,.pd-addr'))zm.click()});
   bar.addEventListener('pointerdown',e=>{if(innerWidth<=820||e.target.closest('.pd-dots,.pd-addr a'))return;const r0=w.getBoundingClientRect(),dx=e.clientX-r0.left,dy=e.clientY-r0.top;bar.setPointerCapture(e.pointerId);
-    const mv=ev=>{w.style.left=Math.max(-r0.width+90,Math.min(innerWidth-90,ev.clientX-dx))+'px';w.style.top=Math.max(0,Math.min(innerHeight-120,ev.clientY-dy))+'px';w.style.right='auto'};
+    const mv=ev=>{w._auto=false;w.style.left=Math.max(-r0.width+90,Math.min(innerWidth-90,ev.clientX-dx))+'px';w.style.top=Math.max(0,Math.min(innerHeight-120,ev.clientY-dy))+'px';w.style.right='auto'};
     const up=()=>{bar.removeEventListener('pointermove',mv);bar.removeEventListener('pointerup',up)};
     bar.addEventListener('pointermove',mv);bar.addEventListener('pointerup',up)});
   ['r','b','c'].forEach(k=>{const h=document.createElement('span');h.className='pd-rz '+k;h.setAttribute('aria-hidden','true');w.append(h);
     h.addEventListener('pointerdown',e=>{if(innerWidth<=820)return;e.stopPropagation();e.preventDefault();pdFront(w);
-      const r0=w.getBoundingClientRect(),x1=e.clientX,y1=e.clientY;h.setPointerCapture(e.pointerId);w.classList.add('resizing');
+      const r0=w.getBoundingClientRect(),x1=e.clientX,y1=e.clientY;h.setPointerCapture(e.pointerId);w.classList.add('resizing');w._auto=false;
       w.style.left=r0.left+'px';w.style.top=r0.top+'px';w.style.right='auto';
       const mv=ev=>{if(k!=='b')w.style.width=Math.max(PD_MIN[a][0],Math.min(innerWidth-r0.left-8,r0.width+ev.clientX-x1))+'px';
         if(k!=='r'&&!ratio){w.classList.add('sized');w.style.height=Math.max(PD_MIN[a][1],Math.min(innerHeight-r0.top-8,r0.height+ev.clientY-y1))+'px';w.style.maxHeight='none'}};
