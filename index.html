@@ -2036,12 +2036,6 @@ body:has(.sheet.is-settling) .stage{transition:none}
 .tgl-inline{display:flex;align-items:center;justify-content:space-between;gap:var(--sp-sm)}
 .tgl-inline > .lab{margin:0;flex:1}
 /* 토글 (텍스트) */
-.tgl-text{display:inline-flex;background:var(--c-surface);border:1px solid var(--c-border);border-radius:var(--r-full);padding:2px}
-.tgl-text.is-fill{display:flex;width:100%}
-.tgl-text button{flex:1 1 0;min-width:0;height:24px;padding:0 var(--sp-sm);border:none;border-radius:var(--r-full);background:transparent;font-size:var(--fs-xs);color:var(--c-text-secondary);cursor:pointer;transition:var(--tr-ctl);white-space:nowrap}
-.tgl-text button.is-on{background:var(--c-primary-muted);border:1px solid var(--c-primary);color:var(--c-primary-text)}
-.tgl-text button:disabled{opacity:0.4;cursor:not-allowed}
-.tgl-text.is-disabled{opacity:0.5}
 
 /* 스테퍼 .step (v2) */
 .step{display:flex;align-items:center;gap:6px}
@@ -2147,7 +2141,7 @@ body:has(.sheet.is-settling) .stage{transition:none}
 /* btn-drop */
 /* 비활성 버튼 — 원색 유지 + 명도 처리 */
 .btn:disabled,.btn.is-disabled{opacity:0.5;pointer-events:none;cursor:default}
-button:disabled:not(.tgl-text button){opacity:0.5;cursor:default}
+button:disabled{opacity:0.5;cursor:default}
 
 .lab{font-size:var(--fs-ctl);color:var(--c-text-secondary);display:block;margin-bottom:8px;font-weight:var(--fw-medium)}
 .lab-sub{font-size:var(--fs-xs);color:var(--c-text-tertiary);font-weight:var(--fw-normal);display:block;margin-top:2px}
@@ -2191,13 +2185,8 @@ button:disabled:not(.tgl-text button){opacity:0.5;cursor:default}
 .settings-flow .seg button{min-height:30px}
 .signature-settings .seg button{height:34px;min-height:34px;display:flex;align-items:center;justify-content:center}
 .settings-flow .seg button small{margin:2px 0 0}
-.image-editor .crop-ratios,.bg-image-settings .crop-ratios{margin:0;gap:4px;padding:4px;border-radius:var(--r-sm);background:var(--c-surface)}
-.image-editor .crop-ratios button,.bg-image-settings .crop-ratios button{background:transparent;min-height:34px;font-size:var(--fs-ctl)}
-.image-editor .crop-ratios button.on,.bg-image-settings .crop-ratios button.on{background:var(--c-primary-muted);border-color:var(--c-primary);color:var(--c-primary-text)}
-.image-editor .crop-ratios button{font-size:var(--fs-xs);padding-inline:2px}
-.theme-decor-settings .crop-ratios{margin:0;gap:4px;padding:4px;border-radius:var(--r-sm);background:var(--c-surface)}
-.theme-decor-settings .crop-ratios button{margin:0;min-height:34px;background:transparent;font-size:var(--fs-ctl)}
-.theme-decor-settings .crop-ratios button.on{background:var(--c-primary-muted);border-color:var(--c-primary);color:var(--c-primary-text)}
+.seg.crop-ratios button{min-height:34px}
+.image-editor .seg.crop-ratios button{padding-inline:2px}   /* 선택지가 6개라 좁다 */
 /* 사진 위 버튼 묶음 — 사진을 넣는 모든 자리 공용 [photoBtn] */
 .photo-actions{position:absolute;right:8px;bottom:8px;z-index:4;display:flex;gap:6px}
 .photo-actions[hidden],.photo-actions>[hidden]{display:none}
@@ -2425,15 +2414,6 @@ body.is-photo-dragging :is(.photo-slot-btn,.bgimg-drop)[data-photo-drop].is-drop
     linear-gradient(to bottom,transparent calc(33.333% - .5px),rgba(255,255,255,.55) calc(33.333% - .5px) calc(33.333% + .5px),transparent calc(33.333% + .5px)),
     linear-gradient(to bottom,transparent calc(66.666% - .5px),rgba(255,255,255,.55) calc(66.666% - .5px) calc(66.666% + .5px),transparent calc(66.666% + .5px));
 }
-/* [원본 msg-crop-ratios] */
-.crop-ratios{display:flex;gap:6px;margin-bottom:10px}
-.crop-ratios button{
-  flex:1;min-width:0;padding:6px 4px;border-radius:var(--r-sm);
-  background:var(--c-surface-sunken);border:1px solid transparent;
-  font-size:var(--fs-ctl);font-weight:var(--fw-medium);color:var(--c-text-secondary);line-height:1.25;
-}
-.crop-ratios button small{display:block;font-size:var(--fs-xs);font-weight:var(--fw-normal);opacity:.75;margin-top:2px}
-.crop-ratios button.on{background:var(--c-primary-muted);border-color:var(--c-primary);color:var(--c-primary-text);font-weight:var(--fw-bold)}
 /* 배경 이미지 미리보기 — 캔버스의 배경 층[.cv-bg]을 «그대로» 줄여 세운다. 예전에는 그림을
    cover 로 한 번 깔기만 해서 회전·위치·확대·흐림·덮기가 하나도 안 비쳤다 — 여기서 본 것과
    캔버스에 나오는 것이 서로 달랐다. 비율까지 캔버스를 따르므로 잘리는 자리도 같다.
@@ -10171,7 +10151,7 @@ function openCharacterPosition(anchor, character) {
   pop.setAttribute('role', 'group');
   pop.setAttribute('aria-label', title);
   pop.appendChild(el('div', 'pop-title', title));
-  const choices = el('div', 'seg hub-seg'); choices.dataset.slide = '';
+  const choices = el('div', 'seg');
   [['left', '왼쪽'], ['right', '오른쪽']].forEach(([value, label]) => {
     const active = (character.position || 'left') === value;
     const button = el('button', active ? 'is-on' : '', label);
@@ -11263,14 +11243,15 @@ function buildImageEditor(host, block, initialSrc) {
   });
   sideField.appendChild(sideChoices);
 
-  const ratios = el('div', 'crop-ratios');
+  const ratios = el('div', 'seg crop-ratios');
   /* 이전에 저장한 채우기 이미지는 편집할 때만 기존 비율을 유지할 수 있다. */
   (draft.ratio === 'fill' ? ['fill', ...IMAGE_RATIOS] : IMAGE_RATIOS).forEach(r => {
-    const b = el('button', draft.ratio === r ? 'on' : '');
+    const b = el('button', draft.ratio === r ? 'is-on' : '');
+    b.type = 'button';
     b.textContent = r === 'fill' ? '기존 채우기' : r === 'original' ? '원본' : r;
     b.onclick = () => {
       draft.ratio = r;
-      [...ratios.children].forEach(x => x.classList.toggle('on', x === b));
+      [...ratios.children].forEach(x => { x.classList.toggle('is-on', x === b); x.setAttribute('aria-pressed', String(x === b)); });
       crop._setRatio(r === 'fill' ? fillPreviewRatio : r, true);
       syncSizeFields();
       applySize();
@@ -11473,7 +11454,7 @@ function buildDividerEditor(host, block) {
   /* 선택 항목 자체가 종류를 설명하므로 이름은 접근성 그룹에만 둔다. */
 
   /* segment 버튼들 */
-  const seg = el('div', 'seg hub-seg');
+  const seg = el('div', 'seg');
   seg.setAttribute('role', 'group');
   seg.setAttribute('aria-label', '구분선 종류');
   DIVIDER_STYLES.forEach(ds => {
@@ -11992,13 +11973,14 @@ function openBgImageModal(cur, onDone, t, options = {}) {
     }, { passive: false });
 
     /* 비율 선택 */
-    const ratios = el('div', 'crop-ratios');
+    const ratios = el('div', 'seg crop-ratios');
     Object.keys(RATIOS).forEach(r => {
-      const b = el('button', ((c.ratio || '9:16') === r) ? 'on' : '');
+      const b = el('button', ((c.ratio || '9:16') === r) ? 'is-on' : '');
+      b.type = 'button';
       b.innerHTML = `${r}<small>${RSUB[r]}</small>`;
       b.onclick = () => {
         c.mode = 'ratio'; c.ratio = r;
-        [...ratios.children].forEach(x => x.classList.toggle('on', x === b));
+        [...ratios.children].forEach(x => { x.classList.toggle('is-on', x === b); x.setAttribute('aria-pressed', String(x === b)); });
         sizePreview();
         up();
       };
@@ -12274,7 +12256,7 @@ function enhanceControls(root = document) {
   root.querySelectorAll('button').forEach(button => {
     if (!button.hasAttribute('aria-label') && button.title) button.setAttribute('aria-label', button.title);
     if (button.matches('.back-btn') && !button.title && !button.textContent.trim()) button.setAttribute('aria-label', '목록으로 돌아가기');
-    if (button.matches('.seg button,.tgl-text button')) button.setAttribute('aria-pressed', String(button.classList.contains('is-on')));
+    if (button.matches('.seg button')) button.setAttribute('aria-pressed', String(button.classList.contains('is-on')));
   });
   root.querySelectorAll('.section-header').forEach(header => {
     const section = header.closest('.section');
@@ -13101,11 +13083,11 @@ function themeDecorImageControls(t, up, rerender, showHeading = true) {
   /* 크기 — 상단·하단은 캔버스 높이, 좌측·우측은 캔버스 폭의 몇 분의 몇 */
   const ratioField = el('div', 'field');
   ratioField.appendChild(el('span', 'lab', '이미지 크기'));
-  const ratios = el('div', 'crop-ratios');
+  const ratios = el('div', 'seg crop-ratios');
   ratios.setAttribute('role', 'group');
   ratios.setAttribute('aria-label', '이미지 크기');
   DECOR_SIZES.forEach(([key]) => {
-    const button = el('button', d.size === key ? 'on' : '', key);
+    const button = el('button', d.size === key ? 'is-on' : '', key);
     button.type = 'button';
     button.setAttribute('aria-pressed', String(d.size === key));
     button.onclick = () => {
@@ -13113,7 +13095,7 @@ function themeDecorImageControls(t, up, rerender, showHeading = true) {
       if (issue) { toast(issue, 3600); return; }
       d.size = key; d.crop = null; appliedRatio = cropRatio(); crop._setRatio(appliedRatio, true);
       [...ratios.children].forEach(item => {
-        item.classList.toggle('on', item === button);
+        item.classList.toggle('is-on', item === button);
         item.setAttribute('aria-pressed', String(item === button));
       });
       refresh();
@@ -13482,7 +13464,7 @@ function syncThemeEditFormV2() {
     /* 크기 설정 탭: 내용 맞춤 / 페이지 분할 */
     const modeField = el('div', 'field');
     modeField.appendChild(el('label', 'lab', '크기 설정'));
-    const modeTabs = el('div', 'seg hub-seg'); modeTabs.dataset.slide = '';
+    const modeTabs = el('div', 'seg');
     const fitBtn = el('button', (c.mode || 'ratio') === 'fit' ? 'is-on' : '', '내용 맞춤');
     const splitBtn = el('button', (c.mode || 'ratio') !== 'fit' ? 'is-on' : '', '페이지 분할');
     fitBtn.onclick = () => { c.mode = 'fit'; save(); rerender(); };
@@ -13509,7 +13491,7 @@ function syncThemeEditFormV2() {
 
       ratioField.appendChild(el('label', 'lab', '비율'));
       const RSUB = { '9:16': '스토리', '3:4': '세로', '1:1': '정사각', '4:3': '가로', '16:9': '와이드' };
-      const ratioTabs = el('div', 'seg hub-seg');
+      const ratioTabs = el('div', 'seg');
       Object.keys(RATIOS).forEach(k => {
         const b = el('button', c.ratio === k ? 'is-on' : '');
         b.innerHTML = `${k}<small>${RSUB[k]}</small>`;
@@ -13717,7 +13699,7 @@ function syncThemeEditFormV2() {
   grouping.appendChild(groupingToggle);
   styleHead.appendChild(grouping);
   styleField.appendChild(styleHead);
-  const styleSeg = el('div', 'seg hub-seg');
+  const styleSeg = el('div', 'seg');
   [['bubble', '말풍선'], ['script', '각본'], ['notif', '알림'], ['sns', '트윗'], ['plain', '없음']].forEach(([v, l]) => {
     const b = el('button', (t.bubbleStyle || 'bubble') === v ? 'is-on' : '', l);
     b.onclick = () => {
@@ -14575,7 +14557,7 @@ function signatureSeparator(cur, on) {
   return group;
 }
 function signatureStyles(bold, italic, on) {
-  const group = el('div', 'seg hub-seg');
+  const group = el('div', 'seg');
   group.setAttribute('role', 'group');
   group.setAttribute('aria-label', '서식');
   [['bold', '볼드', '<b>B</b>', bold], ['italic', '이탤릭', '<i>I</i>', italic]].forEach(([key, label, icon, value]) => {
@@ -14595,7 +14577,7 @@ function signatureStyles(bold, italic, on) {
   return group;
 }
 function segment(items, cur, on) {
-  const s = el('div', 'seg hub-seg');
+  const s = el('div', 'seg');
   items.forEach(([v, l, isHtml]) => {
     const b = el('button', String(cur) === String(v) ? 'is-on' : '');
     if (isHtml) b.innerHTML = l; else b.textContent = l;
