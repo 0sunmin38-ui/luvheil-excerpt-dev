@@ -94,6 +94,9 @@
   /* ── 둥글기 ── */
   --r-sm:8px; --r-md:12px; --r-lg:16px; --r-xl:24px; --r-full:9999px;
   --r-xs:4px; --r-card:14px; --r-sheet:24px;
+  --r-field:6px;      /* 입력칸 · 선택칸 · 숫자칸 — 버튼(8px)보다 한 단계 단정하게 */
+  --r-field-lg:10px;  /* 여러 줄 글 작성창 */
+  --r-topbar:10px;    /* 상단바 버튼 (32px) — 아이콘만 남는 휴대폰에서도 정사각으로 보이지 않게 */
 
   /* ── 글꼴 ── */
   --font:"Pretendard",-apple-system,BlinkMacSystemFont,system-ui,"Apple SD Gothic Neo",sans-serif;
@@ -187,7 +190,8 @@ input:focus-visible,textarea:focus-visible,select:focus-visible,
 .brand .brand-main{position:absolute;left:0;top:0;z-index:5;height:56px;width:calc(56px * 171 / 54)}
 .brand .brand-mini{display:none;width:100%;height:100%}
 .topbar-actions{display:flex;gap:6px;min-width:0}
-.topbar-actions .btn{height:30px;padding:0 12px}
+.topbar-actions .btn{height:32px;padding:0 12px;border-radius:var(--r-topbar)}
+.topbar-actions .btn-icon{width:32px;padding:0}
 /* 이름을 붙이면 셋을 합쳐 300px 가까이 된다 — 좁은 화면에서는 기호만 남긴다 */
 @media (max-width:560px){ .topbar-actions .btn-word{display:none} }
 /* 모바일 폭: 글자를 빼고 사과! 만 상단바 안에 — 줄여서 읽기 힘든 글자보다 또렷한 기호가 낫다 */
@@ -1581,7 +1585,7 @@ input:focus-visible,textarea:focus-visible,select:focus-visible,
 .inp-group{
   display:flex;align-items:flex-end;gap:var(--sp-sm,8px);
   background:var(--c-surface);border:1px solid var(--c-border);
-  border-radius:var(--r-xl,24px);
+  border-radius:var(--r-field-lg);
   padding:8px 12px;
   position:relative;
 }
@@ -2047,7 +2051,7 @@ body:has(.sheet.is-settling) .stage{transition:none}
 @media (hover:hover) and (pointer:fine){ .step button:hover{background:var(--c-border)} }
 .step input{
   width:48px;height:28px;text-align:center;
-  background:var(--c-surface-sunken);border:none;border-radius:var(--r-sm);
+  background:var(--c-surface-sunken);border:none;border-radius:var(--r-field);
   font-size:var(--fs-sm);color:var(--c-text);
 }
 /* 스테퍼 확장 (index.html 전용) */
@@ -2069,7 +2073,7 @@ body:has(.sheet.is-settling) .stage{transition:none}
 .inp{
   width:100%;height:38px;padding:0 var(--sp-md);
   background:var(--c-surface);border:1px solid var(--c-border);
-  border-radius:var(--r-sm);font-size:var(--fs-sm);color:var(--c-text);
+  border-radius:var(--r-field);font-size:var(--fs-sm);color:var(--c-text);
 }
 /* 입력 포커스 — 시트 안팎 공통 */
 .inp:focus,.sel:focus,.step input:focus{border-color:var(--c-primary-hover);box-shadow:var(--editor-focus);outline:none}
@@ -2078,7 +2082,7 @@ body:has(.sheet.is-settling) .stage{transition:none}
 .sel{
   width:100%;height:38px;padding:0 var(--sp-md);padding-right:32px;
   background:var(--c-surface-sunken);border:1px solid transparent;
-  border-radius:var(--r-sm);font-size:var(--fs-sm);color:var(--c-text);
+  border-radius:var(--r-field);font-size:var(--fs-sm);color:var(--c-text);
   cursor:pointer;appearance:none;
   background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23636366' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
   background-repeat:no-repeat;background-position:right 10px center;background-size:16px;
@@ -2585,7 +2589,7 @@ body.is-photo-dragging :is(.photo-slot-btn,.bgimg-drop)[data-photo-drop].is-drop
 
 /* 편집기 표면과 조작 상태 (토큰은 :root 의 --editor-*) */
 .sheet .inp-group{
-  border-radius:var(--r-lg);border-color:var(--editor-line);box-shadow:var(--editor-lift);
+  border-radius:var(--r-field-lg);border-color:var(--editor-line);box-shadow:var(--editor-lift);
   transition:border-color var(--dur-fast),box-shadow var(--dur-fast);
 }
 .sheet .inp-group:focus-within{
