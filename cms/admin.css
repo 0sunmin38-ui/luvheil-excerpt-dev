@@ -124,6 +124,22 @@ body{min-height:100vh;color:var(--c-ink);font-size:var(--fs-base)}
 .photo-tools .icon-btn:disabled{opacity:.3;cursor:default}
 .photo-tools .del{color:var(--c-ink-3)}
 .photo-tools .del:hover{color:var(--c-danger)}
+/* 선물 표시: 꺼져 있으면 흐리게, 켜면 또렷하게 + 사진 테두리 */
+.photo-tools .gift{filter:grayscale(1);opacity:.45}
+.photo-tools .gift[aria-pressed="true"]{filter:none;opacity:1;background:rgba(242,194,48,.18)}
+.photo-tile.is-gift .photo-img{box-shadow:0 0 0 3px #F2C230}
+
+/* 프롬프트 */
+.prompt-list{gap:var(--sp-4)}
+.prompt-row{display:grid;gap:var(--sp-2);padding-bottom:var(--sp-4);border-bottom:1px solid var(--c-line)}
+.prompt-row:last-child{padding-bottom:0;border-bottom:0}
+.prompt-head{display:flex;align-items:center;gap:var(--sp-2)}
+.prompt-head .input{flex:1;min-width:0}
+.prompt-head .input.date{flex:0 0 150px}
+.prompt-head .icon-btn{flex:none;color:var(--c-ink-3)}
+.prompt-head .icon-btn:disabled{opacity:.3;cursor:default}
+.prompt-head .del:hover{color:var(--c-danger)}
+.prompt-row .textarea{font-family:var(--mono,ui-monospace),monospace;font-size:var(--fs-sm);line-height:1.6}
 
 /* 대화 */
 .av-field{display:flex;align-items:center;gap:var(--sp-3)}

@@ -3,15 +3,19 @@
   'use strict';
   const dot = d => String(d == null ? '' : d).replace(/-/g, '.');
 
-  /* 페어 JSON → 화면용 Pair. images 는 예전 생성 규칙 그대로 */
+  /* 페어 JSON → 화면용 Pair. images 는 예전 생성 규칙 그대로.
+     사진마다 gift: true 면 «선물» (폴더 사진 > 선물에 모이고 포토부스에서는 빠진다).
+     사진이 없을 때 쓰는 표지 12컷은 마지막 3컷을 선물로 보여 준다 (선물 폴더 견본) */
+  const SAMPLE_GIFTS = 3;
   function toPair(j) {
     const photos = Array.isArray(j.photos) ? j.photos : [];
     const has = photos.length > 0;
     const images = Array.from({ length: has ? photos.length : 12 }, (_, i) => has
-      ? { i, src: photos[i].src }
-      : { i, src: undefined });
+      ? { i, src: photos[i].src, gift: photos[i].gift === true }
+      : { i, src: undefined, gift: i >= 12 - SAMPLE_GIFTS });
     const out = Object.assign({}, j, {
       images,
+      prompts: Array.isArray(j.prompts) ? j.prompts : [],
       posts: (j.posts || []).map(po => Object.assign({}, po, { date: dot(po.date) })),
     });
     if (has) out.photos = photos.map(p => p.src); else delete out.photos;

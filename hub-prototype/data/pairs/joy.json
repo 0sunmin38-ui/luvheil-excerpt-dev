@@ -49,5 +49,19 @@
     ]
   },
   "bigTop": "Abraxas",
-  "bigBottom": "und Vogel"
+  "bigBottom": "und Vogel",
+  "prompts": [
+    {
+      "id": "inah",
+      "title": "Inah",
+      "date": "2026-12-20",
+      "body": "girl, beautiful, 0.3::young::, greyish black hair, long hair, sleek straight hair, flat hair, curtain bangs, forehead exposed, black eyes, tareme, peach blush, pale skin, slender, large-breast,"
+    },
+    {
+      "id": "lorenzo",
+      "title": "Lorenzo",
+      "date": "2026-12-20",
+      "body": "man, 3::aged up::, composed expression, reserved expression, stoic expression, calm and steady gaze, restrained emotions, 1.2::neatly combed back hair::, grayish hair, short hair, jitome, blue eyes, half-lidded eyes, slightly narrowed eyes, sharp eyes, square face, defined jawline, very tall, broad shoulders, -2::thick eyebrows::, tailored three-piece suit, sharply tailored jacket, double-breasted vest, crisp pale blue dress shirt, elegant necktie with subtle muted pattern"
+    }
+  ]
 }

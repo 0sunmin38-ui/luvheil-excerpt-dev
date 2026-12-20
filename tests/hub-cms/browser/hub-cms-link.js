@@ -46,7 +46,9 @@
     await call('POST', '/api/publish', { pair: 'cloud9', id });
     f = await open('#/pair/cloud9');
     const d = f.contentDocument;
-    await until(() => d.querySelector(`#pdMemo .row[data-post="${id}"]`), '메모 목록에 시험 글');
+    await until(() => d.querySelector('#pdMemo .pd-fold[data-f="log"]'), '페어 폴더');
+    d.querySelector('#pdMemo .pd-fold[data-f="log"]').click();
+    await until(() => d.querySelector(`#pdMemo .row[data-post="${id}"]`), '로그 목록에 시험 글');
     assert(!d.querySelector('link[href$="chosun-myungjo.css"]'), '열기 전에는 글꼴 css 없음');
     d.querySelector(`#pdMemo .row[data-post="${id}"]`).click();
     await until(() => d.querySelector('.pd-note .post-body .pl'), '글 본문');

@@ -27,5 +27,13 @@
     "avatar": "media/cloud9/best-quality-8k-highres-clean-lineart-de-f6c99e.jpg"
   },
   "bigTop": "Cloud",
-  "bigBottom": "Nine"
+  "bigBottom": "Nine",
+  "prompts": [
+    {
+      "id": "claudia",
+      "title": "Claudia",
+      "date": "2026-12-20",
+      "body": "girl, pale skin, peach blush, reddish brown hair, 1.5::forehead exposed::, parted bangs, blunt bob, emerald green eyes, 0.2::tareme::, doe eyes, under eyelashes, oval face, very small_breast, slender,"
+    }
+  ]
 }

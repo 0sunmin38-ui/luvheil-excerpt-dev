@@ -145,8 +145,8 @@
   /* ---------- 상태 ---------- */
   const state = { site: null, pairs: {}, dirty: false, save: null, saving: false, edits: 0, hash: null };
   const views = {};
-  const SUBS = { info: 'pairInfo', photos: 'photos', posts: 'posts', talk: 'talk' };
-  const SUB_LABEL = { info: '정보', photos: '사진', posts: '글', talk: '대화' };
+  const SUBS = { info: 'pairInfo', prompts: 'prompts', photos: 'photos', posts: 'posts', talk: 'talk' };
+  const SUB_LABEL = { info: '정보', prompts: '프롬프트', photos: '사진', posts: '글', talk: '대화' };
 
   const statusEl = () => $('#saveStatus');
   function setStatus(text, kind) {
@@ -503,8 +503,8 @@
     const count = h('span', { class: 'hint' });
     const empty = h('p', { class: 'empty' }, '아직 사진이 없어요. 사진을 이 칸에 끌어다 놓거나 추가 버튼을 눌러요.');
     const sync = () => {
-      const n = grid.children.length;
-      count.textContent = n ? n + '장' : '';
+      const n = grid.children.length, g = $$('.photo-tile.is-gift', grid).length;
+      count.textContent = n ? n + '장' + (g ? ' · 선물 ' + g : '') : '';
       empty.hidden = n > 0;
       [...grid.children].forEach((t, i) => {
         $('button.left', t).disabled = i === 0;
@@ -513,8 +513,15 @@
     };
 
     let dragTile = null;
+    /* 선물 표시: 켜면 허브 폴더의 사진 > 선물에 모이고 포토부스에서는 빠진다 (photos[].gift) */
+    const giftBtn = t => {
+      const on = () => t.classList.contains('is-gift');
+      const b = h('button', { type: 'button', class: 'icon-btn gift', 'aria-label': '선물로 표시', title: '선물', 'aria-pressed': String(on()),
+        onclick: () => { t.classList.toggle('is-gift'); b.setAttribute('aria-pressed', String(on())); sync(); ctx.dirty(); } }, '🎁');
+      return b;
+    };
     function tile(ph) {
-      const t = h('figure', { class: 'photo-tile', draggable: 'true', dataset: { src: ph.src } });
+      const t = h('figure', { class: 'photo-tile' + (ph.gift === true ? ' is-gift' : ''), draggable: 'true', dataset: { src: ph.src } });
       const move = dir => { if (moveEl(t, dir)) { sync(); ctx.dirty(); $(dir < 0 ? 'button.left' : 'button.right', t).focus(); } };
       t.append(
         h('div', { class: 'photo-img' }, h('img', { src: media(ph.src), alt: '', loading: 'lazy', draggable: 'false' })),
@@ -523,6 +530,7 @@
             h('button', { type: 'button', class: 'icon-btn left', 'aria-label': '앞으로', onclick: () => move(-1) }, '←'),
             h('button', { type: 'button', class: 'icon-btn right', 'aria-label': '뒤로', onclick: () => move(1) }, '→'),
             h('span', { class: 'photo-tools-gap' }),
+            giftBtn(t),
             h('button', { type: 'button', class: 'icon-btn del', 'aria-label': '사진 지우기', onclick: () => remove(t) }, '✕'))));
       // 버튼 위에서 누르면 끌지 않는다
       t.addEventListener('pointerdown', e => { t.draggable = !e.target.closest('input, button'); });
@@ -629,9 +637,74 @@
     sync();
 
     ctx.onSave(async () => {
-      const photos = $$('.photo-tile', grid).map(t => ({ src: t.dataset.src }));
+      // 사진마다 파일에 있던 다른 값은 남기고 src 순서 · gift 만 고친다
       const latest = await Api.get(path);
+      const old = new Map((latest.photos || []).map(x => [x.src, x]));
+      const photos = $$('.photo-tile', grid).map(t => {
+        const ph = Object.assign({}, old.get(t.dataset.src), { src: t.dataset.src });
+        if (t.classList.contains('is-gift')) ph.gift = true; else delete ph.gift;
+        return ph;
+      });
       latest.photos = photos;
+      await Api.put(path, latest);
+      state.pairs[id] = latest;
+    });
+  };
+
+  /* ---------- 프롬프트 ----------
+     허브 폴더의 페어 > 프롬프트 (아이폰 메모 앱 창으로 열린다). 데이터: 페어 파일 prompts[] = { id, title, date, body }.
+     허브 목록은 날짜 최신순이고, 같은 날짜끼리는 여기 적힌 순서를 따른다 */
+  const today = () => new Date().toLocaleDateString('sv-SE');
+  const newPromptId = used => { let i = used.size + 1, id; do id = 'prompt-' + (i++); while (used.has(id)); return id; };
+  views.prompts = async (box, ctx) => {
+    const id = ctx.pair, path = 'data/pairs/' + id + '.json';
+    const p = await Api.get(path);
+    const list = h('div', { class: 'rows prompt-list' });
+    const count = h('span', { class: 'hint' });
+    const empty = h('p', { class: 'empty' }, '아직 프롬프트가 없어요. 추가를 눌러 시작해요.');
+    const syncAll = () => {
+      const rs = $$('.prompt-row', list);
+      rs.forEach((r, i) => { $('button.up', r).disabled = i === 0; $('button.down', r).disabled = i === rs.length - 1; });
+      count.textContent = rs.length ? rs.length + '개' : '';
+      empty.hidden = rs.length > 0;
+    };
+    function promptRow(q) {
+      const row = h('div', { class: 'prompt-row', dataset: { id: q ? q.id : '' } });
+      const move = dir => { if (moveEl(row, dir)) { syncAll(); ctx.dirty(); $(dir < 0 ? 'button.up' : 'button.down', row).focus(); } };
+      row.append(
+        h('div', { class: 'prompt-head' },
+          input('title', q ? q.title : '', { placeholder: '제목 (예: 캐릭터 이름)', 'aria-label': '제목' }),
+          input('date', q ? q.date : today(), { type: 'date', 'aria-label': '날짜', class: 'input date' }),
+          h('button', { type: 'button', class: 'icon-btn up', 'aria-label': '위로', onclick: () => move(-1) }, '↑'),
+          h('button', { type: 'button', class: 'icon-btn down', 'aria-label': '아래로', onclick: () => move(1) }, '↓'),
+          h('button', { type: 'button', class: 'icon-btn del', 'aria-label': '이 프롬프트 지우기', onclick: () => { row.remove(); syncAll(); ctx.dirty(); } }, '✕')),
+        textarea('body', q ? q.body : '', { rows: 4, placeholder: '본문 — 허브에서 복사 버튼으로 이 글자를 그대로 복사해요', 'aria-label': '본문' }));
+      return row;
+    }
+    (p.prompts || []).forEach(q => list.append(promptRow(q)));
+    const add = h('button', { type: 'button', class: 'btn glass-b sm add-prompt', onclick: () => { const r = promptRow(); list.prepend(r); syncAll(); ctx.dirty(); $('[name=title]', r).focus(); } }, '+ 프롬프트 추가');
+    box.append(card(null,
+      h('div', { class: 'card-head' }, h('h2', {}, '프롬프트'), count, h('span', { class: 'grow' }), add),
+      empty, list));
+    syncAll();
+
+    ctx.onSave(async () => {
+      const rows = $$('.prompt-row', list).map(r => ({ r, id: r.dataset.id, title: $('[name=title]', r).value.trim(), date: $('[name=date]', r).value.trim(), body: $('[name=body]', r).value.replace(/\s+$/, '') }));
+      const kept = rows.filter(x => x.title || x.body.trim());   // 아무것도 안 쓴 줄은 버린다
+      const bad = kept.find(x => !x.title || !x.body.trim() || (x.date && !/^\d{4}-\d{2}-\d{2}$/.test(x.date)));
+      if (bad) {
+        bad.r.scrollIntoView({ block: 'center' });
+        $(!bad.title ? '[name=title]' : !bad.body.trim() ? '[name=body]' : '[name=date]', bad.r).focus();
+        throw new Error(!bad.title ? '제목 없는 프롬프트가 있어요' : !bad.body.trim() ? '본문 없는 프롬프트가 있어요' : '날짜를 확인해 주세요');
+      }
+      const latest = await Api.get(path);
+      const used = new Set(kept.map(x => x.id).filter(Boolean));
+      latest.prompts = kept.map(x => {
+        if (!x.id) { x.id = newPromptId(used); used.add(x.id); x.r.dataset.id = x.id; }
+        return { id: x.id, title: x.title, date: x.date, body: x.body };
+      });
+      rows.filter(x => !kept.includes(x)).forEach(x => x.r.remove());
+      syncAll();
       await Api.put(path, latest);
       state.pairs[id] = latest;
     });

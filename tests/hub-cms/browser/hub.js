@@ -28,11 +28,14 @@
   assert($$('.char-chips li')[0].style.getPropertyValue('--dot').toUpperCase() === '#4E9A63', '칩 색');
   assert($('#about .body p').innerHTML === '반이입 오픈 CBC<br>느리고 오래 감정을 적어내리는 중!', 'About 소개 줄바꿈');
 
-  // 페어 페이지: 정보 상자 + 빈 메모
+  // 페어 페이지: 정보 상자 + 폴더(프롬프트 · 사진 · 로그) → 빈 로그
   location.hash = '#/pair/cloud9';
   await until(() => $('.pd-info .dd'), '페어 정보');
   assert(/^D\+/.test($('.pd-info .dd').textContent), 'D+ 로 시작');
-  await until(() => $('#pdMemo .pd-empty'), '메모 창 빈 상태');
+  await until(() => $('#pdMemo .pd-fold[data-f="log"]'), '페어 폴더');
+  assert([...document.querySelectorAll('#pdMemo .pd-fold')].map(b => b.dataset.f).join() === 'prompts,photos,log', '페어 안 폴더 3개');
+  $('#pdMemo .pd-fold[data-f="log"]').click();
+  await until(() => $('#pdMemo .pd-empty'), '로그 빈 상태');
   assert(!$('#pdMemo .row'), '샘플 글 없음');
   assert($('#pdMemo .pd-empty').textContent === '아직 글이 없어요', '빈 상태 문구');
 
@@ -72,7 +75,9 @@
     await until(() => f.contentWindow && f.contentWindow.hubReady, 'iframe hubReady', 5000);
     await f.contentWindow.hubReady;
     const d = f.contentDocument, q = s => d.querySelector(s);
-    await until(() => q(`#pdMemo .row[data-post="${id}"]`), '메모 목록에 시험 글');
+    await until(() => q('#pdMemo .pd-fold[data-f="log"]'), '페어 폴더');
+    q('#pdMemo .pd-fold[data-f="log"]').click();
+    await until(() => q(`#pdMemo .row[data-post="${id}"]`), '로그 목록에 시험 글');
     assert(!q('#pdMemo .pd-empty'), '글이 있으면 빈 상태 없음');
     assert(q(`#pdMemo .row[data-post="${id}"] time`).textContent === '2026.12.16', '목록 날짜 표시형');
     // 로그 알림: notice 를 글자 그대로

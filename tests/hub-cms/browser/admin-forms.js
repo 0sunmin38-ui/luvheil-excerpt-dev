@@ -18,10 +18,10 @@
   const siteRaw = await text('/data/site.json'), pairRaw = await text('/data/pairs/cloud9.json');
   assert(siteRaw.startsWith('{') && pairRaw.startsWith('{'), '데이터 파일 읽힘');
 
-  // 틀: 왼쪽 메뉴에 About · 기본 설정 · 페어 3개 × 정보·사진·글·대화
+  // 틀: 왼쪽 메뉴에 About · 기본 설정 · 페어 3개 × 정보·프롬프트·사진·글·대화
   assert($$('nav a').some(a => a.textContent.trim() === 'About'), '메뉴 About');
   assert($$('nav a').some(a => a.textContent.trim() === '기본 설정'), '메뉴 기본 설정');
-  for (const id of ['cloud9', 'joy', 'yun']) for (const sub of ['info', 'photos', 'posts', 'talk'])
+  for (const id of ['cloud9', 'joy', 'yun']) for (const sub of ['info', 'prompts', 'photos', 'posts', 'talk'])
     assert($(`nav a[href="#/pair/${id}/${sub}"]`), `메뉴 ${id}/${sub}`);
 
   const origPut = Api.put;

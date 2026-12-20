@@ -123,6 +123,24 @@ def main():
             for ph in obj.get("photos") or []:
                 if need(rel, ph, ["src"]):
                     img(rel, ph["src"])
+                    if "gift" in ph and not isinstance(ph["gift"], bool):
+                        err(rel, "photos 의 gift 는 true/false 여야 함 · %s" % ph.get("src"))
+            prompts = obj.get("prompts")
+            if prompts is not None and not isinstance(prompts, list):
+                err(rel, "prompts 가 목록이 아님")
+            seen = set()
+            for q in prompts if isinstance(prompts, list) else []:
+                if not need(rel, q, ["id", "title", "body"]):
+                    continue
+                if not ID_RE.match(str(q["id"])):
+                    err(rel, "프롬프트 id 가 올바르지 않음 · %r" % (q["id"],))
+                elif q["id"] in seen:
+                    err(rel, "프롬프트 id 가 겹침 · %s" % q["id"])
+                seen.add(q["id"])
+                if not str(q["title"]).strip() or not str(q["body"]).strip():
+                    err(rel, "프롬프트 제목이나 본문이 비어 있음 · %s" % q["id"])
+                if q.get("date") not in (None, "") and bad_date(q.get("date")):
+                    err(rel, "프롬프트 date 가 YYYY-MM-DD 날짜가 아님 · %r" % (q.get("date"),))
             talk = obj.get("talk")
             if isinstance(talk, dict):
                 img(rel, talk.get("avatar"))
