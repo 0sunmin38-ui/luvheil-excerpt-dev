@@ -350,7 +350,9 @@ main.pairpage{padding:0;min-height:100vh}
   body.is-pair .pd-layer{padding-top:190px}
   .pd-win{position:relative!important;left:auto!important;right:auto!important;top:auto!important;width:100%!important;height:auto!important}
   .pd-win.closed{display:none}
-  .pd-booth .pd-shot{aspect-ratio:var(--shot-ar,4/3)!important;max-height:62vh;flex:none!important;min-height:0;background-size:contain!important;background-color:rgba(255,255,255,.55)} /* 모바일: 첫 사진 비율 + 맞추기(그림 전체) */
+  .pd-booth .pd-shot{aspect-ratio:var(--shot-ar,4/3)!important;max-height:62vh;flex:none!important;
+    width:min(calc(100% - 20px),calc(62vh * var(--shot-ar,4/3)));margin:10px auto 0;align-self:center; /* 칸 너비를 직접 정해 가운데로: 높이가 62vh 에 막히면 Safari 는 칸을 좁혀 왼쪽에 붙였다 */
+    min-height:0;background-size:contain!important;background-color:rgba(255,255,255,.55)} /* 모바일: 첫 사진 비율 + 맞추기(그림 전체) */
   #pdBooth{order:-3}#pdMemo{order:-2}.pd-note{order:-1;max-height:none} /* 위에서부터 포토부스 → 폴더 → 글 */
   .pd-side{display:none}.pd-folder .pd-main{min-height:300px}
   .pd-prev{position:fixed!important;left:10px!important;right:10px!important;top:auto!important;bottom:96px;width:auto!important}
