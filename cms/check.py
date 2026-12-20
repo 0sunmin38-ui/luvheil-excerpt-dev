@@ -120,6 +120,7 @@ def main():
             if bad_date(obj.get("since")):
                 err(rel, "since 가 YYYY-MM-DD 날짜가 아님 · %r" % (obj.get("since"),))
             img(rel, obj.get("cover"))
+            img(rel, obj.get("coverSrc"))  # 표지 원본 (관리 페이지가 다시 자를 때 쓴다)
             for ph in obj.get("photos") or []:
                 if need(rel, ph, ["src"]):
                     img(rel, ph["src"])
@@ -144,6 +145,7 @@ def main():
             talk = obj.get("talk")
             if isinstance(talk, dict):
                 img(rel, talk.get("avatar"))
+                img(rel, talk.get("avatarSrc"))  # 프로필 원본
                 for old in ("avatarA", "avatarB"):  # 예전 키: 남아 있으면 그 경로도 확인 (관리 페이지가 저장할 때 avatar 로 옮긴다)
                     img(rel, talk.get(old))
                 if talk.get("date") not in (None, "") and bad_date(talk.get("date")):

@@ -9,7 +9,9 @@
    2. 독의 대화(창 제목 Talk): 목록 = 페어 목록. 페어를 누르면 채팅방이 열리고, 페어 파일의 대사(talk.lines)가
       한 줄씩 천천히 들어온다(입력 중 … → 말풍선). 말한 사람이 페소(p.a, "나")면 오른쪽(노란 말풍선), 나머지는 왼쪽.
       왼쪽 프로필은 캐릭터 사진 하나(talk.avatar). 비어 있으면 페어 표지.
-      끝나면 처음부터 다시.
+      대화 안에서만 쓰는 이름: talk.name = 목록 · 방 제목 · 알림에 뜨는 이름(비면 페어 이름),
+      talk.nick = 말풍선 위 캐릭터(p.b) 이름(비면 대사의 «누가» 그대로). 허브의 다른 곳은 그대로 페어 · 캐릭터 이름.
+      대사가 «(답장 없음)» 이면 입력 중 … 만 떴다가 말풍선 없이 사라진다. 마지막 줄까지 오면 거기서 끝 (다시 돌지 않는다).
    본 스크립트의 PAIRS · pairOf · parse · pdWin · pdWireWin · pdOpen · pdNote 등을 그대로 쓴다.
    PAIRS 는 데이터를 읽은 뒤에 차므로 window.hubReady 를 기다렸다가 시작한다.
    ===================================================================== */
@@ -21,6 +23,8 @@ const KK_IC='<svg viewBox="0 0 32 32"><rect x="2.5" y="2.5" width="27" height="2
 const av=p=>{ // 프로필: 캐릭터 사진(talk.avatar). 없으면 페어 표지
   const src=(p.talk||{}).avatar||p.cover;
   return `<span class="kk-av" style="--c:${p.pal[1]};--img:${esc(pdUrl(src))}" aria-hidden="true"></span>`};
+const kkName=p=>String(p.talk?.name||'').trim()||p.name;                                   // 대화 안 이름
+const kkWho=(p,who)=>(who===p.b&&String(p.talk?.nick||'').trim())||who;                     // 말풍선 위 이름
 const hhmm=()=>{const d=new Date(),h=d.getHours();return `${h<12?'오전':'오후'} ${h%12||12}:${String(d.getMinutes()).padStart(2,'0')}`};
 // 날짜 칩: talk.date(YYYY-MM-DD). 비었거나 잘못된 값이면 오늘
 const dateLine=s=>{let d=new Date((s||'')+'T00:00');if(isNaN(d))d=new Date();return `${d.getFullYear()}년 ${d.getMonth()+1}월 ${d.getDate()}일 ${'일월화수목금토'[d.getDay()]}요일`};
@@ -43,8 +47,8 @@ async function showNoti(pairs){
   const c=pick(all),x={p:c.p,po:c.po,s:pick(c.lines)};notiTarget=x;
   card.innerHTML=`<span class="kk-noti-ic" aria-hidden="true">${KK_IC}</span>
    <span class="kk-noti-txt"><span class="kk-noti-top"><span>Talk</span><time>지금</time></span>
-   <strong>${esc(x.p.name)}</strong><span class="kk-noti-msg">${esc(x.s)}</span><span class="kk-noti-sub">${esc(x.po.title)}</span></span>`;
-  card.setAttribute('aria-label',`대화 알림. ${x.p.name}: ${x.s}. 눌러서 ${x.po.title} 열기`);
+   <strong>${esc(kkName(x.p))}</strong><span class="kk-noti-msg">${esc(x.s)}</span><span class="kk-noti-sub">${esc(x.po.title)}</span></span>`;
+  card.setAttribute('aria-label',`대화 알림. ${kkName(x.p)}: ${x.s}. 눌러서 ${x.po.title} 열기`);
   card.style.transform='';card.style.opacity='';
   noti.classList.remove('on');void noti.offsetWidth;noti.classList.add('on');
 }
@@ -102,12 +106,12 @@ let cur=null,timer=null;
 function friends(){
   $('#kkFriends').innerHTML=`<div class="kk-head"><h3>페어 <span>${PAIRS.length}</span></h3></div>
   <div class="kk-list">
-   ${PAIRS.map(p=>`<button type="button" class="kk-friend" data-kk="${p.id}">${av(p)}<span class="kk-who"><b>${esc(p.name)}</b><small>${esc(p.talk?.status||'')}</small></span></button>`).join('')}
+   ${PAIRS.map(p=>`<button type="button" class="kk-friend" data-kk="${p.id}">${av(p)}<span class="kk-who"><b>${esc(kkName(p))}</b><small>${esc(p.talk?.status||'')}</small></span></button>`).join('')}
   </div>`;
 }
 function bubble(p,m,prev){
   const me=m.who===p.a,first=!prev||prev.who!==m.who||prev.typing;   // 페소 = 나 = 오른쪽
-  const name=m.who;
+  const name=kkWho(p,m.who);
   return `<div class="kk-row ${me?'me':'them'}${first?' first':''}${m.typing?' kk-typing':''}">
    ${!me&&first?av(p):''}
    <div class="kk-col">${!me&&first?`<span class="kk-name">${esc(name)}</span>`:''}
@@ -128,20 +132,23 @@ function push(m){ // 한 줄 덧붙이기
   if(near)box.scrollTop=box.scrollHeight;
 }
 const open=()=>!win.classList.contains('closed')&&cur&&!$('#kkRoom').hidden;
+const NO_REPLY=/^\(\s*답장\s*없음\s*\)$/; // 쓰다가 마는 줄
 function step(){ // 다음 줄: 잠깐 쉼 → 입력 중 → 말풍선
   clearTimeout(timer);if(!open())return;
-  const r=room(cur),lines=pairOf(cur)?.talk?.lines||[];if(!lines.length)return;
-  const {who='',text=''}=lines[r.i%lines.length],again=r.i>0&&r.i%lines.length===0;
+  const r=room(cur),lines=pairOf(cur)?.talk?.lines||[];if(r.i>=lines.length)return;   // 마지막 줄까지 왔으면 끝
+  const {who='',text=''}=lines[r.i],none=NO_REPLY.test(String(text).trim());
   const prev=r.msgs[r.msgs.length-1],same=prev&&prev.who===who;
-  const rest=again?6000:same?500:1100+Math.random()*900;      // 한 바퀴 돌면 조금 길게 쉰다
-  const type=Math.min(3200,700+[...text].length*55);          // 길수록 오래 친다
+  const rest=same?500:1100+Math.random()*900;
+  const type=none?1800+Math.random()*1400:Math.min(3200,700+[...text].length*55);   // 길수록 오래 친다 · 답장 없음은 쓰다가 만다
   timer=setTimeout(()=>{if(!open())return;push({who,typing:true});
-    timer=setTimeout(()=>{if(!open())return;r.i++;push({who,text,time:hhmm()});step()},type)},rest);
+    timer=setTimeout(()=>{if(!open())return;r.i++;
+      if(none)$('#kkMsgs .kk-typing')?.remove();else push({who,text,time:hhmm()});
+      step()},type)},rest);
 }
 function enter(id){
   cur=id;const p=pairOf(id);
   $('#kkFriends').hidden=true;$('#kkRoom').hidden=false;
-  $('#kkRoomName').textContent=p.name;$('#kkRoomCount').textContent='2';
+  $('#kkRoomName').textContent=kkName(p);$('#kkRoomCount').textContent='2';
   draw();step();
 }
 function leave(){clearTimeout(timer);cur=null;$('#kkRoom').hidden=true;$('#kkFriends').hidden=false;friends()}

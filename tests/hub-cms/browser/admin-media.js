@@ -54,7 +54,7 @@
     await until(() => status() === '저장됨', '사진 저장됨 (' + status() + ')');
     let pj = await Api.get(PAIR);
     assert(pj.photos.length === N + 1 && pj.photos[N].src === added, 'photos 끝에 새 사진');
-    assert(pj.photos.every(ph => Object.keys(ph).join() === 'src'), '사진은 {src} 만 저장');
+    assert(Object.keys(pj.photos[N]).join() === 'src', '새 사진은 {src} 만 저장 (있던 사진의 다른 값은 남긴다)');
     assert(pj.talk.lines.length === 14 && pj.radio.length === 3 && pj.cover === orig.cover, '다른 칸 그대로');
 
     // 순서: 마지막 사진을 ← 로 한 칸 앞으로
@@ -115,16 +115,41 @@
     assert(rows()[0].classList.contains('is-me') && !rows()[1].classList.contains('is-me'), '페소(a) 줄 = 오른쪽("나") 표시');
     assert($$('#view .av-field').length === 1 && $$('#view .field > label').some(l => l.textContent === '캐릭터 프로필'), '프로필 칸 하나 = 캐릭터 프로필');
 
+    // 프로필 사진: 누르면 편집 창(정사각 틀) → 사진 고르기 → 확인하면 자른 사진 · 원본이 올라간다
+    $('#view .av-btn').click();
+    await until(() => $('.modal .image-editor'), '프로필 편집 창');
+    const avc = $('.modal .crop').getBoundingClientRect();
+    assert(Math.abs(avc.width / avc.height - 1) < 0.01, '정사각 틀 (' + avc.width + '×' + avc.height + ')');
+    const acv = document.createElement('canvas'); acv.width = 400; acv.height = 300;
+    acv.getContext('2d').fillRect(0, 0, 400, 300);
+    const adt = new DataTransfer(); adt.items.add(new File([await new Promise(r => acv.toBlob(r, 'image/png'))], 'face.png', { type: 'image/png' }));
+    const ain = $('.modal input[type="file"]'); ain.files = adt.files; ain.dispatchEvent(new Event('change', { bubbles: true }));
+    await until(() => $('.modal .crop img') && $('.modal .crop img').naturalWidth === 400 && !$('.modal .modal-foot .btn.pri').disabled, '고른 사진이 틀에');
+    assert(!$('.modal .photo-btn[title="사진 비우기"]').hidden, '프로필은 비우기 버튼 있음');
+    $('.modal .modal-foot .btn.pri').click();
+    await until(() => !$('.modal') && /avatar-[0-9a-f]{6}\.jpg/.test($('#view .av-img').style.backgroundImage), '확인 → 프로필 바뀜', 10000);
+
+    // 대화 안에서만 쓰는 이름 (비우면 저장하지 않는다)
+    type($('#view input[name="talkName"]'), '구름이');
+    type($('#view input[name="talkNick"]'), '나인');
     type($('#view textarea[name="paste"]'), 'Cloud : 안녕\nNine : 응');
     $('#view button.paste-replace').click();
     await until(() => rows().length === 2, '붙여 넣기 → 2줄');
-    assert(rows()[0].querySelector('input[name="who"]').value === 'Cloud' && rows()[1].querySelector('input[name="text"]').value === '응', '줄 내용');
+    assert(rows()[0].querySelector('input[name="who"]').value === 'Cloud' && rows()[1].querySelector('[name="text"]').value === '응', '줄 내용');
+    // 여러 줄 대사: 대사 칸은 textarea, 줄바꿈이 그대로 저장된다
+    const tx = rows()[1].querySelector('textarea[name="text"]');
+    assert(tx, '대사 칸 = textarea');
+    type(tx, '응\n지금 갈게');
     $('#saveBtn').click();
     await until(() => status() === '저장됨', '대화 저장됨 (' + status() + ')');
     pj = await Api.get(PAIR);
-    assert(JSON.stringify(pj.talk.lines) === JSON.stringify([{ who: 'Cloud', text: '안녕' }, { who: 'Nine', text: '응' }]), 'talk.lines 2줄');
+    assert(JSON.stringify(pj.talk.lines) === JSON.stringify([{ who: 'Cloud', text: '안녕' }, { who: 'Nine', text: '응\n지금 갈게' }]), 'talk.lines 2줄 · 줄바꿈 그대로');
     assert(pj.talk.status === orig.talk.status && pj.talk.date === orig.talk.date && pj.photos.length === N, '다른 칸 그대로');
+    assert(pj.talk.name === '구름이' && pj.talk.nick === '나인' && pj.name === orig.name, '대화방 이름 · 캐릭터 표시 이름 저장, 페어 이름은 그대로');
     assert('avatar' in pj.talk && !('avatarA' in pj.talk) && !('avatarB' in pj.talk), '프로필 키 = avatar 하나 (' + Object.keys(pj.talk) + ')');
+    uploaded.add(pj.talk.avatar); uploaded.add(pj.talk.avatarSrc);
+    assert(/^media\/cloud9\/avatar-[0-9a-f]{6}\.jpg$/.test(pj.talk.avatar) && /^media\/cloud9\/face-[0-9a-f]{6}\.jpg$/.test(pj.talk.avatarSrc)
+      && Math.abs(pj.talk.avatarCrop.width - 0.75) < 0.01 && pj.talk.avatarCrop.height === 1, '프로필 · 원본 · 자른 자리 저장 (' + JSON.stringify([pj.talk.avatar, pj.talk.avatarSrc, pj.talk.avatarCrop]) + ')');
 
     // 이름 없는 줄: 빨간 표시 + 저장 거절
     type($('#view textarea[name="paste"]'), '그냥 줄');

@@ -16,33 +16,196 @@
     "#FBF8E6"
   ],
   "rel": "",
-  "radio": [],
-  "cover": "media/yun/cover-c53694.jpg",
-  "photos": [],
+  "radio": [
+    [
+      "",
+      "회색빛 겨울의 끝자락, 기꺼이"
+    ],
+    [
+      "",
+      "서로의 족쇄가 되어 피워낸 단 한 뼘의 봄."
+    ]
+  ],
+  "cover": "media/yun/cover-12538d.jpg",
+  "photos": [
+    {
+      "src": "media/yun/masterpiece-best-quality-8k-very-aesthet-74cf68.jpg"
+    },
+    {
+      "src": "media/yun/masterpiece-best-quality-8k-very-aesthet-ec5c9e.jpg"
+    },
+    {
+      "src": "media/yun/masterpiece-best-quality-8k-very-aesthet-fdeda9.jpg"
+    },
+    {
+      "src": "media/yun/img-6592-d0d061.jpg"
+    },
+    {
+      "src": "media/yun/masterpiece-best-quality-8k-very-aesthet-1af392.jpg"
+    },
+    {
+      "src": "media/yun/masterpiece-best-quality-8k-very-aesthet-2cac4f.jpg"
+    },
+    {
+      "src": "media/yun/masterpiece-best-quality-8k-very-aesthet-62912c.jpg"
+    },
+    {
+      "src": "media/yun/792ffcd2-9561-42ed-b8d4-2c623e3a0e59-1-1-7071b3.jpg"
+    },
+    {
+      "src": "media/yun/masterpiece-best-quality-8k-very-aesthet-b18797.jpg"
+    },
+    {
+      "src": "media/yun/masterpiece-best-quality-8k-very-aesthet-1c0391.jpg"
+    },
+    {
+      "src": "media/yun/masterpiece-best-quality-8k-very-aesthet-89d20c.jpg"
+    },
+    {
+      "src": "media/yun/masterpiece-best-quality-8k-very-aesthet-497876.jpg"
+    },
+    {
+      "src": "media/yun/img-6600-f4818a.jpg"
+    },
+    {
+      "src": "media/yun/colorful-lineart-0-7-outline-1-4-artist--7e8157.jpg"
+    },
+    {
+      "src": "media/yun/img-5616-b27354.jpg"
+    },
+    {
+      "src": "media/yun/20d9408e-8c52-4729-a6fe-48b1a7eaf1ba-1013b2.jpg"
+    },
+    {
+      "src": "media/yun/622c1e3f-1e27-4cbb-b71d-b910df70b5ae-2ba2e1.jpg"
+    },
+    {
+      "src": "media/yun/2484e101-004f-4e0e-ab15-154df768630e-6f473f.jpg"
+    },
+    {
+      "src": "media/yun/1-cbff6a.jpg",
+      "gift": true
+    },
+    {
+      "src": "media/yun/d2891d27-fce8-4ad2-bf1e-2ee5ec78d592-443d27.jpg",
+      "gift": true
+    },
+    {
+      "src": "media/yun/fe667984-b663-49c7-a048-b50efc113c85-1-1-afcac8.jpg",
+      "gift": true
+    },
+    {
+      "src": "media/yun/23a4ece0-cd99-49a6-86f5-303238597e56-58c644.jpg",
+      "gift": true
+    },
+    {
+      "src": "media/yun/ad1ae5b5-a859-474d-b450-ca89424eb618-2e2cc3.jpg",
+      "gift": true
+    },
+    {
+      "src": "media/yun/5626ae44-c343-4d9f-979c-e014eacdf44c-926468.jpg",
+      "gift": true
+    },
+    {
+      "src": "media/yun/e175f4a8-ca64-417a-b8fc-a1d7c6eb0b1c-1-1-9b64bb.jpg",
+      "gift": true
+    },
+    {
+      "src": "media/yun/bad2670d-1fbc-4efa-80ba-ec6702ffb69a-1-1-ae4331.jpg",
+      "gift": true
+    },
+    {
+      "src": "media/yun/96c19252-bb86-495e-ad35-66d3725488ce-1-1-ad36ae.jpg",
+      "gift": true
+    },
+    {
+      "src": "media/yun/2e556660-ab25-42c7-bc63-dd6c84604de4-1-1-30ab36.jpg",
+      "gift": true
+    },
+    {
+      "src": "media/yun/db20bb97-359f-4b2d-8752-32c970b0e2cf-a9ee63.jpg",
+      "gift": true
+    },
+    {
+      "src": "media/yun/f1500819-b7ab-4f51-958c-14e5457bfab8-1-1-e878a3.jpg",
+      "gift": true
+    }
+  ],
   "posts": [],
   "talk": {
-    "status": "대표 대사 자리",
+    "status": "문 하나만 열어 두었다. 네가 들어온 쪽으로.",
     "date": "2026-12-16",
     "lines": [
       {
-        "who": "문서윤",
-        "text": "대사 자리 1"
-      },
-      {
         "who": "최윤도",
-        "text": "대사 자리 2"
-      },
-      {
-        "who": "최윤도",
-        "text": "대사 자리 3"
+        "text": "오늘 바람 많이 분다. 목도리 했어?"
       },
       {
         "who": "문서윤",
-        "text": "대사 자리 4"
+        "text": "안 했어요. 아저씨가 안 챙겨줬잖아."
+      },
+      {
+        "who": "최윤도",
+        "text": "내 탓인가."
+      },
+      {
+        "who": "문서윤",
+        "text": "응. 아저씨 탓."
+      },
+      {
+        "who": "최윤도",
+        "text": "그래, 내 탓이다. 감기 걸리면 그것도 내 탓이고."
+      },
+      {
+        "who": "문서윤",
+        "text": "그럼 아프면 아저씨가 낫게 해줘야 되는 거예요."
+      },
+      {
+        "who": "최윤도",
+        "text": "그건 원래 하던 거 아니었나."
+      },
+      {
+        "who": "문서윤",
+        "text": "……그런 뜻으로 말한 거 아닌데."
+      },
+      {
+        "who": "최윤도",
+        "text": "알아. 근데 나는 그 뜻으로 대답한 거야."
+      },
+      {
+        "who": "문서윤",
+        "text": "사람 말문 막히게 하는 법도 늘었네."
+      },
+      {
+        "who": "최윤도",
+        "text": "그래야 네가 내 생각하잖아."
+      },
+      {
+        "who": "문서윤",
+        "text": "……집에 빨리 와요."
+      },
+      {
+        "who": "최윤도",
+        "text": "간다."
       }
     ],
-    "avatar": ""
+    "avatar": "",
+    "nick": "남자친구"
   },
   "bigTop": "昀",
-  "bigBottom": "園"
+  "bigBottom": "園",
+  "prompts": [
+    {
+      "id": "prompt-1",
+      "title": "윤도",
+      "date": "2026-12-20",
+      "body": "man, handsome, male, aged up, black hair, combed back hair, swept bangs, 0.2::messy hair::,  0.1::tired::, forehead exposed, soft hair strand,  jitome, dark-green color eyes, slanted eyes, narrow eyes, tall, broad shoulders, expressionless, black suit, loose tie"
+    },
+    {
+      "id": "prompt-2",
+      "title": "서윤",
+      "date": "2026-12-20",
+      "body": "girl, lovely, long hair, blunt bangs, soft dark brown hair, 2::hime cut::, soft brown eyes, tareme, subtle almond-shaped eyes, 1.3::small mole under left eye::, blush, oval face, light smile, medium_breasts, thinwaist,"
+    }
+  ]
 }

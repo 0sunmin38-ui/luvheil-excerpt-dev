@@ -369,30 +369,40 @@
     const id = ctx.pair, path = 'data/pairs/' + id + '.json';
     const p = await Api.get(path);
     let cover = p.cover || '';
+    // 표지 원본과 자른 자리: 다시 편집할 때 원본에서 다시 자른다 (없으면 지금 표지가 원본)
+    let coverSrc = p.coverSrc || '', coverCrop = p.coverCrop || null;
 
     const whoList = h('datalist', { id: 'who-' + id }, [p.a, p.b].filter(Boolean).map(n => h('option', { value: n })));
     const radio = rowList('radio', p.radio, r => h('div', {},
       input('who', r ? r[0] : '', { list: 'who-' + id, placeholder: '누가', 'aria-label': '누가', class: 'input who' }),
       input('line', r ? r[1] : '', { placeholder: '대사', 'aria-label': '대사' })), '줄 추가', ctx);
 
-    /* 표지: 사진을 고르면 편집 창(자르기 · 비율 · 확대)이 뜨고, 적용하면 자른 JPEG 를 올린다.
-       편집 = 지금 표지를 다시 자르기 */
+    /* 표지: 사진(또는 바꾸기)을 누르면 편집 창(채팅 발췌기 캐릭터 이미지 창)이 뜨고, 확인하면 16:9(바탕 맥 창 비율)로 자른 JPEG 를 올린다.
+       원본도 함께 올려 두고(coverSrc) 자른 자리(coverCrop)를 남긴다 — 다음에 열면 원본에서 그 자리부터 다시 조정한다 */
     const hash = state.hash;
     const img = h('img', { alt: '표지 사진', src: media(cover) || null });
     const file = h('input', { type: 'file', accept: 'image/*', hidden: true });
     const pick = h('button', { type: 'button', class: 'btn glass-b sm cover-pick', onclick: () => file.click() }, '바꾸기');
-    const edit = h('button', { type: 'button', class: 'btn glass-b sm cover-edit', hidden: !cover, onclick: () => editCover(media(cover), null) }, '편집');
-    async function editCover(src, raw) {
-      const res = await Admin.openImageEditor(src, { title: '표지 사진' });
-      if (!res || state.hash !== hash) return;
-      const blob = res.raw ? raw : res.blob;
-      if (!blob) return;
+    const edit = h('button', { type: 'button', class: 'btn glass-b sm cover-edit', hidden: !cover, onclick: () => editCover(null) }, '편집');
+    const coverBox = h('button', { type: 'button', class: 'cover-img', 'aria-label': '표지 사진 편집', onclick: () => (cover ? editCover(null) : file.click()) }, img);
+    async function editCover(f) {
+      const res = await Admin.openImageEditor({ title: '표지 사진', ratio: 16 / 9, maxW: 1920, file: f,
+        src: media(coverSrc || cover), crop: coverSrc ? coverCrop : null, hint: '끌어서 위치 · 휠이나 슬라이더로 확대' });
+      if (!res || res.unchanged || res.removed || state.hash !== hash) return;
       pick.disabled = edit.disabled = true;
       setStatus('사진 올리는 중…', 'busy');
       try {
-        const r = await Api.upload(id, blob, res.raw ? raw.name : 'cover.jpg');
-        if (state.hash !== hash) return;
-        cover = r.path;
+        if (res.raw) {
+          const r = await Api.upload(id, res.file, res.file.name);
+          if (state.hash !== hash) return;
+          cover = r.path; coverSrc = ''; coverCrop = null;
+        } else {
+          // 원본: 새로 고른 파일이면 올리고, 아니면 지금 원본(없으면 지금 표지)을 그대로
+          const src = res.file ? (await Api.upload(id, res.file, res.file.name)).path : (coverSrc || cover);
+          const r = await Api.upload(id, res.blob, 'cover.jpg');
+          if (state.hash !== hash) return;
+          cover = r.path; coverSrc = src; coverCrop = res.crop;
+        }
         img.src = media(cover);
         edit.hidden = false;
         markDirty();
@@ -400,12 +410,10 @@
         if (state.hash === hash) setStatus('사진을 올리지 못했어요 · ' + errMsg(e), 'err');
       } finally { pick.disabled = edit.disabled = false; }
     }
-    file.addEventListener('change', async () => {
+    file.addEventListener('change', () => {
       const f = file.files && file.files[0];
       file.value = '';
-      if (!f) return;
-      const url = URL.createObjectURL(f);
-      try { await editCover(url, f); } finally { URL.revokeObjectURL(url); }
+      if (f) editCover(f);
     });
 
     const colors = (name, arr, n, label) => h('div', { class: 'swatches' }, Array.from({ length: n }, (_, i) => colorInput(name, (arr || [])[i], { label: label + ' ' + (i + 1) })));
@@ -427,7 +435,7 @@
         h('div', { class: 'color-fields' },
           field('페어 색 4', colors('pal', p.pal, 4, '페어 색')),
           field('클로버 색 2', colors('grad', p.grad, 2, '클로버 색')))),
-      card('표지 사진', h('div', { class: 'cover' }, h('div', { class: 'cover-img' }, img), h('div', { class: 'cover-side' }, pick, edit), file)),
+      card('표지 사진', h('div', { class: 'cover' }, coverBox, h('div', { class: 'cover-side' }, pick, edit, h('span', { class: 'hint' }, '16:9 · 바탕 점묘 · 사진을 누르면 편집')), file)),
       card(null, h('div', { class: 'card-head' }, h('h2', {}, '페어 페이지 문구'), h('span', { class: 'hint' }, '첫 줄은 맨 위, 마지막 줄은 맨 아래')), whoList, radio));
 
     ctx.onSave(async () => {
@@ -439,7 +447,7 @@
         rel: $('[name=rel]', box).value.trim(),
         bigTop: val('bigTop'), bigBottom: val('bigBottom'),
         radio: $$('.radio-row', box).map(r => [$('[name=who]', r).value.trim(), $('[name=line]', r).value.trim()]).filter(r => r[1]),
-        cover,
+        cover, coverSrc, coverCrop,
       };
       if (!fields.name) throw new Error('페어 이름을 적어 주세요');
       if (!fields.since) throw new Error('시작일을 넣어 주세요');
@@ -459,6 +467,7 @@
         for (const l of lines) if (l && ren.has(l.who)) { l.who = ren.get(l.who); renamed = true; }
       }
       Object.assign(latest, fields);
+      if (!latest.coverSrc) { delete latest.coverSrc; delete latest.coverCrop; }
       await Api.put(path, latest);
       state.pairs[id] = latest;
       if (ren.size) {
@@ -561,8 +570,8 @@
     /* 지우기: 묻고 → 페어 파일에서 빼서 저장 → 저장되면 media/ 파일도 지운다. 표지 사진은 거절 */
     async function remove(t) {
       const src = t.dataset.src;
-      const cover = (state.pairs[id] || p).cover;
-      if (src === cover) { setStatus('표지로 쓰는 사진이에요 · 정보에서 표지를 바꾼 뒤 지워 주세요', 'err'); return; }
+      const cur = state.pairs[id] || p;
+      if (src === cur.cover || src === cur.coverSrc) { setStatus('표지로 쓰는 사진이에요 · 정보에서 표지를 바꾼 뒤 지워 주세요', 'err'); return; }
       if (state.saving) return;
       if (!window.confirm('이 사진을 지울까요?')) return;
       state.saving = true;
@@ -570,7 +579,7 @@
       setStatus('사진 지우는 중…', 'busy');
       try {
         const latest = await Api.get(path);
-        if (latest.cover === src) throw new Error('표지로 쓰는 사진이에요');
+        if (latest.cover === src || latest.coverSrc === src) throw new Error('표지로 쓰는 사진이에요');
         latest.photos = (latest.photos || []).filter(x => x.src !== src);
         await Api.put(path, latest);
         state.pairs[id] = latest;
@@ -719,9 +728,10 @@
     const here = () => state.hash === hash;
     const A = () => (state.pairs[id] || p).a;
 
-    /* 캐릭터 프로필 사진 하나 (talk.avatar): 바꾸기 · 비우기(비우면 허브가 페어 표지를 쓴다).
+    /* 캐릭터 프로필 사진 하나 (talk.avatar): 누르면 편집 창(정사각 · 위치 · 확대), 비우기(비우면 허브가 페어 표지를 쓴다).
+       표지처럼 원본(avatarSrc)과 자른 자리(avatarCrop)를 남겨 다시 조정할 수 있게 한다.
        예전 파일의 avatarA/avatarB 는 처음 값으로만 읽고, 저장하면 avatar 하나로 옮긴다 */
-    const avatars = { avatar: t.avatar || t.avatarA || t.avatarB || '' };
+    const avatars = { avatar: t.avatar || t.avatarA || t.avatarB || '', avatarSrc: t.avatarSrc || '', avatarCrop: t.avatarCrop || null };
     function avatarField(key, who) {
       const img = h('span', { class: 'av-img' });
       const paint = () => {
@@ -732,27 +742,36 @@
         img.textContent = src ? '' : [...(who || '?')][0] || '?';
         clear.disabled = !avatars[key];
       };
-      const file = h('input', { type: 'file', accept: 'image/*', hidden: true });
-      const pick = h('button', { type: 'button', class: 'btn glass-b sm', onclick: () => file.click() }, '바꾸기');
-      const clear = h('button', { type: 'button', class: 'btn ghost sm', onclick: () => { avatars[key] = ''; paint(); ctx.dirty(); } }, '비우기');
-      file.addEventListener('change', async () => {
-        const f = file.files && file.files[0];
-        file.value = '';
-        if (!f) return;
+      // 비어 있으면 편집 창이 빈 틀로 열린다 (틀을 누르면 사진 고르기)
+      const face = h('button', { type: 'button', class: 'av-btn', 'aria-label': (who || '캐릭터') + ' 프로필 사진 편집', onclick: () => editAvatar() }, img);
+      const pick = h('button', { type: 'button', class: 'btn glass-b sm', onclick: () => editAvatar() }, '편집');
+      const clear = h('button', { type: 'button', class: 'btn ghost sm', onclick: () => { avatars[key] = ''; avatars.avatarSrc = ''; avatars.avatarCrop = null; paint(); ctx.dirty(); } }, '비우기');
+      async function editAvatar() {
+        const res = await Admin.openImageEditor({ title: (who || '캐릭터') + ' 프로필', ratio: 1, maxW: 512, maxH: 512, removable: true,
+          src: media(avatars.avatarSrc || avatars[key]), crop: avatars.avatarSrc ? avatars.avatarCrop : null });
+        if (!res || res.unchanged || !here()) return;
+        if (res.removed) { avatars[key] = ''; avatars.avatarSrc = ''; avatars.avatarCrop = null; paint(); markDirty(); return; }
         pick.disabled = true;
         setStatus('사진 올리는 중…', 'busy');
         try {
-          const r = await Api.upload(id, f);
-          if (!here()) return;
-          avatars[key] = r.path;
+          if (res.raw) {
+            const r = await Api.upload(id, res.file, res.file.name);
+            if (!here()) return;
+            avatars[key] = r.path; avatars.avatarSrc = ''; avatars.avatarCrop = null;
+          } else {
+            const src = res.file ? (await Api.upload(id, res.file, res.file.name)).path : (avatars.avatarSrc || avatars[key]);
+            const r = await Api.upload(id, res.blob, 'avatar.jpg');
+            if (!here()) return;
+            avatars[key] = r.path; avatars.avatarSrc = src; avatars.avatarCrop = res.crop;
+          }
           paint();
           markDirty();
         } catch (e) {
           if (here()) setStatus('사진을 올리지 못했어요 · ' + errMsg(e), 'err');
         } finally { pick.disabled = false; }
-      });
+      }
       paint();
-      return h('div', { class: 'av-field' }, img, h('div', { class: 'av-side' }, h('strong', {}, who || key), h('div', { class: 'av-btns' }, pick, clear)), file);
+      return h('div', { class: 'av-field' }, face, h('div', { class: 'av-side' }, h('strong', {}, who || key), h('div', { class: 'av-btns' }, pick, clear)));
     }
 
     /* 대사 목록 */
@@ -775,7 +794,8 @@
       const move = dir => { if (moveEl(row, dir)) { syncAll(); ctx.dirty(); $(dir < 0 ? 'button.up' : 'button.down', row).focus(); } };
       row.append(
         input('who', l ? l.who : '', { list: whoId, placeholder: '누가', 'aria-label': '누가', class: 'input who' }),
-        input('text', l ? l.text : '', { placeholder: '대사', 'aria-label': '대사' }),
+        // 여러 줄 대사: Enter · Shift+Enter 로 줄바꿈 (허브 말풍선도 줄을 그대로 보여 준다)
+        textarea('text', l ? l.text : '', { rows: 1, placeholder: '대사', 'aria-label': '대사', class: 'textarea text' }),
         h('button', { type: 'button', class: 'icon-btn up', 'aria-label': '위로', onclick: () => move(-1) }, '↑'),
         h('button', { type: 'button', class: 'icon-btn down', 'aria-label': '아래로', onclick: () => move(1) }, '↓'),
         h('button', { type: 'button', class: 'icon-btn del', 'aria-label': '이 줄 지우기', onclick: () => { row.remove(); syncAll(); ctx.dirty(); } }, '✕'));
@@ -803,6 +823,9 @@
         h('div', { class: 'grid2' },
           field('상태 메시지', input('status', t.status)),
           field('날짜', input('date', t.date, { type: 'date' }), '대화방 맨 위 날짜 칩. 비우면 그날 날짜')),
+        h('div', { class: 'grid2' },
+          field('대화방 이름', input('talkName', t.name || '', { placeholder: p.name || '' }), '대화 목록 · 방 제목 · 알림에만. 비우면 페어 이름'),
+          field('캐릭터 표시 이름', input('talkNick', t.nick || '', { placeholder: p.b || '' }), '말풍선 위 ' + (p.b || '캐릭터') + ' 이름. 비우면 그대로')),
         h('div', { class: 'grid2' },
           field('캐릭터 프로필', avatarField('avatar', p.b), '비우면 페어 표지 사진'))),
       card('대사 붙여 넣기',
@@ -832,11 +855,18 @@
       latest.talk = Object.assign({}, latest.talk, {
         status: $('[name=status]', box).value.trim(),
         date,
+        name: $('[name=talkName]', box).value.trim(),
+        nick: $('[name=talkNick]', box).value.trim(),
         avatar: avatars.avatar,
+        avatarSrc: avatars.avatarSrc,
+        avatarCrop: avatars.avatarCrop,
         lines,
       });
       delete latest.talk.avatarA;
       delete latest.talk.avatarB;
+      if (!latest.talk.name) delete latest.talk.name;
+      if (!latest.talk.nick) delete latest.talk.nick;
+      if (!latest.talk.avatar || !latest.talk.avatarSrc) { delete latest.talk.avatarSrc; delete latest.talk.avatarCrop; }
       await Api.put(path, latest);
       state.pairs[id] = latest;
     });

@@ -6,25 +6,208 @@
   "owner": "hearts",
   "since": "2026-11-02",
   "grad": [
-    "#3D63F0",
-    "#F9CFDD"
+    "#455A78",
+    "#FFAFA5"
   ],
   "pal": [
-    "#2C4BE0",
-    "#8FB2FF",
-    "#F3A6B8",
-    "#FBE7EE"
+    "#455A78",
+    "#8998B8",
+    "#FFAFA5",
+    "#FFCCB5"
   ],
   "rel": "",
-  "radio": [],
-  "cover": "media/cloud9/cover-7637c7.jpg",
-  "photos": [],
+  "radio": [
+    [
+      "",
+      "The ninth cloud, finally at rest"
+    ],
+    [
+      "",
+      "after wandering a reckless trajectory."
+    ]
+  ],
+  "cover": "media/cloud9/cover-9229a4.jpg",
+  "photos": [
+    {
+      "src": "media/cloud9/best-quality-8k-highres-clean-lineart-de-8d204a.jpg"
+    },
+    {
+      "src": "media/cloud9/best-quality-very-aesthetic-highly-detai-1a1834.jpg"
+    },
+    {
+      "src": "media/cloud9/best-quality-very-aesthetic-highly-detai-ff1470.jpg"
+    },
+    {
+      "src": "media/cloud9/best-quality-8k-highres-colored-lineart--576ab6.jpg"
+    },
+    {
+      "src": "media/cloud9/best-quality-8k-highres-clean-lineart-de-f523ef.jpg"
+    },
+    {
+      "src": "media/cloud9/best-quality-8k-highres-colored-lineart--078788.jpg"
+    },
+    {
+      "src": "media/cloud9/66281970-c3d3-42c6-870e-a0cec7203a06-892d60.jpg"
+    },
+    {
+      "src": "media/cloud9/best-quality-8k-highres-colored-lineart--c54471.jpg"
+    },
+    {
+      "src": "media/cloud9/best-quality-8k-highres-colored-lineart--eb5944.jpg"
+    },
+    {
+      "src": "media/cloud9/best-quality-8k-highres-colored-lineart--13afdf.jpg"
+    },
+    {
+      "src": "media/cloud9/best-quality-8k-highres-colored-lineart--de22d1.jpg"
+    },
+    {
+      "src": "media/cloud9/best-quality-8k-highres-colored-lineart--59e868.jpg"
+    },
+    {
+      "src": "media/cloud9/best-quality-8k-highres-delicate-lineart-0987e8.jpg"
+    },
+    {
+      "src": "media/cloud9/best-quality-8k-highres-delicate-lineart-d7642d.jpg"
+    },
+    {
+      "src": "media/cloud9/41ae8c3a-36c2-483b-b207-485f81db5a02-83711d.jpg"
+    },
+    {
+      "src": "media/cloud9/d1086d2d-6e23-462c-9971-5efe68632211-863336.jpg"
+    },
+    {
+      "src": "media/cloud9/2a0a1640-5e6e-489b-a30b-27fe10a4adb1-978ff8.jpg"
+    },
+    {
+      "src": "media/cloud9/best-quality-8k-highres-colored-lineart--e8924d.jpg"
+    },
+    {
+      "src": "media/cloud9/best-quality-8k-highres-colored-lineart--00a1af.jpg"
+    },
+    {
+      "src": "media/cloud9/best-quality-8k-highres-colored-lineart--a77723.jpg"
+    },
+    {
+      "src": "media/cloud9/best-quality-8k-highres-clean-lineart-de-23e961.jpg"
+    },
+    {
+      "src": "media/cloud9/best-quality-8k-highres-colored-lineart--9ea72f.jpg"
+    },
+    {
+      "src": "media/cloud9/best-quality-8k-highres-colorful-lineart-8be1e7.jpg"
+    },
+    {
+      "src": "media/cloud9/best-quality-very-aesthetic-highly-detai-4c45f9.jpg"
+    },
+    {
+      "src": "media/cloud9/best-quality-8k-highres-colored-lineart--abaddf.jpg"
+    },
+    {
+      "src": "media/cloud9/57c09964-f3a5-45ca-b9be-17d509f6dea7-7e90c8.jpg"
+    },
+    {
+      "src": "media/cloud9/2dc4c555-f999-4e62-b703-3d9dfd375c12-5973fb.jpg"
+    },
+    {
+      "src": "media/cloud9/466b6f32-5c79-41be-a659-941af6d08960-1ec292.jpg",
+      "gift": true
+    },
+    {
+      "src": "media/cloud9/f405628e-ea77-4ea9-a58f-fd265bf90b54-00b3da.jpg",
+      "gift": true
+    },
+    {
+      "src": "media/cloud9/e1652b27-ddd7-4507-996f-792adc1529be-37100e.jpg",
+      "gift": true
+    },
+    {
+      "src": "media/cloud9/de3bc4d2-d5cb-4592-9e02-d932e31a32bb-c69c40.jpg",
+      "gift": true
+    },
+    {
+      "src": "media/cloud9/f8e76680-c13d-4629-a47f-aff6b8e96a7e-37d7c8.jpg",
+      "gift": true
+    },
+    {
+      "src": "media/cloud9/bc862328-ad42-4e76-84f8-afb49cb5f93f-2b3999.jpg",
+      "gift": true
+    },
+    {
+      "src": "media/cloud9/2c090b20-f5ae-468a-be10-882ae65d1209-4f3175.jpg"
+    },
+    {
+      "src": "media/cloud9/6f2e05f6-b9fc-4614-a263-afd9b9b5895d-ebb77e.jpg",
+      "gift": true
+    }
+  ],
   "posts": [],
   "talk": {
-    "status": "대표 대사 자리",
+    "status": "네가 숨을 고를 때까지 기꺼이 공회전 하는 시간.",
     "date": "2026-12-16",
-    "lines": [],
-    "avatar": "media/cloud9/best-quality-8k-highres-clean-lineart-de-f6c99e.jpg"
+    "lines": [
+      {
+        "who": "Nick",
+        "text": "I never taught you how to open the throttle, did I? \n(너한테 처음 쓰로틀 여는 법을 가르쳐준 적 없지.)"
+      },
+      {
+        "who": "Claudia",
+        "text": "No, you didn't. \n(네, 없어요.)"
+      },
+      {
+        "who": "Nick",
+        "text": "Funny thing is, whenever you stop, I find myself reaching for the brakes too. \n(근데 이상하게, 네가 멈춰 있으면 나도 브레이크를 잡게 돼.)"
+      },
+      {
+        "who": "Nick",
+        "text": "Never happened to me before. Not once in my life. \n(평생 그런 적 없었는데.)"
+      },
+      {
+        "who": "Claudia",
+        "text": "(답장 없음)"
+      },
+      {
+        "who": "Nick",
+        "text": "It's not that I knew how to stop. It's that, for the first time, I wanted to stop for someone.  \n(멈추는 법을 아는 게 아니라, 처음으로 누군가를 위해 멈추고 싶었던 거야.)"
+      },
+      {
+        "who": "Nick",
+        "text": "For you. (너를 위해서.)"
+      },
+      {
+        "who": "Nick",
+        "text": "That's what made it different. (그게 달랐어.)"
+      },
+      {
+        "who": "Claudia",
+        "text": "(답장 없음)"
+      },
+      {
+        "who": "Claudia",
+        "text": "What about now? (지금은요?)"
+      },
+      {
+        "who": "Nick",
+        "text": "Now, you keep nudging me in the ribs and telling me to stop talking rubbish. I like that. \n(지금은 네가 내 옆구리를 찌르면서 쓸데없는 말 그만하라고 하잖아. 그게 좋아.)"
+      },
+      {
+        "who": "Nick",
+        "text": "Feels like you're starting to open the throttle yourself. \n(네가 조금씩 쓰로틀을 여는 것 같아서.)"
+      },
+      {
+        "who": "Nick",
+        "text": "Little by little. At a proper squirrel's pace. \n(아주 천천히, 다람쥐 페이스로.)"
+      }
+    ],
+    "avatar": "media/cloud9/avatar-bfd75b.jpg",
+    "avatarSrc": "media/cloud9/best-quality-8k-highres-clean-lineart-de-8d204a.jpg",
+    "avatarCrop": {
+      "x": 0.31616,
+      "y": 0.50022,
+      "width": 0.61435,
+      "height": 0.42034
+    },
+    "nick": "Gu"
   },
   "bigTop": "Cloud",
   "bigBottom": "Nine",
@@ -34,6 +217,12 @@
       "title": "Claudia",
       "date": "2026-12-20",
       "body": "girl, pale skin, peach blush, reddish brown hair, 1.5::forehead exposed::, parted bangs, blunt bob, emerald green eyes, 0.2::tareme::, doe eyes, under eyelashes, oval face, very small_breast, slender,"
+    },
+    {
+      "id": "prompt-2",
+      "title": "美夜(みよ)",
+      "date": "2026-12-20",
+      "body": "girl, cute, short, doe eye, jitome, subtle rounded eyes, detailed eyelashes, under eyelashes, side bangs, parted bangs, light brown hair, light pink hair streaks, pink highlights, high side ponytail, long voluminous ponytail, wavy ponytail, long face-framing sidelocks, scrunchie, light pink eyes, peach blush, oval face, parted lips, slender, large_breast, \n\nsleeveless top, oversized off-shoulder knit sweater, beige knit, long loose sleeves, exposed shoulders, dolpin shorts, ribbon side lacing, decorative side bows, lace-up details"
     }
   ]
 }

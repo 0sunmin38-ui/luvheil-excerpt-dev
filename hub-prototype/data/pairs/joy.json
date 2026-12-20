@@ -6,47 +6,127 @@
   "owner": "YYG",
   "since": "2026-07-14",
   "grad": [
-    "#7CC4F2",
-    "#3A3E45"
+    "#B5D2E9",
+    "#353A42"
   ],
   "pal": [
-    "#3F8FCB",
-    "#9ED3F5",
-    "#B9BFC7",
-    "#EEF2F5"
+    "#718BA8",
+    "#B5D2E9",
+    "#A1A8B2",
+    "#D3DEE8"
   ],
   "rel": "",
-  "radio": [],
-  "cover": "media/joy/cover-641188.jpg",
-  "photos": [],
+  "radio": [
+    [
+      "",
+      "God abandoned us in the same darkness,"
+    ],
+    [
+      "",
+      "but you walked towards me, and I opened the door towards you."
+    ]
+  ],
+  "cover": "media/joy/cover-477f31.jpg",
+  "photos": [
+    {
+      "src": "media/joy/3771c786-c995-4e71-ad36-279723764b1e-928bce.jpg"
+    },
+    {
+      "src": "media/joy/best-quality-4k-high-complexity-very-aes-15c81e.jpg"
+    },
+    {
+      "src": "media/joy/masterpiece-best-quality-8k-very-aesthet-4c2465.jpg"
+    },
+    {
+      "src": "media/joy/masterpiece-best-quality-8k-very-aesthet-04c1c6.jpg"
+    },
+    {
+      "src": "media/joy/masterpiece-best-quality-8k-very-aesthet-0c7e07.jpg"
+    },
+    {
+      "src": "media/joy/best-quality-4k-high-complexity-very-aes-e3ee3a.jpg"
+    },
+    {
+      "src": "media/joy/masterpiece-best-quality-8k-very-aesthet-aa766e.jpg"
+    },
+    {
+      "src": "media/joy/5-lineart-greyscale-black-and-white-them-156795.jpg"
+    },
+    {
+      "src": "media/joy/best-quality-8k-highres-colored-lineart--5e06ac.jpg"
+    },
+    {
+      "src": "media/joy/c2d4bda2-dd14-4774-8a5c-1694c9a0a948-08985a.jpg"
+    },
+    {
+      "src": "media/joy/image-6923f6.jpg",
+      "gift": true
+    },
+    {
+      "src": "media/joy/63300a5f-1984-4447-8e19-0198e7d05a7c-4ddf38.jpg",
+      "gift": true
+    },
+    {
+      "src": "media/joy/ec12c5b8-9d4d-4f48-b3b9-08a053edc1c3-19962c.jpg",
+      "gift": true
+    },
+    {
+      "src": "media/joy/a16288bb-92d1-47ee-9e20-56b9c8e67edd-ba1cb4.jpg",
+      "gift": true
+    },
+    {
+      "src": "media/joy/4364ad38-ba33-4134-b01e-15f448e465f4-21d274.jpg",
+      "gift": true
+    }
+  ],
   "posts": [],
   "talk": {
-    "status": "대표 대사 자리",
-    "date": "2026-12-16",
-    "avatarA": "",
-    "avatarB": "",
+    "status": "I pray you never leave, and still, your staying is my sentence.",
+    "date": "1953-08-13",
     "lines": [
       {
+        "who": "Lorenzo",
+        "text": "You left the door open again. \n(또 문을 열어뒀구나.)"
+      },
+      {
         "who": "Inah",
-        "text": "대사 자리 1"
+        "text": "You promised we wouldn't lock it. \n(잠그지 않겠다고 했잖아요.)"
       },
       {
         "who": "Lorenzo",
-        "text": "대사 자리 2"
-      },
-      {
-        "who": "Inah",
-        "text": "대사 자리 3"
-      },
-      {
-        "who": "Inah",
-        "text": "대사 자리 4"
+        "text": "I did. \n(내가 그랬었지.)"
       },
       {
         "who": "Lorenzo",
-        "text": "대사 자리 5"
+        "text": "That's what scares me. \n(그게 무서운 거란다.)"
+      },
+      {
+        "who": "Inah",
+        "text": "(답장 없음)"
+      },
+      {
+        "who": "Inah",
+        "text": "I know what's outside, Papà. \n(바깥에 뭐가 있는지 알아요, 아빠.)"
+      },
+      {
+        "who": "Inah",
+        "text": "I've known for a while. \n(꽤 오래전부터요.)"
+      },
+      {
+        "who": "Lorenzo",
+        "text": "Then why are you still sitting there? \n(그런데 왜 아직 거기 앉아 있는 거니?)"
+      },
+      {
+        "who": "Inah",
+        "text": "Because I broke the shell myself. \n(내가 직접 껍데기를 깼으니까요.)"
+      },
+      {
+        "who": "Inah",
+        "text": "You didn't pull me out. I came out. Toward you. \n(아빠가 나를 꺼내준 게 아니에요. 내가 스스로 나왔어요. 아빠를 향해서.)"
       }
-    ]
+    ],
+    "avatar": "",
+    "nick": "Daddy"
   },
   "bigTop": "Abraxas",
   "bigBottom": "und Vogel",

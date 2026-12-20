@@ -42,7 +42,7 @@
 .kk-av{flex:none;width:42px;height:42px;border-radius:15px;background:var(--c,#ddd) var(--img,none) center/cover no-repeat;display:grid;place-items:center;color:#fff;font-weight:700;font-size:15px}
 .kk-who{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
 .kk-who b{font-size:14px;font-weight:600}
-.kk-who small{font-size:12px;color:#8E8E8E;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kk-who small{font-size:12px;line-height:1.4;color:#8E8E8E;word-break:keep-all;overflow-wrap:anywhere}  /* 상태 메시지가 길면 다음 줄로 */
 
 /* 채팅방 */
 .kk-room{background:var(--kk-room)}

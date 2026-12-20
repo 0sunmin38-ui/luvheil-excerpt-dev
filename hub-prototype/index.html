@@ -8,8 +8,8 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=IBM+Plex+Mono:wght@400;500&family=Lexend:wght@200;300&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
-<link rel="stylesheet" href="ds/hub-page.css?v=5">  <!-- 허브 화면 CSS 하나 (안에서 공용 hub.css 를 먼저 부른다) -->
-<link rel="stylesheet" href="ds/talk.css?v=5">  <!-- 대화(Talk) 알림·창 (ds/talk.js 와 짝) -->
+<link rel="stylesheet" href="ds/hub-page.css?v=9">  <!-- 허브 화면 CSS 하나 (안에서 공용 hub.css 를 먼저 부른다) -->
+<link rel="stylesheet" href="ds/talk.css?v=6">  <!-- 대화(Talk) 알림·창 (ds/talk.js 와 짝) -->
 <link rel="stylesheet" href="ds/note-win.css?v=5">  <!-- 글 창: 경로 + 왼쪽 목록 -->
 <link rel="stylesheet" href="ds/post.css?v=1">  <!-- 글 본문 서식 (ds/post-format.js 와 짝) -->
 </head>
@@ -154,8 +154,9 @@ function wireToolFrame(){
 let toolSync=null;addEventListener('resize',()=>toolSync?.()); // 리스너는 한 번만
 
 /* ===================== pair desktop · 창 · 독 =====================
-   창은 화면 전체에 한 벌만 있는 층(#pdLayer)에 뜬다: 폴더 · 포토부스 · 미리보기 · 프롬프트(메모 앱) · 글 창(글마다 하나).
-   폴더 = 모든 파일 / 페어 / [프롬프트 · 사진(안에 선물) · 로그]. 사진은 폴더 안에 있고, 독의 «사진» 은 그 폴더로 가는 바로가기.
+   창은 화면 전체에 한 벌만 있는 층(#pdLayer)에 뜬다. 폴더 · 포토부스는 한 벌씩,
+   사진 창(«사진» · «전체 보기») · 미리보기(사진 한 장) · 프롬프트(메모 앱) · 글 창은 열 때마다 새 창 (같은 것을 다시 열면 그 창을 앞으로).
+   폴더 = 모든 파일 / 페어 / [프롬프트 · 사진(안에 선물) · 로그].
    포토부스는 같은 사진을 다르게 보여 주는 창 (선물은 빼고).
    페어 페이지면 그 페어 것만, 홈·도구 화면이면 모든 페어 것을 모아 보여 준다.
    독은 GNB 자리를 대신한다: 홈 · 폴더 · 포토부스 · 사진 | 도구 · About */
@@ -171,7 +172,7 @@ const PD_NOTE='<svg width="16" height="19" viewBox="0 0 16 19" aria-hidden="true
 const PD_CROPS=[['50% 20%','cover'],['50% 0%','220%'],['30% 60%','260%'],['70% 30%','240%'],['50% 100%','180%'],['20% 30%','300%'],['80% 70%','280%'],['50% 45%','160%'],['40% 80%','240%'],['60% 10%','260%'],['10% 50%','320%'],['90% 40%','300%']];
 const PD_TONES=['#F3A6B8','#E9B9A2','#C9A6E8','#A9C7F0','#B9DDB0','#F2D58C'];
 const PD_MIN={memo:[420,300],booth:[300,320],prev:[260,0],note:[320,220],prompt:[300,260]};
-const pd={scope:undefined,m:null,f:'',bi:0,pi:0,z:10,prevList:null}; // f = 폴더 안 위치: '' · prompts · photos · gifts · log
+const pd={scope:undefined,m:null,f:'',bi:0,z:10}; // f = 폴더 안 위치: '' · prompts · photos · gifts · log
 const $$=s=>[...document.querySelectorAll(s)];
 const pdPairs=()=>pd.scope?[pd.scope]:PAIRS;
 const pdName=()=>pd.scope?pd.scope.name:'전체';
@@ -219,11 +220,7 @@ document.body.insertAdjacentHTML('beforeend',`<div class="pd-layer" id="pdLayer"
   <div class="pd-tools"><button class="pd-all" id="pdAll"><svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><rect x="1.5" y="1.5" width="5.5" height="5.5" rx="1.5" fill="#1C1C1E"/><rect x="9" y="1.5" width="5.5" height="5.5" rx="1.5" fill="#1C1C1E"/><rect x="1.5" y="9" width="5.5" height="5.5" rx="1.5" fill="#1C1C1E"/><rect x="9" y="9" width="5.5" height="5.5" rx="1.5" fill="#1C1C1E"/></svg>전체 보기</button>
    <button class="pd-snap" id="pdSnap" aria-label="찍기"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" aria-hidden="true"><path d="M4 8.5A1.5 1.5 0 0 1 5.5 7h2l1.5-2h6l1.5 2h2A1.5 1.5 0 0 1 20 8.5v9a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 17.5z"/><circle cx="12" cy="12.8" r="3.4"/></svg></button>
    <span class="pd-count" id="pdCount"></span></div>`,true)}
- ${pdWin('pdPrompt','prompt','pd-pnote','<span class="pd-ttl">메모</span>',`
-  <div class="pn-body"><div class="pn-meta"><time id="pnDate"></time><button type="button" class="pn-act" id="pnCopy" aria-label="본문 복사" title="복사"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2.5"/><path d="M16 8V6.5A2.5 2.5 0 0 0 13.5 4h-7A2.5 2.5 0 0 0 4 6.5v7A2.5 2.5 0 0 0 6.5 16H8"/></svg></button></div><h3 id="pnTitle"></h3><p id="pnText"></p></div>`,true)}
- ${pdWin('pdPrev','prev','pd-prev','<span class="pd-ttl" id="pdPrevName"></span>',`
-  <div class="pd-stage" id="pdStage"><div class="pd-im" id="pdPim"></div><button class="pd-arrow l" id="pdL" aria-label="이전 사진">‹</button><button class="pd-arrow r" id="pdR" aria-label="다음 사진">›</button></div>
-  <div class="pd-foot"><span class="pd-pips" id="pdPips"></span><span id="pdNum"></span></div>`,true)}
+ <div class="pd-scrim" id="pdScrim" aria-hidden="true"></div>
 </div>
 <nav class="hub-dock" id="dock" aria-label="주 메뉴">
  <button class="hub-dock-item" id="pdHome">${PD_IC.home}<b>홈</b></button>
@@ -284,63 +281,130 @@ function pdMemo(){
   const main=w.querySelector('.pd-main');main.innerHTML=html;main.scrollTop=0;w._ph=ph;
   pdSyncDock();
 }
-// 폴더 창에서 그 자리로 가서 연다 (독 «사진» · 포토부스 «전체 보기»)
-function pdGo(m,f,quiet){pd.m=m||null;pd.f=f||'';pdMemo();pdOpen('memo',quiet)}
 // 폴더 · 글 창 안을 누를 때 (둘이 같이 쓴다). go(m,f) = 그 창 안에서 옮기기, post(pair,id) = 글 열기
 function pdNavClick(e,w,go,post){
   const t=e.target.closest('[data-home],[data-m],[data-post],[data-prompt],[data-ph]');if(!t)return;
   if(t.hasAttribute('data-home')){location.hash='#/';return}
   if(t.dataset.post){post(t.dataset.pair,t.dataset.post);return}
-  if(t.dataset.prompt){const[pid,qid]=t.dataset.prompt.split('/');pdPrompt(pid,qid);return}
-  if(t.dataset.ph){pd.prevList=w._ph;pdPrevTo(+t.dataset.ph);pdOpen('prev');return}
+  if(t.dataset.prompt){const[pid,qid]=t.dataset.prompt.split('/');pdPrompt(pid,qid,w);return}
+  if(t.dataset.ph){pdPreview(w._ph,+t.dataset.ph,w);return}
   go(t.dataset.m||null,t.dataset.f||'');
 }
-/* 프롬프트 = 아이폰 메모 앱처럼: 날짜(옆에 복사) · 굵은 제목 · 본문. 창은 하나, 고른 프롬프트로 내용만 바뀐다 */
+/* 새 창 (사진 창 · 미리보기 · 프롬프트 · 글). 닫으면 지운다.
+   넓은 화면: 누른 창(from) 옆으로 조금씩 비켜서 뜬다. 좁은 화면: 아래에서 올라오는 시트 (note-win.css) */
+function pdNewWin(app,cls,bar,body,from){
+  const n=$$('#pdLayer .pd-win[data-dyn]').length;
+  $('#pdLayer').insertAdjacentHTML('beforeend',pdWin('',app,cls,bar,body,true));
+  const w=$('#pdLayer').lastElementChild;w.dataset.dyn='';
+  if(innerWidth>820){
+    const b=from&&!from.classList.contains('closed')?from.getBoundingClientRect():null,f=pdFrame(),o=n%6*28;
+    const x=(b?b.left+48:f.left+f.width*.36)+o,y=(b?b.top+36:f.top+60)+o;
+    Object.assign(w.style,{left:Math.max(8,Math.min(innerWidth-w.offsetWidth-8,x))+'px',top:Math.max(8,Math.min(innerHeight-Math.min(w.offsetHeight,420)-90,y))+'px'});
+  }
+  pdWireWin(w);return w;
+}
+// 이미 그 내용을 띄운 창 (닫히는 중인 창은 빼고)
+const pdFind=(cls,key)=>$$('#pdLayer .'+cls).find(x=>x.dataset.key===key&&!x.classList.contains('closed'));
+function pdShow(w){void w.offsetWidth;w.classList.remove('closed');pdFront(w);pdSyncDock()}
+
+/* 프롬프트 = 아이폰 메모 앱처럼: 날짜(옆에 복사) · 굵은 제목 · 본문. 프롬프트마다 창 하나 */
 const pnDate=d=>{const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(d||'');return m?`${m[1]}년 ${+m[2]}월 ${+m[3]}일`:''};
-function pdPrompt(pid,qid){
+function pdPrompt(pid,qid,from){
   const p=pairOf(pid),q=(p?.prompts||[]).find(x=>x.id===qid);if(!q)return;
-  const w=pdW('prompt');w.dataset.key=pid+'/'+qid;
-  $('#pnDate').textContent=pnDate(q.date);
-  $('#pnTitle').textContent=q.title;$('#pnText').textContent=q.body||'';
-  w.querySelector('.pn-body').scrollTop=0;
-  pdOpen('prompt');
+  const key=pid+'/'+qid;let w=pdFind('pd-pnote',key);
+  if(!w){
+    w=pdNewWin('prompt','pd-pnote','<span class="pd-ttl">메모</span>',
+      `<div class="pn-body"><div class="pn-meta"><time></time><button type="button" class="pn-act" aria-label="본문 복사" title="복사"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2.5"/><path d="M16 8V6.5A2.5 2.5 0 0 0 13.5 4h-7A2.5 2.5 0 0 0 4 6.5v7A2.5 2.5 0 0 0 6.5 16H8"/></svg></button></div><h3></h3><p></p></div>`,from);
+    w.dataset.key=key;
+    w.querySelector('time').textContent=pnDate(q.date);
+    w.querySelector('h3').textContent=q.title;w.querySelector('p').textContent=q.body||'';
+    w.querySelector('.pn-act').onclick=()=>{const t=q.body||'';(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>toast('복사했어요'),()=>toast('복사하지 못했어요'))};
+  }
+  pdShow(w);
+}
+/* 사진 창: 폴더 안 사진(과 선물)을 새 창으로. 창 안에서는 따로 움직인다 (글 창과 같은 틀) */
+function pdFinder(m,f,from){
+  let w=pdFind('pd-note','f:'+(m||'')+'/'+f);
+  if(!w){
+    w=pdNewWin('note','pd-note','<div class="pd-addr"></div>','<div class="body"><nav class="pd-side" aria-label="메모"></nav><div class="pd-main"></div></div>',from);
+    w.addEventListener('click',e=>pdNavClick(e,w,(m,f)=>pdView(w,m,null,f),(pid,poid)=>pdView(w,pid,poid)));
+    pdView(w,m,null,f);
+  }
+  pdShow(w);
+}
+/* 미리보기: 사진을 누를 때마다 새 창 (넓은 화면). 그 사진을 띄운 창이 있으면 앞으로만.
+   좁은 화면에서는 시트 하나를 다시 쓴다 */
+function pdPreview(list,i,from){
+  if(!list||!list[i])return;
+  let w=innerWidth<=820?$('#pdLayer .pd-prev:not(.closed)'):pdFind('pd-prev',list[i].src);
+  if(!w){
+    w=pdNewWin('prev','pd-prev','<span class="pd-ttl"></span>',`
+  <div class="pd-stage"><div class="pd-im"></div><button class="pd-arrow l" aria-label="이전 사진">‹</button><button class="pd-arrow r" aria-label="다음 사진">›</button></div>
+  <div class="pd-foot"><span class="pd-pips"></span><span class="pd-num"></span></div>`,from);
+    w.querySelector('.pd-arrow.l').onclick=()=>pdPrevTo(w,w._i-1);w.querySelector('.pd-arrow.r').onclick=()=>pdPrevTo(w,w._i+1);
+    const sg=w.querySelector('.pd-stage');let sx=null;
+    sg.addEventListener('pointerdown',e=>{if(!e.target.closest('.pd-arrow'))sx=e.clientX});
+    sg.addEventListener('pointerup',e=>{if(sx==null)return;const dx=e.clientX-sx;if(Math.abs(dx)>40)pdPrevTo(w,w._i+(dx<0?1:-1));sx=null});
+  }
+  w._list=list;pdPrevTo(w,i);pdShow(w);
 }
 function pdBoothFill(){
   const ph=pdBoothList();
   $('#pdStrip').innerHTML=ph.map((x,i)=>`<button class="pd-im" data-i="${i}" style="${pdIm(x)}" aria-label="${x.name}"></button>`).join('');
 }
 const pdW=a=>$(`.pd-win[data-app="${a}"]`);
-function pdFront(w){w.style.zIndex=++pd.z;$$('.pd-win').forEach(x=>x.classList.toggle('front',x===w))}
-function pdSyncDock(){const fo=!pdW('memo').classList.contains('closed'),ph=pd.f==='photos'||pd.f==='gifts';
-  $$('.hub-dock-item[data-open]').forEach(d=>{const a=d.dataset.open;d.classList.toggle('on',a==='memo'?fo&&!ph:a==='photos'?fo&&ph:!pdW(a).classList.contains('closed'))});$('#pdHome').classList.toggle('on',parse().view==='home')}
-function pdOpen(a,quiet){const w=pdW(a);w.classList.remove('closed');pdFront(w);pdSyncDock();if(!quiet&&innerWidth<=820&&!['prev','kakao'].includes(a))w.scrollIntoView({behavior:'smooth',block:'start'})}
+function pdFront(w){w.style.zIndex=pd.z+=2;$$('.pd-win').forEach(x=>x.classList.toggle('front',x===w))}
+function pdSyncDock(){const ph=$$('#pdLayer .pd-note:not(.closed)').some(w=>w.dataset.f==='photos'||w.dataset.f==='gifts');
+  $$('.hub-dock-item[data-open]').forEach(d=>{const a=d.dataset.open;d.classList.toggle('on',a==='photos'?ph:!pdW(a).classList.contains('closed'))});$('#pdHome').classList.toggle('on',parse().view==='home');pdSheets()}
+/* 좁은 화면: 새 창은 시트로 덮여 뜬다. 맨 위 시트 바로 아래에 덮개를 깔아 뒤를 흐리게 하고, 덮개를 누르면 그 시트를 닫는다 */
+function pdSheets(){const s=$('#pdScrim');if(!s)return;
+  const open=innerWidth<=820?$$('#pdLayer .pd-win[data-dyn]:not(.closed)'):[];
+  if(!open.length){s.classList.remove('on');s._top=null;return}
+  const top=open.reduce((a,b)=>(+b.style.zIndex||0)>(+a.style.zIndex||0)?b:a);
+  s.style.zIndex=(+top.style.zIndex||2)-1;s._top=top;s.classList.add('on')}
+function pdOpen(a,quiet){const w=pdW(a),was=w.classList.contains('closed');w.classList.remove('closed');pdFront(w);pdSyncDock();if(a==='booth'&&was)pdBoothFit();if(!quiet&&innerWidth<=820)w.scrollIntoView({behavior:'smooth',block:'start'})}
 function pdClose(a){const w=pdW(a);w.classList.add('closed');w.classList.remove('front');pdSyncDock()}
 function pdBoothTo(i){const ph=pdBoothList();if(!ph.length)return;pd.bi=i;$('#pdShot').setAttribute('style',pdIm(ph[i]));
   $$('#pdStrip button').forEach((b,k)=>{b.classList.toggle('cur',k===i);if(k===i){const st=$('#pdStrip');st.scrollTo({left:b.offsetLeft-(st.clientWidth-b.offsetWidth)/2})}});
   $('#pdCount').textContent=`${i+1} / ${ph.length}`}
-function pdPrevTo(i){const ph=pd.prevList||pdBoothList();if(!ph.length)return;pd.pi=(i+ph.length)%ph.length;const x=ph[pd.pi],im=$('#pdPim');
-  const pips=$('#pdPips'),np=ph.length<=16?ph.length:0;if(pips.childElementCount!==np)pips.innerHTML='<i></i>'.repeat(np);
-  im.style.opacity=0;im.style.transform='scale(.98)';
-  setTimeout(()=>{im.setAttribute('style',pdIm(x));im.style.opacity=1;im.style.transform='none'},120);
-  $('#pdPrevName').textContent=x.name;$('#pdNum').textContent=`${pd.pi+1} / ${ph.length}`;
-  $$('#pdPips i').forEach((e,k)=>e.classList.toggle('on',k===pd.pi))}
-/* 글 창: 글마다 하나. 이미 열린 글이면 앞으로만 */
+function pdPrevTo(w,i){const ph=w._list||[];if(!ph.length)return;w._i=(i+ph.length)%ph.length;const x=ph[w._i],im=w.querySelector('.pd-stage .pd-im');
+  const pips=w.querySelector('.pd-pips'),np=ph.length<=16?ph.length:0;if(pips.childElementCount!==np)pips.innerHTML='<i></i>'.repeat(np);
+  w.dataset.key=x.src;
+  if(!w._shown){w._shown=1;im.setAttribute('style',pdIm(x))}
+  else{im.style.opacity=0;im.style.transform='scale(.98)';clearTimeout(w._t);w._t=setTimeout(()=>{im.setAttribute('style',pdIm(x));im.style.opacity=1;im.style.transform='none'},120)}
+  w.querySelector('.pd-ttl').textContent=x.name;w.querySelector('.pd-num').textContent=`${w._i+1} / ${ph.length}`;
+  [...pips.children].forEach((e,k)=>e.classList.toggle('on',k===w._i))}
+/* 포토부스가 열릴 때: 사진 칸을 지금 사진의 비율로 맞춰 사진이 잘리지 않게 한다.
+   넓은 화면에서는 창 너비도 다시 잡는다 — 세로 사진이면 좁고 길게, 가로 사진이면 넓게, 아래(페어 정보 상자 · 독) 위에서 멈추도록 */
+function pdBoothFit(){
+  const w=pdW('booth'),x=pdBoothList()[pd.bi];if(!x)return;
+  const img=new Image(),tok=pdBoothFit.t=(pdBoothFit.t||0)+1;
+  img.onload=()=>{
+    if(tok!==pdBoothFit.t||!img.naturalWidth)return;
+    const ar=img.naturalWidth/img.naturalHeight;w.style.setProperty('--shot-ar',ar);
+    if(innerWidth<=820||w.classList.contains('sized')||w.classList.contains('closed'))return;
+    const r=w.getBoundingClientRect(),chrome=w.offsetHeight-$('#pdShot').offsetHeight;
+    const info=pd.scope?$('.pd-info')?.getBoundingClientRect():null;
+    const bottom=info&&info.height?info.top-14:innerHeight-hubGnbSpace()-10;
+    // 자리에 딱 맞는 크기보다 15% 크게, 적어도 300 (길어지면 아래에서 창을 위로 올린다)
+    const bw=Math.round(Math.max(300,Math.min(600,innerWidth*.45,((bottom-r.top-chrome)*ar+20)*1.15)));
+    // 그래도 길면(아주 긴 세로 사진) 창을 위로 올린다. 홈에서는 오른쪽에 붙어 있으니 오른쪽 끝을 지킨다
+    const bh=chrome+(bw-20)/ar,top=Math.max(8,Math.min(r.top,bottom-bh));
+    Object.assign(w.style,{width:bw+'px',right:'auto',top:top+'px',left:(pd.scope?r.left:Math.max(8,r.right-bw))+'px'});
+  };
+  img.src=x.src;
+}
 /* 글 창: 글을 열 때마다 새 창 하나. 이미 그 글을 띄운 창이 있으면 앞으로만.
    창 안에서는 따로 움직인다: 경로 · 왼쪽 목록 · 글 목록을 누르면 그 창 안의 화면이 바뀐다 (메모 창은 그대로) */
-function pdNote(pid,poid){
+function pdNote(pid,poid,from){
   const p=pairOf(pid),po=p?.posts.find(x=>x.id===poid);if(!po)return;
-  let w=$$('.pd-note').find(x=>x.dataset.key===p.id+'/'+po.id);
+  let w=pdFind('pd-note',p.id+'/'+po.id);
   if(!w){
-    const n=$$('.pd-note').length;
-    $('#pdLayer').insertAdjacentHTML('beforeend',pdWin('','note','pd-note closed','<div class="pd-addr"></div>',
-      '<div class="body"><nav class="pd-side" aria-label="메모"></nav><div class="pd-main"></div></div>'));
-    w=$('#pdLayer').lastElementChild;
+    w=pdNewWin('note','pd-note','<div class="pd-addr"></div>','<div class="body"><nav class="pd-side" aria-label="메모"></nav><div class="pd-main"></div></div>',from||$('#pdMemo'));
     w.addEventListener('click',e=>pdNavClick(e,w,(m,f)=>pdView(w,m,null,f),(pid,poid)=>pdView(w,pid,poid)));
-    if(innerWidth>820){const m=$('#pdMemo').getBoundingClientRect(),f=pdFrame(),x=Math.min(innerWidth-660,(m.width?m.left:f.left)+90+n%6*30),y=Math.min(innerHeight-420,(m.width?m.top:f.top)+50+n%6*30);
-      Object.assign(w.style,{left:Math.max(8,x)+'px',top:Math.max(8,y)+'px'})}
-    pdWireWin(w);pdView(w,p.id,po.id);void w.offsetWidth;
+    pdView(w,p.id,po.id);
   }
-  w.classList.remove('closed');pdFront(w); // 좁은 화면에서는 덮여 뜨니 스크롤하지 않는다
+  pdShow(w);
 }
 // 글 창 한 개의 화면 바꾸기: m = 페어 id(없으면 모든 파일), poid 가 있으면 그 글(로그 안), 없으면 f 폴더
 function pdView(w,m,poid,f){
@@ -348,7 +412,7 @@ function pdView(w,m,poid,f){
   if(po)f='log';const list=po?null:pdList(m,f||'');
   w.querySelector('.pd-side').innerHTML=pdSide(m);
   w.querySelector('.pd-addr').innerHTML=pdCrumb(m,f||'',po?.title);
-  w.dataset.key=po?p.id+'/'+po.id:'';w._ph=list?list.ph:[];
+  w.dataset.key=po?p.id+'/'+po.id:'f:'+(m||'')+'/'+(f||'');w.dataset.f=f||'';w._ph=list?list.ph:[];if(w.isConnected)pdSyncDock();
   main.innerHTML=po?`<article class="pd-post"><div class="meta">${esc(p.name)}</div><h3>${esc(po.title)}</h3><div class="post-body" aria-busy="true"></div></article>`:list.html;
   main.scrollTop=0;
   if(po){ // 본문은 글 파일에서 (글을 열 때 읽는다). 그 사이 창이 다른 화면으로 바뀌었으면 버린다
@@ -372,36 +436,36 @@ function pdPlace(){
   if(innerWidth<=820)return;
   const f=pdFrame(),R=(a,b)=>a+Math.random()*(b-a),side=f.left,over=side>=130?Math.min(side-24,220):0;
   const put=(a,o)=>{const w=pdW(a);w._saved=null;w.classList.remove('sized');Object.assign(w.style,{right:'auto',width:'',height:''},o)};
-  const mw=Math.min(640,innerWidth*.5),b=pdW('booth');
+  // 폴더 창 처음 크기: 폴더 세 개가 한 줄에 들어가는 너비(왼쪽 목록 150 + 안쪽 여백 48 + 폴더 104×3 + 사이 10×2 + 테두리),
+  // 높이는 그 한 줄이 들어가는 만큼만 (PD_MIN 의 최소 높이)
+  const mw=540,mh=PD_MIN.memo[1],b=pdW('booth');
   if(pd.scope){
     // 페어 페이지: 포토부스는 왼쪽 위, 메모(글 목록)는 오른쪽 아래. 포토부스는 페어 정보 상자 위에서 멈추는 크기로
     const info=$('.pd-info')?.getBoundingClientRect(),infoTop=info&&info.height?info.top:f.bottom-250;
     const bx=f.left+(over?R(-over,30):R(18,50)),by=f.top+R(30,over?70:50);
     const bw=Math.max(300,Math.min(460,innerWidth*.34,(infoTop-14-by-152)/.75)); // 152 = 제목줄·필름 띠·버튼 높이
     put('booth',{left:bx+'px',top:by+'px',width:bw+'px'});
-    const mh=Math.max(300,Math.min(480,f.height-150)),mx=f.right-mw+(over?R(-30,over):-R(18,50));
+    const mx=f.right-mw+(over?R(-30,over):-R(18,50));
     put('memo',{left:mx+'px',top:Math.max(8,f.bottom-mh-R(18,over?60:40))+'px',width:mw+'px',height:mh+'px'});
   }else{
     // 홈·도구 화면: 메모 왼쪽 위, 포토부스 오른쪽 위
     const mx=f.left+(over?R(-over,40):R(18,60)),my=f.top+R(36,over?120:80);
-    put('memo',{left:mx+'px',top:my+'px',width:mw+'px',height:Math.max(300,Math.min(480,f.bottom-24-my))+'px'});
+    put('memo',{left:mx+'px',top:my+'px',width:mw+'px',height:mh+'px'});
     const bw=b.offsetWidth||Math.min(460,innerWidth*.34),bx=f.right-bw+(over?R(-40,over):-R(18,60)),bh=b.offsetHeight||480;
     put('booth',{left:bx+'px',top:Math.max(8,Math.min(f.top+R(36,over?140:90),innerHeight-bh-90))+'px'});
   }
-  put('prompt',{left:f.left+f.width*.36+R(-30,30)+'px',top:f.top+R(40,80)+'px'});
-  put('prev',{left:f.left+f.width*.5+R(-40,40)+'px',top:f.top+R(50,90)+'px'});
 }
 /* 화면이 바뀔 때: 페어 페이지면 그 페어만, 아니면 모두. 범위가 바뀌면 창을 새로 채운다 */
 function pdScope(r){
   const s=r.view==='pair'?r.pair:null;
   if(s!==pd.scope){
-    pd.scope=s;pd.m=s?s.id:null;pd.f='';pd.bi=0;pd.pi=0;pd.prevList=null;$$('.pd-note').forEach(n=>n.remove());
+    pd.scope=s;pd.m=s?s.id:null;pd.f='';pd.bi=0;$$('#pdLayer .pd-win[data-dyn]').forEach(n=>n.remove());
     pdMemo();pdBoothFill();pdBoothTo(0);
-    ['memo','booth','prev','prompt'].forEach(a=>pdW(a).classList.add('closed'));
+    ['memo','booth'].forEach(a=>pdW(a).classList.add('closed'));
     pdPlace();
     if(s){pdOpen('booth',1);pdOpen('memo',1)}
   }
-  if(r.view==='pair'&&r.page==='gallery')pdGo(r.pair.id,'photos',1);
+  if(r.view==='pair'&&r.page==='gallery')pdFinder(r.pair.id,'photos');
   pdSyncDock();
 }
 /* 창 하나 묶기: 앞으로 · 닫기(빨강) · 크게(초록, 제목줄 두 번 누르기) · 끌기 · 크기 조절 */
@@ -411,9 +475,9 @@ function pdWireWin(w){
   const cl=w.querySelector('.pd-dots [data-action="close"]'),zm=w.querySelector('.pd-dots [data-action="zoom"]');
   zm.disabled=innerWidth<=820;
   cl.addEventListener('click',e=>{e.stopPropagation();const focused=document.activeElement===cl;
-    if(a==='note'){w.classList.add('closed');setTimeout(()=>w.remove(),220)}else pdClose(a);
+    if(w.hasAttribute('data-dyn')){w.classList.add('closed');w.classList.remove('front');pdSyncDock();setTimeout(()=>w.remove(),360)}else pdClose(a);
     if(focused){const [pid,poid]=(w.dataset.key||'').split('/');
-      const target=a==='note'?$(`#pdMemo .row[data-pair="${pid}"][data-post="${poid}"]`):$(`.hub-dock-item[data-open="${{prev:'photos',prompt:'memo'}[a]||a}"]`);
+      const target=a==='note'?$(`#pdMemo .row[data-pair="${pid}"][data-post="${poid}"]`)||$('.hub-dock-item[data-open="photos"]'):$(`.hub-dock-item[data-open="${{prev:'photos',prompt:'memo'}[a]||a}"]`);
       (target||$('#pdHome')).focus()}});
   zm.addEventListener('click',e=>{e.stopPropagation();if(innerWidth<=820)return;pdFront(w);w.classList.add('zooming');setTimeout(()=>w.classList.remove('zooming'),450);
     if(w._saved){Object.assign(w.style,w._saved);if(!w._saved.height)w.classList.remove('sized');w._saved=null;return}
@@ -440,23 +504,37 @@ function pdGlyph(){
   const cv=$('#pdGlyph');if(!cv)return;const img=pdGlyph.img;if(!img||!img.complete||!img.naturalWidth)return;
   const box=cv.getBoundingClientRect(),dpr=devicePixelRatio||1;if(!box.width)return;cv.width=box.width*dpr;cv.height=box.height*dpr;
   const g=cv.getContext('2d');g.scale(dpr,dpr);const W=box.width,H=box.height;let s=9;const R=()=>(s=(s*16807)%2147483647)/2147483647;
-  const ih=H*.98,iw=ih*img.naturalWidth/img.naturalHeight,ox=(W-iw)/2,oy=(H-ih)/2+10,cell=6;
+  // 점묘 자리: 그림 전체가 바탕 안에 들어가게 (가로 그림은 바탕 너비, 세로 그림은 높이 98% 까지).
+  // 바탕이 세로로 긴 좁은 화면에서는 예전처럼 높이에 맞춘다 (넘치는 좌우는 잘린다)
+  const nw=img.naturalWidth,nh=img.naturalHeight,k=W>=H?Math.min(H*.98/nh,W/nw):H*.98/nh;
+  const ih=nh*k,iw=nw*k,ox=(W-iw)/2,oy=(H-ih)/2+(ih>H*.9?10:0),cell=6;
   const t=document.createElement('canvas'),cols=Math.floor(iw/cell),rows=Math.floor(ih/cell);t.width=cols;t.height=rows;
   const tg=t.getContext('2d');tg.drawImage(img,0,0,cols,rows);const d=tg.getImageData(0,0,cols,rows).data;
-  const set=' .·-=+≡#';g.font=`${cell+2}px Menlo,monospace`;g.textBaseline='top';
+  // 칸마다: 투명하거나 거의 흰 칸은 비운다. 어두울수록 빽빽한 글자. 밝은 색(꽃잎 등)도 글자가 남게 어둠을 0.6 제곱으로 끌어올린다
+  const set=' .·:-=+*#%@',pts=[];let sum=0,n=0;
   for(let r=0;r<rows;r++)for(let c=0;c<cols;c++){const k=(r*cols+c)*4,l=(d[k]*.3+d[k+1]*.59+d[k+2]*.11)/255;
-    const v=Math.min(1,(1-l)*1.8+(l<.97?.25:0));if(l>.97||v<.1)continue;const ch=set[Math.min(set.length-1,Math.floor(v*set.length*1.25))];
+    sum+=d[k+3]<128?1:l;n++;
+    if(d[k+3]<128||l>.94)continue;
+    const v=Math.min(1,Math.pow(1-l,.6)*1.05+.06),ch=set[Math.max(1,Math.min(set.length-1,Math.round(v*(set.length-1))))];
     const dx=c/cols-.5,dy=r/rows-.45,fall=Math.max(0,1-Math.hypot(dx*1.6,dy*1.2)*1.5);
-    g.fillStyle=`rgba(255,255,255,${Math.min(1,(.45+.6*v)*(.35+.65*fall))})`;g.fillText(ch,ox+c*cell,oy+r*cell)}
+    pts.push([ox+c*cell,oy+r*cell,ch,Math.min(1,(.55+.45*v)*(.6+.4*fall))])}
+  // 밝은 표지(흰 바탕 그림)일수록 바탕의 흐린 표지 층을 옅게 — 바탕이 하얗게 바래 흰 점묘가 묻히지 않게
+  const bgEl=document.querySelector('.pd-desk .bg');if(bgEl)bgEl.style.opacity=String(Math.max(.35,Math.min(.9,.9-(sum/n-.5)*1.4)));
+  // 그림자(페어 첫 색) 한 벌 → 흰 글자 한 벌: 밝은 바탕에서도 글자 모양이 또렷하게
+  const p1=(getComputedStyle(cv.closest('.pd')||cv).getPropertyValue('--p1')||'#1C1C1E').trim();
+  g.font=`600 ${cell+2}px Menlo,monospace`;g.textBaseline='top';
+  g.fillStyle=p1;for(const[x,y,ch,a]of pts){g.globalAlpha=a*.55;g.fillText(ch,x+.8,y+.8)}
+  g.fillStyle='#fff';for(const[x,y,ch,a]of pts){g.globalAlpha=a;g.fillText(ch,x,y)}
+  g.globalAlpha=1;
   g.fillStyle='rgba(255,255,255,.2)';for(let y=8;y<H;y+=9)for(let x=8;x<W;x+=9)g.fillRect(x,y,1,1);
   g.font='9px Menlo,monospace';g.fillStyle='rgba(255,255,255,.5)';for(let i=0;i<70;i++)g.fillText('+',R()*W,R()*H)}
 /* 한 번만 묶는 것들 */
 (()=>{
   // 메모 창 안 이동 (메모 안에서만)
   // 글은 글마다 새 창 (좁은 화면에서는 미리보기처럼 화면 위에 덮여 뜬다, note-win.css)
-  $('#pdMemo').addEventListener('click',e=>pdNavClick(e,$('#pdMemo'),(m,f)=>{pd.m=m;pd.f=f;pdMemo()},pdNote));
-  // 프롬프트: 복사 = 본문
-  $('#pnCopy').onclick=()=>{const t=$('#pnText').textContent;(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>toast('복사했어요'),()=>toast('복사하지 못했어요'))};
+  $('#pdMemo').addEventListener('click',e=>pdNavClick(e,$('#pdMemo'),(m,f)=>{pd.m=m;pd.f=f;pdMemo()},(pid,poid)=>pdNote(pid,poid,$('#pdMemo'))));
+  // 좁은 화면의 덮개: 누르면 맨 위 시트를 닫는다
+  $('#pdScrim').addEventListener('click',()=>{const w=$('#pdScrim')._top;if(w)w.querySelector('.pd-dots [data-action="close"]').click()});
   // 포토부스: 필름 띠 (휠도 가로로, 끌어서 넘기기)
   // 누르자마자 포인터를 붙잡으면(setPointerCapture) click 이 사진 버튼이 아니라 띠 전체로 가서 사진이 안 바뀐다.
   // 그래서 실제로 끌기 시작했을 때만 붙잡고, 누른 버튼은 따로 기억해 둔다
@@ -467,21 +545,17 @@ function pdGlyph(){
   st.addEventListener('pointerup',()=>{down=false;st.classList.remove('drag')});
   st.addEventListener('click',e=>{if(moved){moved=false;return}const b=e.target.closest('button')||hit;if(b)pdBoothTo(+b.dataset.i)});
   $('#pdSnap').onclick=()=>{const f=$('#pdFlash');f.classList.remove('go');void f.offsetWidth;f.classList.add('go')};
-  $('#pdAll').onclick=()=>pdGo(pd.scope?.id,'photos'); // 포토부스 → 폴더의 사진
-  // 미리보기: 화살표 · 밀기
-  $('#pdL').onclick=()=>pdPrevTo(pd.pi-1);$('#pdR').onclick=()=>pdPrevTo(pd.pi+1);
-  const sg=$('#pdStage');let sx=null;sg.addEventListener('pointerdown',e=>{if(!e.target.closest('.pd-arrow'))sx=e.clientX});
-  sg.addEventListener('pointerup',e=>{if(sx==null)return;const dx=e.clientX-sx;if(Math.abs(dx)>40)pdPrevTo(pd.pi+(dx<0?1:-1));sx=null});
+  $('#pdAll').onclick=()=>pdFinder(pd.scope?.id,'photos',pdW('booth')); // 포토부스 → 새 사진 창
   $$('#pdLayer .pd-win').forEach(pdWireWin);
   // 독
-  // «사진» = 폴더 안 사진으로 가는 바로가기. «폴더» 는 사진을 보던 중이면 지금 범위의 처음으로
-  const dockGo={photos:()=>pdGo(pd.scope?.id,'photos'),memo:()=>{if(pd.f==='photos'||pd.f==='gifts')pdGo(pd.scope?.id,'');else pdOpen('memo')}};
+  // «사진» = 사진 창 (이미 열려 있으면 앞으로). «폴더» 는 폴더 창
+  const dockGo={photos:()=>pdFinder(pd.scope?.id,'photos')};
   $$('.hub-dock-item[data-open]').forEach(b=>b.onclick=()=>{(dockGo[b.dataset.open]||(()=>pdOpen(b.dataset.open)))();b.classList.remove('bounce');void b.offsetWidth;b.classList.add('bounce')});
   $('#pdHome').onclick=()=>{location.hash='#/'};
 })();
-addEventListener('resize',()=>{if(parse().view==='pair')pdGlyph();$$('.pd-win .pd-dots [data-action="zoom"]').forEach(b=>b.disabled=innerWidth<=820)});
-addEventListener('keydown',e=>{const w=pdW('prev');if(!w||w.classList.contains('closed')||!w.classList.contains('front'))return;
-  if(e.key==='ArrowLeft')pdPrevTo(pd.pi-1);if(e.key==='ArrowRight')pdPrevTo(pd.pi+1);if(e.key==='Escape'){e.stopImmediatePropagation();pdClose('prev')}},true);
+addEventListener('resize',()=>{if(parse().view==='pair')pdGlyph();$$('.pd-win .pd-dots [data-action="zoom"]').forEach(b=>b.disabled=innerWidth<=820);pdSheets()});
+addEventListener('keydown',e=>{const w=$('#pdLayer .pd-prev.front:not(.closed)');if(!w)return;
+  if(e.key==='ArrowLeft')pdPrevTo(w,w._i-1);if(e.key==='ArrowRight')pdPrevTo(w,w._i+1);if(e.key==='Escape'){e.stopImmediatePropagation();w.querySelector('.pd-dots [data-action="close"]').click()}},true);
 
 /* ===================== wiring ===================== */
 function wire(r){
@@ -741,6 +815,6 @@ window.hubReady=HubData.load().then(({site,pairs})=>{
 });
 window.hubReady.catch(e=>{console.error(e);app.innerHTML=`<div class="wrap view" style="padding:120px 0"><p>데이터를 읽지 못했어요 (${esc(e.message)})</p></div>`});
 </script>
-<script src="ds/talk.js?v=6"></script>
+<script src="ds/talk.js?v=8"></script>
 </body>
 </html>
