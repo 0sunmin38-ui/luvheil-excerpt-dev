@@ -16,7 +16,7 @@ python3 -m http.server 8080 --directory hub-prototype
 | --- | --- |
 | `hub-prototype/index.html` | 허브 화면 (홈 클로버 · 페어 화면 · 창 · 독) |
 | `hub-prototype/ds/` | 디자인 시스템. `hub-page.css` = 허브 화면 CSS, `hub.css` = 도구 공용, `index.html` = 카탈로그 |
-| `hub-prototype/tools/` | 도구: 채팅 발췌 · 프로필 메이커 · 패스 메이커 · 사진 발췌 |
+| `hub-prototype/tools/` | 도구 복제본: 프로필 메이커 · 패스 메이커 · 사진 발췌. 허브 메뉴는 바깥 사이트로 연결한다 — 채팅 발췌기 unreadmessage.pages.dev · MO1 발췌기 motivo1-excerpt.pages.dev · MO1 패스 메이커 motivo1-pass-maker.pages.dev |
 | `hub-prototype/assets/` | 페어 그림 |
 | `hub-prototype/clover-scene.html` · `phone-mockup.html` | 홈 클로버 장면 · 폰 목업(캐러셀, 지금은 꺼 둠) |
 | `hub-prototype/glass-objects/` | 유리 오브젝트 실험 |
