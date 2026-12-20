@@ -344,6 +344,7 @@ main.pairpage{padding:0;min-height:100vh}
   .pd-desk .big.t{top:calc(.1em + 22px)}.pd-desk .line.t{top:14px}
   :root{--dock-b:calc(10px + env(safe-area-inset-bottom))}
   .pd-layer{overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;padding:64px 14px 120px;display:flex;flex-direction:column;gap:16px}
+  body.is-pair .pd-layer{pointer-events:auto;touch-action:pan-y} /* 페어 페이지는 층 전체가 스크롤 면: 창 사이 빈 곳·정보 상자 자리를 밀어도 스크롤된다 (바탕은 누를 것이 없다). 홈은 클로버를 만져야 하니 그대로 */
   .pd-layer::-webkit-scrollbar{display:none}
   .pd-layer>.pd-win{flex:none}
   body.is-pair .pd-layer{padding-top:190px}
