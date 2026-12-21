@@ -31,9 +31,14 @@
     S.ui.editingThemeId = null;
     S.blocks = [{ id: 'canvas-image-quick-block', type: 'text', text: '본문', asBubble: true }];
     renderCanvas();
-    assert(image()?.hasAttribute('data-theme-image-edit'), '캔버스의 테마 사진이 클릭 대상으로 표시되지 않았습니다');
-    assert(getComputedStyle(image()).cursor === 'pointer', '사진에 편집 가능 표시가 없습니다');
-    image().click();
+    const edit = () => image().querySelector('button[data-theme-image-edit]');
+    assert(edit(), '이미지 편집 버튼이 없습니다');
+    if (matchMedia('(any-pointer: coarse)').matches) {
+      image().click();
+      assert(!panel(), '터치 화면에서 이미지 전체가 눌립니다');
+      assert(edit().getBoundingClientRect().width >= 43.9, '편집 터치 영역이 작습니다');
+    }
+    edit().click();
     assert(panel()?.getAttribute('aria-label') === '장식 이미지 수정', '사진 클릭으로 퀵 수정 모달이 열리지 않았습니다');
     assert(!panel().querySelector('.theme-decor-settings > .setting-title'), '모달에 중복된 이미지 추가 제목이 남았습니다');
     assert(getComputedStyle(panel().querySelector('.theme-decor-settings > .setting-group')).borderTopWidth === '0px',
@@ -44,8 +49,8 @@
     assert(custom.decorImage.round === false && localStorage.getItem(KEY) === prior.saved,
       '취소가 테마 이미지 또는 로컬 저장 값을 바꿨습니다');
 
-    image().focus();
-    image().dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true }));
+    edit().focus();
+    edit().dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true }));
     assert(panel()?.getAttribute('aria-label') === '장식 이미지 수정', '키보드로 사진 편집 모달을 열지 못했습니다');
     toggleRound();
     document.querySelector('#modalRoot .modal-foot .btn-primary').click();
@@ -62,7 +67,7 @@
     S.themes.push(preset);
     S.activeThemeId = preset.id;
     renderCanvas();
-    image().click();
+    edit().click();
     toggleRound();
     document.querySelector('#modalRoot .modal-foot .btn-primary').click();
     assert(preset.decorImage.round === false, '제공 테마 원본의 이미지를 변경했습니다');

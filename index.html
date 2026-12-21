@@ -414,23 +414,24 @@ input:focus-visible,textarea:focus-visible,select:focus-visible,
   position:absolute;z-index:2;overflow:hidden;pointer-events:none;
   flex:none;margin:0;box-sizing:border-box;
 }
-.canvas > .theme-decor-image[data-theme-image-edit]{pointer-events:auto;cursor:pointer}
-.canvas > .theme-decor-image[data-theme-image-edit]:focus-visible{
-  outline:2px solid var(--c-primary);outline-offset:2px
+.theme-image-edit{
+  position:absolute;inset:0;display:flex;align-items:flex-end;justify-content:flex-end;
+  padding:8px;cursor:pointer;pointer-events:auto;background:transparent;border:0
 }
-.canvas > .theme-decor-image[data-theme-image-edit]::after{
-  content:"사진 수정";position:absolute;right:8px;bottom:8px;
-  padding:6px 8px;border:1px solid var(--c-border);border-radius:var(--r-sm);
+.theme-image-edit:focus-visible{outline:2px solid var(--c-primary);outline-offset:-3px}
+.theme-image-edit::after{
+  content:"사진 수정";padding:6px 8px;border:1px solid var(--c-border);border-radius:var(--r-sm);
   background:var(--c-surface);color:var(--c-text);box-shadow:var(--shadow-pop);
   font-family:var(--font);font-size:var(--fs-sm);font-weight:var(--fw-medium);line-height:1;
-  opacity:0;pointer-events:none;transition:opacity var(--dur-fast)
+  opacity:0;transition:opacity var(--dur-fast)
 }
-.canvas > .theme-decor-image[data-theme-image-edit]:focus-visible::after{opacity:1}
-@media (hover:hover) and (pointer:fine){
-  .shell:not([inert]) .canvas > .theme-decor-image[data-theme-image-edit]:hover{
-    outline:2px solid color-mix(in srgb,var(--c-primary) 65%,transparent);outline-offset:2px
+.theme-image-edit:hover::after,.theme-image-edit:focus-visible::after{opacity:1}
+@media (any-pointer:coarse){
+  .theme-image-edit{
+    inset:0 0 auto auto;width:44px;height:44px;padding:0;align-items:center;justify-content:center;
+    transform:scale(var(--edit-scale,1));transform-origin:top right
   }
-  .shell:not([inert]) .canvas > .theme-decor-image[data-theme-image-edit]:hover::after{opacity:1}
+  .theme-image-edit::after{content:"✎";font:18px/1 sans-serif;padding:5px;border-radius:50%;opacity:1}
 }
 .theme-decor-image img{display:block;width:100%;height:100%;object-fit:cover}
 .canvas.is-empty{align-items:center;justify-content:center}
@@ -644,18 +645,18 @@ input:focus-visible,textarea:focus-visible,select:focus-visible,
 .canvas.foot-pinned{padding-bottom:calc(var(--cv-pb,32px) + var(--foot-h,0px))}
 .canvas .canvas-signature.foot-pin{
   position:absolute;margin:0;
-  left:var(--sign-side-l,16px);right:var(--sign-side-r,16px);bottom:var(--sign-edge,16px);
+  left:var(--sign-side-l,16px);right:var(--sign-side-r,16px);bottom:var(--sign-bottom,16px);
 }
-.canvas.fit-footer{padding-bottom:var(--sign-edge,16px)}
+.canvas.fit-footer{padding-bottom:var(--sign-bottom,16px)}
 .canvas.fit-footer > .canvas-signature{
-  margin-top:calc(var(--cv-pb,32px) - var(--cv-gap,10px));
+  margin-top:calc(var(--sign-gap,32px) - var(--cv-gap,10px));
   margin-left:calc(var(--sign-side-l,16px) - var(--cv-pl,32px));
   margin-right:calc(var(--sign-side-r,16px) - var(--cv-pr,32px));
 }
 /* WebKit 다단에서 column-span 요소의 위 여백은 본문도 함께 옮긴다.
    서명만 아래로 옮기고 캔버스 높이를 같은 양 늘려 하단 위치를 유지한다. */
-.canvas.fit-footer.has-cols{padding-bottom:calc(var(--sign-edge,16px) + var(--cv-pb,32px))}
-.canvas.fit-footer.has-cols > .canvas-signature{margin-top:0;transform:translateY(var(--cv-pb,32px))}
+.canvas.fit-footer.has-cols{padding-bottom:calc(var(--sign-bottom,16px) + var(--sign-gap,32px))}
+.canvas.fit-footer.has-cols > .canvas-signature{margin-top:0;transform:translateY(var(--sign-gap,32px))}
 .canvas > .foot-ghost{
   position:absolute;margin:0;pointer-events:none;
   left:var(--sign-side-l,16px);right:var(--sign-side-r,16px);
@@ -2888,7 +2889,7 @@ body.is-photo-dragging :is(.photo-slot-btn,.bgimg-drop)[data-photo-drop].is-drop
     </svg>
   </span>
   <div class="topbar-actions">
-    <button type="button" class="btn btn-icon btn-danger" id="btnBulkDel" title="선택 삭제">
+    <button type="button" class="btn btn-icon btn-quiet" id="btnBulkDel" title="선택 삭제">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg>
     </button>
     <button type="button" class="btn btn-quiet" id="btnReset" title="초기화할 항목 선택">↺<span class="btn-word"> 초기화</span></button>
@@ -4286,23 +4287,30 @@ let _quotaWarned = false;
    대신 save() 가 불릴 때마다 «바뀌기 전» 통짜 상태를 한 장씩 쌓는다 — save() 는 이 앱에서
    «한 번의 확정» 과 같은 뜻이라 그 자리가 곧 한 걸음이다.
    [주의] 작성창은 글자마다 save() 를 부른다[#ta input]. 그대로 쌓으면 한 글자씩 되돌아가
-   쓸모가 없으므로, 짧은 사이에 잇따른 것은 한 걸음으로 묶는다. */
+   쓸모가 없으므로, 같은 블록에서 짧은 사이에 잇따른 입력만 한 걸음으로 묶는다. */
 const HIST_MAX = 80, HIST_MERGE_MS = 700;
 let _histPrev = null, _undoS = [], _redoS = [], _histAt = 0, _histLock = false;
 const snapOf = () => JSON.stringify({ v: SCHEMA, blocks: S.blocks, characters: S.characters,
   themes: S.themes, activeThemeId: S.activeThemeId, signatures: S.signatures, activeSignId: S.activeSignId, format: S.format, canvas: S.canvas, colors: S.colors, decorationContentByTheme: S.decorationContentByTheme });
-function histRecord() {
-  if (_histLock) return;
-  const now = Date.now();
-  if (_histPrev === null) { _histPrev = snapOf(); _histAt = now; return; }
-  const cur = snapOf();
-  if (cur === _histPrev) return;                 /* 실제로 바뀐 것이 없으면 걸음이 아니다 */
-  if (!(now - _histAt < HIST_MERGE_MS && _undoS.length)) {
-    _undoS.push(_histPrev);
-    if (_undoS.length > HIST_MAX) _undoS.shift();
+/* 이미지가 포함된 이력은 UTF-16 기준 24 MiB로 제한하고 직전 작업 한 건은 유지한다. */
+const HIST_UNITS = 12 * 1024 * 1024;
+let _histGroup = null;
+function pushHistory(stack, json) {
+  stack.push(json);
+  let units = stack.reduce((total, item) => total + item.length, 0);
+  while (stack.length > 1 && (stack.length > HIST_MAX || units > HIST_UNITS)) {
+    units -= stack.shift().length;
   }
-  _histPrev = cur; _histAt = now;
-  _redoS.length = 0;                             /* 새 걸음을 디디면 앞길은 사라진다 */
+}
+function histRecord(cur, group) {
+  if (_histLock || cur === _histPrev) return;
+  const now = Date.now();
+  const merge = group != null && group === _histGroup && now - _histAt < HIST_MERGE_MS;
+  if (_histPrev !== null && !merge) pushHistory(_undoS, _histPrev);
+  _histPrev = cur;
+  _histAt = now;
+  _histGroup = group;
+  _redoS.length = 0;
 }
 function histApply(json) {
   let d; try { d = JSON.parse(json); } catch (_) { return; }
@@ -4324,19 +4332,7 @@ function histApply(json) {
     const settingsTab = tabOfView(Number($('#tabSlider').dataset.active));
     setSettingsView(settingsTab * 2);
     SETTINGS_LISTS[settingsTab]();
-    try {
-      localStorage.setItem(KEY, json);
-      _quotaWarned = false;
-    } catch (e) {
-      diag('histApply:error', { name: e && e.name ? e.name : 'unknown' });
-      console.error('실행취소/재실행 저장 실패', e);
-      if (!_quotaWarned) {
-        _quotaWarned = true;
-        setTimeout(() => {
-          if (typeof toast === 'function') toast('저장 공간이 가득 찼습니다 · 이미지를 줄이거나 블록을 지워주세요');
-        }, 0);
-      }
-    }
+    persistSnapshot(json);
     render();
     const b = selBlock();
     if (b && HAS_TEXT.includes(b.type)) { $('#ta').value = blockSource(b); autoGrow(); }
@@ -4357,14 +4353,14 @@ function syncHistBtns() {
 }
 function histUndo() {
   if (!canUndo()) return;
-  _redoS.push(snapOf());
+  pushHistory(_redoS, snapOf());
   const prev = _undoS.pop();
   histApply(prev); _histPrev = prev; _histAt = 0;
   toast('되돌렸습니다');
 }
 function histRedo() {
   if (!canRedo()) return;
-  _undoS.push(snapOf());
+  pushHistory(_undoS, snapOf());
   const next = _redoS.pop();
   histApply(next); _histPrev = next; _histAt = 0;
   toast('다시 실행했습니다');
@@ -4406,12 +4402,18 @@ function validateState() {
   }
 }
 
-const save = () => {
+let storageBlocked = false;
+const save = (group = null) => {
   validateState();
-  histRecord();
+  const json = snapOf();
+  histRecord(json, typeof group === 'string' ? group : null);
   syncHistBtns();
+  persistSnapshot(json);
+};
+function persistSnapshot(json) {
+  if (storageBlocked) return;
   try {
-    localStorage.setItem(KEY, snapOf());
+    localStorage.setItem(KEY, json);
     _quotaWarned = false;
   } catch (e) {
     diag('save:error', { name: e && e.name ? e.name : 'unknown' });
@@ -4423,36 +4425,68 @@ const save = () => {
       if (typeof toast === 'function') toast('저장 공간이 가득 찼습니다 · 이미지를 줄이거나 블록을 지워주세요');
     }, 0);
   }
-};
-function load() {
-  let loaded = null, signSource = null;
+}
+function readSavedDocument() {
+  let raw;
   try {
-    const d = JSON.parse(localStorage.getItem(KEY) || 'null');
-    loaded = d;
-    /* 테마 이전이 원본 배열도 고치므로 서명은 먼저 별도 복사해 둔다. */
-    signSource = d && JSON.parse(JSON.stringify(d));
-    if (d) {
-      S.decorationContentByTheme = normalizeDecorationContent(d.decorationContentByTheme);
-      Object.assign(S, { blocks: d.blocks || [], characters: d.characters || [], themes: d.themes || [], activeThemeId: d.activeThemeId, signatures: [], activeSignId: null });
-      /* 판이 낮은 저장본은 예전 기본값(행간 100 · 여백 30 …)을 그대로 들고 있다.
-         블록·캐릭터·테마는 지키고 서식·캔버스만 새 기본값으로 되돌린다. */
-      /* 판 8 부터는 서식·판형의 기본값이 지금과 같다 — 그 뒤로 판이 오른 것은 신문 테마
-         한 벌의 생김새 때문이지 기본값이 바뀌어서가 아니다. 8 이상은 제 값을 그대로 지킨다.
-         (여기서 안 챙기면 아래 갈래에 걸리지 않아 사람이 잡아 둔 글꼴·크기·여백이
-          통째로 기본값으로 되돌아간다.) */
-      if (d.v >= 8) {
-        Object.assign(S.format, d.format || {}); Object.assign(S.canvas, d.canvas || {});
-      } else if (d.v === 4 || d.v === 3) {
-        /* 이전 기본값을 그대로 쓰던 경우만 새 기본값으로 옮긴다. 직접 고친 값은 보존한다. */
-        Object.assign(S.format, d.format || {}); Object.assign(S.canvas, d.canvas || {});
-        if (!d.format || d.format.size == null || d.format.size === 10) S.format.size = 14;
-        if (!d.format || d.format.lineHeight == null || d.format.lineHeight === 1.4) S.format.lineHeight = 1.5;
-        /* 예전에는 여기서 폭 560→420 · 비율 9:16→3:4 로 끌어왔다. 기본값이 도로
-           560 · 9:16 이 되었으므로 그 이전은 이제 «이미 기본값» 이다 — 손대지 않는다. */
-      }
-      Object.assign(S.colors, d.colors || {});
+    raw = localStorage.getItem(KEY);
+    if (raw === null) return null;
+    const d = JSON.parse(raw);
+    const record = item => item && typeof item === 'object' && !Array.isArray(item);
+    if (!record(d)) throw new Error('저장 형식 오류');
+    let damaged = false;
+    for (const key of ['blocks', 'themes', 'characters', 'signatures']) {
+      if (!(key in d)) continue;
+      const items = d[key];
+      const valid = Array.isArray(items) ? items.filter(record) : [];
+      if (!Array.isArray(items) || valid.length !== items.length) damaged = true;
+      d[key] = valid;
     }
-  } catch (e) { }
+    if (damaged) preserveOriginal(raw, '읽을 수 있는 항목을 복구했습니다');
+    return d;
+  } catch (err) {
+    diag('load:error', { name: err.name });
+    preserveOriginal(raw, '저장본을 읽지 못했습니다');
+    return null;
+  }
+}
+function preserveOriginal(raw, message) {
+  try {
+    if (raw === undefined) throw new Error('저장소 접근 불가');
+    localStorage.setItem(KEY + '/recovery/' + Date.now(), raw);
+    setTimeout(() => toast(message + ' · 원본은 이 브라우저에 보관했습니다', 6000), 0);
+  } catch {
+    storageBlocked = true;
+    setTimeout(() => toast('원본 보호를 위해 자동 저장이 중지되었습니다 · 작업을 파일로 백업하세요', 8000), 0);
+  }
+}
+function load() {
+  const loaded = readSavedDocument();
+  let signSource = null;
+  if (loaded) {
+    const d = loaded;
+    /* 테마 이전이 원본 배열도 고치므로 서명은 먼저 별도 복사해 둔다. */
+    signSource = JSON.parse(JSON.stringify(d));
+    S.decorationContentByTheme = normalizeDecorationContent(d.decorationContentByTheme);
+    Object.assign(S, { blocks: d.blocks || [], characters: d.characters || [], themes: d.themes || [], activeThemeId: d.activeThemeId, signatures: [], activeSignId: null });
+    /* 판이 낮은 저장본은 예전 기본값(행간 100 · 여백 30 …)을 그대로 들고 있다.
+       블록·캐릭터·테마는 지키고 서식·캔버스만 새 기본값으로 되돌린다. */
+    /* 판 8 부터는 서식·판형의 기본값이 지금과 같다 — 그 뒤로 판이 오른 것은 신문 테마
+       한 벌의 생김새 때문이지 기본값이 바뀌어서가 아니다. 8 이상은 제 값을 그대로 지킨다.
+       (여기서 안 챙기면 아래 갈래에 걸리지 않아 사람이 잡아 둔 글꼴·크기·여백이
+        통째로 기본값으로 되돌아간다.) */
+    if (d.v >= 8) {
+      Object.assign(S.format, d.format || {}); Object.assign(S.canvas, d.canvas || {});
+    } else if (d.v === 4 || d.v === 3) {
+      /* 이전 기본값을 그대로 쓰던 경우만 새 기본값으로 옮긴다. 직접 고친 값은 보존한다. */
+      Object.assign(S.format, d.format || {}); Object.assign(S.canvas, d.canvas || {});
+      if (!d.format || d.format.size == null || d.format.size === 10) S.format.size = 14;
+      if (!d.format || d.format.lineHeight == null || d.format.lineHeight === 1.4) S.format.lineHeight = 1.5;
+      /* 예전에는 여기서 폭 560→420 · 비율 9:16→3:4 로 끌어왔다. 기본값이 도로
+         560 · 9:16 이 되었으므로 그 이전은 이제 «이미 기본값» 이다 — 손대지 않는다. */
+    }
+    Object.assign(S.colors, d.colors || {});
+  }
   if (!S.themes.length) {
     /* 테마별 캔버스 — 프리셋에 캔버스가 있으면 그것을 쓰고, 없으면 기본값 */
     S.themes = PRESET_THEMES.map(p => {
@@ -6270,12 +6304,12 @@ function themeDecorImageMetrics(th = theme()) {
   const reserve = { t: 0, r: 0, b: 0, l: 0 };
   reserve[pos[0]] = pos === 'top' || pos === 'bottom'
     ? margin.t + h + margin.b : margin.l + w + margin.r;
-  return { d, pos, margin, w, h, reserve, issue, fixedRatio: b.fixedRatio };
+  return { d, pos, side, margin, w, h, reserve, issue, fixedRatio: b.fixedRatio };
 }
 const imageReserve = edge => themeDecorImageMetrics()?.reserve[edge] || 0;
 const padT = () => (canvas().mt || 0) + framePad().t + imageReserve('t');
 const padR = () => (canvas().mr || 0) + framePad().r + imageReserve('r');
-const padB = () => (canvas().mb || 0) + framePad().b + imageReserve('b');
+const padB = () => bodyBottomGap() + imageReserve('b');
 const padL = () => (canvas().ml || 0) + framePad().l + imageReserve('l');
 
 /* 본문 여백의 상한은 고정 px 값이 아니라, 현재 판형에서 읽을 수 있는 본문 칸이
@@ -6445,8 +6479,10 @@ const signatureSide = value => {
   return Number.isFinite(n) ? clamp(n, 0, 80) : SIGNATURE_EDGE;
 };
 const signatureInset = th => signatureSide(th.signSide ?? th.signSideL ?? th.signSideR);
-const signatureSideL = () => framePad().l + signatureInset(theme());
-const signatureSideR = () => framePad().r + signatureInset(theme());
+const signatureSideL = () => framePad().l + imageReserve('l') + signatureInset(theme());
+const signatureSideR = () => framePad().r + imageReserve('r') + signatureInset(theme());
+const signatureBottom = () => signatureEdge() + imageReserve('b');
+const bodyBottomGap = () => (canvas().mb || 0) + framePad().b;
 
 function themeBackgroundMode(th) {
   if (th.bgMode === 'html' || th.bgMode === 'image' || th.bgMode === 'color') return th.bgMode;
@@ -6557,6 +6593,8 @@ function renderCanvas() {
   cv.style.setProperty('--cv-decor-pt', framePad().t + 'px');
   cv.style.setProperty('--cv-decor-pl', framePad().l + 'px');
   cv.style.setProperty('--cv-decor-pr', framePad().r + 'px');
+  cv.style.setProperty('--sign-bottom', signatureBottom() + 'px');
+  cv.style.setProperty('--sign-gap', bodyBottomGap() + 'px');
   cv.style.setProperty('--sign-edge', signatureEdge() + 'px');
   cv.style.setProperty('--sign-side-l', signatureSideL() + 'px');
   cv.style.setProperty('--sign-side-r', signatureSideR() + 'px');
@@ -6819,17 +6857,13 @@ function renderThemeDecorImage(cv, pages) {
   const headH = head && !(isFit() && decorationLayout(theme()).role === 'content-title')
     ? head.offsetHeight : 0;
   const dmFoot = cv.querySelector('.cv-foot-insta-dm:not(.eb-foot-ghost)');
-  const foot = footRow();
   const dmGhost = cv.querySelector('.eb-foot-ghost');
-  const footGhost = cv.querySelector('.foot-ghost');
-  /* 내용 맞춤의 서명은 흐름 안에 있으므로 바닥에서 높이만 빼면 시작점이 어긋난다. */
   /* CSS 다단에서는 offsetTop이 단 안의 좌표라 실제 캔버스 좌표로 다시 잰다. */
   const canvasRect = cv.getBoundingClientRect();
   const localTop = node => node
     ? (node.getBoundingClientRect().top - canvasRect.top) * cv.offsetWidth / Math.max(1, canvasRect.width)
     : H;
-  const bottomLimit = Math.min(H - fp.b, localTop(dmFoot), localTop(foot),
-    localTop(dmGhost), localTop(footGhost));
+  const bottomLimit = Math.min(H - fp.b, localTop(dmFoot), localTop(dmGhost));
   const side = pos === 'left' || pos === 'right';
   const imageH = side ? Math.max(1, bottomLimit - fp.t - headH - m.t - m.b) : h;
   const actualIssue = side && isFit() ? themeDecorImageLayoutIssue(theme(), d, H) : met.issue;
@@ -6842,10 +6876,12 @@ function renderThemeDecorImage(cv, pages) {
   const node = el('div', 'theme-decor-image');
   node.style.cssText = `left:${Math.round(x)}px;top:${Math.max(0, Math.round(y))}px;width:${imageW}px;height:${imageH}px;border-radius:${d.round === false ? 0 : 10}px`;
   if (!S.ui.bulk && !exportBusy) {
-    node.dataset.themeImageEdit = '';
-    node.tabIndex = 0;
-    node.setAttribute('role', 'button');
-    node.setAttribute('aria-label', '테마 이미지 수정');
+    /* 터치가 아래 배경 사진의 수정 버튼으로 통과하지 않게 한다. */
+    node.style.pointerEvents = 'auto';
+    const edit = el('button', 'theme-image-edit');
+    edit.dataset.themeImageEdit = '';
+    edit.setAttribute('aria-label', '테마 이미지 수정');
+    node.appendChild(edit);
   }
   node._fillCrop = d.crop || null;
   const image = el('img'); image.src = d.src; image.alt = '';
@@ -6853,9 +6889,7 @@ function renderThemeDecorImage(cv, pages) {
   for (let i = 1; i < pages; i++) {
     const ghost = node.cloneNode(true);
     ghost.classList.add('theme-decor-ghost');
-    ghost.removeAttribute('role');
-    ghost.removeAttribute('aria-label');
-    ghost.tabIndex = -1;
+    ghost.querySelector('[data-theme-image-edit]')?.setAttribute('tabindex', '-1');
     ghost.setAttribute('aria-hidden', 'true');
     ghost.style.top = Math.max(0, Math.round(y + i * H)) + 'px';
     ghost._fillCrop = d.crop || null;
@@ -7369,6 +7403,7 @@ function fitCanvas() {
   const fit = fitHeightMode ? Math.min(fitWidth, usableHeight / h) : fitWidth;
   const zoom = clamp(Number(S.ui.previewZoom) || 1, PREVIEW_ZOOMS[0], PREVIEW_ZOOMS[PREVIEW_ZOOMS.length - 1]);
   const k = Math.min(4, fit * zoom);
+  cv.style.setProperty('--edit-scale', String(1 / k));
   cv.style.transform = Math.abs(k - 1) > .001 ? `scale(${k})` : 'none';
   /* 모서리 장식은 캔버스 바깥에 있어 transform 을 받지 않는다. 축소할 때만 같은 비율로 줄인다. */
   box.style.setProperty('--preview-mark-scale', String(Math.min(1, k)));
@@ -8878,9 +8913,9 @@ function layoutFitColumns(cv) {
     positions[side] += heights[i][side];
   });
   const contentH = Math.max(...positions);
-  const footerGap = foot ? padB() : 0;
+  const footerGap = foot ? bodyBottomGap() : 0;
   const dmFoot = cv.querySelector('.cv-foot-insta-dm:not(.eb-foot-ghost)');
-  const bottomInset = foot ? signatureEdge() : padB() + (dmFoot?.offsetHeight || 0);
+  const bottomInset = foot ? signatureBottom() : padB() + (dmFoot?.offsetHeight || 0);
   if (foot) {
     foot.style.position = 'absolute'; foot.style.left = signatureSideL() + 'px';
     foot.style.right = signatureSideR() + 'px'; foot.style.top = (top + contentH + footerGap) + 'px';
@@ -9280,7 +9315,7 @@ function renderPageMarks() {
       const g = foot.cloneNode(true);
       g.className = 'foot-ghost';
       g.removeAttribute('data-id');
-      g.style.top = ((i + 1) * H - fh - signatureEdge()) + 'px';
+      g.style.top = ((i + 1) * H - fh - signatureBottom()) + 'px';
       cv.appendChild(g);
     }
     /* 하단 장식은 마지막 장에 진짜가 있고, 앞 장에 사본을 깐다. */
@@ -13194,7 +13229,7 @@ function openCanvasThemeImageModal() {
   const draft = JSON.parse(JSON.stringify(source));
   S.ui.themeDraft = draft;
   const focusImage = () => {
-    if (returnFocus) requestAnimationFrame(() => $('#canvas [data-theme-image-edit][tabindex="0"]')?.focus({ preventScroll: true }));
+    if (returnFocus) requestAnimationFrame(() => $('#canvas [data-theme-image-edit]')?.focus({ preventScroll: true }));
   };
   const close = () => {
     S.ui.themeDraft = previousDraft;
@@ -15434,14 +15469,8 @@ function captureCloneAt(cv) {
     for (const attr of ['data-decoration-edit', 'data-decoration-empty', 'data-signature-edit', 'tabindex', 'role', 'aria-label']) node.removeAttribute(attr);
     node.style.removeProperty('--decoration-hover-origin');
   });
-  clone.querySelectorAll('[data-background-edit]').forEach(node => node.remove());
-  clone.querySelectorAll('[data-theme-image-edit]').forEach(node => {
-    node.removeAttribute('data-theme-image-edit');
-    node.removeAttribute('tabindex');
-    node.removeAttribute('role');
-    node.removeAttribute('aria-label');
-  });
   copyTypography(cv, clone);
+  clone.querySelectorAll('[data-background-edit],[data-theme-image-edit]').forEach(node => node.remove());
   clone.style.setProperty('transform', 'none', 'important');
   clone.style.setProperty('transition', 'none', 'important');
   clone.style.setProperty('margin', '0', 'important');
@@ -17201,7 +17230,7 @@ function onComposerInput(e) {
        그동안 캔버스에는 «직전에 편 모습» 이 남아 있어 화면이 깜빡이지 않는다. */
     if (b.type === 'html') { b.src = $('#ta').value; expandBlockSoon(b); }
     else b.text = $('#ta').value;
-    save(); renderCanvas();                                    /* 편집은 실시간 반영 */
+    save(b.id); renderCanvas();                                /* 같은 블록의 연속 입력만 묶는다 */
   }
   renderComposer();
   /* 확정 단추는 '올릴 글이 있는가' 로 켜지고 꺼진다 — 글자를 칠 때마다 다시 재야 한다.

@@ -121,6 +121,14 @@
     assert(bottomImage.offsetLeft === 0 && bottomImage.offsetWidth === flushCanvas.offsetWidth
       && Math.abs(bottomImage.offsetTop + bottomImage.offsetHeight - pageBox().h) <= 1,
       '하단 이미지의 좌우 또는 아래쪽이 비어 있습니다');
+    t.signShow = true; renderCanvas();
+    const signedBottom = flushCanvas.querySelector('.theme-decor-image');
+    assert(Math.abs(signedBottom.offsetTop + signedBottom.offsetHeight - pageBox().h) <= 1,
+      '서명이 하단 이미지를 이동시켰습니다');
+    for (const sign of flushCanvas.querySelectorAll('.canvas-signature,.foot-ghost')) {
+      assert([...flushCanvas.querySelectorAll('.theme-decor-image')].every(img =>
+        !overlaps(img.getBoundingClientRect(), sign.getBoundingClientRect())), '서명과 하단 이미지가 겹칩니다');
+    }
     t.decorImage.position = 'right'; t.decorImage.size = '1/3'; t.signShow = true;
     renderCanvas();
     const rightImage = flushCanvas.querySelector('.theme-decor-image');
@@ -157,6 +165,12 @@
     assert(after[0] > before[0] && after[1] === before[1] && after[2] === before[2],
       '본문 여백이 이미지나 서명을 움직였습니다');
     t.canvas.mode = 'fit'; renderCanvas();
+    t.decorImage.position = 'bottom'; renderCanvas();
+    const fitImage = cv.querySelector('.theme-decor-image').getBoundingClientRect();
+    const fitFooter = cv.querySelector('.canvas-signature').getBoundingClientRect();
+    assert(fitFooter.bottom <= fitImage.top + 1 && Math.abs(fitImage.bottom + t.decorImage.margin.b * cv.getBoundingClientRect().width / cv.offsetWidth - cv.getBoundingClientRect().bottom) <= 1,
+      '내용 맞춤에서 하단 이미지와 서명 순서가 잘못되었습니다');
+    t.decorImage.position = 'left'; renderCanvas();
     const fitSign = cv.querySelector('.canvas-signature').getBoundingClientRect();
     const fitCanvas = cv.getBoundingClientRect();
     assert(fitSign.left > fitCanvas.left && fitSign.right < fitCanvas.right,
@@ -175,12 +189,12 @@
     const signRect = cv.querySelector('.canvas-signature').getBoundingClientRect();
     const outerRect = cv.getBoundingClientRect();
     const zoom = outerRect.width / cv.offsetWidth;
-    assert(Math.abs((signRect.left - outerRect.left) / zoom - 12) <= 1
+    assert(Math.abs((signRect.left - outerRect.left) / zoom - imageReserve('l') - 12) <= 1
       && Math.abs((outerRect.right - signRect.right) / zoom - 12) <= 1,
     '기존 서명 측면 여백을 같은 값으로 읽지 못했습니다');
     t.signSide = 24; renderCanvas();
     const pairedSign = cv.querySelector('.canvas-signature').getBoundingClientRect();
-    assert(Math.abs((pairedSign.left - outerRect.left) / zoom - 24) <= 1
+    assert(Math.abs((pairedSign.left - outerRect.left) / zoom - imageReserve('l') - 24) <= 1
       && Math.abs((outerRect.right - pairedSign.right) / zoom - 24) <= 1,
     '서명 측면 여백이 좌우에 같은 값으로 적용되지 않습니다');
     results.push('서명 좌우 여백');
