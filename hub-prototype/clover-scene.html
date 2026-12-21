@@ -64,9 +64,14 @@
      처음 등급은 기기 정보로 짐작하고(guessTier), 그려 보면서 버벅이면 한 단계씩 내린다(watchSpeed).
      내린 등급은 이 브라우저에 사흘 기억해 다음 방문에 그 등급으로 시작한다. 주소에 ?tier=0|1|2 를 붙이면 그 등급으로 고정(확인용).
      점은 무작위 순서로 뿌려져 있어서 앞에서부터 일부만 그려도 클로버 전체가 고르게 성겨진다 → 모양은 그대로 */
+  const phone=Math.min(screen.width,screen.height)<600;
+  const params=new URLSearchParams(location.search);
+  const testing=params.has('motionTest');
+  const useGlass=(phone&&!testing)||params.has('glass');
+  const ultra=testing&&params.has('ultra');
   const TIERS=[{n:1,halo:true,glow:true,glass:true,dpr:2,fps:60},
-               {n:.35,halo:false,glow:false,glass:false,dpr:1.25,fps:60},
-               {n:.14,halo:false,glow:false,glass:false,dpr:1,fps:30}];
+               {n:phone?18000/s.points:.35,halo:false,glow:false,glass:false,dpr:1.25,fps:60},
+               {n:phone?9000/s.points:.14,halo:false,glow:false,glass:false,dpr:1,fps:30}];
   const TIER_KEY='hub-clover-tier',TIER_DAYS=3;
   const forcedTier=(()=>{const t=new URLSearchParams(location.search).get('tier');return /^[012]$/.test(t||'')?+t:null})();
   function guessTier(){
@@ -77,13 +82,14 @@
       const name=ext?String(gl.getParameter(ext.UNMASKED_RENDERER_WEBGL)):'';gl?.getExtension('WEBGL_lose_context')?.loseContext();
       if(!gl||/swiftshader|llvmpipe|software|basic render/i.test(name))t=2;
     }catch{}
-    const small=Math.min(screen.width,screen.height)<600,cores=navigator.hardwareConcurrency||8,mem=navigator.deviceMemory||8;
-    if(small||cores<=4||mem<=4)t=Math.max(t,1);                       // 폰 · 작은 기기 → 중간부터
+    const cores=navigator.hardwareConcurrency||8,mem=navigator.deviceMemory||8;
+    if(phone||cores<=4||mem<=4)t=Math.max(t,1);                       // 폰 · 작은 기기 → 중간부터
     if(navigator.connection?.saveData||(cores<=2)||mem<=2)t=2;          // 데이터 절약 · 아주 약한 기기 → 낮음
     try{const v=JSON.parse(localStorage.getItem(TIER_KEY));if(v&&Date.now()-v.at<TIER_DAYS*864e5)t=Math.max(t,v.tier)}catch{}
     return t;
   }
-  const startTier=guessTier();let tier=startTier;
+  if(ultra)TIERS[1]={...TIERS[1],n:8000/s.points,dpr:1};
+  const startTier=ultra?1:guessTier();let tier=startTier;
   const renderer=new THREE.WebGLRenderer({alpha:true,antialias:startTier===0});
   renderer.setClearColor(0x000000,0);
   renderer.setPixelRatio(Math.min(devicePixelRatio,TIERS[startTier].dpr));
@@ -125,11 +131,12 @@
   const tokRGB=n=>{const el=document.createElement('i');el.style.color=getComputedStyle(document.documentElement).getPropertyValue(n).trim();document.body.append(el);
     const m=getComputedStyle(el).color.match(/[\d.]+/g).map(Number);el.remove();return m};
   const tokColor=(...ns)=>{const cs=ns.map(tokRGB);return new THREE.Color().setRGB(...[0,1,2].map(i=>cs.reduce((t,c)=>t+c[i],0)/cs.length/255),THREE.SRGBColorSpace)};
-  const LINE_HALO=new THREE.Color('#8ad7ac').lerp(new THREE.Color('#ffffff'),.5),LINE_CORE=tokColor('--pear-050'); // 빛무리: 클로버 민트(#8ad7ac)를 흰색과 반씩 → 약 #C4EBD5. 같은 계열이라 클로버와 어울리고 원색보다 연하다
+  const ringColor=new THREE.Color(useGlass?'#b3dfa8':'#8ad7ac');
+  const LINE_HALO=ringColor.clone().lerp(new THREE.Color('#ffffff'),.5),LINE_CORE=tokColor('--pear-050');
   const LINE_LAYERS=[
-    {color:LINE_HALO,width:.025,opacity:.28,soft:true}, // 민트 빛무리: 약 5px
+    {color:LINE_HALO,width:.025,opacity:.28,soft:true},
     {color:LINE_CORE,width:.015,opacity:.30,soft:true},
-    {color:new THREE.Color('#8ad7ac'),width:1,px:true,opacity:.4}, // 심선: 클로버 민트. 1px보다 가는 선은 픽셀 사이에서 끊겨 보여서, 화면 1px 선을 40% 불투명도로 그려 0.3~0.4px 느낌을 낸다
+    {color:ringColor,width:useGlass ? 1.65 : 1,px:true,opacity:useGlass ? .29 : .4},
   ];
   const ringMats=[],glowLines=[];
   function dotTexture(fill,halo){ // 클로버 민트 단색으로 채운 납작한 원 + 둘레 은은한 빛무리
@@ -141,11 +148,11 @@
     g.fillStyle=css(fill);g.beginPath();g.arc(m,m,r,0,Math.PI*2);g.fill();
     const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;return t;
   }
-  const markMat=new THREE.SpriteMaterial({map:dotTexture(new THREE.Color('#8ad7ac'),LINE_HALO),transparent:true,depthWrite:false,depthTest:true});
+  const markMat=new THREE.SpriteMaterial({map:dotTexture(ringColor,LINE_HALO),transparent:true,depthWrite:false,depthTest:true});
   markMat.userData.base=1;ringMats.push(markMat); // 도킹 때 고리와 같이 사라지게
   const ringGroups=RINGS.map(r=>{
     const g=new THREE.Group();g.rotation.order='ZXY';scene.add(g);const markSprites=[];
-    const gap=r.markSize*.55/r.R,TAU=Math.PI*2,st=[...r.marks].sort((a,b)=>a-b);
+    const gap=r.markSize*.55/r.R,TAU=Math.PI*2,st=useGlass?[]:[...r.marks].sort((a,b)=>a-b);
     const geos=(st.length?st:[0]).map((a,i,arr)=>{ // 점 i 뒤에서 다음 점 앞까지 한 호(점이 없으면 끊김 없는 원 하나)
       const g0=st.length?gap:0,a0=a+g0,a1=(i+1<arr.length?arr[i+1]:arr[0]+TAU)-g0,n=Math.max(8,Math.round((a1-a0)/TAU*1536)),pos=[];
       for(let j=0;j<=n;j++){const t=a0+(a1-a0)*j/n;pos.push(Math.cos(t)*r.R,0,Math.sin(t)*r.R)}
@@ -164,7 +171,7 @@
     // 고리 위 녹색 점: 고리 각도(rad)에 붙는 스프라이트(항상 화면을 본다). 고리와 같이 기울고, 클로버 뒤로 가면 가려진다
     for(const a of r.marks){
       const sp=new THREE.Sprite(markMat);sp.position.set(Math.cos(a)*r.R,0,Math.sin(a)*r.R);
-      sp.scale.setScalar(r.markSize);sp.renderOrder=10;sp.raycast=()=>{};g.add(sp);markSprites.push(sp);
+      sp.visible=!useGlass;sp.scale.setScalar(r.markSize);sp.renderOrder=10;sp.raycast=()=>{};g.add(sp);markSprites.push(sp);
     }
     return {...r,g,markSprites};
   });
@@ -201,7 +208,7 @@
       return 1.37+.34*Math.cos(4*t)-.055*Math.cos(8*t)+nub;
     }
     function makeBody(s,smooth=false){
-      const steps=320,rings=34,positions=[],colors=[],indices=[];
+      const steps=ultra?112:phone?160:320,rings=ultra?11:phone?16:34,positions=[],colors=[],indices=[];
       const main=new THREE.Color(s.body),lit=new THREE.Color(s.light),rim=new THREE.Color(s.edge);
       for(let side=0;side<2;side++)for(let j=0;j<=rings;j++){
         const u=j/rings;
@@ -226,7 +233,8 @@
       const g=new THREE.BufferGeometry();
       g.setAttribute('position',new THREE.Float32BufferAttribute(positions,3));
       g.setAttribute('color',new THREE.Float32BufferAttribute(colors,3));
-      g.setIndex(indices);g.computeVertexNormals();return g;
+      g.setIndex(indices);g.computeVertexNormals();
+      return g;
     }
     function makePoints(s,soft=false,count=s.points){
       const body=makeBody(s);
@@ -333,15 +341,16 @@
   const {dots,body}=makePoints(s,true,Math.round(s.points*TIERS[startTier].n));
   const fill=new THREE.MeshPhysicalMaterial({color:'#8ad7ac',metalness:.12,roughness:.055,clearcoat:1,clearcoatRoughness:.02,transparent:true,opacity:.25,side:THREE.DoubleSide,depthWrite:false});
   const fillLite=new THREE.MeshLambertMaterial({color:'#8ad7ac',transparent:true,opacity:.25,side:THREE.DoubleSide,depthWrite:false});
+  let glassModel=null;
   const fillMesh=new THREE.Mesh(body,fill);fillMesh.renderOrder=0;cloud.add(fillMesh);
   // 고리 가림막: 클로버(점·면·테두리)와 핀을 다 그린 뒤 깊이만 남기는 보이지 않는 면 → 클로버 뒤를 지나는 고리 선만 가려진다. 클로버 모양에는 영향 없음
   const ringOccluder=new THREE.Mesh(body,new THREE.MeshBasicMaterial({colorWrite:false,depthWrite:true,transparent:true,side:THREE.DoubleSide}));
   ringOccluder.renderOrder=6.5;ringOccluder.raycast=()=>{};cloud.add(ringOccluder);
-  const pointMats=[];let haloPoints=null;
+  const pointMats=[];let haloPoints=null,mainPoints=null;
   for(const halo of [true,false]){
     const material=new THREE.ShaderMaterial({vertexShader:vertex,fragmentShader:fragment,vertexColors:true,transparent:true,depthWrite:false,blending:halo?THREE.AdditiveBlending:THREE.NormalBlending,uniforms:{uPixel:{value:Math.min(devicePixelRatio,TIERS[startTier].dpr)},uSize:{value:s.size},uGloss:{value:s.gloss},uMode:{value:2},uTime:{value:0},uHalo:{value:halo?1:0},uSoft:{value:1},uAlpha:{value:halo?s.halo:s.alpha}}});
     const points=new THREE.Points(dots,material);points.renderOrder=halo?3:2;cloud.add(points);
-    pointMats.push(material);if(halo)haloPoints=points;
+    pointMats.push(material);if(halo)haloPoints=points;else mainPoints=points;
   }
   // 등급 적용: 화질 배율 · 그릴 점 개수 · 빛무리 겹. 점이 성겨지는 만큼 조금 키워 빈 느낌을 덜어 준다
   function applyTier(i){
@@ -349,7 +358,10 @@
     renderer.setPixelRatio(dpr);renderer.setSize(innerWidth,innerHeight);
     dots.setDrawRange(0,Math.min(dots.attributes.position.count,Math.round(s.points*T.n)));
     for(const m of pointMats){m.uniforms.uPixel.value=dpr;m.uniforms.uSize.value=s.size*Math.pow(1/T.n,.25)}
-    haloPoints.visible=T.halo;fillMesh.material=T.glass?fill:fillLite;for(const ln of glowLines)ln.visible=T.glow;
+    mainPoints.visible=!glassModel;
+    haloPoints.visible=!glassModel&&T.halo;
+    fillMesh.material=T.glass?fill:fillLite;
+    for(const ln of glowLines)ln.visible=T.glow;
     document.documentElement.dataset.tier=String(i);
   }
   applyTier(startTier);
@@ -367,6 +379,43 @@
   }
   const rimMaterial=new THREE.ShaderMaterial({vertexShader:rimVertex,fragmentShader:rimFragment,transparent:true,depthWrite:false,side:THREE.FrontSide,blending:THREE.AdditiveBlending});
   const rim=new THREE.Mesh(body,rimMaterial);rim.renderOrder=4;cloud.add(rim);
+  // 모델 로딩 중에도 기존 장면과 페어 선택을 유지한다.
+  async function loadGlass(){
+    const [{GLTFLoader},{glassMaterial,studioEnv}]=await Promise.all([
+      import('three/addons/loaders/GLTFLoader.js'),import('./glass-objects/glass.js')
+    ]);
+    const {scene:model}=await new GLTFLoader().loadAsync('./glass-objects/models/clover.glb');
+    const box=new THREE.Box3().setFromObject(model);
+    const scale=3.62/box.getSize(new THREE.Vector3()).y;
+    const pivot=new THREE.Group();
+    model.position.sub(box.getCenter(new THREE.Vector3()));
+    pivot.position.y=-.31;
+    pivot.add(model);pivot.scale.setScalar(scale);
+    const material=glassMaterial('glass_clover');
+    material.envMap=studioEnv(renderer);
+    material.envMapIntensity=.50;
+    material.roughness=.105;
+    material.clearcoat=.51;
+    material.clearcoatRoughness=.135;
+    material.specularIntensity=.68;
+    material.iridescence=.085;
+    material.attenuationColor.set('#53c260');
+    material.attenuationDistance=1.425;
+    key.intensity=.45;rimLight.intensity=.35;
+    model.traverse(o=>{
+      if(!o.isMesh)return;
+      o.material.dispose();
+      o.material=material;
+    });
+    renderer.toneMapping=THREE.NeutralToneMapping;
+    renderer.transmissionResolutionScale=.65;
+    glassModel=pivot;cloud.add(pivot);
+    fillMesh.visible=ringOccluder.visible=rim.visible=false;
+    mainPoints.visible=haloPoints.visible=false;
+    dots.dispose();
+    document.documentElement.dataset.model='glass';
+  }
+  if(useGlass)loadGlass().catch(error=>console.warn('글래스 로드 실패, 기존 클로버 유지',error));
   const markerHost=document.querySelector('#markers'),leaderHost=document.querySelector('#leaders');
   const markerAngles=[6.19,3.76,.81]; // 클로버를 눌렀을 때 가장 가까운 잎의 페어를 고르는 데 쓴다
   /* 페어마다 연결할 고리 점: [고리 번호, 그 고리의 점 번호] — 기본 자세에서 클로버 바깥 앞쪽에 보이는 점들 */
@@ -403,7 +452,7 @@
   function pickPair(cx,cy){
     if(!markerDefs.length)return null;
     rayNdc.set(cx/innerWidth*2-1,-(cy/innerHeight)*2+1);ray.setFromCamera(rayNdc,camera);
-    const hit=ray.intersectObject(fillMesh,false)[0];if(!hit)return null;
+    const hit=ray.intersectObject(glassModel||fillMesh,true)[0];if(!hit)return null;
     hitLocal.copy(hit.point);cloud.worldToLocal(hitLocal);
     const a=Math.atan2(hitLocal.y,hitLocal.x);
     return markerDefs.reduce((best,m)=>angleGap(a,m.angle)<angleGap(a,best.angle)?m:best).id;
@@ -482,22 +531,72 @@
       m.path.setAttribute('d',`M${m.px.toFixed(1)} ${m.py.toFixed(1)} H${x1.toFixed(1)} L${x2.toFixed(1)} ${m.ty.toFixed(1)} H${m.tx.toFixed(1)}`);
     }
   }
+  const idleSpeed=.00058*(phone ? 1.5 : 1);
   let last=performance.now();const motionStart=last;
   let dockW=0;const camHome=new THREE.Vector3(),camZ=()=>innerWidth<600?12.3:innerWidth<900?8.8:7.3;
   let lastSeen=performance.now();
+  let inView=true,raf=0;
+  function syncFrame(){
+    if(document.hidden||!inView||stage?.classList.contains('docked')){
+      cancelAnimationFrame(raf);raf=0;finishTurn();
+    }else if(!raf){
+      lastSeen=last=performance.now();
+      raf=requestAnimationFrame(frame);
+    }
+  }
+  document.addEventListener('visibilitychange',syncFrame);
+  new IntersectionObserver(([entry])=>{
+    inView=entry.isIntersecting;syncFrame();
+  }).observe(renderer.domElement);
+  const stage=window.frameElement?.closest('.stage');
+  if(stage){
+    const observer=new MutationObserver(syncFrame);
+    observer.observe(stage,{attributes:true,attributeFilter:['class']});
+    addEventListener('pagehide',e=>{if(!e.persisted)observer.disconnect()});
+  }
+  let fast=false,smooth=true,phase=0,previous=motionStart;
+  let sampleStart=0,frames=0,slowFrames=0,readout;
+  if(testing){
+    const bar=document.createElement('div');
+    bar.style.cssText='position:fixed;top:22%;left:50%;transform:translateX(-50%);z-index:999;background:#173a34;color:white;padding:8px;border-radius:14px;display:flex;align-items:center;gap:6px;white-space:nowrap;font:13px system-ui;pointer-events:auto';
+    function toggle(labels,change,initial=false){
+      const button=document.createElement('button');
+      button.style.cssText='font:inherit;background:white;color:#173a34;border:0;padding:9px;border-radius:9px';
+      button.textContent=labels[Number(initial)];
+      button.onclick=()=>{
+        button.textContent=labels[Number(change())];
+        sampleStart=0;
+        readout.textContent='측정 중';
+      };
+      bar.append(button);
+    }
+    toggle(['기본 속도','2배 속도'],()=>fast=!fast);
+    toggle(['30 목표','60 목표'],()=>smooth=!smooth,smooth);
+    readout=document.createElement('span');
+    readout.style.cssText='white-space:pre;line-height:1.4';
+    readout.textContent='측정 중';
+    bar.append(readout);
+    document.body.append(bar);
+  }
   function frame(now){
     const gap=now-lastSeen;lastSeen=now;
     const docked=document.body.classList.contains('phone-focus'),still=docked&&dockW>.995;
-    watchSpeed(now,gap,docked);
-    const every=still?250:TIERS[tier].fps===30?32:0;                 // 30fps 등급 · 막대 아이콘(거의 멈춤)은 덜 자주 그린다
-    if(every&&now-last<every){requestAnimationFrame(frame);return}
-    const dt=Math.min(.05,(now-last)/1000);last=now;
+    if(!testing)watchSpeed(now,gap,docked);
+    const throttle=testing?!smooth:TIERS[tier].fps===30||(phone&&!glassModel&&!dragging);
+    const every=still?250:throttle?32:phone?16:0;                 // 30fps 등급 · 막대 아이콘(거의 멈춤)은 덜 자주 그린다
+    if(every&&now-last<every){raf=requestAnimationFrame(frame);return}
+    const elapsed=now-last;
+    const dt=Math.min(.05,elapsed/1000);last=now;
     if(!reducedMotion){
       idleWeight+=(Number(!dragging)-idleWeight)*Math.min(1,dt*(dragging?7:1.6));
       hoverX+=(pointerX-hoverX)*Math.min(1,dt*5);
       hoverY+=(pointerY-hoverY)*Math.min(1,dt*5);
       hoverAmount+=(Number(pointerInside&&!dragging)-hoverAmount)*Math.min(1,dt*4);
-      cloud.rotation.y=-.2+Math.sin((now-motionStart)*.00058)*.27*idleWeight+hoverX*.18*hoverAmount;
+      if(testing){
+        phase+=(now-previous)*idleSpeed*(fast?2:1);
+        previous=now;
+      }
+      cloud.rotation.y=-.2+Math.sin(testing?phase:(now-motionStart)*idleSpeed)*.27*idleWeight+hoverX*.18*hoverAmount;
       cloud.rotation.x=-.12-hoverY*.08*hoverAmount;
       cloud.rotation.z=.1+hoverX*.05*hoverAmount;
     }
@@ -515,14 +614,23 @@
     for(const item of cloud.children)if(item.material?.uniforms?.uTime)item.material.uniforms.uTime.value=reducedMotion?0:now*.001;
     for(const r of ringGroups){r.g.position.copy(cloud.position);r.g.position.y+=r.y||0;r.g.rotation.set(cloud.rotation.x+RING_TILT_X+r.dx,0,cloud.rotation.z+RING_TILT_Z+r.dz);r.g.visible=dockW<.98}
     for(const m of ringMats)m.opacity=m.userData.base*(1-dockW);
-    controls.update();updateMarkers();renderer.render(scene,camera);requestAnimationFrame(frame);
+    controls.update();updateMarkers();renderer.render(scene,camera);
+    if(testing){
+      if(!sampleStart||gap>500){sampleStart=now;frames=slowFrames=0}
+      else {frames++;if(elapsed>50)slowFrames++}
+      if(now-sampleStart>=1500){
+        readout.textContent=Math.round(frames*1000/(now-sampleStart))+' FPS · '+(ultra?'초경량':tier===2?'낮음':tier===1?'중간':'높음')+'\n50ms 초과 '+slowFrames+'회';
+        frames=slowFrames=0;sampleStart=now;
+      }
+    }
+    raf=requestAnimationFrame(frame);
   }
   function resize(){
     const w=innerWidth,h=innerHeight;camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setPixelRatio(Math.min(devicePixelRatio,TIERS[tier].dpr));renderer.setSize(w,h);ringMats.forEach(m=>m.resolution?.set(w,h));
     camera.position.z=w<600?12.3:w<900?8.8:7.3;cloud.position.y=w<600?.15:0;
     controls.update();measureTags();
   }
-  addEventListener('resize',resize);resize();requestAnimationFrame(frame);
+  addEventListener('resize',resize);resize();syncFrame();
 </script>
 </body>
 </html>
