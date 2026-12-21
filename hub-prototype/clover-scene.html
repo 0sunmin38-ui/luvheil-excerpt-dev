@@ -64,9 +64,11 @@
      처음 등급은 기기 정보로 짐작하고(guessTier), 그려 보면서 버벅이면 한 단계씩 내린다(watchSpeed).
      내린 등급은 이 브라우저에 사흘 기억해 다음 방문에 그 등급으로 시작한다. 주소에 ?tier=0|1|2 를 붙이면 그 등급으로 고정(확인용).
      점은 무작위 순서로 뿌려져 있어서 앞에서부터 일부만 그려도 클로버 전체가 고르게 성겨진다 → 모양은 그대로 */
+  const phone=Math.min(screen.width,screen.height)<600;
+  const mobileRatio=8000/s.points;
   const TIERS=[{n:1,halo:true,glow:true,glass:true,dpr:2,fps:60},
-               {n:.35,halo:false,glow:false,glass:false,dpr:1.25,fps:60},
-               {n:.14,halo:false,glow:false,glass:false,dpr:1,fps:30}];
+               {n:phone ? mobileRatio : .35,halo:false,glow:false,glass:false,dpr:phone ? 1 : 1.25,fps:60},
+               {n:phone ? mobileRatio : .14,halo:false,glow:false,glass:false,dpr:1,fps:30}];
   const TIER_KEY='hub-clover-tier',TIER_DAYS=3;
   const forcedTier=(()=>{const t=new URLSearchParams(location.search).get('tier');return /^[012]$/.test(t||'')?+t:null})();
   function guessTier(){
@@ -77,8 +79,8 @@
       const name=ext?String(gl.getParameter(ext.UNMASKED_RENDERER_WEBGL)):'';gl?.getExtension('WEBGL_lose_context')?.loseContext();
       if(!gl||/swiftshader|llvmpipe|software|basic render/i.test(name))t=2;
     }catch{}
-    const small=Math.min(screen.width,screen.height)<600,cores=navigator.hardwareConcurrency||8,mem=navigator.deviceMemory||8;
-    if(small||cores<=4||mem<=4)t=Math.max(t,1);                       // 폰 · 작은 기기 → 중간부터
+    const cores=navigator.hardwareConcurrency||8,mem=navigator.deviceMemory||8;
+    if(phone||cores<=4||mem<=4)t=Math.max(t,1);                       // 폰 · 작은 기기 → 중간부터
     if(navigator.connection?.saveData||(cores<=2)||mem<=2)t=2;          // 데이터 절약 · 아주 약한 기기 → 낮음
     try{const v=JSON.parse(localStorage.getItem(TIER_KEY));if(v&&Date.now()-v.at<TIER_DAYS*864e5)t=Math.max(t,v.tier)}catch{}
     return t;
@@ -201,7 +203,7 @@
       return 1.37+.34*Math.cos(4*t)-.055*Math.cos(8*t)+nub;
     }
     function makeBody(s,smooth=false){
-      const steps=320,rings=34,positions=[],colors=[],indices=[];
+      const steps=phone ? 112 : 320,rings=phone ? 11 : 34,positions=[],colors=[],indices=[];
       const main=new THREE.Color(s.body),lit=new THREE.Color(s.light),rim=new THREE.Color(s.edge);
       for(let side=0;side<2;side++)for(let j=0;j<=rings;j++){
         const u=j/rings;
@@ -482,22 +484,43 @@
       m.path.setAttribute('d',`M${m.px.toFixed(1)} ${m.py.toFixed(1)} H${x1.toFixed(1)} L${x2.toFixed(1)} ${m.ty.toFixed(1)} H${m.tx.toFixed(1)}`);
     }
   }
+  const idleSpeed=.00058*(phone ? 1.5 : 1);
   let last=performance.now();const motionStart=last;
   let dockW=0;const camHome=new THREE.Vector3(),camZ=()=>innerWidth<600?12.3:innerWidth<900?8.8:7.3;
   let lastSeen=performance.now();
+  let inView=true,raf=0;
+  function syncFrame(){
+    if(document.hidden||!inView||stage?.classList.contains('docked')){
+      cancelAnimationFrame(raf);raf=0;finishTurn();
+    }else if(!raf){
+      lastSeen=last=performance.now();
+      raf=requestAnimationFrame(frame);
+    }
+  }
+  document.addEventListener('visibilitychange',syncFrame);
+  new IntersectionObserver(([entry])=>{
+    inView=entry.isIntersecting;syncFrame();
+  }).observe(renderer.domElement);
+  const stage=window.frameElement?.closest('.stage');
+  if(stage){
+    const observer=new MutationObserver(syncFrame);
+    observer.observe(stage,{attributes:true,attributeFilter:['class']});
+    addEventListener('pagehide',e=>{if(!e.persisted)observer.disconnect()});
+  }
   function frame(now){
     const gap=now-lastSeen;lastSeen=now;
     const docked=document.body.classList.contains('phone-focus'),still=docked&&dockW>.995;
     watchSpeed(now,gap,docked);
-    const every=still?250:TIERS[tier].fps===30?32:0;                 // 30fps 등급 · 막대 아이콘(거의 멈춤)은 덜 자주 그린다
-    if(every&&now-last<every){requestAnimationFrame(frame);return}
+    const throttle=TIERS[tier].fps===30||(phone&&!dragging);
+    const every=still?250:throttle?32:phone?16:0;                 // 30fps 등급 · 막대 아이콘(거의 멈춤)은 덜 자주 그린다
+    if(every&&now-last<every){raf=requestAnimationFrame(frame);return}
     const dt=Math.min(.05,(now-last)/1000);last=now;
     if(!reducedMotion){
       idleWeight+=(Number(!dragging)-idleWeight)*Math.min(1,dt*(dragging?7:1.6));
       hoverX+=(pointerX-hoverX)*Math.min(1,dt*5);
       hoverY+=(pointerY-hoverY)*Math.min(1,dt*5);
       hoverAmount+=(Number(pointerInside&&!dragging)-hoverAmount)*Math.min(1,dt*4);
-      cloud.rotation.y=-.2+Math.sin((now-motionStart)*.00058)*.27*idleWeight+hoverX*.18*hoverAmount;
+      cloud.rotation.y=-.2+Math.sin((now-motionStart)*idleSpeed)*.27*idleWeight+hoverX*.18*hoverAmount;
       cloud.rotation.x=-.12-hoverY*.08*hoverAmount;
       cloud.rotation.z=.1+hoverX*.05*hoverAmount;
     }
@@ -515,14 +538,14 @@
     for(const item of cloud.children)if(item.material?.uniforms?.uTime)item.material.uniforms.uTime.value=reducedMotion?0:now*.001;
     for(const r of ringGroups){r.g.position.copy(cloud.position);r.g.position.y+=r.y||0;r.g.rotation.set(cloud.rotation.x+RING_TILT_X+r.dx,0,cloud.rotation.z+RING_TILT_Z+r.dz);r.g.visible=dockW<.98}
     for(const m of ringMats)m.opacity=m.userData.base*(1-dockW);
-    controls.update();updateMarkers();renderer.render(scene,camera);requestAnimationFrame(frame);
+    controls.update();updateMarkers();renderer.render(scene,camera);raf=requestAnimationFrame(frame);
   }
   function resize(){
     const w=innerWidth,h=innerHeight;camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setPixelRatio(Math.min(devicePixelRatio,TIERS[tier].dpr));renderer.setSize(w,h);ringMats.forEach(m=>m.resolution?.set(w,h));
     camera.position.z=w<600?12.3:w<900?8.8:7.3;cloud.position.y=w<600?.15:0;
     controls.update();measureTags();
   }
-  addEventListener('resize',resize);resize();requestAnimationFrame(frame);
+  addEventListener('resize',resize);resize();syncFrame();
 </script>
 </body>
 </html>
