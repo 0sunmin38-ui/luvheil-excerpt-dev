@@ -2870,6 +2870,87 @@ body.is-photo-dragging :is(.photo-slot-btn,.bgimg-drop)[data-photo-drop].is-drop
 }
 
 
+/* 사용법 투어 */
+.tour-example .modal{background:transparent}
+.tour-example .modal-foot .btn{padding-inline:4px;font-size:12px}
+@media(max-height:690px){
+  .tour-example .modal{align-items:start}
+}
+@media(min-width:560px) and (max-height:690px){
+  .tour-example .modal{place-items:center start}
+  .tour-example .modal-panel{width:min(420px,calc(100vw - 400px))}
+  .tour-example .modal-foot{flex-wrap:wrap}
+  .tour-example .modal-foot .btn{flex:auto}
+}
+@media(min-width:560px) and (max-width:719px) and (max-height:690px){
+  .tour-example .modal-panel{width:calc(50vw - 36px)}
+  #tour #tourCard{width:calc(50vw - 20px)}
+}
+
+#tour{
+  position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;
+  margin:0;padding:0;border:0;background:transparent;overflow:hidden;color:var(--c-text)
+}
+#tour::backdrop{background:var(--c-surface)}
+#tour iframe{position:absolute;inset:0;width:100%;height:100%;border:0;pointer-events:none}
+#tourSpot{
+  position:absolute;border-radius:14px;box-shadow:0 0 0 2px #9adaaa,0 0 0 200vmax rgba(12,22,16,.48);
+  pointer-events:none
+}
+#tourCard{
+  position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
+  background:var(--c-surface);border-radius:20px;box-shadow:0 12px 38px #132b2033;
+  width:min(340px,calc(100% - 24px));padding:16px 20px 20px;overflow:auto;max-height:96%;
+  text-align:left;word-break:keep-all;overflow-wrap:anywhere
+}
+#tourCard.placed{transform:none}
+.tour-head,.tour-foot,#tourProgress,#tourTabs:not([hidden]){display:flex;align-items:center;gap:7px}
+#tourLogo svg{display:block;width:32px;height:26px}
+#tourCount{color:var(--c-primary-text);font-size:13px;font-weight:700}
+#tourSkip{margin-left:auto;color:var(--c-text-secondary);background:transparent;padding:0 4px;font-size:13px}
+#tourTitle{font-size:18px;line-height:1.35;letter-spacing:-.035em;margin:9px 0 6px}
+#tourText{font-size:14px;line-height:1.6;color:#494d4a;margin:0;white-space:pre-line;text-wrap:balance;word-break:keep-all}
+#btnTour{margin-inline-end:4px;background:transparent;color:var(--c-text-tertiary)}
+@media(hover:hover) and (pointer:fine){
+  #btnTour:hover{background:var(--c-surface-sunken);color:var(--c-text-secondary)}
+}
+@media(min-width:900px){#btnTour svg{width:19px;height:19px}}
+#tourTabs{margin-top:12px}
+#tourTabs .btn{flex:1;padding:0 6px;font-size:13px}
+.tour-foot{margin-top:18px}
+.tour-foot .btn{height:38px;padding-inline:14px}
+#tourProgress{gap:4px;margin-right:auto}
+#tourProgress i{width:6px;height:6px;border-radius:6px;background:var(--c-border)}
+#tourProgress .done{background:var(--c-primary)}
+#tourProgress .current{width:18px;background:var(--c-primary-fill)}
+@media(max-height:480px),(max-width:350px){
+  #tourCard{padding:10px 14px;border-radius:15px}
+  #tourTitle{margin-top:2px;font-size:16px}
+  #tourText{font-size:13px}
+  .tour-foot{margin-top:10px}
+  .tour-foot .btn{padding-inline:10px}
+}
+/* 패널 이동과 코치 마크가 서로 다른 속도로 움직이지 않도록 예시 레이아웃을 먼저 확정한다. */
+.tour-example :is(.desktop-tools-pane,.settings-panel,.sheet-body,.sheet){transition:none}
+@media(min-width:560px) and (max-width:899px) and (max-height:480px){
+  .tour-example #sheet:is(.is-tools,.is-format){
+    position:fixed;inset:auto 0 0 auto;width:calc(50vw - 24px);height:90dvh;max-height:90dvh
+  }
+  .tour-example #sheet:is(.is-tools,.is-format) #sheetHead{display:none}
+  #tour #tourCard{width:min(340px,calc(50vw - 20px))}
+}
+@media(prefers-reduced-motion:reduce){
+  .tour-example *,#tour *{animation:none!important;transition:none!important}
+}
+@media(prefers-reduced-motion:no-preference){
+  #tourSpot.moving{
+    transition-property:top,left,width,height;
+    transition-duration:240ms;transition-timing-function:cubic-bezier(.22,.75,.24,1)
+  }
+  #tourCard.placed.reveal{animation:tourEnter 150ms 190ms both cubic-bezier(.2,.75,.25,1)}
+}
+#tourSpot.interactive{pointer-events:auto;touch-action:none}
+@keyframes tourEnter{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 </style>
 </head>
 <body>
@@ -2889,6 +2970,9 @@ body.is-photo-dragging :is(.photo-slot-btn,.bgimg-drop)[data-photo-drop].is-drop
     </svg>
   </span>
   <div class="topbar-actions">
+    <button type="button" class="btn btn-icon" id="btnTour" title="사용법 다시 보기" aria-label="사용법 다시 보기" aria-haspopup="dialog">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M9.2 9a2.8 2.8 0 1 1 4.3 2.4c-1 .6-1.5 1-1.5 2M12 17h.01"/></svg>
+    </button>
     <button type="button" class="btn btn-icon btn-quiet" id="btnBulkDel" title="선택 삭제">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg>
     </button>
@@ -3082,6 +3166,26 @@ body.is-photo-dragging :is(.photo-slot-btn,.bgimg-drop)[data-photo-drop].is-drop
             <!-- 재생음악은 기존 문서 편집·출력에서만 유지한다. -->
             <button class="action-menu-item" data-action="divider"><span class="icon"><svg viewBox="0 0 24 24" style="width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:1.5"><path d="M5 12h14"/></svg></span> 구분선</button>
           </div>
+<dialog id="tour" aria-labelledby="tourTitle" aria-describedby="tourText">
+  <div id="tourSpot"></div>
+  <section id="tourCard">
+    <div class="tour-head">
+      <span id="tourLogo" aria-hidden="true"></span>
+      <span id="tourCount"></span>
+      <button class="btn" id="tourSkip">건너뛰기</button>
+    </div>
+    <div aria-live="polite" aria-atomic="true">
+      <h2 id="tourTitle">처음 만드는 발췌 한 장</h2>
+      <p id="tourText">예시를 준비하고 있어요.</p>
+    </div>
+    <div id="tourTabs" hidden></div>
+    <div class="tour-foot">
+      <div id="tourProgress" aria-hidden="true"></div>
+      <button class="btn btn-quiet" id="tourPrev" hidden>이전</button>
+      <button class="btn btn-primary" id="tourNext" disabled autofocus>다음 →</button>
+    </div>
+  </section>
+</dialog>
 <div id="popRoot"></div>
 <div id="modalRoot"></div>
 <input type="file" id="filePick" accept="image/*" hidden>
@@ -4236,6 +4340,8 @@ const S = {
 };
 
 const KEY = 'chat-excerpt/v1';
+const tourPreview = window !== top && window.name === 'excerpt-tour-preview' && location.hash === '#tour-preview';
+let firstVisit = false;
 /* ═══ 익명 진단 링버퍼 ═══════════════════════════════════════
    본문·이미지·localStorage 내용은 기록하지 않는다. 사용자가 문제 직후 «진단 복사»를
    누르면 이벤트 순서와 기기/뷰포트 수치만 전달할 수 있다. 서버로 자동 전송하지 않는다. */
@@ -4411,7 +4517,7 @@ const save = (group = null) => {
   persistSnapshot(json);
 };
 function persistSnapshot(json) {
-  if (storageBlocked) return;
+  if (tourPreview || storageBlocked) return;
   try {
     localStorage.setItem(KEY, json);
     _quotaWarned = false;
@@ -4430,7 +4536,7 @@ function readSavedDocument() {
   let raw;
   try {
     raw = localStorage.getItem(KEY);
-    if (raw === null) return null;
+    if (raw === null) { firstVisit = true; return null; }
     const d = JSON.parse(raw);
     const record = item => item && typeof item === 'object' && !Array.isArray(item);
     if (!record(d)) throw new Error('저장 형식 오류');
@@ -4461,7 +4567,7 @@ function preserveOriginal(raw, message) {
   }
 }
 function load() {
-  const loaded = readSavedDocument();
+  const loaded = tourPreview ? null : readSavedDocument();
   let signSource = null;
   if (loaded) {
     const d = loaded;
@@ -6726,7 +6832,7 @@ function renderCanvas() {
 
   if (!blocks.length) {
     cv.classList.add('is-empty');
-    cv.appendChild(Object.assign(el('div', 'canvas-empty'), { innerHTML: '블록을 <b>클릭</b>하면 수정 · <b>끌면</b> 순서 이동<br>(터치는 <b>꾹 눌렀다</b> 끌기)' }));
+    cv.appendChild(el('div', 'canvas-empty', '블록을 추가하세요'));
   } else {
     cv.classList.remove('is-empty');
     /* 화면머리는 블록보다 먼저 — 늘 맨 위다. 빈 캔버스에는 안 세운다(is-empty 는 안내문을
@@ -17563,6 +17669,248 @@ if (/debug-vp/.test(location.hash + location.search)) (function initVpDebug() {
   });
   setInterval(paint, 200);
   paint();
+})();
+/* 투어 전용 문서에서 실제 편집기를 구동한다. 저장소와 원래 편집 상태는 공유하지 않는다. */
+function renderTourExample(step, tab) {
+  document.body.classList.add('tour-example');
+  const lines = [
+    "No refunds on number nine, Gu-reum. Even if these fingernail marks fade by five o'clock, you're still stuck holding my hand tonight.",
+    "I never said anything about a refund. Anyway, those are just scribbles.",
+    'Not returning me and keeping my hand hostage sounds exactly like "sold out" to me, Squirrel.'
+  ];
+  closeModal(true);
+  setStage('composer');
+  endEdit();
+  const styled = step >= 2;
+  const sample = S.themes.find(t => t.presetId === (styled ? 'imessage-light' : 'kakao'));
+  S.activeThemeId = sample.id;
+  Object.assign(sample, { headerTitle:'Dia', showAvatar:false, myAvatar:false, signShow:styled });
+  sample.canvas.mode = 'fit';
+  S.characters = styled ? [
+    {id:'nine', name:'9', position:'left'}, {id:'dia', name:'Dia', position:'right'}
+  ] : [];
+  S.signatures = styled ? [{id:'signature', charName:'', maker:'Nine @hearts'}] : [];
+  S.activeSignId = styled ? 'signature' : null;
+  S.blocks = styled ? lines.map((text,i) => ({
+    id:'line'+i, type:'text', text, asBubble:true, speakerId:i === 1 ? 'dia' : 'nine'
+  })) : [];
+  if (step === 5) S.blocks.splice(2, 0, {id:'rule', type:'divider', dividerStyle:'solid'});
+  render();
+  if (step < 2) {
+    $('#ta').value = lines.map(line => '“' + line + '”').join('\n\n');
+    autoGrow(); renderComposer(); syncBtnAddState();
+    $('#ta').scrollTop = 0;
+    if (step === 1) {
+      commitWithCleanup();
+      const description = $('#modalRoot .reset-option small');
+      if (description) description.textContent = '예시에서는 대사 바깥의 따옴표만 지워요.';
+    }
+  } else if (step === 2) {
+    setStage('tools');
+    switchSettingsTab(tab);
+  } else if (step === 3) {
+    editCanvasBlock('line1');
+  } else if (step === 4 && !isWide()) {
+    ACTION_MENU.hidden = false; syncBtnAddState(); placeActionMenu();
+  }
+  measureSheet();
+  $('#stage').scrollTop = 0;
+}
+
+if (!tourPreview) (() => {
+  const tour = $('#tour'), card = $('#tourCard'), spot = $('#tourSpot');
+  const start = $('#btnTour'), next = $('#tourNext'), prev = $('#tourPrev'), tabs = $('#tourTabs');
+  const seenKey = 'excerpt:onboarding:v1';
+  const steps = [
+    ['글 붙여넣기', '입력창에 글을 붙여넣고 올려 보세요.\n빈 줄을 기준으로 블록이 나뉘어요.'],
+    ['기호 정리하기', '따옴표나 서식 기호를 골라 지울 수 있어요.\n원문을 남기려면 ‘그대로 올리기’를 눌러요.'],
+    ['캐릭터·서명·테마 설정하기', ''],
+    ['블록별 서식 지정하기', '캔버스에서 글을 눌러 대사나 서술을 고르세요.\n글자색과 정렬도 바꿀 수 있어요.'],
+    ['이미지·HTML·구분선 추가하기', ''],
+    ['이미지로 저장하기', '오른쪽 위 저장 버튼을 누르면\n발췌가 PNG 이미지로 저장돼요.']
+  ];
+  const options = [[0,'캐릭터'], [2,'서명'], [1,'테마']];
+  let frame, step, tab, timer, raf;
+  $('#tourLogo').append($('.brand-mini').cloneNode(true));
+  steps.forEach(() => $('#tourProgress').append(el('i')));
+  for (const [id,label] of options) {
+    const button = el('button','btn',label);
+    button.onclick = () => chooseTab(id);
+    tabs.append(button);
+  }
+  function chooseTab(id) {
+    if (tab === id) return;
+    tab = id;
+    frame.contentWindow.switchSettingsTab(tab);
+    syncTourTabs();
+    position();
+  }
+  // 예시 문서는 inert로 유지하고, 강조 영역 안에서 허용한 조작만 전달한다.
+  function scrollArea() {
+    const doc = frame.contentDocument;
+    return doc.querySelector(step === 3 ? '#formatWrap' : ['#charListView','#themeListView','#signListView'][tab]);
+  }
+  let drag;
+  spot.onpointerdown = e => {
+    if (!e.isPrimary) return;
+    const area = scrollArea();
+    drag = { y:e.clientY, top:area.scrollTop, area, moved:false };
+    spot.setPointerCapture(e.pointerId);
+  };
+  spot.onpointermove = e => {
+    if (!drag || !e.isPrimary || !spot.hasPointerCapture(e.pointerId)) return;
+    const dy = drag.y-e.clientY;
+    if (Math.abs(dy)>6) drag.moved = true;
+    if (drag.moved) drag.area.scrollTop = drag.top+dy;
+  };
+  spot.onwheel = e => { e.preventDefault(); scrollArea().scrollTop += e.deltaY; };
+  spot.onclick = e => {
+    if (drag?.moved || !frame) return;
+    const doc = frame.contentDocument;
+    const hit = selector => [...doc.querySelectorAll(selector)].find(n => {
+      const r = n.getBoundingClientRect();
+      return e.clientX >= r.left && e.clientX < r.right && e.clientY >= r.top && e.clientY < r.bottom;
+    });
+    if (step === 2) {
+      const button = hit('#settingsPanel [data-tab]');
+      if (button) chooseTab(Number(button.dataset.tab));
+      else if (tab === 1 && !hit('#themeListPinned')) hit('#themeGridContainer .theme-card.is-preset')?.click();
+    } else if (step === 3) {
+      const control = hit('.text-kind-tabs button,.char-chip-split .char-chip,.format-buttons button');
+      if (!control) return;
+      control.click();
+      if (control.closest('.text-kind-tabs')) frame.contentWindow.renderFormat();
+      position();
+    }
+  };
+  function position() {
+    if (!frame || !frame.contentDocument) return;
+    const doc = frame.contentDocument, wide = isWide();
+    const targets = [
+      '#inpGroup', '.modal-panel', '#settingsPanel', '.text-kind-tabs, #formatWrap, #desktopSpeakerChips',
+      wide ? '#desktopInsertTabs' : '#actionMenu, #btnAdd', '#btnSave'
+    ];
+    const boxes = [...doc.querySelectorAll(targets[step])].map(n => n.getBoundingClientRect())
+      .filter(r => r.width && r.height && r.bottom > 0 && r.top < innerHeight);
+    if (!boxes.length) return;
+    const w = tour.clientWidth, h = tour.clientHeight;
+    const left = Math.max(3,Math.min(...boxes.map(r=>r.left))-5);
+    const right = Math.min(w-3,Math.max(...boxes.map(r=>r.right))+5);
+    const first = step === 3 ? doc.querySelector('.text-kind-tabs')?.getBoundingClientRect() : null;
+    const top = Math.max(3,(first?.height ? first.top : Math.min(...boxes.map(r=>r.top)))-5);
+    const bottom = Math.min(h-3,Math.max(...boxes.map(r=>r.bottom))+5);
+    Object.assign(spot.style,{left:left+'px',top:top+'px',width:(right-left)+'px',height:(bottom-top)+'px'});
+    const cw = card.offsetWidth, ch = card.scrollHeight;
+    const x = clamp((left+right-cw)/2,12,w-cw-12);
+    let cx = x, cy, space = h-24;
+    if (left >= cw+30 || w-right >= cw+30) {
+      cx = left >= cw+30 ? left-cw-18 : right+18;
+      cy = clamp((top+bottom-ch)/2,12,Math.max(12,h-ch-12));
+    } else if (top > h-bottom) {
+      space = top-28; cy = Math.max(12,top-ch-16);
+    } else {
+      space = h-bottom-28; cy = bottom+16;
+    }
+    if (space < 145) { space = h-24; cy = top > h-bottom ? 12 : Math.max(12,h-ch-12); }
+    card.classList.add('placed');
+    Object.assign(card.style,{left:cx+'px',top:cy+'px',maxHeight:space+'px'});
+  }
+  function syncTourTabs() {
+    [...tabs.children].forEach((b,i) => {
+      const on = options[i][0] === tab;
+      b.className = 'btn '+(on ? 'btn-primary' : 'btn-quiet');
+      b.setAttribute('aria-pressed',on);
+    });
+  }
+  function show(reveal = true) {
+    card.classList.remove('reveal');
+    const moving = reveal && card.classList.contains('placed');
+    const from = card.getBoundingClientRect(), oldSpot = spot.getBoundingClientRect();
+    card.getAnimations().forEach(animation => animation.cancel());
+    spot.classList.toggle('moving', moving);
+    spot.classList.toggle('interactive', step === 2 || step === 3);
+    drag = null;
+    const wide = isWide();
+    const [title,body] = steps[step];
+    $('#tourTitle').textContent = title;
+    $('#tourCount').textContent = (step+1)+' / '+steps.length;
+    $('#tourText').textContent = step === 2
+      ? (wide ? '편집 패널의 ‘도구’에서 설정할 수 있어요.' : '입력창 왼쪽의 ⋮ 버튼을 누르면 설정이 열려요.')+'\n아래 메뉴를 하나씩 눌러 보세요.'
+      : step === 4 ? (wide ? '편집 패널 위쪽에서 추가할 항목을 고르세요.' : '입력창 오른쪽의 ＋ 버튼을 누르고\n추가할 항목을 고르세요.') : body;
+    tabs.hidden = step !== 2;
+    syncTourTabs();
+    [...$('#tourProgress').children].forEach((dot,i) => dot.className = i === step ? 'current' : i < step ? 'done' : '');
+    prev.hidden = !step;
+    next.textContent = step === steps.length-1 ? '시작하기' : '다음 →';
+    next.disabled = false;
+    card.scrollTop = 0;
+    frame.contentWindow.renderTourExample(step,tab);
+    cancelAnimationFrame(raf);
+    const until = performance.now()+450;
+    function follow() {
+      position();
+      if (performance.now()<until) raf = requestAnimationFrame(follow);
+    }
+    follow();
+    if (!reveal || matchMedia('(prefers-reduced-motion:reduce)').matches) return;
+    const to = card.getBoundingClientRect();
+    const dx = from.left-to.left, dy = from.top-to.top;
+    // 가까운 단계는 그대로 이어 움직이고, 화면 반대편으로 건너갈 때만 살짝 늦춰 표시한다.
+    const sameSide = (from.bottom <= oldSpot.top && to.bottom <= parseFloat(spot.style.top))
+      || (from.right <= oldSpot.left && to.right <= parseFloat(spot.style.left));
+    if (moving && sameSide && Math.hypot(dx,dy) < 220 && Math.abs(from.height-to.height)<5) {
+      card.animate([
+        { transform:'translate('+dx+'px,'+dy+'px)', opacity:.65 },
+        { transform:'none', opacity:1 }
+      ], { duration:240, easing:'cubic-bezier(.22,.75,.24,1)' });
+    } else card.classList.add('reveal');
+  }
+  function openTour() {
+    if (tour.open || exportBusy || activeOverlay()) return;
+    step = 0; tab = 0;
+    next.disabled = true;
+    prev.hidden = tabs.hidden = true;
+    $('#tourTitle').textContent = '처음 만드는 발췌 한 장';
+    $('#tourText').textContent = '예시를 준비하고 있어요.';
+    $('#tourCount').textContent = '';
+    card.classList.remove('placed');
+    card.removeAttribute('style');
+    spot.className = '';
+    spot.removeAttribute('style');
+    frame = el('iframe');
+    frame.title = '발췌 예시'; frame.inert = true; frame.tabIndex = -1;
+    frame.name = 'excerpt-tour-preview';
+    frame.src = location.href.split('#')[0]+'#tour-preview';
+    frame.onload = e => {
+      if (!tour.open || e.target !== frame) return;
+      if (!frame.contentDocument || !frame.contentWindow.renderTourExample) {
+        tour.close(); toast('예시를 불러올 수 없어요. 서버 주소로 접속해 주세요.'); return;
+      }
+      show(); next.focus({preventScroll:true});
+    };
+    tour.showModal();
+    tour.prepend(frame);
+  }
+  start.onclick = openTour;
+  next.onclick = () => {
+    if (step === steps.length-1) { tour.close(); return; }
+    step++; show();
+  };
+  prev.onclick = () => { if (step) { step--; show(); if (!step) next.focus(); } };
+  $('#tourSkip').onclick = () => tour.close();
+  tour.addEventListener('keydown',e => e.stopPropagation());
+  tour.onclose = () => {
+    clearTimeout(timer); cancelAnimationFrame(raf);
+    frame.remove(); frame = null;
+    try { localStorage.setItem(seenKey,'1'); } catch {}
+    start.focus({preventScroll:true});
+  };
+  window.addEventListener('resize', () => {
+    if (!tour.open) return;
+    clearTimeout(timer);
+    timer = setTimeout(() => { if (frame?.contentDocument && frame.contentWindow.renderTourExample) show(false); },120);
+  });
+  try { if (firstVisit && !localStorage.getItem(seenKey)) openTour(); } catch {}
 })();
 </script>
 </body>
