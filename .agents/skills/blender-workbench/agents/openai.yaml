@@ -1,0 +1,3 @@
+interface:
+  display_name: "Blender Workbench"
+  short_description: "Model in Blender with optional visual and mesh checks"
