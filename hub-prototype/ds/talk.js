@@ -7,8 +7,8 @@
       · 대화 첫 줄: 페어마다 대화(talk.lines)의 첫 줄 하나만. 누르면 대화 창의 그 방이 열린다.
         페어마다 한 번 뜨면 끝: 이 브라우저에 기억해 두고(localStorage 'hub-talk-seen') 다시 띄우지 않는다.
         대화방에서 그 줄을 말풍선으로 이미 봤어도 띄우지 않는다. 첫 줄을 바꾸면 새 줄로 쳐서 한 번 더 뜬다.
-      후보가 하나도 없으면 띄우지 않는다. 저절로 사라지지 않는다:
-      컴퓨터는 마우스를 올리면 나오는 × 로, 모바일은 옆·위로 밀어서 지운다.
+      후보가 하나도 없으면 띄우지 않는다. 컴퓨터에서는 저절로 사라지지 않고
+      마우스를 올리면 나오는 × 로 지운다. 휴대폰에서는 10초 뒤 저절로 올라가거나 옆·위로 밀어서 지우고, 독의 대화에 빨간 점이 남는다.
    2. 독의 대화(창 제목 Talk): 목록 = 페어 목록. 페어를 누르면 채팅방이 열리고, 페어 파일의 대사(talk.lines)가
       한 줄씩 천천히 들어온다(입력 중 … → 말풍선). 말한 사람이 페소(p.a, "나")면 오른쪽(노란 말풍선), 나머지는 왼쪽.
       왼쪽 프로필은 캐릭터 사진 하나(talk.avatar). 비어 있으면 페어 표지.
@@ -55,22 +55,34 @@ const talkCands=pairs=>pairs.map(p=>{
   const l=(p.talk?.lines||[])[0],t=String(l?.text||'').trim();
   return t&&!NO_REPLY.test(t)&&!seen.has(talkKey(p,l))&&{p,s:t,key:talkKey(p,l)}}).filter(Boolean);
 async function showNoti(pairs){
-  const all=[...(await logCands(pairs)).map(c=>({p:c.p,po:c.po,s:pick(c.lines)})),...talkCands(pairs)];if(!all.length)return;
+  const all=[...(await logCands(pairs)).map(c=>({p:c.p,po:c.po,s:pick(c.lines)})),...talkCands(pairs)].filter(x=>x.po||x.p.id!==reading());
+  if(!all.length){if(reading())later=true;return}
   const x=pick(all);notiTarget=x;if(x.key)markSeen(x.key);
   card.innerHTML=`<span class="kk-noti-ic" aria-hidden="true">${KK_IC}</span>
    <span class="kk-noti-txt"><span class="kk-noti-top"><span>Talk</span><time>지금</time></span>
    <strong>${esc(kkName(x.p))}</strong><span class="kk-noti-msg">${esc(x.s)}</span>${x.po?`<span class="kk-noti-sub">${esc(x.po.title)}</span>`:''}</span>`;
+  // 휴대폰: 앱 그림 대신 말한 사람 얼굴, 이름 옆에 시간
+  if(phone())card.innerHTML=`<span class="kk-noti-ic" aria-hidden="true">${av(x.p)}</span><span class="kk-noti-txt"><span class="kk-noti-top"><strong>${esc(kkName(x.p))}</strong><time>지금</time></span>
+   <span class="kk-noti-msg">${esc(x.s)}</span>${x.po?`<span class="kk-noti-sub">${esc(x.po.title)}</span>`:''}</span>`;
   card.setAttribute('aria-label',`대화 알림. ${kkName(x.p)}: ${x.s}. 눌러서 ${x.po?x.po.title:'대화'} 열기`);
   card.style.transform='';card.style.opacity='';
   noti.classList.remove('on');void noti.offsetWidth;noti.classList.add('on');
+  if(phone()){badge(x);arm()}
 }
 // 끄면(× · 밀기 · 눌러 들어가기) 그때부터 20분 뒤에 다음 알림. 안 끄면 다음 알림은 없다
 let nextT=null;
 const hideNoti=()=>{if(!noti.classList.contains('on'))return;noti.classList.remove('on');clearTimeout(nextT);nextT=setTimeout(fire,EVERY_MS)};
 $('#kkNotiX').onclick=hideNoti;
+/* 휴대폰: 10초 뒤 저절로 올라간다(끈 것과 같이 쳐서 20분 뒤 다음 알림). 놓쳐도 독의 대화에 빨간 점이 남는다.
+   그 방을 보고 있으면 띄우지 않고, 다른 알림거리가 없으면 창을 닫은 뒤에 다시 본다 */
+const AUTO_MS=10*1000;let autoT=null,missed=null,later=false;
+const arm=()=>{clearTimeout(autoT);autoT=setTimeout(hideNoti,AUTO_MS)};
+const badge=x=>{missed=x;dockBtn.classList.toggle('new',!!x);dockBtn.setAttribute('aria-label',x?'대화, 새 메시지 있음':'대화')};
+const reading=()=>phone()&&open()?cur:null;
+HubMobile.swipeCard(card,{hold:()=>clearTimeout(autoT),rest:arm,gone:hideNoti});
 // 모바일: 옆이나 위로 밀면 지운다 (조금만 밀면 제자리로). 민 뒤의 click 은 들어가기로 치지 않는다
 let sw=null,swiped=false;
-card.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse')return;sw={x:e.clientX,y:e.clientY,id:e.pointerId};swiped=false;card.style.transition='none'});
+card.addEventListener('pointerdown',e=>{if(phone()||e.pointerType==='mouse')return;sw={x:e.clientX,y:e.clientY,id:e.pointerId};swiped=false;card.style.transition='none'});
 card.addEventListener('pointermove',e=>{if(!sw||e.pointerId!==sw.id)return;const dx=e.clientX-sw.x,dy=Math.min(0,e.clientY-sw.y);
   if(Math.hypot(dx,dy)>8){swiped=true;card.setPointerCapture?.(e.pointerId)}
   if(swiped){card.style.transform=`translate(${dx}px,${dy}px)`;card.style.opacity=String(Math.max(.2,1-Math.max(Math.abs(dx),-dy*2)/260))}});
@@ -78,8 +90,9 @@ const swEnd=e=>{if(!sw||e.pointerId!==sw.id)return;const dx=e.clientX-sw.x,dy=e.
   if(Math.abs(dx)>80||dy<-40){card.style.transform=Math.abs(dx)>80?`translate(${dx>0?'':'-'}120%,0)`:'translate(0,-140%)';card.style.opacity='0';setTimeout(hideNoti,220)}
   else{card.style.transform='';card.style.opacity=''}};
 card.addEventListener('pointerup',swEnd);card.addEventListener('pointercancel',swEnd);
-card.onclick=()=>{if(swiped){swiped=false;return}const x=notiTarget;hideNoti();if(!x)return;
-  const open=()=>x.po?pdNote(x.p.id,x.po.id):openRoom(x.p.id);
+card.onclick=()=>{if(swiped||card._swiped){swiped=card._swiped=false;return}const x=notiTarget;hideNoti();if(!x)return;
+  if(x.po)badge(null);
+  const open=()=>phone()?(x.po?HubMobile.post(x.p.id,x.po.id):HubMobile.talk(x.p.id)):x.po?pdNote(x.p.id,x.po.id):openRoom(x.p.id);
   if(parse().view==='tool'){location.hash='#/';setTimeout(open,60)}else open()}; // 도구 화면은 창 층을 덮으니 홈으로 나와서 연다
 
 // 화면이 켜져 있을 때만 센다: 숨은 동안 때가 되면 다시 보일 때 띄운다
@@ -114,9 +127,14 @@ const dockBtn=$('.hub-dock-item[data-open="kakao"]');
 // 페어마다 대화 상태: 지금까지 들어온 말 · 다음 차례 (창을 닫았다 열어도 이어진다)
 const rooms={};const room=id=>rooms[id]||(rooms[id]={msgs:[],i:0});
 let cur=null,timer=null;
+// 대화가 그려지는 화면: 넓은 화면은 이 파일의 창, 휴대폰은 hub-mobile.js 의 창. 대화의 진행은 둘이 같이 쓴다
+const DESK={win,friends:$('#kkFriends'),room:$('#kkRoom'),msgs:$('#kkMsgs'),shown:()=>!win.classList.contains('closed'),stick:()=>false,
+  mode:n=>{if(n){$('#kkRoomName').textContent=n;$('#kkRoomCount').textContent='2'}}};
+const ui=()=>phone()?HubMobile.talkUI():DESK;
+const typing=()=>ui().msgs.querySelector('.kk-typing');
 
 function friends(){
-  $('#kkFriends').innerHTML=`<div class="kk-head"><h3>페어 <span>${PAIRS.length}</span></h3></div>
+  ui().friends.innerHTML=`<div class="kk-head"><h3>페어 <span>${PAIRS.length}</span></h3></div>
   <div class="kk-list">
    ${PAIRS.map(p=>`<button type="button" class="kk-friend" data-kk="${p.id}">${av(p)}<span class="kk-who"><b>${esc(kkName(p))}</b><small>${esc(p.talk?.status||'')}</small></span></button>`).join('')}
   </div>`;
@@ -131,21 +149,21 @@ function bubble(p,m,prev){
    ${m.typing?'':`<span class="kk-time">${m.time}</span>`}</div>`;
 }
 function draw(){ // 방 전체 다시 그리기 (들어올 때만)
-  const p=pairOf(cur),r=room(cur),box=$('#kkMsgs');
+  const p=pairOf(cur),r=room(cur),box=ui().msgs;
   box.innerHTML=`<div class="kk-date">${dateLine(p.talk?.date)}</div>`+r.msgs.map((m,i)=>bubble(p,m,r.msgs[i-1])).join('');
   box.scrollTop=box.scrollHeight;
 }
 function push(m){ // 한 줄 덧붙이기
-  const p=pairOf(cur),r=room(cur),box=$('#kkMsgs'),near=box.scrollHeight-box.scrollTop-box.clientHeight<80;
-  $('#kkMsgs .kk-typing')?.remove();
+  const p=pairOf(cur),r=room(cur),box=ui().msgs,near=ui().stick()||box.scrollHeight-box.scrollTop-box.clientHeight<80;
+  typing()?.remove();
   const prev=r.msgs[r.msgs.length-1];
   if(m.typing){box.insertAdjacentHTML('beforeend',bubble(p,m,prev))}
   else{r.msgs.push(m);if(r.msgs.length>80){r.msgs.splice(0,r.msgs.length-80)}box.insertAdjacentHTML('beforeend',bubble(p,m,prev))}
   if(near)box.scrollTop=box.scrollHeight;
 }
-const open=()=>!win.classList.contains('closed')&&cur&&!$('#kkRoom').hidden;
+const open=()=>cur&&ui().shown()&&!ui().room.hidden;
 function step(){ // 다음 줄: 잠깐 쉼 → 입력 중 → 말풍선
-  clearTimeout(timer);if(!open())return;
+  clearTimeout(timer);if(!open())return;typing()?.remove();
   const r=room(cur),lines=pairOf(cur)?.talk?.lines||[];if(r.i>=lines.length)return;   // 마지막 줄까지 왔으면 끝
   const {who='',text=''}=lines[r.i],none=NO_REPLY.test(String(text).trim());
   const prev=r.msgs[r.msgs.length-1],same=prev&&prev.who===who;
@@ -153,19 +171,23 @@ function step(){ // 다음 줄: 잠깐 쉼 → 입력 중 → 말풍선
   const type=none?1800+Math.random()*1400:Math.min(3200,700+[...text].length*55);   // 길수록 오래 친다 · 답장 없음은 쓰다가 만다
   timer=setTimeout(()=>{if(!open())return;push({who,typing:true});
     timer=setTimeout(()=>{if(!open())return;r.i++;
-      if(none)$('#kkMsgs .kk-typing')?.remove();else{push({who,text,time:hhmm()});if(r.i===1)markSeen(talkKey(pairOf(cur),{who,text}))}
+      if(none)typing()?.remove();else{push({who,text,time:hhmm()});if(r.i===1)markSeen(talkKey(pairOf(cur),{who,text}))}
       step()},type)},rest);
 }
 function enter(id){
   cur=id;const p=pairOf(id);
-  $('#kkFriends').hidden=true;$('#kkRoom').hidden=false;
-  $('#kkRoomName').textContent=kkName(p);$('#kkRoomCount').textContent='2';
+  const u=ui();u.friends.hidden=true;u.room.hidden=false;u.mode(kkName(p));
+  if(missed?.p.id===id)badge(null);
   draw();step();
 }
-function leave(){clearTimeout(timer);cur=null;$('#kkRoom').hidden=true;$('#kkFriends').hidden=false;friends()}
+function leave(){clearTimeout(timer);cur=null;const u=ui();u.room.hidden=true;u.friends.hidden=false;u.mode('');friends();seeLater()}
+// 방을 보느라 미룬 알림
+function seeLater(){if(later){later=false;setTimeout(fire,900)}}
 $('#kkFriends').addEventListener('click',e=>{const b=e.target.closest('[data-kk]');if(b)enter(b.dataset.kk)});
 $('#kkBack').onclick=leave;
-friends();
+if(!phone())friends(); // 휴대폰은 창을 열 때 그린다
+// 휴대폰 창(hub-mobile.js)이 부르는 것. stop = 화면을 옮겨 창이 사라질 때
+window.HubTalk={enter,leave,step,cur:()=>cur,closed:()=>{clearTimeout(timer);seeLater()},stop:()=>{clearTimeout(timer);cur=null;later=false;DESK.room.hidden=true;DESK.friends.hidden=false;if(!phone())friends()}};
 
 // 처음 열 때 자리: 바탕 오른쪽 위
 let placed=false;

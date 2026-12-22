@@ -13,10 +13,11 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=IBM+Plex+Mono:wght@400;500&family=Lexend:wght@200;300&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
-<link rel="stylesheet" href="ds/hub-page.css?v=11">  <!-- 허브 화면 CSS 하나 (안에서 공용 hub.css 를 먼저 부른다) -->
-<link rel="stylesheet" href="ds/talk.css?v=6">  <!-- 대화(Talk) 알림·창 (ds/talk.js 와 짝) -->
-<link rel="stylesheet" href="ds/note-win.css?v=5">  <!-- 글 창: 경로 + 왼쪽 목록 -->
+<link rel="stylesheet" href="ds/hub-page.css?v=15">  <!-- 허브 화면 CSS 하나 (안에서 공용 hub.css 를 먼저 부른다) -->
+<link rel="stylesheet" href="ds/talk.css?v=7">  <!-- 대화(Talk) 알림·창 (ds/talk.js 와 짝) -->
+<link rel="stylesheet" href="ds/note-win.css?v=6">  <!-- 글 창: 경로 + 왼쪽 목록 -->
 <link rel="stylesheet" href="ds/post.css?v=1">  <!-- 글 본문 서식 (ds/post-format.js 와 짝) -->
+<link rel="stylesheet" href="ds/hub-mobile.css?v=3">  <!-- 휴대폰 화면(820px 이하). 맨 마지막에 부른다 -->
 </head>
 <body>
 <div class="space" aria-hidden="true"><canvas class="space-aura" id="spaceAura"></canvas></div>
@@ -41,12 +42,14 @@
 <script src="ds/post-format.js?v=1"></script>
 <script src="ds/hub-data.js?v=2"></script>
 <script src="ds/fonts.js?v=1"></script>
+<script src="ds/pair-art.js?v=1"></script>  <!-- 휴대폰 페어 포스터 -->
+<script src="ds/hub-mobile.js?v=1"></script>  <!-- 휴대폰 창 · 끌기 · 뒤로 가기 -->
 <script>
 /* ===================== 홈 배경: 오라 + 그레인 =====================
    오라: 크기·방향이 다른 타원 8개를 아주 크게 흐려 겹친다. 바깥 녹색 → 안쪽 연노랑 → 가운데 흰빛. 색은 토큰
    그레인: 흰색 고운 입자(픽셀마다 흰색 0~16%) + 흰 점 약 600개(1440×900 기준, 불투명도 .5~.85) */
 function paintAura(){
-  const cv=document.getElementById('spaceAura');if(!cv)return;
+  const cv=document.getElementById('spaceAura');if(!cv||innerWidth<=820)return; // 휴대폰 홈 바탕은 CSS 만으로 그린다
   const dpr=Math.min(devicePixelRatio||1,2),W=innerWidth,H=innerHeight;cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);
   const g=cv.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);
   const tok=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
@@ -99,6 +102,7 @@ const PAIRS=[];
 let SITE=null;
 /* ===================== helpers ===================== */
 const $=s=>document.querySelector(s), app=$('#app');
+const phone=()=>innerWidth<=820; // 휴대폰 화면 (ds/hub-mobile.css 와 같은 기준)
 const pairOf=id=>PAIRS.find(p=>p.id===id);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 function dday(s){const t=new Date();t.setHours(0,0,0,0);const d=Math.round((t-new Date(s+'T00:00'))/864e5);return d>=0?`D+${d+1}`:`D${d}`}
@@ -205,15 +209,21 @@ function PairDesk(p){
    <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><g fill="none" stroke="rgba(255,255,255,.55)" stroke-width="1"><ellipse cx="50" cy="52" rx="40" ry="30" vector-effect="non-scaling-stroke"/><ellipse cx="50" cy="52" rx="28" ry="42" transform="rotate(-18 50 52)" vector-effect="non-scaling-stroke"/><path d="M12 62 H30 L36 56" vector-effect="non-scaling-stroke"/><path d="M88 30 H72 L66 36" vector-effect="non-scaling-stroke"/></g></svg>
    <div class="tag" style="left:22px;top:59%" aria-hidden="true"><i></i><span>A ·</span><b>${esc(p.a)}</b></div>
    <div class="tag" style="right:22px;top:27%;flex-direction:row-reverse" aria-hidden="true"><i></i><span>· B</span><b>${esc(p.b)}</b></div>
+   <svg class="orb" aria-hidden="true"><ellipse/><ellipse/></svg>
    <aside class="pd-info" aria-label="페어 정보">
     <div><small>SINCE ${p.since.replaceAll('-','.')}</small><div class="dd">${dday(p.since)}</div></div>
     <dl><dt>페어</dt><dd>${esc(p.b)} × ${esc(p.a)}</dd><dt>제작자</dt><dd>@${esc(p.owner)}</dd></dl>
    </aside>
-  </div></div></div>`;
+  </div></div>
+  <div class="pd-icons">${pdIcons(p)}</div></div>`;
 }
+// 휴대폰 바탕화면 아이콘 (넓은 화면에서는 안 보인다)
+function pdIcons(p){
+  const first=pdPhotosOf(p).find(x=>!x.gift);
+  return [['booth','포토부스'],['prompts','프롬프트'],['photos','사진'],['log','로그']].map(([k,t])=>`<button type="button" class="pd-fold" data-go="${k}"><span class="${k==='booth'?'ph':'ic'}"${k==='booth'&&first?` style="--i:${pdUrl(first.src)}"`:''}></span><span>${t}</span></button>`).join('')}
 function pdDesk(r){ // 바탕 점묘
-  const p=r.pair;
-  if(!pdGlyph.img||pdGlyph.src!==p.cover){pdGlyph.img=new Image();pdGlyph.src=p.cover;pdGlyph.img.onload=()=>requestAnimationFrame(pdGlyph);pdGlyph.img.src=p.cover}
+  const p=r.pair,src=phone()?PairArt.src(p):p.cover;pdGlyph.pair=p;
+  if(!pdGlyph.img||pdGlyph.src!==src){pdGlyph.img=new Image();pdGlyph.src=src;pdGlyph.img.onload=()=>requestAnimationFrame(pdGlyph);pdGlyph.img.src=src}
   requestAnimationFrame(pdGlyph);
 }
 
@@ -360,7 +370,7 @@ function pdBoothFill(){
 }
 const pdW=a=>$(`.pd-win[data-app="${a}"]`);
 function pdFront(w){w.style.zIndex=pd.z+=2;$$('.pd-win').forEach(x=>x.classList.toggle('front',x===w))}
-function pdSyncDock(){const ph=$$('#pdLayer .pd-note:not(.closed)').some(w=>w.dataset.f==='photos'||w.dataset.f==='gifts');
+function pdSyncDock(){if(phone()){HubMobile.sync();return}const ph=$$('#pdLayer .pd-note:not(.closed)').some(w=>w.dataset.f==='photos'||w.dataset.f==='gifts');
   $$('.hub-dock-item[data-open]').forEach(d=>{const a=d.dataset.open;d.classList.toggle('on',a==='photos'?ph:!pdW(a).classList.contains('closed'))});$('#pdHome').classList.toggle('on',parse().view==='home');pdSheets()}
 /* 좁은 화면: 새 창은 시트로 덮여 뜬다. 맨 위 시트 바로 아래에 덮개를 깔아 뒤를 흐리게 하고, 덮개를 누르면 그 시트를 닫는다 */
 function pdSheets(){const s=$('#pdScrim');if(!s)return;
@@ -468,6 +478,8 @@ function pdPlace(){
 }
 /* 화면이 바뀔 때: 페어 페이지면 그 페어만, 아니면 모두. 범위가 바뀌면 창을 새로 채운다 */
 function pdScope(r){
+  if(phone()){pd.scope=undefined;HubMobile.scope(r);return} // 휴대폰은 자기 창을 따로 만든다 (ds/hub-mobile.js)
+  HubMobile.reset();
   const s=r.view==='pair'?r.pair:null;
   if(s!==pd.scope){
     pd.scope=s;pd.m=s?s.id:null;pd.f='';pd.bi=0;$$('#pdLayer .pd-win[data-dyn]').forEach(n=>n.remove());
@@ -512,6 +524,8 @@ function pdWireWin(w){
       h.addEventListener('pointermove',mv);h.addEventListener('pointerup',up)})});
 }
 function pdGlyph(){
+  if(phone()){PairArt.draw(pdGlyph.pair,pdGlyph.img);return}
+  PairArt.clear();
   const cv=$('#pdGlyph');if(!cv)return;const img=pdGlyph.img;if(!img||!img.complete||!img.naturalWidth)return;
   const box=cv.getBoundingClientRect(),dpr=devicePixelRatio||1;if(!box.width)return;cv.width=box.width*dpr;cv.height=box.height*dpr;
   const g=cv.getContext('2d');g.scale(dpr,dpr);const W=box.width,H=box.height;let s=9;const R=()=>(s=(s*16807)%2147483647)/2147483647;
@@ -564,7 +578,9 @@ function pdGlyph(){
   $$('.hub-dock-item[data-open]').forEach(b=>b.onclick=()=>{(dockGo[b.dataset.open]||(()=>pdOpen(b.dataset.open)))();b.classList.remove('bounce');void b.offsetWidth;b.classList.add('bounce')});
   $('#pdHome').onclick=()=>{location.hash='#/'};
 })();
-addEventListener('resize',()=>{if(parse().view==='pair')pdGlyph();$$('.pd-win .pd-dots [data-action="zoom"]').forEach(b=>b.disabled=innerWidth<=820);pdSheets()});
+let wasPhone=phone();
+addEventListener('resize',()=>{if(wasPhone!==phone()){wasPhone=phone();if(PAIRS.length)pdScope(parse())} // 휴대폰 ↔ 넓은 화면으로 바뀌면 창을 새로 채운다
+  {const r=parse();if(r.view==='pair')pdDesk(r);if(subnavState==='open')setSubnav('open',r)}$$('.pd-win .pd-dots [data-action="zoom"]').forEach(b=>b.disabled=innerWidth<=820);pdSheets()});
 addEventListener('keydown',e=>{const w=$('#pdLayer .pd-prev.front:not(.closed)');if(!w)return;
   if(e.key==='ArrowLeft')pdPrevTo(w,w._i-1);if(e.key==='ArrowRight')pdPrevTo(w,w._i+1);if(e.key==='Escape'){e.stopImmediatePropagation();w.querySelector('.pd-dots [data-action="close"]').click()}},true);
 
@@ -578,7 +594,7 @@ function wire(r){
 function Stage(){
   return `<section class="stage" id="stage" aria-label="초록 글래스 클로버 3D 스테이지">
    <div class="stage-window glass" aria-hidden="true"><canvas class="win-grain" id="winGrain"></canvas><div class="win-bar stage-win-bar"><span class="dot on"></span><span class="dot"></span><span class="dot"></span></div></div>
-   <iframe class="stage-frame" id="cloverStageFrame" src="clover-scene.html?v=34" title="초록 글래스 클로버 3D. 드래그해서 돌릴 수 있어요" loading="eager"></iframe>
+   <iframe class="stage-frame" id="cloverStageFrame" src="clover-scene.html?v=36" title="초록 글래스 클로버 3D. 드래그해서 돌릴 수 있어요" loading="eager"></iframe>
    <div class="stage-glow" aria-hidden="true"></div>
    <button class="clover-dock" id="cloverDock" type="button" aria-label="캐러셀 닫기" title="닫기" aria-hidden="true" tabindex="-1"><span class="x" aria-hidden="true"><svg viewBox="0 0 14 14"><path d="M2.5 2.5l9 9M11.5 2.5l-9 9"/></svg></span></button>
   </section>`;
@@ -600,15 +616,18 @@ function initStage(){paintWinGrain();
       stage.classList.add('pointer-active');return;
     }
     if(e.data?.type==='clover:pointer-leave'){stage.classList.remove('pointer-active');return}
+    if(e.data?.type==='clover:turn'&&phone()){if(subnavState==='open'){subnavState='closed';setSubnav('closed',parse())}setAbout(true);return} // 클로버를 만지면 떠 있는 판을 닫는다
     if(e.data?.type!=='clover:select')return;
     const p=pairOf(e.data.id);if(!p)return;
     // openPhone(p.id); // 홈 > 캐러셀 > 페어 흐름 (잠시 끔, 코드는 남겨 둠)
-    location.hash=`#/pair/${p.id}`; // 지금: 태그 누르면 바로 페어 페이지
+    if(phone())HubMobile.go(`#/pair/${p.id}`);else location.hash=`#/pair/${p.id}`; // 지금: 태그 누르면 바로 페어 페이지
   };
+  const sendFloor=()=>{if(phone())send('clover:floor',innerHeight-$('#dock').getBoundingClientRect().top)}; // 독 높이(안전 영역 포함)를 뺀 곳의 가운데에 클로버를 둔다
+  addEventListener('resize',sendFloor);
   const parentMove=e=>{if(!stage.contains(e.target))stage.classList.remove('pointer-active')};
-  const loaded=()=>{send('clover:pairs',PAIRS.map(p=>({id:p.id,name:p.name,owner:p.owner,grad:p.grad})));setCloverPhoneFocus($('#stage')?.classList.contains('phone-open')||false)};
+  const loaded=()=>{send('clover:pairs',PAIRS.map(p=>({id:p.id,name:p.name,owner:p.owner,grad:p.grad})));sendFloor();setCloverPhoneFocus($('#stage')?.classList.contains('phone-open')||false)};
   frame.addEventListener('load',loaded);addEventListener('message',receive);document.addEventListener('pointermove',parentMove);
-  stageStop=()=>{closePhone();removeEventListener('message',receive);document.removeEventListener('pointermove',parentMove);frame.removeEventListener('load',loaded);frame?.remove();stageStop=null};
+  stageStop=()=>{closePhone();removeEventListener('message',receive);removeEventListener('resize',sendFloor);document.removeEventListener('pointermove',parentMove);frame.removeEventListener('load',loaded);frame?.remove();stageStop=null};
 }
 
 // 원형 캐러셀: 칸이 많을수록 원이 커지고 정면에서 평평하게 펴져 보인다. 칸 수는 페어 수의 배수로.
@@ -765,8 +784,11 @@ function setSubnav(state,r){
   const sn=$('#subnav'),btn=$('#toolBtn'),cur=r&&r.view==='tool'?r.tool.id:null;
   sn.innerHTML=TOOLS.map(t=>t.locked
     ?`<button type="button" class="tool-chip locked" aria-disabled="true" title="준비 중이에요"><b>${t.name}</b></button>`
-    :t.url?`<a class="tool-chip" href="${t.url}" target="_blank" rel="noopener"><b>${t.name}</b></a>`
-    :`<a class="tool-chip${t.id===cur?' cur':''}" href="#/tools/${t.id}"${t.id===cur?' aria-current="page"':''}><b>${t.name}</b></a>`).join('');
+    :t.url?`<a class="tool-chip" href="${t.url}" target="_blank" rel="noopener"><b>${t.name}</b>${phone()?'<svg viewBox="0 0 16 16" aria-label="새 탭"><path d="M5.5 4H12v6.5M12 4 4.5 11.5"/></svg>':''}</a>`
+    :`<a class="tool-chip${t.id===cur?' cur':''}" href="#/tools/${t.id}"${t.id===cur?' aria-current="page"':''}><b>${t.name}</b></a>`).join('')+(phone()?'<i class="tip"></i>':'');
+  sn.style.left='';if(phone()){ // 도구 아이콘 바로 위에. 꼬리(--tip)는 아이콘 가운데를 가리킨다
+    const b=btn.getBoundingClientRect(),c=b.left+b.width/2,w=sn.offsetWidth,l=Math.max(10,Math.min(innerWidth-10-w,c-w/2));
+    sn.style.left=l+'px';sn.style.setProperty('--tip',c-l+'px')}
   const open=state!=='closed';
   if(!open&&sn.contains(document.activeElement))btn.focus();
   sn.classList.toggle('open',open);sn.inert=!open;sn.setAttribute('aria-hidden',String(!open));
@@ -826,6 +848,6 @@ window.hubReady=HubData.load().then(({site,pairs})=>{
 });
 window.hubReady.catch(e=>{console.error(e);app.innerHTML=`<div class="wrap view" style="padding:120px 0"><p>데이터를 읽지 못했어요 (${esc(e.message)})</p></div>`});
 </script>
-<script src="ds/talk.js?v=9"></script>
+<script src="ds/talk.js?v=10"></script>
 </body>
 </html>

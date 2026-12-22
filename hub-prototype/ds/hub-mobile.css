@@ -1,0 +1,328 @@
+/* =====================================================================
+   hub-mobile.css · 허브의 휴대폰 화면 (820px 이하) 한 파일
+   2026-12-22 확정 시안. 설계: docs/superpowers/specs/2026-12-22-hub-mobile-design.md
+
+   지키는 것 (tests/hub-cms/hub-mobile-css.test.js 가 확인한다)
+   · 컴포넌트 규칙은 모두 @media(max-width:820px) 안에 둔다. 데스크톱은 이 파일을 모른다.
+   · 색 · 글자 크기 · 층은 토큰으로만 쓴다. 새 값이 필요하면 ①에 이름을 붙이고 쓴다.
+   · 공용 값은 tokens.css(--fs-* · --font-* · --c-*), 휴대폰만의 값은 여기 --m-*.
+   · 글자 단계는 다섯: 11 덧붙임 · 12 이름표 · 13 창 제목과 단추 · 14 읽는 글 · 18 제목. (작게 줄인 창 안의 본문만 10)
+
+   차례: ① 토큰 · 홈  ② 창  ③ 포토부스 · 미리보기  ④ 폴더 · 목록 · 사진  ⑤ 메모
+         ⑥ 페어 포스터  ⑦ 독  ⑧ 도구 · About  ⑨ Talk  ⑩ 알림 · 토스트  ⑪ 움직임 줄이기
+   상태: 창 = .mini(작게) · .closed / .drag · .held(끄는 중) · .drop(놓으면 꺼짐) · .out(떨어지는 중)
+   동작(끌기 · 넘기기 · 뒤로 가기)의 수치는 hub-mobile.js 에 있고, 설계 문서의 "손동작" 표가 기준이다.
+   ===================================================================== */
+
+/* ==================== ① 토큰 ==================== */
+:root{
+  /* 글자: 11~14 는 --fs-xs · --fs-sm · --fs-md · --fs-base */
+  --m-fs-title:18px;
+  --m-fs-mini:var(--fs-2xs);
+  --m-fs-dday:34px; --m-fs-name:32px;            /* 세리프: D+ · About 이름 */
+
+  /* 크기와 자리 */
+  --m-hit:44px;                                  /* 누르는 자리의 최소 크기 */
+  --m-edge:10px;                                 /* 큰 창 · 알림의 화면 옆 여백 */
+  --m-safe-t:env(safe-area-inset-top,0px); --m-safe-b:env(safe-area-inset-bottom,0px);
+  --m-dock-h:58px; --m-dock-b:calc(10px + var(--m-safe-b));
+  --m-pop-b:calc(80px + var(--m-safe-b));        /* 독 위에 뜨는 판의 바닥 */
+  --m-bar:44px; --m-bar-mini:30px;               /* 창 제목줄 */
+  --m-r-win:16px; --m-r-mini:12px; --m-r-pop:18px; --m-r-noti:22px; --m-r-in:10px;
+
+  /* 색 */
+  --m-ink:var(--c-ink); --m-ink-2:#48484D; --m-ink-3:#77777E;
+  --m-paper:var(--gray-000);
+  --m-win:rgba(238,241,248,.62); --m-win-mini:rgba(232,236,245,.96);   /* 작은 창은 여러 개라 흐림 없이 불투명하게 */
+  --m-panel:rgba(250,251,250,.82); --m-panel-solid:rgba(250,251,250,.94); --m-noti:rgba(250,250,252,.9);
+  --m-edge-line:rgba(255,255,255,.75); --m-hair:rgba(255,255,255,.6);
+  --m-fill:rgba(255,255,255,.4); --m-fill-btn:rgba(255,255,255,.75); --m-fill-on:rgba(255,255,255,.85);
+  --m-press:rgba(28,28,30,.08); --m-shot:#CCD3E0;
+  --m-dot-close:#FF5F57; --m-dot-mini:#FEBC2E; --m-dot-full:#28C840;
+  --m-snap:#E5483F; --m-new:#E5332A; --m-copy:#A87B00; --m-focus:#2F6FDB;
+  --m-poster-ink:rgba(255,250,240,.9); --m-poster-line:rgba(255,255,255,.9); --m-orb:rgba(255,255,255,.5);
+  --m-toast:rgba(28,28,30,.85); --m-sep:rgba(28,28,30,.15); --m-ring:rgba(255,255,255,.7); --m-shade:#000;   /* shade: 폴더 색을 어둡게 섞을 때 */
+  --m-talk-ink:#1F2A35; --m-talk-act:#2B3947; --m-talk-time:#3F4F5E; --m-talk-sub:#666B70; --m-talk-date:rgba(31,48,64,.55);
+
+  /* 홈 바탕: 가운데 흰빛, 오른쪽 위 노랑, 왼쪽 아래 녹색, 두 모서리의 점 */
+  --m-home:radial-gradient(62% 42% at 50% 47%,#fff 0%,rgba(255,255,255,.55) 45%,transparent 100%),radial-gradient(110% 60% at 92% -6%,#F1EBB4,transparent 70%),radial-gradient(110% 70% at 0 104%,#BFE0CA,transparent 72%),#E3ECDF;
+  --m-home-dots:radial-gradient(circle,rgba(70,110,80,.34) .8px,transparent 1.1px) 0 0/9px 9px;
+  --m-home-mask:radial-gradient(60% 34% at 100% 0,#000,transparent),radial-gradient(60% 34% at 0 100%,#000,transparent);
+
+  /* 그림자 · 유리 */
+  --m-sh-win:0 20px 44px -16px rgba(20,24,40,.5),0 2px 8px rgba(20,24,40,.1);
+  --m-sh-mini:0 14px 28px -10px rgba(10,16,34,.6),0 1px 4px rgba(10,16,34,.2);
+  --m-sh-held:0 26px 44px -12px rgba(10,16,34,.7);
+  --m-sh-pop:0 24px 50px -18px rgba(20,24,40,.5);
+  --m-sh-dock:inset 0 0 0 1px rgba(255,255,255,.7),0 14px 34px -12px rgba(28,28,30,.4);
+  --m-sh-tile:0 0 0 .5px rgba(28,28,30,.14),0 4px 10px -4px rgba(28,28,30,.3);
+  --m-sh-fold:inset 0 1px 0 var(--m-hair),0 3px 8px -3px rgba(28,28,30,.35); --m-sh-photo:0 6px 14px -4px rgba(0,0,0,.5);
+  --m-sh-dot:inset 0 0 0 .5px rgba(0,0,0,.15);
+  --m-blur-win:blur(22px) saturate(1.35); --m-blur-dock:blur(22px) saturate(1.6); --m-blur-pop:blur(24px) saturate(1.4);
+
+  /* 움직임: 창 .42 · 판 .32 · 던지기 .26 · 알림 되돌아가기 .22 (사진 넘기기 .34 는 스크립트) */
+  --m-ease:cubic-bezier(.32,.72,0,1);            /* 창이 커지고 작아질 때 */
+  --m-ease-pop:cubic-bezier(.2,1.1,.3,1);        /* 독 위의 판, 독 아이콘 */
+  --m-ease-snap:cubic-bezier(.22,1,.36,1);       /* 손을 뗀 뒤 제자리로 */
+  --m-ease-drop:cubic-bezier(.3,.3,.6,1);        /* 아래로 떨어질 때 */
+
+  /* 층: 창(작은 창 10~ · 큰 창 300~ 은 스크립트가 차례로) < 판 < 독 < 토스트 < 알림 */
+  --m-z-pop:490; --m-z-dock:500; --m-z-toast:900; --m-z-noti:950;
+}
+
+@media(max-width:820px){
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%;-webkit-tap-highlight-color:transparent;overscroll-behavior:none}
+:is(.pd-win,.hub-dock,.subnav,.about,.pd-icons) :is(a,button):focus-visible{outline:2px solid var(--m-focus);outline-offset:2px}
+
+/* ==================== 홈 ==================== */
+/* 클로버가 화면 전체를 쓴다(맥 창 틀 없음). 클로버와 이름표는 clover-scene.html */
+main.home{padding:0;min-height:0}
+.stage{position:fixed;inset:0;height:auto;min-height:0;margin:0}
+.stage :is(.stage-window,.stage-glow),body.is-home .space-aura{display:none}
+body.is-home .space{background:var(--m-home)}
+body.is-home .space:before{opacity:1;background:var(--m-home-dots);-webkit-mask-image:var(--m-home-mask);mask-image:var(--m-home-mask)}
+
+/* ==================== ② 창 ==================== */
+/* 휴대폰 창은 #mLayer 에(ds/hub-mobile.js). 넓은 화면의 창(#pdLayer)은 쓰지 않는다 */
+.pd-layer{display:none}
+#mLayer{user-select:none;-webkit-user-select:none}
+#mLayer button{touch-action:manipulation}
+.m-safe{position:fixed;visibility:hidden;padding-top:var(--m-safe-t)}   /* 스크립트가 노치 높이를 읽는 자리 */
+.pd-win{position:fixed;display:flex;flex-direction:column;overflow:hidden;color:var(--m-ink);
+  border:1px solid var(--m-edge-line);border-radius:var(--m-r-win);background:var(--m-win);box-shadow:var(--m-sh-win);
+  -webkit-backdrop-filter:var(--m-blur-win);backdrop-filter:var(--m-blur-win);
+  transition:left .42s var(--m-ease),top .42s var(--m-ease),width .42s var(--m-ease),height .42s var(--m-ease),opacity .22s,transform .42s var(--m-ease)}
+.pd-win.closed{opacity:0;transform:scale(.86) translateY(30px);visibility:hidden;pointer-events:none;transition:opacity .2s,transform .25s,visibility 0s .25s}
+.pd-body{flex:1;min-height:0;display:flex;flex-direction:column}
+
+/* 제목줄: 신호등 점 | 제목 | 오른쪽 단추 하나 */
+.pd-bar{position:relative;flex:none;display:flex;align-items:center;justify-content:center;height:var(--m-bar);
+  font-size:var(--fs-md);font-weight:600;color:var(--m-ink-2);border-bottom:1px solid var(--m-hair);touch-action:none}
+.pd-ttl{max-width:42%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* 점은 12, 사이 10 으로 촘촘하게. 누르는 자리만 바깥으로 넓힌다 */
+.pd-dots{position:absolute;left:0;top:0;height:100%;display:flex}
+.pd-dots button{display:grid;place-items:center;width:22px;height:var(--m-bar)}
+.pd-dots button:first-child{width:33px;padding-left:11px}
+.pd-dots button:last-child{width:var(--m-hit);padding-right:22px}
+.pd-dots i{width:12px;height:12px;border-radius:50%;background:var(--m-dot-close);box-shadow:var(--m-sh-dot)}
+.pd-dots button:nth-child(2) i{background:var(--m-dot-mini)}
+.pd-dots button:nth-child(3) i{background:var(--m-dot-full)}
+/* 오른쪽 단추: 상위 폴더(.up) · 대화 목록 · 메모 복사(.pn-act) */
+.pd-act{position:absolute;right:0;top:0;height:var(--m-bar);padding:0 16px;font-size:var(--fs-md);font-weight:500}
+.pd-act:active{opacity:.5}
+.pd-act.up{max-width:34%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--m-ink-2)}
+.pd-act.up:before{content:"";display:inline-block;width:7px;height:7px;margin:0 5px 1px 0;border:solid currentColor;border-width:0 0 1.6px 1.6px;transform:rotate(45deg)}
+.pd-act[hidden]{display:none}
+
+/* 작은 창: 통째로 끌고, 누르면 커지고, 아래로 던지면 꺼진다 */
+.pd-win.mini{border-radius:var(--m-r-mini);background:var(--m-win-mini);box-shadow:var(--m-sh-mini);-webkit-backdrop-filter:none;backdrop-filter:none;touch-action:none;cursor:grab}
+.mini .pd-body{pointer-events:none}
+.mini .pd-bar{height:var(--m-bar-mini);font-size:var(--fs-xs)}
+.mini .pd-ttl{max-width:none;padding:0 8px 0 54px}
+.mini .pd-dots button{width:14px;height:var(--m-bar-mini);padding:0}
+.mini .pd-dots button:first-child{width:23px;padding-left:9px}
+.mini .pd-dots i{width:9px;height:9px}
+.mini :is(.pd-act,.pn-act){display:none}
+
+.pd-win.drag{transition:none}
+.pd-win.held{transform:scale(1.04);box-shadow:var(--m-sh-held)}
+.pd-win.drop{opacity:.55}
+.pd-win.out{opacity:0;pointer-events:none;transition:top .26s var(--m-ease-drop),opacity .26s}
+
+/* ==================== ③ 포토부스 · 미리보기 ==================== */
+/* 사진 칸 안의 .pd-track 에 앞 · 지금 · 다음 세 장(.pd-slide)이 나란히 있고, 손가락을 따라 .pd-track 이 움직인다 */
+.pd-shot{position:relative;flex:1;min-height:0;margin:8px 8px 0;overflow:hidden;border-radius:var(--m-r-in);background:var(--m-shot);touch-action:pan-y}
+.pd-prev .pd-shot{margin-bottom:8px}
+.mini .pd-shot{margin:0;border-radius:0}
+.pd-track,.pd-slide{position:absolute;inset:0}
+.pd-track{will-change:transform}
+.pd-slide{overflow:hidden;border-radius:inherit}
+.pd-slide :is(.blur,.img){position:absolute;inset:0;background:var(--i) center/cover no-repeat}
+.pd-slide .blur{display:none;inset:-20px;filter:blur(18px);opacity:.75}
+.pd-slide.fit .blur{display:block}                /* 칸과 비율이 많이 다른 사진: 통째로 보이고 남는 곳은 흐린 사진 */
+.pd-slide.fit .img{background-size:contain}
+.pd-flash{position:absolute;inset:0;background:var(--m-paper);opacity:0;pointer-events:none}
+.pd-flash.go{animation:mFlash .5s ease-out}
+@keyframes mFlash{0%{opacity:1}}
+.pd-strip{flex:none;display:flex;gap:6px;padding:8px 8px 4px;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none}
+.pd-strip::-webkit-scrollbar{display:none}
+.pd-strip button{flex:none;width:48px;height:48px;border-radius:8px;background:var(--i) center 25%/cover;opacity:.62}
+.pd-strip .cur{opacity:1;box-shadow:0 0 0 2px var(--m-ink)}
+.pd-tools{flex:none;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:6px 10px 10px}
+.pd-all{justify-self:start;height:var(--m-hit);padding:0 14px;border-radius:22px;background:var(--m-fill-btn);font-size:var(--fs-md);font-weight:600}
+.pd-snap{display:grid;place-items:center;width:52px;height:52px;border-radius:50%;background:var(--m-snap);box-shadow:0 0 0 4px var(--m-ring)}
+.pd-snap:active{transform:scale(.92)}
+.pd-snap svg{width:24px;fill:none;stroke:var(--m-paper);stroke-width:1.8}
+.pd-count{justify-self:end;padding-right:4px;font:var(--fs-sm) var(--font-mono);color:var(--m-ink-2)}
+.mini :is(.pd-strip,.pd-tools){display:none}
+
+/* ==================== ④ 폴더 · 목록 · 사진 ==================== */
+.pd-folders{display:flex;flex-wrap:wrap;justify-content:space-around;gap:12px 0;padding:14px 8px;overflow-y:auto}
+.pd-fold{display:flex;flex-direction:column;align-items:center;gap:6px;min-width:64px;font-size:var(--fs-sm);font-weight:500}
+.pd-fold small{margin-left:3px;font-size:var(--fs-xs);font-weight:400;color:var(--m-ink-2)}
+.pd-fold .ic{position:relative;width:50px;height:38px}
+.pd-fold .ic:before{content:"";position:absolute;width:22px;height:9px;border-radius:4px 4px 0 0;background:color-mix(in oklab,var(--p2) 78%,var(--m-shade))}
+.pd-fold .ic:after{content:"";position:absolute;inset:5px 0 0;border-radius:5px;background:linear-gradient(180deg,color-mix(in oklab,var(--p2) 55%,var(--m-paper)),var(--p2));box-shadow:var(--m-sh-fold)}
+.mini .pd-folders{padding:10px 4px}
+
+.pd-rows{overflow:auto;padding:6px 8px 12px}
+.pd-rows .row{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:48px;padding:0 12px;border-radius:var(--m-r-in);font-size:var(--fs-base);text-align:left}
+.pd-rows .row:nth-child(odd){background:var(--m-fill)}
+.pd-rows .row span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pd-rows .read span{opacity:.55}                         /* 오늘 읽은 글 */
+.pd-rows time{flex:none;margin-left:12px;font:var(--fs-sm) var(--font-mono);color:var(--m-ink-2)}
+.pd-empty{padding:36px 0;text-align:center;font-size:var(--fs-md);color:var(--m-ink-2)}
+.mini .pd-rows{padding:4px;overflow:hidden}
+.mini .pd-rows .row{min-height:32px;padding:0 8px;font-size:var(--fs-sm)}
+.mini .pd-rows time{display:none}
+
+.pd-seg{flex:none;display:flex;gap:6px;padding:8px}
+.pd-seg button{height:36px;padding:0 14px;border-radius:18px;font-size:var(--fs-md);font-weight:600;color:var(--m-ink-2)}
+.pd-seg .on{background:var(--m-fill-on);color:var(--m-ink)}
+.pd-pgrid{flex:1;min-height:0;display:grid;grid-template-columns:repeat(3,1fr);gap:2px;align-content:start;overflow-y:auto;overscroll-behavior:contain}
+.pd-pgrid button{aspect-ratio:1;background:var(--i) center 25%/cover}
+.mini .pd-seg{display:none}
+.mini .pd-pgrid{overflow:hidden}
+
+/* ==================== ⑤ 메모 (프롬프트) ==================== */
+.pd-pnote,.pd-pnote.mini{background:var(--m-paper)}
+.pn-body{display:block;overflow:auto;padding:6px 20px 24px;font-size:var(--fs-base);line-height:1.65;overflow-wrap:anywhere}
+.pn-body h3{margin:6px 0 8px;font-size:var(--m-fs-title)}
+.pn-act{position:absolute;right:4px;top:0;display:grid;place-items:center;width:var(--m-hit);height:var(--m-hit);color:var(--m-copy)}
+.pn-act:active{opacity:.5}
+.pn-act svg{width:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round}
+/* 로그 글: 종이는 메모와 같다. 글꼴 · 자간 · 줄 간격은 CMS 에서 정한 값(--post-*) */
+.pn-date{display:block;margin:-4px 0 16px;font:var(--fs-sm) var(--font-mono);color:var(--m-ink-3)}
+.pd-post .post-body{line-height:var(--post-lead,1.7)}
+.pd-post .pl{grid-template-columns:4em 1fr;gap:10px;margin:0 0 10px}
+.pd-post .pl.narr{grid-template-columns:1fr}
+.pd-post .pl.narr .who{display:none}
+.mini .pn-date{display:none}
+.mini .pn-body{overflow:hidden;padding:2px 10px;font-size:var(--m-fs-mini);line-height:1.5}
+.mini .pn-body h3{margin:4px 0;font-size:var(--fs-sm)}
+
+/* ==================== ⑥ 페어 포스터 ==================== */
+/* 색은 페어 팔레트 --p1 · --p2 · --p3. 그림(점)은 세 페어 모두 같은 방식으로 캔버스에 찍는다 */
+main.pairpage{min-height:0}
+.pd-desk{position:fixed;z-index:1;inset:0;overflow:hidden;padding:var(--m-safe-t) 0 var(--m-safe-b);background:var(--p1);isolation:isolate;user-select:none;-webkit-user-select:none} /* 안쪽 여백은 스크립트가 안전 영역을 읽는 자리 */
+.pd-clip{position:absolute;inset:0}
+.pd-desk :is(.bg,.dbar,.tag,svg:not(.orb)){display:none}   /* 데스크톱 포스터에만 있는 것 */
+.pd-desk .tint{position:absolute;inset:0;background:radial-gradient(70% 45% at 62% 34%,color-mix(in srgb,var(--p2) 62%,transparent),transparent 75%),radial-gradient(80% 40% at 10% 100%,color-mix(in srgb,var(--p3) 22%,transparent),transparent 70%)}
+.pd-desk :is(canvas,.orb){position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.pd-desk .orb{fill:none;stroke:var(--m-orb)}
+.pd-desk :is(.big,.line,.pd-info){position:absolute;z-index:1;pointer-events:none}
+.pd-desk .big{font-family:"Times New Roman",Georgia,serif;line-height:.8;letter-spacing:-.04em;white-space:nowrap;color:var(--m-poster-ink);-webkit-font-smoothing:antialiased} /* 크기와 자리는 화면에 맞춰 pair-art.js 가 정한다 */
+.pd-desk .line{left:18px;right:18px;display:flex;justify-content:space-between;font:var(--fs-sm) "Times New Roman",serif;color:var(--m-poster-line);text-shadow:0 0 6px var(--p1)}
+.pd-desk .line span:nth-child(n+8){display:none}           /* 문구는 앞의 일곱 낱말까지 */
+.pd-info{left:20px;color:var(--m-paper);text-shadow:0 0 6px var(--p1)}
+.pd-info small{display:block;font:var(--fs-xs) var(--font-mono);letter-spacing:.06em;opacity:.85}
+.pd-info .dd{margin-top:3px;font:400 var(--m-fs-dday)/1 var(--font-display)}
+.pd-info dl{margin:4px 0 0;font-size:var(--fs-sm);opacity:.9}
+.pd-info :is(dt,dd+dt+dd){display:none}                    /* 이름만. 제작자는 홈 이름표에 있다 */
+.pd-info dd{margin:0}
+/* 바탕화면 아이콘: 포토부스 · 프롬프트 · 사진 · 로그 */
+.pd-icons{position:fixed;z-index:1;right:8px;display:grid;grid-template-columns:72px 72px;gap:8px 2px;justify-items:center;align-items:end}
+.pd-icons .pd-fold{gap:5px;width:72px;font-weight:600;color:var(--m-paper)}
+.pd-icons .pd-fold small{display:none}
+.pd-icons .pd-fold>span:last-child{padding:1px 7px;border-radius:6px;background:color-mix(in srgb,var(--p1) 72%,transparent)}
+.pd-icons .ic:before{background:color-mix(in oklab,var(--p2) 60%,var(--m-paper))}
+.pd-icons .ic:after{background:linear-gradient(180deg,var(--m-paper),color-mix(in oklab,var(--p2) 35%,var(--m-paper)))}
+.pd-icons .ph{width:44px;height:56px;border:3px solid var(--m-paper);border-radius:4px;background:var(--i) center/cover;box-shadow:var(--m-sh-photo)}
+
+/* ==================== ⑦ 독 ==================== */
+.hub-dock{position:fixed;z-index:var(--m-z-dock);left:50%;bottom:var(--m-dock-b);translate:-50% 0;display:flex;align-items:center;gap:4px;height:var(--m-dock-h);max-width:calc(100% - 16px);padding:0 7px;border-radius:20px;
+  background:var(--m-fill);box-shadow:var(--m-sh-dock);-webkit-backdrop-filter:var(--m-blur-dock);backdrop-filter:var(--m-blur-dock)}
+.hub-dock-item{position:relative;flex:0 1 var(--m-hit);display:grid;place-items:center;width:var(--m-hit);min-width:0;height:var(--m-hit);border-radius:12px;   /* 360px 에서도 넘치지 않게 줄어든다 */
+  background:linear-gradient(180deg,var(--m-paper),var(--gray-100));box-shadow:var(--m-sh-tile);transition:transform .3s var(--m-ease-pop)}
+.hub-dock-item:is(:hover,[aria-expanded="true"]):not(:active),.hub-dock .hub-dock-item:has(+.hub-dock-item:hover),.hub-dock-item:hover+.hub-dock-item{transform:none}   /* 데스크톱의 들림 · 확대 · 점은 쓰지 않는다 */
+.hub-dock-item[aria-expanded="true"]:not(.on):after{content:none}
+.hub-dock .hub-dock-item:active{transform:translateY(-5px)}
+.hub-dock-item svg{width:28px;height:28px}
+.hub-dock-item.on:after{content:"";position:absolute;left:auto;bottom:-5px;width:4px;height:4px;margin:0;border-radius:50%;background:var(--m-ink)}
+.hub-dock-item.new:before{content:"";position:absolute;right:-3px;top:-3px;width:13px;height:13px;border:2px solid var(--m-paper);border-radius:50%;background:var(--m-new)}
+.hub-dock .hub-dock-item>b{opacity:0}          /* 이름 말풍선은 띄우지 않는다 (스크린리더용으로만) */
+.hub-dock-sep{align-self:center;width:1px;height:32px;margin:0 2px;background:var(--m-sep)}
+
+/* ==================== ⑧ 도구 · About (독 위에 뜨는 판) ==================== */
+:is(.subnav,.about){position:fixed;z-index:var(--m-z-pop);bottom:var(--m-pop-b);border:1px solid var(--m-paper);border-radius:var(--m-r-pop);color:var(--m-ink);background:var(--m-panel);box-shadow:var(--m-sh-pop);
+  -webkit-backdrop-filter:var(--m-blur-pop);backdrop-filter:var(--m-blur-pop);transition:transform .32s var(--m-ease-pop),opacity .2s}
+:is(.subnav:not(.open),.about.min){opacity:0;transform:scale(.86) translateY(14px);visibility:hidden;pointer-events:none}
+/* 도구: 아이콘 바로 위. 왼쪽 자리와 꼬리(--tip)는 스크립트가 아이콘 가운데에 맞춘다 */
+.subnav{left:0;display:block;overflow:visible;width:196px;padding:6px;background:var(--m-panel-solid);transform-origin:var(--tip,50%) calc(100% + 8px)}
+.subnav .tool-chip{display:flex;flex-direction:row;align-items:center;text-align:left;transition:none;justify-content:space-between;gap:12px;min-height:46px;padding:0 12px 0 14px;border-radius:13px;color:var(--m-ink);text-decoration:none}
+.subnav .tool-chip:hover{background:none;box-shadow:none;transform:none}
+.subnav .tool-chip:active{background:var(--m-press)}
+.subnav b{display:block;font-size:var(--fs-base);font-weight:500;letter-spacing:-.01em}
+.subnav svg{flex:none;width:16px;fill:none;stroke:var(--m-ink-3);stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.subnav .tip{position:absolute;left:var(--tip,50%);bottom:-6px;width:14px;height:14px;margin-left:-7px;border-radius:0 0 4px;background:var(--m-panel-solid);transform:rotate(45deg);clip-path:polygon(100% 0,100% 100%,0 100%)}
+.about{right:12px;width:272px;padding:18px;transform-origin:90% 100%}
+.about .about-bar{display:none}                             /* 바깥을 누르면 닫힌다 */
+.about h3{margin:0;font:400 var(--m-fs-name)/1 var(--font-display)}
+.about .pill{display:block;height:auto;margin:4px 0 12px;padding:0;border:0;background:none;font-size:var(--fs-md);color:var(--m-ink-2)}
+.about .char-chips{display:flex;flex-wrap:wrap;gap:6px 12px;margin:0 0 12px;padding:0;list-style:none}
+.about .char-chips li{font-size:var(--fs-sm);font-weight:500}
+.about .char-chips li:before{content:"";display:inline-block;width:8px;height:8px;margin-right:5px;border-radius:50%;background:var(--dot)}
+.about p{margin:0;font-size:var(--fs-md);line-height:1.6;color:var(--m-ink-2);word-break:keep-all}
+
+/* ==================== ⑨ Talk (모양은 talk.css, 여기서는 휴대폰 크기만) ==================== */
+.pd-kakao{background:var(--m-paper);-webkit-backdrop-filter:none;backdrop-filter:none}
+.pd-kakao .pd-bar{color:var(--m-talk-ink);border-bottom-color:transparent}
+.pd-kakao .pd-act{color:var(--m-talk-act)}
+.pd-kakao:not(.inroom) .pd-act{display:none}
+.pd-kakao.inroom,.pd-kakao.inroom .pd-bar{background:var(--kk-room)}
+/* 방 */
+.pd-kakao .kk-msgs{gap:5px;padding:4px 12px 14px;touch-action:pan-y}
+.pd-kakao .kk-date{font-size:var(--fs-sm);background:var(--m-talk-date)}
+.pd-kakao .kk-row.them{padding-left:46px}
+.pd-kakao .kk-row.them .kk-av{width:38px;height:38px}
+.pd-kakao .kk-col{max-width:76%}
+.pd-kakao .kk-name{font-size:var(--fs-sm)}
+.pd-kakao .kk-bub{padding:7px 11px;border-radius:14px;font-size:var(--fs-base);line-height:1.45}
+.pd-kakao .kk-typing .kk-bub{padding:13px 14px}
+.pd-kakao .kk-time{font-size:var(--fs-xs);color:var(--m-talk-time)}
+.pd-kakao .kk-input{justify-content:center;height:38px;padding:0;border:0}
+.pd-kakao .kk-input span{flex:none;font-size:var(--fs-sm);color:var(--m-talk-sub)}
+/* 목록 */
+.pd-kakao .kk-head{padding:8px 20px}
+.pd-kakao .kk-head h3{font-size:var(--m-fs-title)}
+.pd-kakao .kk-head h3 span{font-size:var(--fs-md);color:var(--m-talk-sub)}
+.pd-kakao .kk-friend{gap:12px;min-height:60px;padding:10px 20px}
+.pd-kakao .kk-friend:active{background:var(--gray-100)}
+.pd-kakao .kk-friend .kk-av{width:44px;height:44px;border-radius:16px}
+.pd-kakao .kk-who b{font-size:var(--fs-base)}
+.pd-kakao .kk-who small{font-size:var(--fs-sm);color:var(--m-talk-sub)}
+/* 작게: 마지막 말만 아래에 붙여 보여 준다 */
+.pd-kakao.mini{background:var(--m-paper)}
+.pd-kakao.mini.inroom{background:var(--kk-room)}
+.pd-kakao.mini :is(.kk-input,.kk-date,.kk-time,.kk-name,.kk-head,.kk-row .kk-av,.kk-who small){display:none}
+.pd-kakao.mini .kk-msgs{gap:4px;padding:2px 8px 8px;overflow:hidden}
+.pd-kakao.mini .kk-row.them{padding-left:0}
+.pd-kakao.mini .kk-row.first{margin-top:2px}
+.pd-kakao.mini .kk-col{max-width:88%}
+.pd-kakao.mini .kk-bub{padding:5px 9px;border-radius:11px;font-size:var(--fs-xs);line-height:1.4}
+.pd-kakao.mini .kk-typing .kk-bub{padding:8px 10px}
+.pd-kakao.mini .kk-friend{gap:8px;min-height:0;padding:4px 10px}
+.pd-kakao.mini .kk-friend .kk-av{width:26px;height:26px;border-radius:9px}
+.pd-kakao.mini .kk-who b{font-size:var(--fs-sm)}
+
+/* ==================== ⑩ 알림 · 토스트 ==================== */
+/* 알림: 무엇이 떠 있든 맨 위. 10초 뒤 저절로, 위나 옆으로 밀면 바로 사라진다 */
+.kk-noti{position:fixed;z-index:var(--m-z-noti);top:calc(var(--m-safe-t) + 8px);width:calc(100% - var(--m-edge)*2);max-width:400px;transition:transform .45s var(--m-ease),opacity .25s}
+.kk-noti:not(.on){visibility:hidden;transition:transform .32s var(--m-ease),opacity .25s,visibility 0s .32s}
+.kk-noti-x{display:none}
+.kk-noti-card,.kk-noti-card:hover{background:var(--m-noti)}
+.kk-noti-card{padding:12px 14px;border-radius:var(--m-r-noti);touch-action:none;transition:transform .22s var(--m-ease-snap),opacity .2s}
+.kk-noti-ic{width:38px;height:38px;overflow:visible}
+.kk-noti-ic .kk-av{width:38px;height:38px;border-radius:13px}
+.kk-noti-top{align-items:baseline;font-size:var(--fs-xs);color:var(--gray-700)}
+.kk-noti-txt strong{font-size:var(--fs-base);color:var(--m-ink)}
+.kk-noti-msg{font-size:var(--fs-md);white-space:pre-line;word-break:keep-all;-webkit-line-clamp:4}
+.toast{z-index:var(--m-z-toast);bottom:calc(84px + var(--m-safe-b));padding:10px 16px;border:0;border-radius:20px;white-space:nowrap;font-size:var(--fs-md);color:var(--m-paper);background:var(--m-toast);box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;transform:translateX(-50%);transition:opacity .2s}
+.toast.on{transform:translateX(-50%)}
+
+}
+
+/* ==================== ⑪ 움직임 줄이기 ==================== */
+@media(max-width:820px) and (prefers-reduced-motion:reduce){
+:is(.pd-win,.subnav,.about,.hub-dock-item,.kk-noti,.kk-noti-card,.toast),:is(.pd-win,.subnav,.about) *{transition-duration:.01ms!important;animation:none!important}
+}

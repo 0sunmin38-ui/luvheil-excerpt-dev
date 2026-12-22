@@ -36,7 +36,7 @@ echo "server: $B (HUB_ROOT=$TMP)"
 
 run() {
   agent-browser --session hcm close >/dev/null 2>&1 || true
-  agent-browser --session hcm set viewport 1440 900 >/dev/null 2>&1 || true
+  agent-browser --session hcm set viewport ${3:-1440} ${4:-900} >/dev/null 2>&1 || true
   agent-browser --session hcm open "$1" >/dev/null 2>&1
   local out; out=$(agent-browser --session hcm eval --stdin < "$2" 2>&1 | grep -m1 -E 'Error|FAIL|✗|^"' || true)
   echo "$2: $out"; [ "$out" = '"ok"' ]
@@ -45,6 +45,7 @@ for f in tests/hub-cms/browser/*.js; do
   [ -f "$f" ] || continue
   case "$(basename "$f")" in
     admin-*) run "$B/cms/admin.html" "$f" ;;
+    phone*) run "$B/" "$f" 390 844 ;;
     *) run "$B/" "$f" ;;
   esac
 done

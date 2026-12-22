@@ -25,7 +25,7 @@ test('toPair: 사진 없으면 표지 12컷 @artist, src 없음', () => {
 
 test('toPair: 데이터에 by 가 남아 있어도 화면용 사진에는 싣지 않는다', () => {
   const p = H.toPair({ id: 'x', owner: 'me', photos: [{ src: 'a.jpg', by: '@old' }], posts: [] });
-  assert.deepEqual(p.images[0], { i: 0, src: 'a.jpg' });
+  assert.deepEqual(p.images[0], { i: 0, src: 'a.jpg', gift: false });
 });
 
 test('toPair: 글 날짜는 화면용 YYYY.MM.DD', () => {
