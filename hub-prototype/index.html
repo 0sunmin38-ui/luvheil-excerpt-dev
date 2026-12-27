@@ -17,7 +17,7 @@
 <link rel="stylesheet" href="ds/talk.css?v=7">  <!-- 대화(Talk) 알림·창 (ds/talk.js 와 짝) -->
 <link rel="stylesheet" href="ds/note-win.css?v=6">  <!-- 글 창: 경로 + 왼쪽 목록 -->
 <link rel="stylesheet" href="ds/post.css?v=14">  <!-- 글 본문 서식 (ds/post-format.js 와 짝) -->
-<link rel="stylesheet" href="ds/hub-mobile.css?v=4">  <!-- 휴대폰 화면(820px 이하). 맨 마지막에 부른다 -->
+<link rel="stylesheet" href="ds/hub-mobile.css?v=5">  <!-- 휴대폰 화면(820px 이하). 맨 마지막에 부른다 -->
 </head>
 <body>
 <div class="space" aria-hidden="true"><canvas class="space-aura" id="spaceAura"></canvas></div>
@@ -43,7 +43,7 @@
 <script src="ds/hub-data.js?v=2"></script>
 <script src="ds/fonts.js?v=1"></script>
 <script src="ds/pair-art.js?v=1"></script>  <!-- 휴대폰 페어 포스터 -->
-<script src="ds/hub-mobile.js?v=2"></script>  <!-- 휴대폰 창 · 끌기 · 뒤로 가기 -->
+<script src="ds/hub-mobile.js?v=3"></script>  <!-- 휴대폰 창 · 끌기 · 뒤로 가기 -->
 <script>
 /* ===================== 홈 배경: 오라 + 그레인 =====================
    오라: 크기·방향이 다른 타원 8개를 아주 크게 흐려 겹친다. 바깥 녹색 → 안쪽 연노랑 → 가운데 흰빛. 색은 토큰
@@ -303,7 +303,7 @@ function pdNavClick(e,w,go,post){
   if(t.hasAttribute('data-home')){location.hash='#/';return}
   if(t.dataset.post){post(t.dataset.pair,t.dataset.post);return}
   if(t.dataset.prompt){const[pid,qid]=t.dataset.prompt.split('/');pdPrompt(pid,qid,w);return}
-  if(t.dataset.ph){pdPreview(w._ph,+t.dataset.ph,w);return}
+  if(t.dataset.ph){pdPreview(w._ph,+t.dataset.ph,w,w.id==='pdMemo'?{m:pd.m,f:pd.f}:pdKeyFolder(w.dataset.key));return}
   go(t.dataset.m||null,t.dataset.f||'');
 }
 /* 새 창 (사진 창 · 미리보기 · 프롬프트 · 글). 닫으면 지운다.
@@ -352,7 +352,7 @@ function pdFinder(m,f,from){
 }
 /* 미리보기: 사진을 누를 때마다 새 창 (넓은 화면). 그 사진을 띄운 창이 있으면 앞으로만.
    좁은 화면에서는 시트 하나를 다시 쓴다 */
-function pdPreview(list,i,from){
+function pdPreview(list,i,from,src){ // src = 이 사진 목록이 나온 폴더 {m,f} (새로고침 뒤 되살릴 때 목록을 다시 만든다)
   if(!list||!list[i])return;
   let w=innerWidth<=820?$('#pdLayer .pd-prev:not(.closed)'):pdFind('pd-prev',list[i].src);
   if(!w){
@@ -364,7 +364,7 @@ function pdPreview(list,i,from){
     sg.addEventListener('pointerdown',e=>{if(!e.target.closest('.pd-arrow'))sx=e.clientX});
     sg.addEventListener('pointerup',e=>{if(sx==null)return;const dx=e.clientX-sx;if(Math.abs(dx)>40)pdPrevTo(w,w._i+(dx<0?1:-1));sx=null});
   }
-  w._list=list;pdPrevTo(w,i);pdShow(w);
+  w._list=list;if(src)w._src=src;pdPrevTo(w,i);pdShow(w);
 }
 function pdBoothFill(){
   const ph=pdBoothList();
@@ -400,6 +400,7 @@ function pdBoothFit(){
   img.onload=()=>{
     if(tok!==pdBoothFit.t||!img.naturalWidth)return;
     const ar=img.naturalWidth/img.naturalHeight;w.style.setProperty('--shot-ar',ar);
+    if(w._keep){w._keep=false;return} // 새로고침 뒤 되살린 자리 · 크기는 그대로 둔다
     if(innerWidth<=820||w.classList.contains('sized')||w.classList.contains('closed'))return;
     const r=w.getBoundingClientRect(),chrome=w.offsetHeight-$('#pdShot').offsetHeight;
     const info=pd.scope?$('.pd-info')?.getBoundingClientRect():null;
@@ -525,6 +526,66 @@ function pdWireWin(w){
       const up=()=>{w.classList.remove('resizing');h.removeEventListener('pointermove',mv);h.removeEventListener('pointerup',up)};
       h.addEventListener('pointermove',mv);h.addEventListener('pointerup',up)})});
 }
+/* ===================== 새로고침해도 창 그대로 =====================
+   sessionStorage(이 탭에서만, 탭을 닫으면 사라짐)에 열린 창을 적어 두고, 새로고침 뒤 같은 화면이면 되살린다.
+   넓은 화면: 창마다 종류 · 내용(폴더 위치 · 글 · 프롬프트 · 사진) · 자리 · 크기 · 겹친 순서 · 스크롤.
+   휴대폰: hub-mobile.js 의 snapshot/restore (작은 창 자리, 크게 연 창, 뒤로 가기 단계).
+   읽음 표시 · About 접힘 같은 오래 둘 설정은 지금처럼 localStorage 에 따로 있다 */
+const WIN_KEY='hub-windows';
+const pdKeyFolder=k=>{const m=/^f:([^/]*)\/(.*)$/.exec(k||'');return m?{m:m[1]||null,f:m[2]}:null};
+function pdSnapshot(){
+  const out=[];
+  $$('#pdLayer .pd-win:not(.closed)').forEach(w=>{
+    const a=w.dataset.app,st=w.style,main=w.querySelector('.pd-main');
+    const s={app:a,z:+st.zIndex||0,rect:{left:st.left,top:st.top,width:st.width,height:st.height,maxHeight:st.maxHeight,right:st.right},
+      sized:w.classList.contains('sized'),saved:w._saved||null,auto:!!w._auto,scroll:main?main.scrollTop:0};
+    if(a==='memo')Object.assign(s,{m:pd.m,f:pd.f});
+    else if(a==='booth')s.bi=pd.bi;
+    else if(a==='kakao')s.room=window.HubTalk?.cur()||null;
+    else if(a==='note'){const k=w.dataset.key||'',fo=pdKeyFolder(k);if(fo)Object.assign(s,fo);else{const[pid,poid]=k.split('/');Object.assign(s,{pid,poid})}}
+    else if(a==='prompt'){const[pid,qid]=(w.dataset.key||'').split('/');Object.assign(s,{pid,qid})}
+    else if(a==='prev'){if(!w._src)return;Object.assign(s,{src:w.dataset.key,from:w._src})}
+    else return;
+    out.push(s)});
+  return out;
+}
+function pdRestore(list){
+  if(!Array.isArray(list))return;
+  // 저장할 때 닫혀 있던 기본 창(폴더 · 포토부스)은 닫힌 채로 (페어 화면은 처음에 둘 다 열어 두므로)
+  ['memo','booth'].forEach(a=>{if(!list.some(s=>s.app===a))pdClose(a)});
+  [...list].sort((a,b)=>a.z-b.z).forEach(s=>{
+    let w=null;
+    if(s.app==='memo'){pd.m=s.m;pd.f=s.f||'';pdMemo();w=pdW('memo');w.classList.remove('closed')}
+    else if(s.app==='booth'){const n=pdBoothList().length;if(!n)return;w=pdW('booth');w._keep=true;pdBoothTo(Math.min(s.bi||0,n-1));pdOpen('booth',1)}
+    else if(s.app==='kakao'){if(!window.HubTalk?.show)return;HubTalk.show(s.room);w=pdW('kakao')}
+    else if(s.app==='note'){if(s.poid){pdNote(s.pid,s.poid);w=pdFind('pd-note',s.pid+'/'+s.poid)}else{pdFinder(s.m,s.f);w=pdFind('pd-note','f:'+(s.m||'')+'/'+(s.f||''))}}
+    else if(s.app==='prompt'){pdPrompt(s.pid,s.qid);w=pdFind('pd-pnote',s.pid+'/'+s.qid)}
+    else if(s.app==='prev'&&s.from){const ph=pdList(s.from.m,s.from.f).ph||[],i=ph.findIndex(x=>x.src===s.src);if(i<0)return;pdPreview(ph,i,null,s.from);w=pdFind('pd-prev',s.src)}
+    if(!w)return;
+    Object.assign(w.style,s.rect||{});w.classList.toggle('sized',!!s.sized);w._saved=s.saved||null;w._auto=!!s.auto;
+    // 화면 크기가 달라졌으면 끌기와 같은 한계 안으로 (제목줄이 화면 밖으로 사라지지 않게)
+    // (열리는 동안은 크기 애니메이션 중이라 getBoundingClientRect 대신 적어 둔 값 · offsetWidth 로 잰다)
+    const L=parseFloat(w.style.left),T=parseFloat(w.style.top);
+    if(!isNaN(L))w.style.left=Math.max(-w.offsetWidth+90,Math.min(innerWidth-90,L))+'px';if(!isNaN(T))w.style.top=Math.max(0,Math.min(innerHeight-120,T))+'px';
+    pdFront(w);
+    // 스크롤: 글 본문은 나중에 들어오므로, 그 높이가 될 때까지 잠깐 다시 맞춘다
+    const main=w.querySelector('.pd-main');
+    if(main&&s.scroll>0){let n=0;const go=()=>{main.scrollTop=s.scroll;if(main.scrollTop<s.scroll-2&&++n<30)setTimeout(go,100)};go()}
+  });
+  pdSyncDock();
+}
+function winSave(){
+  try{const r=parse(),ph=phone();
+    sessionStorage.setItem(WIN_KEY,JSON.stringify({v:1,base:r.base,phone:ph,desk:ph?null:pdSnapshot(),mob:ph?HubMobile.snapshot():null}))}catch{}
+}
+function winRestore(){
+  let s=null;try{s=JSON.parse(sessionStorage.getItem(WIN_KEY))}catch{}
+  // 같은 화면 · 같은 모드(넓은 화면 / 휴대폰)일 때만. 다른 화면으로 옮겨 왔으면 지금처럼 새로 시작한다
+  if(!s||s.v!==1||s.base!==parse().base||s.phone!==phone())return;
+  try{s.phone?HubMobile.restore(s.mob):pdRestore(s.desk)}catch(e){console.warn('창을 되살리지 못했어요',e)}
+}
+addEventListener('pagehide',winSave);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')winSave()});
 function pdGlyph(){
   if(phone()){PairArt.draw(pdGlyph.pair,pdGlyph.img);return}
   PairArt.clear();
@@ -847,9 +908,10 @@ function fillAbout(a){
 window.hubReady=HubData.load().then(({site,pairs})=>{
   PAIRS.push(...pairs);SITE=site;phoneGeom();fillAbout(site.about||{});
   addEventListener('hashchange',route);route();
+  setTimeout(winRestore,0); // talk.js 가 준비된 뒤(같은 약속에 나중에 붙는다)에 창을 되살린다
 });
 window.hubReady.catch(e=>{console.error(e);app.innerHTML=`<div class="wrap view" style="padding:120px 0"><p>데이터를 읽지 못했어요 (${esc(e.message)})</p></div>`});
 </script>
-<script src="ds/talk.js?v=11"></script>
+<script src="ds/talk.js?v=12"></script>
 </body>
 </html>

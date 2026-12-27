@@ -148,9 +148,9 @@ window.HubMobile=(()=>{
     const w=W.booth=make('booth','Photo Booth',`${SHOT}<div class="pd-strip">${pics.map((x,i)=>`<button type="button" data-i="${i}" data-bg="${esc(x.src)}" aria-label="사진 ${i+1}"></button>`).join('')}</div>
       <div class="pd-tools"><button type="button" class="pd-all">전체 보기</button><button type="button" class="pd-snap" aria-label="찍기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8.5A1.5 1.5 0 0 1 5.5 7h2l1.5-2h6l1.5 2h2A1.5 1.5 0 0 1 20 8.5v9a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 17.5z"/><circle cx="12" cy="12.8" r="3.4"/></svg></button><span class="pd-count"></span></div>`);
     const strip=q('.pd-strip',w);let bi=0;w._one=pics.length<2;
-    const to=(i,dir=0)=>{bi=(i+pics.length)%pics.length;show(w,pics,bi,dir);q('.pd-count',w).textContent=`${bi+1} / ${pics.length}`;
+    const to=(i,dir=0)=>{bi=w._bi=(i+pics.length)%pics.length;show(w,pics,bi,dir);q('.pd-count',w).textContent=`${bi+1} / ${pics.length}`;
       [...strip.children].forEach((b,k)=>b.classList.toggle('cur',k===bi));const b=strip.children[bi];strip.scrollTo({left:b.offsetLeft-strip.clientWidth/2+24,behavior:'smooth'})};
-    w._mini=()=>photoMini(w,innerWidth*.4);w._draw=()=>to(bi);w._pick=i=>{const d=i-bi;to(i,Math.abs(d)===1?d:0)};
+    w._mini=()=>photoMini(w,innerWidth*.4);w._draw=()=>to(bi);w._pick=i=>{const d=i-bi;to(i,Math.abs(d)===1?d:0)};w._to=i=>to(i);
     lazy(w);swipe(w,d=>to(bi+d,d));to(0);return w;
   }
 
@@ -176,37 +176,41 @@ window.HubMobile=(()=>{
 
   let pk='';
   function photosTo(gift,x=p){
-    const w=W.photos||(W.photos=Object.assign(make('photos','사진',''),{_mini:()=>[150,180]})),key=x.id+gift;if(pk===key)return w;pk=key;w._of=x;
+    const w=W.photos||(W.photos=Object.assign(make('photos','사진',''),{_mini:()=>[150,180]})),key=x.id+gift;if(pk===key)return w;pk=key;w._of=x;w._gift=!!gift;
     const a=of(x,false),b=of(x,true),l=w._l=gift?b:a;setTitle(w,home&&x!==p?x.name:'사진');
     q('.pd-body',w).innerHTML=`<div class="pd-seg"><button type="button" class="${gift?'':'on'}" data-s="0">사진 ${a.length}</button><button type="button" class="${gift?'on':''}" data-s="1">선물 ${b.length}</button></div>`
       +(l.length?`<div class="pd-pgrid">${l.map((i,k)=>`<button type="button" data-v="${k}" data-bg="${esc(i.src)}" aria-label="사진 ${k+1}"></button>`).join('')}</div>`:`<div class="pd-empty">${gift?'아직 선물이 없어요':'아직 사진이 없어요'}</div>`);
     lazy(w);return w;
   }
   const alive=f=>[...wins].find(w=>stateOf(w)!=='off'&&f(w));
-  function view(l,i){ // 미리보기: 사진마다 창 하나
+  // 미리보기: 사진마다 창 하나. from = 목록이 나온 사진 창 {pair, gift} (새로고침 뒤 목록을 다시 만든다)
+  function viewWin(l,i,from){
     let w=alive(x=>x._view&&x._src===l[i].src);
-    if(!w){w=make('photos','',SHOT,'pd-prev');w._temp=w._view=true;w._mini=()=>photoMini(w,innerWidth*.3);w._one=l.length<2;let k=i;
+    if(!w){w=make('photos','',SHOT,'pd-prev');w._temp=w._view=true;w._from=from;w._mini=()=>photoMini(w,innerWidth*.3);w._one=l.length<2;let k=i;
       const to=(n,dir=0)=>{k=(n+l.length)%l.length;setTitle(w,`${k+1} / ${l.length}`);show(w,l,k,dir)};
       w._draw=()=>show(w,l,k);to(i);swipe(w,d=>to(k+d,d))}
-    open(w,true);
+    return w;
   }
-  function note(n){ // 프롬프트
+  const view=(l,i,from)=>open(viewWin(l,i,from),true);
+  function noteWin(n,pid){ // 프롬프트
     let w=alive(x=>x._note===n.id);
     if(!w){w=make('folder',n.title,`<h3>${esc(n.title)}</h3>${esc(n.body||'').replace(/\n/g,'<br>')}`,'pd-pnote');q('.pd-body',w).classList.add('pn-body');
       q('.pd-bar',w).insertAdjacentHTML('beforeend','<button type="button" class="pn-act" data-copy aria-label="본문 복사"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2.5"/><path d="M16 8V6.5A2.5 2.5 0 0 0 13.5 4h-7A2.5 2.5 0 0 0 4 6.5v7A2.5 2.5 0 0 0 6.5 16H8"/></svg></button>');
-      Object.assign(w,{_text:n.body||'',_note:n.id,_temp:true,_mid:()=>420,_mini:()=>[136,150]})}
-    open(w,true);
+      Object.assign(w,{_text:n.body||'',_note:n.id,_pid:pid,_temp:true,_mid:()=>420,_mini:()=>[136,150]})}
+    return w;
   }
-  function post(pid,poid,nested){ // 로그 글: 종이는 메모와 같고, 길어서 화면을 다 쓴다. 본문은 글 파일에서 읽는다
-    const x=pairOf(pid),po=x?.posts.find(n=>n.id===poid);if(!po||!layer)return;const key=pid+'/'+poid;
+  const note=(n,pid)=>open(noteWin(n,pid),true);
+  function postWin(pid,poid){ // 로그 글: 종이는 메모와 같고, 길어서 화면을 다 쓴다. 본문은 글 파일에서 읽는다
+    const x=pairOf(pid),po=x?.posts.find(n=>n.id===poid);if(!po||!layer)return null;const key=pid+'/'+poid;
     let w=alive(v=>v._post===key);
     if(!w){w=make('folder',po.title,`<h3>${esc(po.title)}</h3><time class="pn-date">${esc(po.date)}</time><div class="post-body" aria-busy="true"></div>`,'pd-pnote pd-post');q('.pd-body',w).classList.add('pn-body');
       Object.assign(w,{_post:key,_temp:true,_mini:()=>[150,170]});
       HubData.post(pid,poid).then(d=>{loadPostFont(d);
         q('.post-body',w).outerHTML=PostFormat.renderPost(d,{defaults:SITE.type,pair:{a:x.a,b:x.b},style:PostFormat.typeVars(d.type,SITE.type)})},
         ()=>{q('.post-body',w).outerHTML='<p class="pd-empty">글을 불러오지 못했어요</p>'})}
-    markRead(pid+poid);if(W.folder&&fk==='log')folderTo('log');open(w,nested);
+    markRead(pid+poid);if(W.folder&&fk==='log')folderTo('log');return w;
   }
+  function post(pid,poid,nested){const w=postWin(pid,poid);if(w)open(w,nested)}
 
   /* ---------- Talk: 화면만 여기서 만들고, 대화는 talk.js 가 넣는다. 줄여 놔도 계속 들어온다 ---------- */
   function talkUI(){
@@ -277,8 +281,8 @@ window.HubMobile=(()=>{
     if(t('.pd-all'))return open(photosTo(false));
     if(t('.pd-snap')){const f=q('.pd-flash',w);f.classList.remove('go');void f.offsetWidth;f.classList.add('go');return}
     if(b=t('[data-s]'))return photosTo(b.dataset.s==='1',w._of);
-    if(b=t('[data-v]'))return view(w._l,+b.dataset.v);
-    if(b=t('[data-n]')){const n=items()[+b.dataset.n];return fk==='log'?post(fp.id,n.id,true):note(n)}
+    if(b=t('[data-v]'))return view(w._l,+b.dataset.v,{pair:w._of?.id||'',gift:!!w._gift});
+    if(b=t('[data-n]')){const n=items()[+b.dataset.n];return fk==='log'?post(fp.id,n.id,true):note(n,fp.id)}
   }
   addEventListener('keydown',e=>{if(e.key==='Escape'&&phone()&&stack.length&&subnavState!=='open'&&about.classList.contains('min'))history.back()});
   {let t;addEventListener('resize',()=>{clearTimeout(t);t=setTimeout(()=>{if(!layer||!phone())return;
@@ -295,5 +299,38 @@ window.HubMobile=(()=>{
       p.pal.forEach((c,i)=>layer.style.setProperty('--p'+(i+1),c))}
     sync();if(r.page==='gallery')open(photosTo(false));
   }
-  return{scope,reset,sync,go,post,talk,talkUI,swipeCard};
+  /* ---------- 새로고침해도 창 그대로 (index.html 의 winSave / winRestore 가 sessionStorage 에 넣고 꺼낸다) ----------
+     창마다: 종류 · 내용 · 상태(mini/open) · 작은 창 자리 · 겹친 순서 · 크게 연 순서(뒤로 가기 단계) · 스크롤 */
+  const pairX=id=>id?pairOf(id)||p:p; // '' = 홈의 «폴더»(모든 페어)
+  function snapshot(){
+    if(!layer)return null;
+    const desc=w=>w===W.booth?{k:'booth',bi:w._bi||0}:w===W.folder?{k:'folder',fp:fp?fp.id:'',fk}:w===W.photos?{k:'photos',pair:w._of?.id||'',gift:!!w._gift}
+      :w===W.talk?{k:'talk',room:window.HubTalk?.cur()||null}:w._view?{k:'view',from:w._from||null,src:w._src}:w._note?{k:'note',pid:w._pid,id:w._note}:w._post?{k:'post',key:w._post}:null;
+    return{items:[...wins].filter(w=>stateOf(w)!=='off').map(w=>{const d=desc(w);if(!d)return null;const i=at(w),b=q('.pd-body',w);
+      return Object.assign(d,{st:stateOf(w),pos:w._pos||null,z:+w.style.zIndex||0,si:i,prev:i>=0?stack[i].prev:null,scroll:b?b.scrollTop:0})}).filter(Boolean)};
+  }
+  function build(s){
+    if(s.k==='booth'){const w=booth();if(s.bi)w._to(s.bi);return w}
+    if(s.k==='folder'){folderTo(s.fk||'',pairX(s.fp));return W.folder}
+    if(s.k==='photos')return photosTo(!!s.gift,pairX(s.pair));
+    if(s.k==='view'&&s.from){const l=of(pairX(s.from.pair),!!s.from.gift),i=l.findIndex(e=>e.src===s.src);return i<0?null:viewWin(l,i,s.from)}
+    if(s.k==='note'){const n=pairOf(s.pid)?.prompts.find(n=>n.id===s.id);return n?noteWin(n,s.pid):null}
+    if(s.k==='post'){const[a,b]=String(s.key).split('/');return postWin(a,b)}
+    if(s.k==='talk'&&window.HubTalk){const u=talkUI();if(s.room)HubTalk.enter(s.room);return u.win}
+    return null;
+  }
+  function restore(snap){
+    if(!layer||!snap||!Array.isArray(snap.items))return;
+    const made=[...snap.items].sort((a,b)=>a.z-b.z).map(s=>({s,w:build(s)})).filter(x=>x.w);
+    made.filter(x=>x.s.st==='mini').forEach(({s,w})=>{w._pos=s.pos||null;setState(w,'mini')});
+    const opens=made.filter(x=>x.s.st==='open').sort((a,b)=>a.s.si-b.s.si),d=history.state?.d||0;
+    if(opens.length){
+      // 브라우저 기록이 저장할 때의 뒤로 가기 단계와 맞으면 그대로 쌓는다 → 뒤로 가기가 전처럼 한 창씩 닫는다
+      if(d===opens.length)opens.forEach(({s,w})=>{stack.push({w,prev:s.prev||'off'});setState(w,'open')});
+      else{const top=opens.at(-1).w;if(d>0){stack.push({w:top,prev:'off'});history.replaceState({d:1},'');setState(top,'open')}else open(top)}
+    }
+    made.forEach(({s,w})=>{const b=q('.pd-body',w);if(b&&s.scroll>0){let n=0;const go=()=>{b.scrollTop=s.scroll;if(b.scrollTop<s.scroll-2&&++n<30)setTimeout(go,100)};go()}});
+    sync();
+  }
+  return{scope,reset,sync,go,post,talk,talkUI,swipeCard,snapshot,restore};
 })();

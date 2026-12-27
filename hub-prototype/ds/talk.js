@@ -188,7 +188,10 @@ $('#kkFriends').addEventListener('click',e=>{const b=e.target.closest('[data-kk]
 $('#kkBack').onclick=leave;
 if(!phone())friends(); // 휴대폰은 창을 열 때 그린다
 // 휴대폰 창(hub-mobile.js)이 부르는 것. stop = 화면을 옮겨 창이 사라질 때
-window.HubTalk={enter,leave,step,cur:()=>cur,closed:()=>{clearTimeout(timer);seeLater()},stop:()=>{clearTimeout(timer);cur=null;later=false;DESK.room.hidden=true;DESK.friends.hidden=false;if(!phone())friends()}};
+window.HubTalk={enter,leave,step,cur:()=>cur,
+  /* show: 새로고침 뒤 넓은 화면 대화 창 되살리기 (자리는 index.html 이 맞춘다) */
+  show:id=>{placed=true;pdOpen('kakao');if(id){if(cur!==id)enter(id);else step()}else if(cur)leave()},
+  closed:()=>{clearTimeout(timer);seeLater()},stop:()=>{clearTimeout(timer);cur=null;later=false;DESK.room.hidden=true;DESK.friends.hidden=false;if(!phone())friends()}};
 
 // 처음 열 때 자리: 바탕 오른쪽 위
 let placed=false;
