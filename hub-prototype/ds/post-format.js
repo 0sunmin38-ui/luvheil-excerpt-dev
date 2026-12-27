@@ -78,22 +78,47 @@
     return t;
   }
 
+  /* 말풍선 좌우: type.sides[이름] = 'L' | 'R'. 정하지 않으면 페어의 A = 오른쪽, 그 밖(B 포함) = 왼쪽 */
+  function sideOf(who, sides, pair) {
+    const s = sides && sides[who];
+    if (s === 'L' || s === 'R') return s;
+    return pair && pair.a && who === pair.a ? 'R' : 'L';
+  }
+
+  /* opts: { base, defaults = 사이트 기본 서식(site.json type), pair = { a, b } (말풍선 기본 좌우), style = .post-body 에 붙일 style (typeVars) } */
   function renderPost(post, opts) {
     const base = (opts && opts.base) || '';
-    const io = { paren: !!(post && post.type && post.type.paren === true) };
-    /* 대사 색: type.colors = { 이름: '#RRGGBB', '': 지문 색 } */
-    const colors = (post && post.type && post.type.colors) || {};
-    const tint = who => { const c = colors[who || '']; return /^#[0-9A-Fa-f]{6}$/.test(c || '') ? ` style="color:${c}"` : ''; };
-    const rows = ((post && post.blocks) || []).map(b => {
+    /* 글에서 정하지 않은 괄호 작게 · 대사 색 · 대화 모양은 기본값을 따른다 */
+    const t = (post && post.type) || {}, d = (opts && opts.defaults) || {};
+    const io = { paren: typeof t.paren === 'boolean' ? t.paren : d.paren === true };
+    /* 대사 색: type.colors = { 이름: '#RRGGBB', '': 지문 색 } — 기본값 위에 글의 색을 덮는다 */
+    const colors = Object.assign({}, d.colors, t.colors);
+    const hex = who => { const c = colors[who || '']; return /^#[0-9A-Fa-f]{6}$/.test(c || '') ? c : ''; };
+    const tint = who => hex(who) ? ` style="color:${hex(who)}"` : '';
+    /* 대화 모양: 'side' = 이름 옆에 대사(기본), 'bubble' = 좌우 말풍선 */
+    const bubble = (t.layout || d.layout) === 'bubble';
+    /* 같은 사람이 이어 말하면 한 묶음: 이름은 첫 말풍선(cont 아님)에만, end = 묶음의 끝 (붙는 쪽 모서리 모양용) */
+    const blocks = (post && post.blocks) || [];
+    const same = (x, y) => x && y && x.t === 'line' && y.t === 'line' && x.who && x.who === y.who;
+    const rows = blocks.map((b, i) => {
+      const said = b.t === 'line' && b.who;
+      const cont = bubble && said && same(blocks[i - 1], b);
+      const end = bubble && said && !same(b, blocks[i + 1]);
       if (b.t === 'image') return `<figure class="pimg"><img src="${esc(base + b.src)}" alt="${esc(b.alt)}" loading="lazy"></figure>`;
       if (b.t === 'space') return '<div class="pspace" aria-hidden="true"></div>';
       if (b.t === 'rule') return '<hr class="prule">';
       if (b.t === 'code') return `<pre class="pcode"><code>${esc(b.text)}</code></pre>`;
+      const say = inline(b.text, io).replace(/\n/g, '<br>');
+      if (bubble && said) {
+        const c = hex(b.who), side = sideOf(b.who, t.sides, opts && opts.pair);
+        return `<div class="pl pbub ${side}${cont ? ' cont' : ''}${end ? ' end' : ''}"${c ? ` style="--bc:${c}"` : ''}><span class="who">${esc(b.who)}</span><span class="say">${say}</span></div>`;
+      }
       const narr = b.who ? '' : ' narr';
       const c = tint(b.who); // 이름과 대사를 같은 색으로
-      return `<div class="pl${narr}"><span class="who"${c}>${esc(b.who)}</span><span class="say"${c}>${inline(b.text, io).replace(/\n/g, '<br>')}</span></div>`;
+      return `<div class="pl${narr}"><span class="who"${c}>${esc(b.who)}</span><span class="say"${c}>${say}</span></div>`;
     });
-    return `<div class="post-body">${rows.join('')}</div>`;
+    const style = opts && opts.style ? ` style="${esc(opts.style)}"` : '';
+    return `<div class="post-body${bubble ? ' bubbles' : ''}"${style}>${rows.join('')}</div>`;
   }
 
   /* 빈 값(빈 글자·null·undefined)은 defaults. 글자 크기 · 문단 간격은 둘 다 없으면 빼서 CSS 기본값을 쓴다 */
@@ -112,7 +137,7 @@
       .filter(s => s.trim());
   }
 
-  const api = { parsePaste, inline, plain, renderPost, typeVars, logLines, esc };
+  const api = { parsePaste, inline, plain, renderPost, sideOf, typeVars, logLines, esc };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.PostFormat = api;
 })(typeof window !== 'undefined' ? window : this);

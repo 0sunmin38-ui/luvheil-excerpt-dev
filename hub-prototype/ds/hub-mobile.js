@@ -203,7 +203,7 @@ window.HubMobile=(()=>{
     if(!w){w=make('folder',po.title,`<h3>${esc(po.title)}</h3><time class="pn-date">${esc(po.date)}</time><div class="post-body" aria-busy="true"></div>`,'pd-pnote pd-post');q('.pd-body',w).classList.add('pn-body');
       Object.assign(w,{_post:key,_temp:true,_mini:()=>[150,170]});
       HubData.post(pid,poid).then(d=>{loadPostFont(d);
-        q('.post-body',w).outerHTML=PostFormat.renderPost(d).replace('<div class="post-body">',`<div class="post-body" style="${esc(PostFormat.typeVars(d.type,SITE.type))}">`)},
+        q('.post-body',w).outerHTML=PostFormat.renderPost(d,{defaults:SITE.type,pair:{a:x.a,b:x.b},style:PostFormat.typeVars(d.type,SITE.type)})},
         ()=>{q('.post-body',w).outerHTML='<p class="pd-empty">글을 불러오지 못했어요</p>'})}
     markRead(pid+poid);if(W.folder&&fk==='log')folderTo('log');open(w,nested);
   }

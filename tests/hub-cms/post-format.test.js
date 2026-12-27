@@ -135,3 +135,32 @@ test('대사 색: type.colors 의 이름 · 지문 색, 잘못된 값은 무시'
   assert.match(h, /<span class="say">나/);
   assert.match(h, /<span class="say" style="color:#00BB00">다/);
 });
+
+test('기본 서식: 글에서 정하지 않은 괄호 작게 · 대사 색은 opts.defaults 를 따른다', () => {
+  const defaults = { paren: true, colors: { '': '#636366' } };
+  const post = { type: {}, blocks: [{ t: 'line', who: 'A', text: '네 (작게)' }, { t: 'line', who: '', text: '지문' }] };
+  const h = P.renderPost(post, { defaults });
+  assert.match(h, /네 <small>\(작게\)<\/small>/);
+  assert.match(h, /<span class="say" style="color:#636366">지문/);
+  const off = P.renderPost({ type: { paren: false, colors: { '': '#111111' } }, blocks: post.blocks }, { defaults });
+  assert.doesNotMatch(off, /<small>/);
+  assert.match(off, /color:#111111">지문/);
+});
+
+test('말풍선: A 오른쪽 · 그 밖 왼쪽, 이어 말하면 cont, 지문은 그대로, sides 로 바꾸기', () => {
+  const blocks = [
+    { t: 'line', who: 'Inah', text: '하나' }, { t: 'line', who: 'Inah', text: '둘' },
+    { t: 'line', who: 'L', text: '셋\n<small>작게</small>' }, { t: 'line', who: '', text: '지문' },
+    { t: 'line', who: 'L', text: '넷' }];
+  const h = P.renderPost({ type: { layout: 'bubble', colors: { L: '#7490CF' } }, blocks }, { pair: { a: 'Inah', b: 'L' }, style: '--post-gap:24px' });
+  assert.match(h, /^<div class="post-body bubbles" style="--post-gap:24px">/);
+  assert.match(h, /<div class="pl pbub R"><span class="who">Inah<\/span><span class="say">하나<\/span><\/div><div class="pl pbub R cont end">/);
+  assert.match(h, /<div class="pl pbub L end" style="--bc:#7490CF"><span class="who">L<\/span><span class="say">셋<br><small>작게<\/small>/);
+  assert.match(h, /<div class="pl narr">/);
+  assert.equal(h.split('class="pl pbub L end"').length - 1, 2); // 지문 뒤 L 은 다시 이름이 보인다
+  const flip = P.renderPost({ type: { layout: 'bubble', sides: { Inah: 'L', L: 'R' } }, blocks }, { pair: { a: 'Inah', b: 'L' } });
+  assert.match(flip, /class="pl pbub L"><span class="who">Inah/);
+  assert.match(flip, /class="pl pbub R end"><span class="who">L/);
+  assert.doesNotMatch(P.renderPost({ blocks }), /pbub/);
+  assert.equal(P.sideOf('X', {}, { a: 'Inah' }), 'L');
+});

@@ -25,10 +25,14 @@
   },
   "type": {
     "font": "Pretendard",
-    "size": 14,
+    "size": 13,
     "tracking": 0,
-    "leading": 1.85,
-    "width": 560,
-    "gap": 10
+    "leading": 1.6,
+    "width": 380,
+    "gap": 24,
+    "paren": false,
+    "colors": {
+      "": "#636366"
+    }
   }
 }

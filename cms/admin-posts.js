@@ -85,7 +85,7 @@
     /* 글자 크기 · 자간 · 행간 · 너비 · 문단 간격: 비우면 기본 설정 값 (칸에 흐리게 보인다). 빈 칸에서 −/+ 는 그 값에서 시작 */
     /* 괄호 안 작게: 켜면 ( ) 로 싼 부분이 자동으로 <small> */
     const parenBtn = h('button', { type: 'button', class: 'switch', role: 'switch', 'aria-labelledby': 'post-paren-' + pid,
-      'aria-checked': String(tp.paren === true), onclick: () => { parenBtn.setAttribute('aria-checked', String(parenBtn.getAttribute('aria-checked') !== 'true')); ctx.dirty(); paint(); } });
+      'aria-checked': String(typeof tp.paren === 'boolean' ? tp.paren : siteType().paren === true), onclick: () => { parenBtn.setAttribute('aria-checked', String(parenBtn.getAttribute('aria-checked') !== 'true')); ctx.dirty(); paint(); } });
     const parenField = h('div', { class: 'field' },
       h('span', { class: 'noti-toggle' }, h('span', { id: 'post-paren-' + pid, onclick: () => parenBtn.click() }, '괄호 ( ) 안은 작게'), parenBtn),
       h('span', { class: 'hint' }, '켜면 (속삭임) 처럼 괄호로 싼 부분이 작은 글씨가 돼요'));
@@ -93,31 +93,53 @@
     const voice = Object.assign({}, tp.colors || {});
     const voiceBox = h('div', { class: 'voice-list' });
     let voiceKey = null;
+    /* 대화 모양: 이름 옆(기본) / 말풍선. 말풍선이면 이름마다 왼쪽 · 오른쪽 (정하지 않으면 A = 오른쪽, 그 밖 = 왼쪽) */
+    const sides = Object.assign({}, tp.sides || {});
+    const pairNames = { a: p.a, b: p.b };
+    const layoutSel = h('select', { class: 'select', name: 'layout' },
+      h('option', { value: '' }, '이름 옆에 대사' + ((siteType().layout || 'side') === 'side' ? ' (기본)' : '')),
+      h('option', { value: 'bubble' }, '좌우 말풍선' + (siteType().layout === 'bubble' ? ' (기본)' : '')));
+    layoutSel.value = tp.layout === 'bubble' ? 'bubble' : '';
+    const isBubble = () => (layoutSel.value || siteType().layout) === 'bubble';
+    layoutSel.addEventListener('change', () => { voiceKey = null; });
     function speakers() {
       const names = $$('.post-row.line-row:not(.narr) [name=who]', list).map(i => i.value.trim()).filter(Boolean);
       return [...new Set([...names, ...Object.keys(voice).filter(k => k)])].concat(['']);
     }
     function paintVoices() {
       const ks = speakers();
-      const key = JSON.stringify(ks);
+      const key = JSON.stringify(ks) + isBubble();
       if (key === voiceKey) return;
       voiceKey = key;
       voiceBox.replaceChildren(...ks.map(k => {
         const label = k || '지문';
         const chip = h('div', { class: 'voice' }, h('span', { class: 'voice-name' + (k ? '' : ' narr') }, label));
-        const pick = colorInput(null, voice[k] || '#2C2C30', { compact: true, label: label + ' 글자' });
+        const base = ((siteType().colors || {})[k]) || '#2C2C30'; // 안 고르면 기본 서식의 색
+        const pick = colorInput(null, voice[k] || base, { compact: true, label: label + ' 글자' });
         const tail = h('span', { class: 'voice-tail' });
         /* 색 칸은 그대로 두고 뒤쪽(기본 / ✕)만 바꾼다 — 고르는 창이 열린 채로 다시 그리지 않게 */
         const mark = () => {
           chip.classList.toggle('on', !!voice[k]);
           tail.replaceChildren(voice[k]
             ? h('button', { type: 'button', class: 'icon-btn voice-x', title: '기본색으로', 'aria-label': label + ' 기본색으로',
-                onclick: () => { delete voice[k]; pick.dataset.value = pick.dataset.orig = '#2C2C30'; pick.firstChild.style.background = '#2C2C30'; mark(); ctx.dirty(); paint(); } }, '✕')
+                onclick: () => { delete voice[k]; pick.dataset.value = pick.dataset.orig = base; pick.firstChild.style.background = base; mark(); ctx.dirty(); paint(); } }, '✕')
             : h('span', { class: 'hint' }, '기본'));
         };
         pick.addEventListener('input', e => { e.stopPropagation(); voice[k] = pick.dataset.value.toUpperCase(); mark(); ctx.dirty(); paint(); });
         mark();
         chip.append(pick, tail);
+        /* 말풍선일 때만: 왼쪽 / 오른쪽 (지문은 말풍선이 아니라 없음) */
+        if (k && isBubble()) {
+          const sideBtn = h('button', { type: 'button', class: 'voice-side', title: '말풍선 위치 바꾸기' });
+          const showSide = () => {
+            const s = PostFormat.sideOf(k, sides, pairNames);
+            sideBtn.textContent = s === 'R' ? '오른쪽 ▶' : '◀ 왼쪽';
+            sideBtn.setAttribute('aria-label', label + ' 말풍선 ' + (s === 'R' ? '오른쪽' : '왼쪽') + ' (누르면 바꿔요)');
+          };
+          sideBtn.addEventListener('click', () => { sides[k] = PostFormat.sideOf(k, sides, pairNames) === 'R' ? 'L' : 'R'; showSide(); ctx.dirty(); paint(); });
+          showSide();
+          chip.append(sideBtn);
+        }
         return chip;
       }));
     }
@@ -343,7 +365,7 @@
         public: isPublic,
         notice: val('notice'),
         noti: notiOn(),
-        type: { font: fontSel.value, size: numVal('size', strict, '글자 크기'), tracking: numVal('tracking', strict, '자간'), leading: numVal('leading', strict, '행간'), width: numVal('width', strict, '문단 너비'), gap: numVal('gap', strict, '문단 간격'), paren: parenBtn.getAttribute('aria-checked') === 'true', colors: Object.assign({}, voice) },
+        type: { font: fontSel.value, size: numVal('size', strict, '글자 크기'), tracking: numVal('tracking', strict, '자간'), leading: numVal('leading', strict, '행간'), width: numVal('width', strict, '문단 너비'), gap: numVal('gap', strict, '문단 간격'), paren: parenBtn.getAttribute('aria-checked') === 'true', colors: Object.assign({}, voice), layout: layoutSel.value, sides: Object.assign({}, sides) },
         blocks: $$('.post-row', list).map(r => r.classList.contains('is-image')
           ? { t: 'image', src: r.dataset.src, alt: $('[name=alt]', r).value.trim() }
           : r.classList.contains('is-mark') ? { t: r.dataset.t }
@@ -360,7 +382,7 @@
         painting = 0;
         const d = collect(false);
         paintVoices();
-        preview.innerHTML = PostFormat.renderPost(d, { base: '/' });
+        preview.innerHTML = PostFormat.renderPost(d, { base: '/', defaults: siteType(), pair: pairNames });
         const body = $('.post-body', preview);
         body.setAttribute('style', PostFormat.typeVars(d.type, siteType()));
         if (!d.blocks.length) body.append(h('p', { class: 'empty' }, '줄을 넣으면 여기에 글이 보여요.'));
@@ -395,7 +417,8 @@
           field('날짜', input('date', post.date, { type: 'date' }))),
         noticeField),
       card('글 설정',
-        h('div', { class: 'field voice-field' }, h('label', {}, '대사 색'), voiceBox,
+        field('대화 모양', layoutSel),
+        h('div', { class: 'field voice-field' }, h('label', {}, '대사 색 · 말풍선 위치'), voiceBox,
           h('span', { class: 'hint' }, '이름을 넣으면 여기 생겨요. 지운 이름의 색은 그 이름을 ✕ 로 지울 때까지 남아요')),
         h('div', { class: 'type-grid' }, h('div', { class: 'type-side' }, field('글꼴', fontSel), parenField), steps)),
       card('붙여 넣기',

@@ -189,7 +189,18 @@
       "gift": true
     }
   ],
-  "posts": [],
+  "posts": [
+    {
+      "id": "p1",
+      "title": "English tutoring",
+      "date": "2026-12-23"
+    },
+    {
+      "id": "p2",
+      "title": "HIT-AND-RUN",
+      "date": "2026-12-22"
+    }
+  ],
   "talk": {
     "status": "네가 숨을 고를 때까지 기꺼이 공회전 하는 시간.",
     "date": "2026-12-16",

@@ -327,7 +327,7 @@
     if (t.font && !fonts.some(f => f.family === t.font)) sel.append(h('option', { value: t.font }, t.font));
     sel.value = t.font || 'Pretendard';
     const preview = h('div', { class: 'preview' });
-    preview.innerHTML = PostFormat.renderPost(SAMPLE);
+    preview.innerHTML = PostFormat.renderPost(SAMPLE, { defaults: t });
     const read = () => ({
       font: sel.value,
       size: parseFloat($('[name=size]', box).value),
@@ -362,7 +362,7 @@
       const v = read();
       if (![v.size, v.tracking, v.leading, v.width, v.gap].every(Number.isFinite)) throw new Error('글자 크기 · 자간 · 행간 · 너비 · 문단 간격에 숫자를 넣어 주세요');
       const latest = await Api.get('data/site.json');
-      latest.type = v;
+      latest.type = Object.assign({}, latest.type, v); // 괄호 작게 · 대사 색 같은 다른 기본값은 그대로 둔다
       await Api.put('data/site.json', latest);
       state.site = latest;
     });

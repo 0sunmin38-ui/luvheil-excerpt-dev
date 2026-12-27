@@ -16,7 +16,7 @@
 <link rel="stylesheet" href="ds/hub-page.css?v=16">  <!-- 허브 화면 CSS 하나 (안에서 공용 hub.css 를 먼저 부른다) -->
 <link rel="stylesheet" href="ds/talk.css?v=7">  <!-- 대화(Talk) 알림·창 (ds/talk.js 와 짝) -->
 <link rel="stylesheet" href="ds/note-win.css?v=6">  <!-- 글 창: 경로 + 왼쪽 목록 -->
-<link rel="stylesheet" href="ds/post.css?v=8">  <!-- 글 본문 서식 (ds/post-format.js 와 짝) -->
+<link rel="stylesheet" href="ds/post.css?v=14">  <!-- 글 본문 서식 (ds/post-format.js 와 짝) -->
 <link rel="stylesheet" href="ds/hub-mobile.css?v=4">  <!-- 휴대폰 화면(820px 이하). 맨 마지막에 부른다 -->
 </head>
 <body>
@@ -39,11 +39,11 @@
 
 <div class="toast glass" id="toast" role="status"></div>
 
-<script src="ds/post-format.js?v=7"></script>
+<script src="ds/post-format.js?v=10"></script>
 <script src="ds/hub-data.js?v=2"></script>
 <script src="ds/fonts.js?v=1"></script>
 <script src="ds/pair-art.js?v=1"></script>  <!-- 휴대폰 페어 포스터 -->
-<script src="ds/hub-mobile.js?v=1"></script>  <!-- 휴대폰 창 · 끌기 · 뒤로 가기 -->
+<script src="ds/hub-mobile.js?v=2"></script>  <!-- 휴대폰 창 · 끌기 · 뒤로 가기 -->
 <script>
 /* ===================== 홈 배경: 오라 + 그레인 =====================
    오라: 크기·방향이 다른 타원 8개를 아주 크게 흐려 겹친다. 바깥 녹색 → 안쪽 연노랑 → 가운데 흰빛. 색은 토큰
@@ -438,7 +438,7 @@ function pdView(w,m,poid,f){
     HubData.post(p.id,po.id).then(post=>{
       if(w.dataset.key!==key)return;
       loadPostFont(post);
-      const html=PostFormat.renderPost(post).replace('<div class="post-body">',`<div class="post-body" style="${esc(PostFormat.typeVars(post.type,SITE.type))}">`);
+      const html=PostFormat.renderPost(post,{defaults:SITE.type,pair:{a:p.a,b:p.b},style:PostFormat.typeVars(post.type,SITE.type)});
       main.querySelector('.post-body').outerHTML=html;
     },()=>{if(w.dataset.key===key)main.querySelector('.post-body').outerHTML='<p class="pd-empty">글을 불러오지 못했어요</p>'});
   }

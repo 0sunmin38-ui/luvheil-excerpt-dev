@@ -36,3 +36,24 @@
 /* 시작: 왼쪽 막대 + 위 동그라미, 끝: 오른쪽 막대 + 아래 동그라미 */
 .hl1::before{background-position:center,center top}
 .hl1::after{background-position:center,center bottom}
+
+/* 말풍선 (대화 모양 = 말풍선) — iMessage 를 따른다. 클래스는 .pbub (components.css 의 채팅 .bub 와 겹치지 않게)
+   오른쪽(R) = 그 사람 대사 색(없으면 파랑)으로 채우고 흰 글자, 왼쪽(L) = 연회색에 검은 글자. 이름은 양쪽 다 회색.
+   같은 사람이 이어 말하면(.cont) 이름을 숨기고 붙여 쌓는다(.end = 묶음의 끝). 꼬리 · 그림자 없음 */
+.pl.pbub{display:flex;flex-direction:column;align-items:flex-start;grid-column:1/-1;min-width:0;--bc:#0A84FF}
+.pl.pbub.R{align-items:flex-end}
+.pl.pbub .who{margin:0 .95em 2px;padding:0;font-size:.72em;font-weight:500;line-height:1.3;color:#8E8E93;background:none;box-shadow:none}
+.pl.pbub .say{position:relative;max-width:75%;padding:.42em .85em;border-radius:1em;font-size:.94em;font-weight:400;line-height:1.4;overflow-wrap:anywhere;box-shadow:none}
+.pl.pbub.L .say{background:#E9E9EB;color:#1C1C1E}
+.pl.pbub.R .say{background:var(--bc);color:#fff}
+.pl.pbub .say small{font-size:.86em}
+.pl.pbub.L .say small{color:#6C6C70}
+.pl.pbub.R .say small{color:rgba(255,255,255,.8)}
+.pl.pbub.cont{margin-top:calc(3px - var(--post-gap,10px))}
+.pl.pbub.cont .who{display:none}
+/* 꼬리 없음. 대신 말하는 쪽 아래 모서리를 덜 둥글게 해 꼬리 자리를 나타낸다(모든 말풍선).
+   같은 사람이 이어 말하면 위 모서리도 덜 둥글게 붙여 한 묶음으로 */
+.pl.pbub.R .say{border-bottom-right-radius:.4em}
+.pl.pbub.L .say{border-bottom-left-radius:.4em}
+.pl.pbub.R.cont .say{border-top-right-radius:.4em}
+.pl.pbub.L.cont .say{border-top-left-radius:.4em}
