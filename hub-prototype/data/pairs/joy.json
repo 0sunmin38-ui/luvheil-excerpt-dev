@@ -59,6 +59,12 @@
       "src": "media/joy/c2d4bda2-dd14-4774-8a5c-1694c9a0a948-08985a.jpg"
     },
     {
+      "src": "media/joy/best-quality-8k-highres-colored-lineart--a51a1b.jpg"
+    },
+    {
+      "src": "media/joy/best-quality-8k-highres-colored-lineart--60cc3a.jpg"
+    },
+    {
       "src": "media/joy/image-6923f6.jpg",
       "gift": true
     },
@@ -77,9 +83,24 @@
     {
       "src": "media/joy/4364ad38-ba33-4134-b01e-15f448e465f4-21d274.jpg",
       "gift": true
+    },
+    {
+      "src": "media/joy/img-0881-2-45a856.jpg",
+      "gift": true
     }
   ],
-  "posts": [],
+  "posts": [
+    {
+      "id": "p2",
+      "title": "Buon Natale, papà",
+      "date": "2026-12-25"
+    },
+    {
+      "id": "p1",
+      "title": "크리스마스의 편지",
+      "date": "2026-12-24"
+    }
+  ],
   "talk": {
     "status": "I pray you never leave, and still, your staying is my sentence.",
     "date": "1953-08-13",

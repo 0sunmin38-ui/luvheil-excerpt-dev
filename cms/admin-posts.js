@@ -6,8 +6,7 @@
   const $ = (s, el) => (el || document).querySelector(s);
   const $$ = (s, el) => [...(el || document).querySelectorAll(s)];
 
-  const TYPE_KEYS = ['font', 'tracking', 'leading', 'width'];
-  const COLOR_DEFAULT = { color: '#C75B58', hl1: '#8FB2FF', hl2: '#FFE38A', hl3: '#F3A6B8' };
+    const COLOR_DEFAULT = { color: '#C75B58', hl1: '#8FB2FF', hl2: '#FFE38A', hl3: '#F3A6B8' };
   const pairPath = pair => 'data/pairs/' + pair + '.json';
   const draftPath = (pair, id) => 'drafts/' + pair + '/' + id + '.json';
   const pubPath = (pair, id) => 'data/posts/' + pair + '/' + id + '.json';
@@ -58,7 +57,7 @@
     let isDraft = !isPublic && drafts.includes(pid + '.json');
     let post = isPublic ? await Api.get(pubPath(pair, pid))
       : isDraft ? await Api.get(draftPath(pair, pid))
-      : { id: pid, title: '', date: today(), public: false, notice: '', type: { font: '', tracking: '', leading: '', width: '' }, blocks: [] };
+      : { id: pid, title: '', date: today(), public: false, noti: true, notice: '', type: { font: '', size: '', tracking: '', leading: '', width: '', gap: '' }, blocks: [] };
     if (!here()) return;
     const siteType = () => (state.site && state.site.type) || {};
     const tp = post.type || {};
@@ -83,18 +82,56 @@
       fonts.map(f => h('option', { value: f.family }, f.label + ' · ' + f.family)));
     if (tp.font && !fonts.some(f => f.family === tp.font)) fontSel.append(h('option', { value: tp.font }, tp.font));
     fontSel.value = tp.font || '';
-    /* 자간 · 행간 · 너비: 비우면 기본 설정 값 (칸에 흐리게 보인다). 빈 칸에서 −/+ 는 그 값에서 시작 */
-    const steps = typeSteps({ tracking: tp.tracking, leading: tp.leading, width: tp.width }, k => ({
+    /* 글자 크기 · 자간 · 행간 · 너비 · 문단 간격: 비우면 기본 설정 값 (칸에 흐리게 보인다). 빈 칸에서 −/+ 는 그 값에서 시작 */
+    /* 괄호 안 작게: 켜면 ( ) 로 싼 부분이 자동으로 <small> */
+    const parenBtn = h('button', { type: 'button', class: 'switch', role: 'switch', 'aria-labelledby': 'post-paren-' + pid,
+      'aria-checked': String(tp.paren === true), onclick: () => { parenBtn.setAttribute('aria-checked', String(parenBtn.getAttribute('aria-checked') !== 'true')); ctx.dirty(); paint(); } });
+    const parenField = h('div', { class: 'field' },
+      h('span', { class: 'noti-toggle' }, h('span', { id: 'post-paren-' + pid, onclick: () => parenBtn.click() }, '괄호 ( ) 안은 작게'), parenBtn),
+      h('span', { class: 'hint' }, '켜면 (속삭임) 처럼 괄호로 싼 부분이 작은 글씨가 돼요'));
+    /* 대사 색: 본문에 나오는 이름마다(+ 지문) 글자색. 안 고르면 기본색. 이름이 바뀌어도 고른 색은 기억해 둔다 */
+    const voice = Object.assign({}, tp.colors || {});
+    const voiceBox = h('div', { class: 'voice-list' });
+    let voiceKey = null;
+    function speakers() {
+      const names = $$('.post-row.line-row:not(.narr) [name=who]', list).map(i => i.value.trim()).filter(Boolean);
+      return [...new Set([...names, ...Object.keys(voice).filter(k => k)])].concat(['']);
+    }
+    function paintVoices() {
+      const ks = speakers();
+      const key = JSON.stringify(ks);
+      if (key === voiceKey) return;
+      voiceKey = key;
+      voiceBox.replaceChildren(...ks.map(k => {
+        const label = k || '지문';
+        const chip = h('div', { class: 'voice' }, h('span', { class: 'voice-name' + (k ? '' : ' narr') }, label));
+        const pick = colorInput(null, voice[k] || '#2C2C30', { compact: true, label: label + ' 글자' });
+        const tail = h('span', { class: 'voice-tail' });
+        /* 색 칸은 그대로 두고 뒤쪽(기본 / ✕)만 바꾼다 — 고르는 창이 열린 채로 다시 그리지 않게 */
+        const mark = () => {
+          chip.classList.toggle('on', !!voice[k]);
+          tail.replaceChildren(voice[k]
+            ? h('button', { type: 'button', class: 'icon-btn voice-x', title: '기본색으로', 'aria-label': label + ' 기본색으로',
+                onclick: () => { delete voice[k]; pick.dataset.value = pick.dataset.orig = '#2C2C30'; pick.firstChild.style.background = '#2C2C30'; mark(); ctx.dirty(); paint(); } }, '✕')
+            : h('span', { class: 'hint' }, '기본'));
+        };
+        pick.addEventListener('input', e => { e.stopPropagation(); voice[k] = pick.dataset.value.toUpperCase(); mark(); ctx.dirty(); paint(); });
+        mark();
+        chip.append(pick, tail);
+        return chip;
+      }));
+    }
+    const steps = typeSteps({ size: tp.size, tracking: tp.tracking, leading: tp.leading, width: tp.width, gap: tp.gap }, k => ({
       placeholder: siteType()[k] == null ? '' : siteType()[k],
       base: () => siteType()[k],
     }));
 
     /* 붙여 넣기 */
-    const paste = textarea('paste', '', { rows: 5, placeholder: (p.a || 'A') + ' : 자?\n' + (p.b || 'B') + ' : 아니\n창밖에 비가 왔다.' });
+    const paste = textarea('paste', '', { rows: 5, placeholder: (p.a || 'A') + ' : 자?\n' + (p.b || 'B') + ' : 아니\n창밖에 비가 왔다.\n빈 줄 없이 이어진 지문은 한 덩어리로 남아요.\n```\n``` 사이는 코드 블록\n```' });
     const split = () => {
-      const blocks = PostFormat.parsePaste(paste.value);
+      const blocks = PostFormat.parsePaste(paste.value, { post: true });
       if (!blocks.length) { paste.focus(); return; }
-      blocks.forEach(b => list.append(b.t === 'image' ? imageRow(b) : lineRow(b)));
+      blocks.forEach(b => list.append(blockRow(b)));
       paste.value = '';
       sync(); ctx.dirty(); paint();
     };
@@ -119,6 +156,43 @@
         h('button', { type: 'button', class: 'icon-btn del', 'aria-label': '이 줄 지우기', onclick: () => { row.remove(); sync(); ctx.dirty(); paint(); } }, '✕'),
       ];
     };
+    /* 끌어서 옮기기: 줄 왼쪽 손잡이를 잡고 위아래로. 손가락(터치)도 같은 포인터 이벤트로 */
+    function grip(row) {
+      const g = h('span', { class: 'grip', title: '끌어서 옮기기', 'aria-hidden': 'true' }, '⠿');
+      let moved = false, timer = 0, lastY = 0;
+      const place = y => {
+        const rest = $$('.post-row', list).filter(r => r !== row);
+        const next = rest.find(r => { const b = r.getBoundingClientRect(); return y < b.top + b.height / 2; });
+        if (next ? row.nextElementSibling !== next : list.lastElementChild !== row) { list.insertBefore(row, next || null); moved = true; }
+      };
+      /* 화면 끝에 가까우면 저절로 스크롤 */
+      const edge = () => {
+        const d = lastY < 70 ? -14 : lastY > window.innerHeight - 70 ? 14 : 0;
+        if (d) { window.scrollBy(0, d); place(lastY); }
+        timer = requestAnimationFrame(edge);
+      };
+      /* 잡은 동안만 창 전체에서 포인터를 따라간다 (손잡이 밖으로 나가도 계속) */
+      const move = e => { lastY = e.clientY; place(lastY); };
+      const end = () => {
+        window.removeEventListener('pointermove', move);
+        window.removeEventListener('pointerup', end);
+        window.removeEventListener('pointercancel', end);
+        cancelAnimationFrame(timer);
+        row.classList.remove('dragging'); list.classList.remove('sorting');
+        if (moved) { sync(); ctx.dirty(); paint(); }
+      };
+      g.addEventListener('pointerdown', e => {
+        if (e.button !== 0) return;
+        e.preventDefault();
+        moved = false; lastY = e.clientY;
+        row.classList.add('dragging'); list.classList.add('sorting');
+        window.addEventListener('pointermove', move);
+        window.addEventListener('pointerup', end);
+        window.addEventListener('pointercancel', end);
+        timer = requestAnimationFrame(edge);
+      });
+      return g;
+    }
     function imagePicker(anchor) {
       const file = h('input', { type: 'file', accept: 'image/*', hidden: true });
       file.addEventListener('change', () => uploadAfter(file, anchor()));
@@ -139,16 +213,32 @@
       setNarr(!b.who);
       const ta = textarea('text', b.text, { rows: 1, class: 'textarea text', 'aria-label': '내용', placeholder: '내용' });
       const file = imagePicker(() => row);
-      row.append(toggle, who, ta,
+      row.append(grip(row), toggle, who, ta,
         h('div', { class: 'row-tools' },
           h('button', { type: 'button', class: 'icon-btn img-add', title: '아래에 이미지 넣기', 'aria-label': '아래에 이미지 넣기', onclick: () => file.click() }, '+ 이미지'),
           tools(row)),
         file);
       return row;
     }
+    /* 코드 블록: 글자 그대로 (서식 기호 · 공백 · 줄바꿈 모두 그대로 보인다) */
+    function codeRow(b) {
+      const row = h('div', { class: 'post-row is-code row' });
+      const ta = textarea('code', b.text, { rows: 3, class: 'textarea code', 'aria-label': '코드', placeholder: '코드 블록 — 글자 그대로 보여요', spellcheck: false });
+      row.append(grip(row), h('span', { class: 'kind-tag' }, '코드'), ta, h('div', { class: 'row-tools' }, tools(row)));
+      return row;
+    }
+    /* 여백 · 구분선: 내용 없이 자리만 차지하는 줄 */
+    function markRow(t) {
+      const row = h('div', { class: 'post-row is-mark row', dataset: { t } });
+      row.append(grip(row), h('span', { class: 'kind-tag' }, t === 'rule' ? '구분선' : '여백'),
+        h('span', { class: 'mark-line ' + t, 'aria-hidden': 'true' }),
+        h('div', { class: 'row-tools' }, tools(row)));
+      return row;
+    }
+    const blockRow = b => b.t === 'image' ? imageRow(b) : b.t === 'code' ? codeRow(b) : b.t === 'space' || b.t === 'rule' ? markRow(b.t) : lineRow(b);
     function imageRow(b) {
       const row = h('div', { class: 'post-row is-image row', dataset: { src: b.src } });
-      row.append(
+      row.append(grip(row),
         h('span', { class: 'pimg-thumb' }, h('img', { src: media(b.src), alt: '' })),
         input('alt', b.alt, { placeholder: '사진 설명 (읽어 주는 글, 비워도 돼요)', 'aria-label': '사진 설명' }),
         h('div', { class: 'row-tools' }, tools(row)));
@@ -169,8 +259,15 @@
         if (here()) setStatus('사진을 올리지 못했어요 · ' + errMsg(e), 'err');
       }
     }
-    (post.blocks || []).forEach(b => list.append(b.t === 'image' ? imageRow(b) : lineRow(b)));
+    (post.blocks || []).forEach(b => list.append(blockRow(b)));
     const addLine = h('button', { type: 'button', class: 'btn glass-b sm', onclick: () => { const r = lineRow({ who: '', text: '' }); list.append(r); sync(); ctx.dirty(); $('[name=text]', r).focus(); } }, '+ 줄 추가');
+    /* 코드 · 여백 · 구분선은 마지막으로 만진 줄 아래에 (만진 줄이 없으면 맨 끝) */
+    let lastRow = null;
+    list.addEventListener('focusin', e => { const r = e.target.closest('.post-row'); if (r) lastRow = r; });
+    const insert = r => { if (lastRow && lastRow.isConnected) lastRow.after(r); else list.append(r); lastRow = r; sync(); ctx.dirty(); paint(); };
+    const addCode = h('button', { type: 'button', class: 'btn glass-b sm add-code', onmousedown: e => e.preventDefault(), onclick: () => { const r = codeRow({ text: '' }); insert(r); $('[name=code]', r).focus(); } }, '+ 코드 블록');
+    const addSpace = h('button', { type: 'button', class: 'btn glass-b sm add-space', title: '마지막으로 고른 줄 아래에 넣어요', onmousedown: e => e.preventDefault(), onclick: () => insert(markRow('space')) }, '+ 여백');
+    const addRule = h('button', { type: 'button', class: 'btn glass-b sm add-rule', title: '마지막으로 고른 줄 아래에 넣어요', onmousedown: e => e.preventDefault(), onclick: () => insert(markRow('rule')) }, '+ 구분선');
     const endPicker = imagePicker(() => null);
     const addImg = h('button', { type: 'button', class: 'btn glass-b sm', onclick: () => endPicker.click() }, '+ 이미지 추가');
 
@@ -192,6 +289,7 @@
     const hex = k => colors[k].dataset.value.toUpperCase();
     const FMT = {
       b: () => ['**', '**'], i: () => ['*', '*'], u: () => ['++', '++'], s: () => ['~~', '~~'],
+      small: () => ['<small>', '</small>'], code: () => ['`', '`'],
       color: () => ['[' + hex('color') + ']', '[/]'],
       hl1: () => ['==[hl1' + hex('hl1') + ']', '=='], hl2: () => ['==[hl2' + hex('hl2') + ']', '=='], hl3: () => ['==[hl3' + hex('hl3') + ']', '=='],
     };
@@ -210,6 +308,7 @@
     const colorSample = h('span', { class: 'fmt-sample', style: 'color:' + COLOR_DEFAULT.color }, '글자색');
     const bar = h('div', { class: 'fmt-bar', role: 'toolbar', 'aria-label': '서식', dataset: { nodirty: '' } },
       fbtn('b', '굵게', h('b', {}, '가')), fbtn('i', '기울임', h('i', {}, '가')), fbtn('u', '밑줄', h('u', {}, '가')), fbtn('s', '취소선', h('s', {}, '가')),
+      fbtn('small', '작게', h('small', {}, '작게')), fbtn('code', '코드', h('code', {}, '`코드`')),
       h('span', { class: 'sep' }),
       h('span', { class: 'fmt-pair' }, fbtn('color', '글자색', colorSample), picker('color', '글자색', v => { colorSample.style.color = v; })),
       h('span', { class: 'sep' }),
@@ -243,11 +342,15 @@
         date: val('date'),
         public: isPublic,
         notice: val('notice'),
-        type: { font: fontSel.value, tracking: numVal('tracking', strict, '자간'), leading: numVal('leading', strict, '행간'), width: numVal('width', strict, '문단 너비') },
+        noti: notiOn(),
+        type: { font: fontSel.value, size: numVal('size', strict, '글자 크기'), tracking: numVal('tracking', strict, '자간'), leading: numVal('leading', strict, '행간'), width: numVal('width', strict, '문단 너비'), gap: numVal('gap', strict, '문단 간격'), paren: parenBtn.getAttribute('aria-checked') === 'true', colors: Object.assign({}, voice) },
         blocks: $$('.post-row', list).map(r => r.classList.contains('is-image')
           ? { t: 'image', src: r.dataset.src, alt: $('[name=alt]', r).value.trim() }
+          : r.classList.contains('is-mark') ? { t: r.dataset.t }
+          : r.classList.contains('is-code')
+          ? { t: 'code', text: $('[name=code]', r).value.replace(/^\n+|\s+$/g, '') }
           : { t: 'line', who: r.classList.contains('narr') ? '' : $('[name=who]', r).value.trim(), text: $('[name=text]', r).value.trim() })
-          .filter(b => b.t === 'image' || b.text),
+          .filter(b => b.t !== 'line' && b.t !== 'code' || b.text),
       });
     }
     let painting = 0;
@@ -256,6 +359,7 @@
       painting = requestAnimationFrame(() => {
         painting = 0;
         const d = collect(false);
+        paintVoices();
         preview.innerHTML = PostFormat.renderPost(d, { base: '/' });
         const body = $('.post-body', preview);
         body.setAttribute('style', PostFormat.typeVars(d.type, siteType()));
@@ -265,7 +369,18 @@
     }
 
     /* 알림 한마디: 대화 알림에 띄우는 한 줄 */
-    const noticeField = field('알림 한마디', input('notice', post.notice, { placeholder: '알림에 띄울 한 줄 (비우면 본문에서 아무 줄이나)' }));
+    /* 알림에 띄울지: 끄면(noti: false) 허브 상단 알림 후보에서 이 글을 뺀다. 없던 글은 켜진 것으로 본다 */
+    const notiOn = () => notiBtn.getAttribute('aria-checked') === 'true';
+    const noticeIn = input('notice', post.notice, { placeholder: '알림에 띄울 한 줄 (비우면 본문에서 아무 줄이나)' });
+    const setNoti = on => { notiBtn.setAttribute('aria-checked', String(on)); noticeIn.disabled = !on; };
+    const notiBtn = h('button', { type: 'button', class: 'switch', role: 'switch', name: 'noti', 'aria-labelledby': 'post-noti-' + pid,
+      onclick: () => { setNoti(!notiOn()); ctx.dirty(); } });
+    setNoti(post.noti !== false);
+    const noticeField = h('div', { class: 'field notice-field' },
+      h('div', { class: 'notice-head' },
+        h('label', { for: 'post-notice-' + pid }, '알림 한마디'),
+        h('span', { class: 'noti-toggle' }, h('span', { id: 'post-noti-' + pid, onclick: () => notiBtn.click() }, '알림에 띄우기'), notiBtn)),
+      Object.assign(noticeIn, { id: 'post-notice-' + pid }));
     /* 넓은 화면(1100px 이상)에서는 두 칸: 왼쪽 = 정보 · 설정 · 붙여 넣기 · 본문, 오른쪽 = 미리보기(따라 내려온다) */
     box.classList.add('post-edit');
     const previewCard = card('미리보기', preview);
@@ -280,14 +395,16 @@
           field('날짜', input('date', post.date, { type: 'date' }))),
         noticeField),
       card('글 설정',
-        h('div', { class: 'type-grid' }, field('글꼴', fontSel), steps)),
+        h('div', { class: 'field voice-field' }, h('label', {}, '대사 색'), voiceBox,
+          h('span', { class: 'hint' }, '이름을 넣으면 여기 생겨요. 지운 이름의 색은 그 이름을 ✕ 로 지울 때까지 남아요')),
+        h('div', { class: 'type-grid' }, h('div', { class: 'type-side' }, field('글꼴', fontSel), parenField), steps)),
       card('붙여 넣기',
         h('div', { dataset: { nodirty: '' } }, paste),
         h('div', { class: 'btns' }, h('button', { type: 'button', class: 'btn glass-b sm paste-split', onclick: split }, '줄로 나누기'))),
       card(null,
         h('div', { class: 'card-head' }, h('h2', {}, '본문'), count),
         bar, whoList, empty,
-        h('div', { class: 'rows-wrap' }, list, h('div', { class: 'btns' }, addLine, addImg, endPicker)))),
+        h('div', { class: 'rows-wrap' }, list, h('div', { class: 'btns' }, addLine, addCode, addSpace, addRule, addImg, endPicker)))),
       previewCard);
     syncState();
     sync();

@@ -1,9 +1,28 @@
 /* 글 본문 서식 (post-format.js 가 만든 마크업용) */
-.post-body{max-width:var(--post-width);font-family:var(--post-font);letter-spacing:var(--post-track);line-height:var(--post-lead)}
-.pl{display:grid;grid-template-columns:5.5em 1fr;gap:12px}
+/* 한 판(grid): 이름 칸 = 이 글에서 가장 긴 이름 너비, 그 옆이 대사. 지문 · 코드 · 이미지 · 구분선은 두 칸을 다 쓴다 */
+.post-body{max-width:var(--post-width);font-family:var(--post-font);font-size:var(--post-size,14px);letter-spacing:var(--post-track);line-height:var(--post-lead);
+  display:grid;grid-template-columns:max-content minmax(0,1fr);column-gap:var(--post-name-gap,2em);row-gap:var(--post-gap,10px);align-items:start}
+.post-body>:not(.pl){grid-column:1/-1}
+.pl{display:contents}
+.pl .say{min-width:0}
+/* 대사는 굵게(700 = **굵게** 와 같은 굵기), 그 안의 <small> 은 보통 굵기 — 속삭임·번역 같은 곁말이 한 단계 물러나 보이게 */
+.pl:not(.narr) .say{font-weight:700}
+.pl:not(.narr) .say small{font-weight:400}
 .pl .who{font-weight:600}
+/* 지문: 이름 칸 없이 왼쪽 끝부터 */
+.pl.narr{display:block;grid-column:1/-1}
+.pl.narr .who{display:none}
 .pl.narr .say{color:var(--c-ink-2)}
+.pimg{margin:0}
 .pimg img{width:100%;border-radius:10px}
+.post-body small{font-size:.82em}
+/* `코드` · ``` 코드 블록 ``` : 글자 그대로, 고정폭 */
+.post-body code{font-family:var(--font-mono,ui-monospace),monospace;font-size:.88em;letter-spacing:0;padding:.1em .35em;border-radius:4px;background:rgba(28,28,30,.06)}
+.pcode{margin:0;padding:12px 14px;border-radius:10px;background:rgba(28,28,30,.045);border:1px solid rgba(28,28,30,.08);
+  font-size:.86em;line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere;color:var(--c-ink-2,#48484D)}
+.pspace{height:calc(1em * var(--post-lead,1.85))}
+.prule{width:100%;height:0;margin:.2em 0;border:0;border-top:1px solid rgba(28,28,30,.14)}
+.pcode code{padding:0;background:none;font-size:inherit}
 
 /* 형광펜: hl2 = 전체 배경, hl3 = 아래 30% 밑줄, hl1 = 선택 영역 모양 */
 .hl{color:inherit;box-decoration-break:clone;-webkit-box-decoration-break:clone}

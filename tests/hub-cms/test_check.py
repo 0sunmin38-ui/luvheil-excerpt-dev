@@ -166,6 +166,31 @@ class CheckTest(unittest.TestCase):
         write(self.hub / "data" / "pairs" / "p1.json", o)
         self.assertEqual(self.run_check()[0], 0)
 
+    def test_code_block_and_inline_code_skip_markers(self):
+        self.post["blocks"].append({"t": "code", "text": "a ** b\n[#FF0000] **"})
+        self.set_text("`**` 는 굵게 기호")
+        code, out = self.run_check()
+        self.assertEqual(code, 0, out)
+
+    def test_space_and_rule_ok(self):
+        self.post["blocks"] += [{"t": "space"}, {"t": "rule"}]
+        write(self.hub / "data" / "posts" / "p1" / "a1.json", self.post)
+        code, out = self.run_check()
+        self.assertEqual(code, 0, out)
+
+    def test_unknown_block_kind_is_error(self):
+        self.post["blocks"].append({"t": "video", "src": "x"})
+        write(self.hub / "data" / "posts" / "p1" / "a1.json", self.post)
+        code, out = self.run_check()
+        self.assertEqual(code, 1, out)
+        self.assertIn("종류", out)
+
+    def test_unpaired_small_warns(self):
+        self.set_text("<small>작게")
+        code, out = self.run_check()
+        self.assertEqual(code, 0, out)
+        self.assertIn("small", out)
+
     def test_post_date_and_kind(self):
         for k, v in (("date", ""), ("date", "2026-02-30")):
             self.setUp()

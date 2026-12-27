@@ -1,0 +1,23 @@
+{
+  "id": "p1",
+  "title": "크리스마스의 편지",
+  "date": "2026-12-24",
+  "public": true,
+  "notice": "Buon Natale.",
+  "type": {
+    "font": "",
+    "size": "",
+    "tracking": "",
+    "leading": "",
+    "width": "",
+    "gap": ""
+  },
+  "blocks": [
+    {
+      "t": "image",
+      "src": "media/joy/img-1068-30ce6d.jpg",
+      "alt": ""
+    }
+  ],
+  "noti": false
+}

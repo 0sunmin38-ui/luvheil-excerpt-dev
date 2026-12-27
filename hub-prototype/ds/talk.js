@@ -39,11 +39,12 @@ document.body.insertAdjacentHTML('beforeend',`<div class="kk-noti" id="kkNoti" r
  <button type="button" class="kk-noti-x" id="kkNotiX" aria-label="알림 닫기">×</button></div>`);
 const noti=$('#kkNoti'),card=$('#kkNotiCard');let notiTarget=null;
 const pick=a=>a[Math.floor(Math.random()*a.length)];
-// 공개 글마다 알림 문장 후보: [{p,po,lines}] — notice 가 있으면 그것 하나, 없으면 본문 줄들(서식 기호를 걷은 글자 그대로)
+// 공개 글마다 알림 문장 후보 (noti: false 인 글은 빼고): [{p,po,lines}] — notice 가 있으면 그것 하나, 없으면 본문 줄들(서식 기호를 걷은 글자 그대로)
 async function logCands(pairs){
   const logs=pairs.flatMap(p=>p.posts.map(po=>({p,po})));
   const got=await Promise.allSettled(logs.map(x=>HubData.post(x.p.id,x.po.id)));
   return logs.map((x,i)=>{const post=got[i].status==='fulfilled'?got[i].value:null;if(!post)return null;
+    if(post.noti===false)return null; // 글 편집에서 "알림에 띄우기" 를 끈 글
     const n=String(post.notice||'').trim();return {...x,lines:n?[n]:PostFormat.logLines(post)}}).filter(x=>x&&x.lines.length);
 }
 // 이미 본 대화 첫 줄 (알림으로 떴거나 대화방에서 말풍선으로 본 것). 첫 줄이 바뀌면 새 줄로 친다

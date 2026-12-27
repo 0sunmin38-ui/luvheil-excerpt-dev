@@ -135,9 +135,11 @@
     stepper(name, value, Object.assign({ label }, o)));
   /* 글 간격 세 칸: 자간 0.01em · 행간 0.05 · 문단 너비 10px */
   const TYPE_STEPS = {
+    size: { label: '글자 크기', unit: 'px', step: 0.5, min: 11, max: 22 },
     tracking: { label: '자간', unit: 'em', step: 0.01, min: -0.2, max: 0.5 },
     leading: { label: '행간', unit: '배', step: 0.05, min: 1, max: 3 },
     width: { label: '문단 너비', unit: 'px', step: 10, min: 280, max: 1200 },
+    gap: { label: '문단 간격', unit: 'px', step: 2, min: 0, max: 60 },
   };
   const typeSteps = (vals, opts) => h('div', { class: 'steps' }, Object.entries(TYPE_STEPS).map(([k, s]) =>
     stepRow(s.label, s.unit, k, vals[k], Object.assign({}, s, opts ? opts(k) : null))));
@@ -314,7 +316,7 @@
   ] };
 
   /* 글 기본값의 처음 값 (site.json 을 처음 만들 때 넣은 값과 같다) */
-  const FACTORY_TYPE = { font: 'Pretendard', tracking: 0, leading: 1.85, width: 560 };
+  const FACTORY_TYPE = { font: 'Pretendard', size: 14, tracking: 0, leading: 1.85, width: 560, gap: 10 };
 
   views.defaults = async (box, ctx) => {
     const site = await Api.get('data/site.json');
@@ -328,9 +330,11 @@
     preview.innerHTML = PostFormat.renderPost(SAMPLE);
     const read = () => ({
       font: sel.value,
+      size: parseFloat($('[name=size]', box).value),
       tracking: parseFloat($('[name=tracking]', box).value),
       leading: parseFloat($('[name=leading]', box).value),
       width: parseFloat($('[name=width]', box).value),
+      gap: parseFloat($('[name=gap]', box).value),
     });
     const paint = () => {
       const v = read();
@@ -340,7 +344,7 @@
     /* 초기화: 처음 값으로 칸만 돌린다. 저장은 저장 버튼으로 */
     const reset = () => {
       sel.value = FACTORY_TYPE.font;
-      for (const k of ['tracking', 'leading', 'width']) $(`[name=${k}]`, box).value = String(FACTORY_TYPE[k]);
+      for (const k of ['size', 'tracking', 'leading', 'width', 'gap']) $(`[name=${k}]`, box).value = String(FACTORY_TYPE[k]);
       paint();
       ctx.dirty();
     };
@@ -356,7 +360,7 @@
 
     ctx.onSave(async () => {
       const v = read();
-      if (![v.tracking, v.leading, v.width].every(Number.isFinite)) throw new Error('자간 · 행간 · 너비에 숫자를 넣어 주세요');
+      if (![v.size, v.tracking, v.leading, v.width, v.gap].every(Number.isFinite)) throw new Error('글자 크기 · 자간 · 행간 · 너비 · 문단 간격에 숫자를 넣어 주세요');
       const latest = await Api.get('data/site.json');
       latest.type = v;
       await Api.put('data/site.json', latest);

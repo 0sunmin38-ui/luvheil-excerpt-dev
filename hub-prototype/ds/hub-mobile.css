@@ -194,9 +194,7 @@ body.is-home .space:before{opacity:1;background:var(--m-home-dots);-webkit-mask-
 /* 로그 글: 종이는 메모와 같다. 글꼴 · 자간 · 줄 간격은 CMS 에서 정한 값(--post-*) */
 .pn-date{display:block;margin:-4px 0 16px;font:var(--fs-sm) var(--font-mono);color:var(--m-ink-3)}
 .pd-post .post-body{line-height:var(--post-lead,1.7)}
-.pd-post .pl{grid-template-columns:4em 1fr;gap:10px;margin:0 0 10px}
-.pd-post .pl.narr{grid-template-columns:1fr}
-.pd-post .pl.narr .who{display:none}
+.pd-post .post-body{--post-name-gap:.9em} /* 휴대폰: 이름과 대사 사이를 좁게 (줄 배치는 post.css 의 한 판 grid) */
 .mini .pn-date{display:none}
 .mini .pn-body{overflow:hidden;padding:2px 10px;font-size:var(--m-fs-mini);line-height:1.5}
 .mini .pn-body h3{margin:4px 0;font-size:var(--fs-sm)}

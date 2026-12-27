@@ -58,3 +58,80 @@ test('logLines: 서식 걷은 글자, 빈 것 제외', () => {
     { t: 'line', who: '', text: '지문' },
   ] }), ['안녕', '지문']);
 });
+
+test('붙여넣기(글): ``` 코드 블록은 글자 그대로, 이어진 지문은 한 덩어리', () => {
+  assert.deepEqual(P.parsePaste('A : 자?\n비가 왔다.\n  창이 젖었다.\n\n다음 지문\n```\n상태: **HP** 3\n\n  들여쓰기\n```\nB : 응', { post: true }), [
+    { t: 'line', who: 'A', text: '자?' },
+    { t: 'line', who: '', text: '비가 왔다.\n창이 젖었다.' },
+    { t: 'line', who: '', text: '다음 지문' },
+    { t: 'code', text: '상태: **HP** 3\n\n  들여쓰기' },
+    { t: 'line', who: 'B', text: '응' },
+  ]);
+  assert.deepEqual(P.parsePaste('```js\nx\n'), [{ t: 'line', who: '', text: '```js' }, { t: 'line', who: '', text: 'x' }]);
+  assert.deepEqual(P.parsePaste('```js\nx', { post: true }), [{ t: 'code', text: 'x' }]);
+  assert.deepEqual(P.parsePaste('지문 하나\n지문 둘'), [{ t: 'line', who: '', text: '지문 하나' }, { t: 'line', who: '', text: '지문 둘' }]);
+});
+
+test('inline: `코드` 는 서식 없이, <small> 은 작게', () => {
+  assert.equal(P.inline('`**x** <b>` **y**'), '<code>**x** &lt;b&gt;</code> <b>y</b>');
+  assert.equal(P.inline('<small>작게 **굵게**</small>'), '<small>작게 <b>굵게</b></small>');
+  assert.equal(P.inline('<small>짝 없음'), '&lt;small&gt;짝 없음');
+  assert.equal(P.plain('<small>작게</small> `코드`'), '작게 코드');
+});
+
+test('renderPost: 지문 줄바꿈 · 코드 블록', () => {
+  const h = P.renderPost({ blocks: [
+    { t: 'line', who: '', text: '하나\n둘' },
+    { t: 'code', text: '<a> **b**\n  c' },
+  ] });
+  assert.match(h, /<span class="say">하나<br>둘<\/span>/);
+  assert.match(h, /<pre class="pcode"><code>&lt;a&gt; \*\*b\*\*\n  c<\/code><\/pre>/);
+});
+
+test('typeVars: 글자 크기', () => {
+  const d = { font: 'P', size: 14, tracking: 0, leading: 1.8, width: 560 };
+  assert.match(P.typeVars({ size: '' }, d), /--post-size:14px$/);
+  assert.match(P.typeVars({ size: 15.5 }, d), /--post-size:15.5px$/);
+});
+
+test('붙여넣기(글): --- 는 구분선, 빈 줄 두 개 이상은 여백', () => {
+  assert.deepEqual(P.parsePaste('\n\n\n하나\n\n둘\n\n\n셋\n---\n넷\n* * *\n\n\n\n', { post: true }), [
+    { t: 'line', who: '', text: '하나' },
+    { t: 'line', who: '', text: '둘' },
+    { t: 'space' },
+    { t: 'line', who: '', text: '셋' },
+    { t: 'rule' },
+    { t: 'line', who: '', text: '넷\n* * *' },
+  ]);
+  assert.deepEqual(P.parsePaste('a\n---\n\n\nb'), [
+    { t: 'line', who: '', text: 'a' }, { t: 'line', who: '', text: '---' }, { t: 'line', who: '', text: 'b' }]);
+});
+
+test('renderPost: 여백 · 구분선', () => {
+  const h = P.renderPost({ blocks: [{ t: 'space' }, { t: 'rule' }] });
+  assert.match(h, /<div class="pspace" aria-hidden="true"><\/div><hr class="prule">/);
+});
+
+test('typeVars: 문단 간격', () => {
+  const d = { font: 'P', size: 14, tracking: 0, leading: 1.8, width: 560, gap: 10 };
+  assert.match(P.typeVars({}, d), /--post-size:14px;--post-gap:10px$/);
+  assert.match(P.typeVars({ gap: 24 }, d), /--post-gap:24px$/);
+  assert.doesNotMatch(P.typeVars({}, { font: 'P', tracking: 0, leading: 1.8, width: 560 }), /--post-gap/);
+});
+
+test('괄호 안 작게: 켠 글만, <small> · `코드` 안은 그대로', () => {
+  assert.equal(P.inline('자? (속삭임) （웃음）'), '자? (속삭임) （웃음）');
+  assert.equal(P.inline('자? (속삭임) （웃음）', { paren: true }), '자? <small>(속삭임)</small> <small>（웃음）</small>');
+  assert.equal(P.inline('<small>(a)</small> `(b)` (**c**)', { paren: true }), '<small>(a)</small> <code>(b)</code> <small>(<b>c</b>)</small>');
+  const on = P.renderPost({ type: { paren: true }, blocks: [{ t: 'line', who: 'A', text: '네 (작게)' }] });
+  assert.match(on, /네 <small>\(작게\)<\/small>/);
+  assert.doesNotMatch(P.renderPost({ blocks: [{ t: 'line', who: 'A', text: '네 (작게)' }] }), /<small>/);
+});
+
+test('대사 색: type.colors 의 이름 · 지문 색, 잘못된 값은 무시', () => {
+  const h = P.renderPost({ type: { colors: { A: '#AA0000', '': '#00BB00', B: 'red' } }, blocks: [
+    { t: 'line', who: 'A', text: '가' }, { t: 'line', who: 'B', text: '나' }, { t: 'line', who: '', text: '다' }] });
+  assert.match(h, /<span class="who" style="color:#AA0000">A<\/span><span class="say" style="color:#AA0000">가/);
+  assert.match(h, /<span class="say">나/);
+  assert.match(h, /<span class="say" style="color:#00BB00">다/);
+});

@@ -13,11 +13,11 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=IBM+Plex+Mono:wght@400;500&family=Lexend:wght@200;300&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
-<link rel="stylesheet" href="ds/hub-page.css?v=15">  <!-- 허브 화면 CSS 하나 (안에서 공용 hub.css 를 먼저 부른다) -->
+<link rel="stylesheet" href="ds/hub-page.css?v=16">  <!-- 허브 화면 CSS 하나 (안에서 공용 hub.css 를 먼저 부른다) -->
 <link rel="stylesheet" href="ds/talk.css?v=7">  <!-- 대화(Talk) 알림·창 (ds/talk.js 와 짝) -->
 <link rel="stylesheet" href="ds/note-win.css?v=6">  <!-- 글 창: 경로 + 왼쪽 목록 -->
-<link rel="stylesheet" href="ds/post.css?v=1">  <!-- 글 본문 서식 (ds/post-format.js 와 짝) -->
-<link rel="stylesheet" href="ds/hub-mobile.css?v=3">  <!-- 휴대폰 화면(820px 이하). 맨 마지막에 부른다 -->
+<link rel="stylesheet" href="ds/post.css?v=8">  <!-- 글 본문 서식 (ds/post-format.js 와 짝) -->
+<link rel="stylesheet" href="ds/hub-mobile.css?v=4">  <!-- 휴대폰 화면(820px 이하). 맨 마지막에 부른다 -->
 </head>
 <body>
 <div class="space" aria-hidden="true"><canvas class="space-aura" id="spaceAura"></canvas></div>
@@ -39,7 +39,7 @@
 
 <div class="toast glass" id="toast" role="status"></div>
 
-<script src="ds/post-format.js?v=1"></script>
+<script src="ds/post-format.js?v=7"></script>
 <script src="ds/hub-data.js?v=2"></script>
 <script src="ds/fonts.js?v=1"></script>
 <script src="ds/pair-art.js?v=1"></script>  <!-- 휴대폰 페어 포스터 -->
@@ -307,15 +307,17 @@ function pdNavClick(e,w,go,post){
   go(t.dataset.m||null,t.dataset.f||'');
 }
 /* 새 창 (사진 창 · 미리보기 · 프롬프트 · 글). 닫으면 지운다.
-   넓은 화면: 누른 창(from) 옆으로 조금씩 비켜서 뜬다. 좁은 화면: 아래에서 올라오는 시트 (note-win.css) */
+   넓은 화면: 화면 가운데에 뜬다. 여러 개를 열면 하나씩 오른쪽 아래로 조금 비켜서 겹친다. 좁은 화면: 아래에서 올라오는 시트 (note-win.css)
+   글 창은 내용을 나중에 불러와 처음엔 키가 작으므로, 다 찼을 때 키(최대 높이)로 가운데를 잡는다 */
 function pdNewWin(app,cls,bar,body,from){
   const n=$$('#pdLayer .pd-win[data-dyn]').length;
   $('#pdLayer').insertAdjacentHTML('beforeend',pdWin('',app,cls,bar,body,true));
   const w=$('#pdLayer').lastElementChild;w.dataset.dyn='';
   if(innerWidth>820){
-    const b=from&&!from.classList.contains('closed')?from.getBoundingClientRect():null,f=pdFrame(),o=n%6*28;
-    const x=(b?b.left+48:f.left+f.width*.36)+o,y=(b?b.top+36:f.top+60)+o;
-    Object.assign(w.style,{left:Math.max(8,Math.min(innerWidth-w.offsetWidth-8,x))+'px',top:Math.max(8,Math.min(innerHeight-Math.min(w.offsetHeight,420)-90,y))+'px'});
+    const f=pdFrame(),o=n%6*28,W=w.offsetWidth;
+    const H=Math.max(w.offsetHeight,cls==='pd-note'?Math.min(560,innerHeight-170):0);
+    const x=f.left+(f.width-W)/2+o,y=f.top+(f.height-H)/2+o;
+    Object.assign(w.style,{left:Math.max(8,Math.min(innerWidth-W-8,x))+'px',top:Math.max(8,Math.min(innerHeight-Math.min(H,420)-90,y))+'px'});
   }
   pdWireWin(w);return w;
 }
@@ -848,6 +850,6 @@ window.hubReady=HubData.load().then(({site,pairs})=>{
 });
 window.hubReady.catch(e=>{console.error(e);app.innerHTML=`<div class="wrap view" style="padding:120px 0"><p>데이터를 읽지 못했어요 (${esc(e.message)})</p></div>`});
 </script>
-<script src="ds/talk.js?v=10"></script>
+<script src="ds/talk.js?v=11"></script>
 </body>
 </html>

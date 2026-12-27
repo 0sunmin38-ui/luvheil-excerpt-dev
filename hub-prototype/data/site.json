@@ -25,8 +25,10 @@
   },
   "type": {
     "font": "Pretendard",
+    "size": 14,
     "tracking": 0,
     "leading": 1.85,
-    "width": 560
+    "width": 560,
+    "gap": 10
   }
 }

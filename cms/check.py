@@ -49,6 +49,9 @@ def need(rel, obj, keys):
 def marker_problems(text):
     """(오류, 경고) 목록. 렌더러는 짝 없는 * ~~ ++ == 를 그대로 글자로 두므로 경고만."""
     errs, warns = [], []
+    text = re.sub(r"`[^`\n]+`", "", text)  # `코드` 안은 글자 그대로라 서식 기호를 세지 않는다
+    if len(re.findall(r"<small>", text, re.I)) != len(re.findall(r"</small>", text, re.I)):
+        warns.append("`<small>` 과 `</small>` 개수가 다름 — 짝 없는 건 글자 그대로 보여요")
     if text.count("**") % 2:
         errs.append("`**` 짝이 안 맞음")
     rest = text.replace("**", "")
@@ -172,6 +175,10 @@ def main():
                         warnings.append("경고 · %s: 줄 %d · %s" % (rel, i + 1, pr))
                 elif b.get("t") == "image":
                     img(rel, b.get("src"))
+                elif b.get("t") in ("code", "space", "rule"):
+                    pass  # 코드 블록(글자 그대로) · 여백 · 구분선: 검사할 서식 없음
+                else:
+                    err(rel, "블록 %d 의 종류를 모름 · %r" % (i + 1, b.get("t")))
 
     # 페어 posts <-> data/posts 파일
     for pid, obj in pair_posts.items():
