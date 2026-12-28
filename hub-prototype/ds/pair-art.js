@@ -65,6 +65,7 @@ window.PairArt=(()=>{
 
   /* 잘라 둔 그림 c 를 (x,y) 가운데에 w×h 크기로, cell px 마다 글자 하나씩 찍는다. zones = [자리, 그 밑의 점을 얼마나 옅게]. shade = 글자 그림자 색. 찍은 점의 수를 돌려준다 */
   function plot(c,{W,H,w,h,x:X,y:Y,cell,grid,zones,shade}){
+    if(W<cell||H<cell)return 0; // 앱 안 브라우저는 처음에 크기가 0 일 때가 있다: 커지면 다시 찍는다
     const cols=Math.floor(W/cell),rows=Math.ceil(H/cell),ox=(W-cols*cell)/2,x=canvas(cols,rows).getContext('2d',{willReadFrequently:true});
     x.imageSmoothingQuality='high';x.drawImage(c.R,c.x,c.y,c.w,c.h,(X-ox-w/2)/cell,(Y-h/2)/cell,w/cell,h/cell);
     const d=x.getImageData(0,0,cols,rows).data;

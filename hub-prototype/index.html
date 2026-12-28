@@ -44,12 +44,12 @@
 <script src="ds/frame-msg.js?v=1"></script>  <!-- 클로버 화면과 주고받는 메시지 -->
 <script src="ds/hub-data.js?v=3"></script>
 <script src="ds/fonts.js?v=1"></script>
-<script src="ds/pair-art.js?v=8"></script>  <!-- 페어 포스터의 점 그림 -->
+<script src="ds/pair-art.js?v=9"></script>  <!-- 페어 포스터의 점 그림 -->
 <script src="ds/pair-day.js?v=2"></script>  <!-- 기념일 · D-day 칸 -->
 <script src="ds/petals.js?v=2"></script>  <!-- 포스터에 늘 내리는 꽃잎 -->
 <script src="ds/poster-intro.js?v=9"></script>  <!-- 페어 포스터 등장 · 물결 -->
 <script src="ds/read-pos.js?v=1"></script>  <!-- 로그 이어 읽기 -->
-<script src="ds/hub-mobile.js?v=8"></script>  <!-- 휴대폰 창 · 끌기 · 뒤로 가기 -->
+<script src="ds/hub-mobile.js?v=9"></script>  <!-- 휴대폰 창 · 끌기 · 뒤로 가기 -->
 <script>
 /* ===================== 홈 배경: 오라 + 그레인 =====================
    오라: 크기·방향이 다른 타원 8개를 아주 크게 흐려 겹친다. 바깥 녹색 → 안쪽 연노랑 → 가운데 흰빛. 색은 토큰
@@ -130,7 +130,9 @@ const today=()=>new Date().toLocaleDateString('sv-SE');
 const readSaved=(()=>{try{return JSON.parse(localStorage.getItem('hub-read'))||{}}catch{return {}}})();
 let readDay=readSaved.day;
 const readSet=new Set(readDay===today()&&Array.isArray(readSaved.ids)?readSaved.ids:[]);
-const saveRead=()=>localStorage.setItem('hub-read',JSON.stringify({day:readDay,ids:[...readSet]}));
+/* 앱 안 브라우저(트위터 등)나 비공개 창은 저장을 막기도 한다. 그래도 화면은 그대로 돌아가야 하므로 늘 이 둘로 읽고 쓴다 */
+const keep={get:k=>{try{return localStorage.getItem(k)}catch{return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch{}}};
+const saveRead=()=>keep.set('hub-read',JSON.stringify({day:readDay,ids:[...readSet]}));
 function syncReadDay(){if(readDay!==today()){readDay=today();readSet.clear();saveRead();return true}return false}
 syncReadDay();
 function markRead(k){syncReadDay();readSet.add(k);saveRead()}
@@ -693,7 +695,14 @@ function pdGlyph(){
   $('#pdHome').onclick=()=>{location.hash='#/'};
 })();
 let wasPhone=phone();
-addEventListener('resize',()=>{if(wasPhone!==phone()){wasPhone=phone();if(PAIRS.length)pdScope(parse())} // 휴대폰 ↔ 넓은 화면으로 바뀌면 창을 새로 채운다
+// 휴대폰 ↔ 넓은 화면으로 바뀌면 창을 새로 채운다. 읽던 글은 바뀐 화면에서 다시 연다
+// (화면을 돌릴 때, 그리고 앱 안 브라우저가 처음에 폭을 넓게 잡았다가 휴대폰 폭으로 고칠 때: 링크로 연 글이 사라지지 않게)
+function pdFlip(){
+  const key=wasPhone?HubMobile.reading():$('#pdLayer .pd-note.front:not(.closed)')?.dataset.key;wasPhone=phone();if(!PAIRS.length)return;
+  const r=parse();pdScope(r);const[pid,poid]=(key||'').split('/');
+  if(pairOf(pid)?.posts.some(x=>x.id===poid))wasPhone?HubMobile.post(pid,poid):pdNote(pid,poid);
+}
+addEventListener('resize',()=>{if(wasPhone!==phone())pdFlip();
   {const r=parse();if(r.view==='pair')pdDesk(r);if(subnavState==='open')setSubnav('open',r)}$$('.pd-win .pd-dots [data-action="zoom"]').forEach(b=>b.disabled=innerWidth<=820);pdSheets()});
 addEventListener('keydown',e=>{const w=$('#pdLayer .pd-prev.front:not(.closed)');if(!w)return;
   if(e.key==='ArrowLeft')pdPrevTo(w,w._i-1);if(e.key==='ArrowRight')pdPrevTo(w,w._i+1);if(e.key==='Escape'){e.stopImmediatePropagation();w.querySelector('.pd-dots [data-action="close"]').click()}},true);
@@ -926,9 +935,9 @@ const aboutTrigger=$('#aboutTrigger');
 const setAbout=min=>{
   about.classList.toggle('min',min);about.inert=min;about.setAttribute('aria-hidden',String(min));
   aboutTrigger.setAttribute('aria-label',min?'About 열기':'About 닫기');aboutTrigger.setAttribute('aria-expanded',String(!min));
-  localStorage.setItem('hub-about-panel',min?'min':'open');
+  keep.set('hub-about-panel',min?'min':'open');
 };
-setAbout(localStorage.getItem('hub-about-panel')!=='open');
+setAbout(keep.get('hub-about-panel')!=='open');
 aboutTrigger.onclick=e=>{e.stopPropagation();const open=about.classList.contains('min');if(open&&subnavState==='open'){subnavState='closed';setSubnav('closed',parse())}setAbout(!open)};
 document.addEventListener('click',e=>{if(!about.classList.contains('min')&&!e.target.closest('#about,#aboutTrigger'))setAbout(true)});
 about.querySelector('.pd-dots button').addEventListener('click',e=>{e.stopPropagation();setAbout(true);aboutTrigger.focus()}); // 빨간 점 = 닫기 (창과 같은 컨트롤러)

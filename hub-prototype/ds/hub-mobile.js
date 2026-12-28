@@ -67,6 +67,7 @@ window.HubMobile=(()=>{
     const had=stack.length;if(!nested)while(stack.length)undo();
     stack.push({w,prev:stateOf(w)});
     if(had&&!nested){if(had>1){history.go(1-had);setTimeout(()=>history.replaceState({d:1},''),60)}else history.replaceState({d:1},'')}
+    else if(!had&&history.state?.d)history.replaceState({d:1},''); // 넓은 화면에 다녀와서 창만 비고 기록은 남은 때: 그 칸을 다시 쓴다 (뒤로 가기가 헛돌지 않게)
     else history.pushState({d:stack.length},'');
     setState(w,'open');
   }
@@ -217,6 +218,7 @@ window.HubMobile=(()=>{
       q('.post-body',w).outerHTML=PostFormat.renderPost(d,{defaults:SITE.type,pair:{a:x.a,b:x.b},style:PostFormat.typeVars(d.type,SITE.type)});ReadPos.resume(b,key)},
       ()=>{if(w._post===key)q('.post-body',w).outerHTML='<p class="pd-empty">글을 불러오지 못했어요</p>'});
   }
+  const reading=()=>stack.at(-1)?.w._post; // 지금 크게 열어 읽는 글 '페어/글'
   function post(pid,poid,nested){const w=postWin(pid,poid);if(w)open(w,nested)}
 
   /* ---------- Talk: 화면만 여기서 만들고, 대화는 talk.js 가 넣는다. 줄여 놔도 계속 들어온다 ---------- */
@@ -335,5 +337,5 @@ window.HubMobile=(()=>{
     made.forEach(({s,w})=>{const b=q('.pd-body',w);if(b&&s.scroll>0){let n=0;const go=()=>{b.scrollTop=s.scroll;if(b.scrollTop<s.scroll-2&&++n<30)setTimeout(go,100)};go()}});
     sync();
   }
-  return{scope,reset,sync,go,post,talk,talkUI,swipeCard,snapshot,restore};
+  return{scope,reset,sync,go,post,reading,talk,talkUI,swipeCard,snapshot,restore};
 })();
