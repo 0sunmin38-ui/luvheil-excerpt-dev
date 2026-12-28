@@ -217,7 +217,8 @@ main.pairpage{padding:0;min-height:100vh}
 .pd-folders{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:16px 10px}
 .pd-fold{display:flex;flex-direction:column;align-items:center;gap:7px;padding:10px 4px;border-radius:12px;font-size:13px}
 .pd-fold:hover{background:rgba(255,255,255,.5)}
-.pd-fold .ic{position:relative;width:78px;height:58px}
+.pd-fold .ic{position:relative;width:78px;height:58px;transition:transform .15s var(--ease-out)}
+.pd-fold:active .ic{transform:scale(var(--press))}
 .pd-fold .ic:before{content:"";position:absolute;left:0;top:0;width:34px;height:13px;border-radius:5px 5px 0 0;background:color-mix(in oklab,var(--f) 80%,#000)}
 .pd-fold .ic:after{content:"";position:absolute;inset:8px 0 0;border-radius:6px;background:linear-gradient(180deg,color-mix(in oklab,var(--f) 65%,#fff),var(--f));box-shadow:inset 0 1px 0 rgba(255,255,255,.6),0 3px 8px -4px rgba(28,28,30,.3)}
 .pd-fold small{font-size:11px;color:var(--c-ink-3);margin-top:-5px}
@@ -255,7 +256,8 @@ main.pairpage{padding:0;min-height:100vh}
 /* 폴더의 사진 · 선물: 사진 앱처럼 이름 없이 촘촘한 정사각 격자 */
 .pd-pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:2px;border-radius:10px;overflow:hidden}
 .pd-pic{display:block;padding:0;border-radius:0}
-.pd-pic .pd-im{display:block;aspect-ratio:1;transition:opacity .15s}
+.pd-pic .pd-im{display:block;aspect-ratio:1;transition:opacity .15s,transform .15s var(--ease-out)}
+.pd-pic:active .pd-im{transform:scale(var(--press))}
 .pd-pic:hover .pd-im{opacity:.85}
 .pd-pic:focus-visible{outline:2px solid var(--ink);outline-offset:-2px}
 .pd-sub{margin:-6px 0 16px}  /* 사진 폴더 맨 위의 «선물» 폴더 */
@@ -300,7 +302,7 @@ main.pairpage{padding:0;min-height:100vh}
 /* 3. 미리보기 (여러 장 넘기기) */
 .pd-prev{width:min(420px,32vw)}
 .pd-stage{position:relative;margin:10px 10px 0;aspect-ratio:1;border-radius:10px;overflow:hidden;background:rgba(255,255,255,.5);touch-action:pan-y}
-.pd-stage .pd-im{position:absolute;inset:0;transition:opacity .25s,transform .45s var(--spring)}
+.pd-stage .pd-im,.pd-shot .pd-im{position:absolute;inset:0} /* 넘길 때의 움직임은 index.html pdSwap */
 .pd-arrow{position:absolute;top:50%;translate:0 -50%;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-size:18px;background:rgba(255,255,255,.75);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);box-shadow:0 2px 8px rgba(28,28,30,.2);opacity:0;transition:opacity .2s}
 .pd-stage:hover .pd-arrow{opacity:1}
 @media(hover:none){.pd-arrow{opacity:1}}

@@ -161,6 +161,8 @@ body.is-home .space:before{opacity:1;background:var(--m-home-dots);-webkit-mask-
 .pd-fold{display:flex;flex-direction:column;align-items:center;gap:6px;min-width:64px;font-size:var(--fs-sm);font-weight:500}
 .pd-fold small{margin-left:3px;font-size:var(--fs-xs);font-weight:400;color:var(--m-ink-2)}
 .pd-fold .ic{position:relative;width:50px;height:38px}
+:is(.pd-fold>:first-child,.pd-pgrid button){transition:transform .15s var(--ease-out)}
+:is(.pd-fold:active>:first-child,.pd-pgrid button:active){transform:scale(var(--press))}   /* 누르는 느낌 */
 .pd-fold .ic:before{content:"";position:absolute;width:22px;height:9px;border-radius:4px 4px 0 0;background:color-mix(in oklab,var(--p2) 78%,var(--m-shade))}
 .pd-fold .ic:after{content:"";position:absolute;inset:5px 0 0;border-radius:5px;background:linear-gradient(180deg,color-mix(in oklab,var(--p2) 55%,var(--m-paper)),var(--p2));box-shadow:var(--m-sh-fold)}
 .mini .pd-folders{padding:10px 4px}

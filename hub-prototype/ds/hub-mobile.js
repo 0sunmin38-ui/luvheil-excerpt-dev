@@ -291,7 +291,8 @@ window.HubMobile=(()=>{
 
   /* ---------- 화면이 바뀔 때 (본 스크립트 pdScope): 페어 화면이면 그 페어만, 아니면 모두. 창은 새로 시작한다 ---------- */
   function reset(){if(scoped!==undefined)window.HubTalk?.stop();stack=[];wins.forEach(w=>w.remove());wins.clear();for(const k in W)delete W[k];pk='';fk='';fp=null;scoped=undefined}
-  function mount(){if(layer)return;layer=document.createElement('div');layer.id='mLayer';layer.innerHTML='<i class="m-safe"></i>';document.body.append(layer);layer.addEventListener('click',tap)}
+  function mount(){if(layer)return;layer=document.createElement('div');layer.id='mLayer';layer.innerHTML='<i class="m-safe"></i>';document.body.append(layer);layer.addEventListener('click',tap);
+    document.addEventListener('touchstart',()=>{},{passive:true})} // 아이폰 사파리는 이게 있어야 :active(누르는 느낌)가 보인다
   function scope(r){
     mount();
     const id=r.view==='pair'?r.pair.id:'';

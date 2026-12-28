@@ -13,11 +13,11 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=IBM+Plex+Mono:wght@400;500&family=Lexend:wght@200;300&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
-<link rel="stylesheet" href="ds/hub-page.css?v=17">  <!-- 허브 화면 CSS 하나 (안에서 공용 hub.css 를 먼저 부른다) -->
+<link rel="stylesheet" href="ds/hub-page.css?v=18">  <!-- 허브 화면 CSS 하나 (안에서 공용 hub.css 를 먼저 부른다) -->
 <link rel="stylesheet" href="ds/talk.css?v=7">  <!-- 대화(Talk) 알림·창 (ds/talk.js 와 짝) -->
 <link rel="stylesheet" href="ds/note-win.css?v=6">  <!-- 글 창: 경로 + 왼쪽 목록 -->
 <link rel="stylesheet" href="ds/post.css?v=14">  <!-- 글 본문 서식 (ds/post-format.js 와 짝) -->
-<link rel="stylesheet" href="ds/hub-mobile.css?v=6">  <!-- 휴대폰 화면(820px 이하). 맨 마지막에 부른다 -->
+<link rel="stylesheet" href="ds/hub-mobile.css?v=7">  <!-- 휴대폰 화면(820px 이하). 맨 마지막에 부른다 -->
 </head>
 <body>
 <div class="space" aria-hidden="true"><canvas class="space-aura" id="spaceAura"></canvas></div>
@@ -43,8 +43,8 @@
 <script src="ds/hub-data.js?v=2"></script>
 <script src="ds/fonts.js?v=1"></script>
 <script src="ds/pair-art.js?v=2"></script>  <!-- 휴대폰 페어 포스터 -->
-<script src="ds/poster-intro.js?v=1"></script>  <!-- 페어 포스터 등장 (넓은 화면 · 휴대폰) -->
-<script src="ds/hub-mobile.js?v=4"></script>  <!-- 휴대폰 창 · 끌기 · 뒤로 가기 -->
+<script src="ds/poster-intro.js?v=2"></script>  <!-- 페어 포스터 등장 (넓은 화면 · 휴대폰) -->
+<script src="ds/hub-mobile.js?v=5"></script>  <!-- 휴대폰 창 · 끌기 · 뒤로 가기 -->
 <script>
 /* ===================== 홈 배경: 오라 + 그레인 =====================
    오라: 크기·방향이 다른 타원 8개를 아주 크게 흐려 겹친다. 바깥 녹색 → 안쪽 연노랑 → 가운데 흰빛. 색은 토큰
@@ -135,6 +135,7 @@ function route(){
   setSubnav(subnavState,r);
 }
 function render(r){
+  const fromHome=!!$('#stage');
   if(stageStop)stageStop();
   app.classList.toggle('home',r.view==='home');app.classList.toggle('toolpage',r.view==='tool');document.body.classList.toggle('is-home',r.view==='home');document.body.classList.toggle('is-pair',r.view==='pair');app.classList.toggle('pairpage',r.view==='pair');
   if(r.view==='home')app.innerHTML=Home();
@@ -142,7 +143,7 @@ function render(r){
   else if(r.view==='tool')app.innerHTML=Tool(r);
   else app.innerHTML=`<div class="wrap view" style="padding:120px 0"><h1 style="font-family:var(--serif);font-weight:400;font-size:64px;margin:0">이 주소에는 페이지가 없어요</h1><p><a class="linkbtn" href="#/">홈으로 가기</a></p></div>`;
   wire(r);pdScope(r);
-  if(r.view==='pair')PosterIntro.start(r.pair.id);
+  if(r.view==='pair')PosterIntro.start(r.pair.id,fromHome);
 }
 
 /* ===================== views ===================== */
@@ -223,17 +224,19 @@ function PairDesk(p){
 function pdIcons(p){
   const first=pdPhotosOf(p).find(x=>!x.gift);
   return [['booth','포토부스'],['prompts','프롬프트'],['photos','사진'],['log','로그']].map(([k,t])=>`<button type="button" class="pd-fold" data-go="${k}"><span class="${k==='booth'?'ph':'ic'}"${k==='booth'&&first?` style="--i:${pdUrl(first.src)}"`:''}></span><span>${t}</span></button>`).join('')}
-function pdDesk(r){ // 바탕 점묘
-  const p=r.pair,src=phone()?PairArt.src(p):p.cover;pdGlyph.pair=p;
+function pdArt(p){ // 바탕 점묘에 쓸 그림 읽기
+  const src=phone()?PairArt.src(p):p.cover;pdGlyph.pair=p;
   if(!pdGlyph.img||pdGlyph.src!==src){pdGlyph.img=new Image();pdGlyph.src=src;pdGlyph.img.onload=()=>requestAnimationFrame(pdGlyph);pdGlyph.img.src=src}
-  requestAnimationFrame(pdGlyph);
+}
+function pdDesk(r){ // 바탕 점묘
+  pdArt(r.pair);requestAnimationFrame(pdGlyph);
 }
 
 /* 창 층 + 독 (한 번만 만든다) */
 document.body.insertAdjacentHTML('beforeend',`<div class="pd-layer" id="pdLayer">
  ${pdWin('pdMemo','memo','pd-folder','<div class="pd-addr"></div>','<div class="body"><nav class="pd-side" aria-label="달"></nav><div class="pd-main"></div></div>',true)}
  ${pdWin('pdBooth','booth','pd-booth','<span class="pd-ttl">Photo Booth</span>',`
-  <div class="pd-shot pd-im" id="pdShot"><span class="pd-flash" id="pdFlash"></span></div>
+  <div class="pd-shot" id="pdShot"><div class="pd-im"></div><span class="pd-flash" id="pdFlash"></span></div>
   <div class="pd-strip" id="pdStrip"></div>
   <div class="pd-tools"><button class="pd-all" id="pdAll"><svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><rect x="1.5" y="1.5" width="5.5" height="5.5" rx="1.5" fill="#1C1C1E"/><rect x="9" y="1.5" width="5.5" height="5.5" rx="1.5" fill="#1C1C1E"/><rect x="1.5" y="9" width="5.5" height="5.5" rx="1.5" fill="#1C1C1E"/><rect x="9" y="9" width="5.5" height="5.5" rx="1.5" fill="#1C1C1E"/></svg>전체 보기</button>
    <button class="pd-snap" id="pdSnap" aria-label="찍기"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" aria-hidden="true"><path d="M4 8.5A1.5 1.5 0 0 1 5.5 7h2l1.5-2h6l1.5 2h2A1.5 1.5 0 0 1 20 8.5v9a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 17.5z"/><circle cx="12" cy="12.8" r="3.4"/></svg></button>
@@ -381,10 +384,10 @@ function pdPreview(list,i,from,src){ // src = 이 사진 목록이 나온 폴더
     w=pdNewWin('prev','pd-prev','<span class="pd-ttl"></span>',`
   <div class="pd-stage"><div class="pd-im"></div><button class="pd-arrow l" aria-label="이전 사진">‹</button><button class="pd-arrow r" aria-label="다음 사진">›</button></div>
   <div class="pd-foot"><span class="pd-pips"></span><span class="pd-num"></span></div>`,from);
-    w.querySelector('.pd-arrow.l').onclick=()=>pdPrevTo(w,w._i-1);w.querySelector('.pd-arrow.r').onclick=()=>pdPrevTo(w,w._i+1);
+    w.querySelector('.pd-arrow.l').onclick=()=>pdPrevTo(w,w._i-1,-1);w.querySelector('.pd-arrow.r').onclick=()=>pdPrevTo(w,w._i+1,1);
     const sg=w.querySelector('.pd-stage');let sx=null;
     sg.addEventListener('pointerdown',e=>{if(!e.target.closest('.pd-arrow'))sx=e.clientX});
-    sg.addEventListener('pointerup',e=>{if(sx==null)return;const dx=e.clientX-sx;if(Math.abs(dx)>40)pdPrevTo(w,w._i+(dx<0?1:-1));sx=null});
+    sg.addEventListener('pointerup',e=>{if(sx==null)return;const dx=e.clientX-sx;if(Math.abs(dx)>40){const d=dx<0?1:-1;pdPrevTo(w,w._i+d,d)}sx=null});
   }
   w._list=list;if(src)w._src=src;pdPrevTo(w,i);pdShow(w);
 }
@@ -404,14 +407,24 @@ function pdSheets(){const s=$('#pdScrim');if(!s)return;
   s.style.zIndex=(+top.style.zIndex||2)-1;s._top=top;s.classList.add('on')}
 function pdOpen(a,quiet){const w=pdW(a),was=w.classList.contains('closed');pdAim(w,true);w.classList.remove('closed');pdFront(w);pdSyncDock();if(a==='booth'&&was)pdBoothFit();if(!quiet&&innerWidth<=820)w.scrollIntoView({behavior:'smooth',block:'start'})}
 function pdClose(a){const w=pdW(a);pdAim(w,false);w.classList.add('closed');w.classList.remove('front');pdSyncDock()}
-function pdBoothTo(i){const ph=pdBoothList();if(!ph.length)return;pd.bi=i;$('#pdShot').setAttribute('style',pdIm(ph[i]));
+/* 사진 바꾸기: dir 1 = 다음(오른쪽에서 들어온다) · -1 = 이전(왼쪽에서) · 0 = 바로. 새 사진을 다 읽은 뒤에 움직인다 (늦으면 0.4초까지만 기다린다) */
+function pdSwap(im,x,dir=0){
+  const n=im._n=(im._n||0)+1,set=()=>im.setAttribute('style',pdIm(x));
+  if(!dir||matchMedia('(prefers-reduced-motion:reduce)').matches){im.getAnimations().forEach(a=>a.cancel());set();return}
+  const pre=new Image();pre.src=x.src;
+  Promise.race([pre.decode().catch(()=>{}),new Promise(r=>setTimeout(r,400))]).then(()=>{
+    if(im._n!==n)return; // 그 사이 또 넘겼으면 마지막 것만
+    const old=im.cloneNode(),o={duration:200,easing:getComputedStyle(im).getPropertyValue('--ease-out').trim()||'ease-out'},px=24*dir;
+    im.getAnimations().forEach(a=>a.cancel());im.before(old);set();
+    old.animate({opacity:[1,0],transform:['none',`translateX(${-px}px)`]},{...o,fill:'forwards'}).finished.finally(()=>old.remove());
+    im.animate({opacity:[0,1],transform:[`translateX(${px}px)`,'none']},o)})}
+function pdBoothTo(i,dir=0){const ph=pdBoothList();if(!ph.length)return;pd.bi=i;pdSwap(pdSwap.booth||=$('#pdShot .pd-im'),ph[i],dir); // 넘기는 중엔 사진이 둘이라 원래 칸을 기억해 둔다
   $$('#pdStrip button').forEach((b,k)=>{b.classList.toggle('cur',k===i);if(k===i){const st=$('#pdStrip');st.scrollTo({left:b.offsetLeft-(st.clientWidth-b.offsetWidth)/2})}});
   $('#pdCount').textContent=`${i+1} / ${ph.length}`}
-function pdPrevTo(w,i){const ph=w._list||[];if(!ph.length)return;w._i=(i+ph.length)%ph.length;const x=ph[w._i],im=w.querySelector('.pd-stage .pd-im');
+function pdPrevTo(w,i,dir=0){const ph=w._list||[];if(!ph.length)return;w._i=(i+ph.length)%ph.length;const x=ph[w._i],im=w._im||=w.querySelector('.pd-stage .pd-im');
   const pips=w.querySelector('.pd-pips'),np=ph.length<=16?ph.length:0;if(pips.childElementCount!==np)pips.innerHTML='<i></i>'.repeat(np);
   w.dataset.key=x.src;
-  if(!w._shown){w._shown=1;im.setAttribute('style',pdIm(x))}
-  else{im.style.opacity=0;im.style.transform='scale(.98)';clearTimeout(w._t);w._t=setTimeout(()=>{im.setAttribute('style',pdIm(x));im.style.opacity=1;im.style.transform='none'},120)}
+  pdSwap(im,x,dir);
   w.querySelector('.pd-ttl').textContent=x.name;w.querySelector('.pd-num').textContent=`${w._i+1} / ${ph.length}`;
   [...pips.children].forEach((e,k)=>e.classList.toggle('on',k===w._i))}
 /* 포토부스가 열릴 때: 사진 칸을 지금 사진의 비율로 맞춰 사진이 잘리지 않게 한다.
@@ -654,7 +667,7 @@ function pdGlyph(){
   st.addEventListener('pointerdown',e=>{hit=e.target.closest('button');if(e.pointerType!=='mouse')return;down=true;moved=false;x0=e.clientX;s0=st.scrollLeft});
   st.addEventListener('pointermove',e=>{if(!down)return;const dx=e.clientX-x0;if(Math.abs(dx)>4&&!moved){moved=true;st.classList.add('drag');st.setPointerCapture(e.pointerId)}if(moved)st.scrollLeft=s0-dx});
   st.addEventListener('pointerup',()=>{down=false;st.classList.remove('drag')});
-  st.addEventListener('click',e=>{if(moved){moved=false;return}const b=e.target.closest('button')||hit;if(b)pdBoothTo(+b.dataset.i)});
+  st.addEventListener('click',e=>{if(moved){moved=false;return}const b=e.target.closest('button')||hit;if(b&&+b.dataset.i!==pd.bi)pdBoothTo(+b.dataset.i,Math.sign(+b.dataset.i-pd.bi))});
   $('#pdSnap').onclick=()=>{const f=$('#pdFlash');f.classList.remove('go');void f.offsetWidth;f.classList.add('go')};
   $('#pdAll').onclick=()=>pdFinder(pd.scope?.id,'photos',pdW('booth')); // 포토부스 → 새 사진 창
   $$('#pdLayer .pd-win').forEach(pdWireWin);
@@ -706,7 +719,15 @@ function initStage(){paintWinGrain();
     if(e.data?.type!=='clover:select')return;
     const p=pairOf(e.data.id);if(!p)return;
     // openPhone(p.id); // 홈 > 캐러셀 > 페어 흐름 (잠시 끔, 코드는 남겨 둠)
-    if(phone())HubMobile.go(`#/pair/${p.id}`);else location.hash=`#/pair/${p.id}`; // 지금: 태그 누르면 바로 페어 페이지
+    leave(p,()=>{if(phone())HubMobile.go(`#/pair/${p.id}`);else location.hash=`#/pair/${p.id}`}); // 지금: 태그 누르면 바로 페어 페이지
+  };
+  // 페어로 넘어갈 때: 클로버가 옅어지는 0.2초 동안 포스터 그림을 미리 읽고, 이어서 포스터가 번진다 (poster-intro.js)
+  let leaving=false;
+  const leave=(p,go)=>{
+    if(leaving)return;pdArt(p);
+    if(matchMedia('(prefers-reduced-motion:reduce)').matches)return go();
+    leaving=true;[frame,stage.querySelector('.stage-glow')].forEach(e=>e.animate({opacity:0},{duration:200,easing:'ease',fill:'forwards'}));
+    setTimeout(()=>{if(frame.isConnected)go()},200); // 그 사이 다른 화면으로 갔으면 그만둔다
   };
   const sendFloor=()=>{if(phone())send('clover:floor',innerHeight-$('#dock').getBoundingClientRect().top)}; // 독 높이(안전 영역 포함)를 뺀 곳의 가운데에 클로버를 둔다
   addEventListener('resize',sendFloor);

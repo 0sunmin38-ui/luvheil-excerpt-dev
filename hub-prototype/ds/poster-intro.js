@@ -2,7 +2,7 @@
    poster-intro.js · 페어 포스터가 처음 나타날 때: 점 그림이 가운데서 바깥으로 번지고, 큰 글자 둘이 위아래에서 들어온다
    넓은 화면 · 휴대폰 공용. 방문(탭)마다 페어별로 처음 한 번만 보여 주고, 다음부터는 짧게 나타나기만 한다.
    움직이는 동안에도 창 · 아이콘은 누를 수 있다. 움직임 줄이기를 켠 기기에서는 늘 짧게.
-     start(id)  포스터를 화면에 막 올렸을 때 (index.html render)
+     start(id,fromHome)  포스터를 화면에 막 올렸을 때 (index.html render). fromHome = 홈에서 넘어왔다
      drawn()    점 그림을 새로 찍을 때마다 (index.html pdGlyph). 그림이 늦게 오면 그때부터 번진다
    ===================================================================== */
 window.PosterIntro=(()=>{
@@ -18,9 +18,10 @@ window.PosterIntro=(()=>{
   const from=(els,frame,duration,delay=0)=>{const easing=getComputedStyle(document.documentElement).getPropertyValue('--soft').trim()||'ease-out';
     return els.map(e=>e.animate([{...frame,offset:0}],{duration,delay,easing,fill:'backwards'}))}; // offset:0 = 시작 모습. 끝 모습은 CSS 그대로 (offset 이 없으면 끝 모습으로 읽혀 거꾸로 움직인다)
 
-  function start(id){
+  function start(id,fromHome){
     const cv=document.querySelector('.pd-desk canvas');if(!cv)return;
     const full=firstTime(id)&&!calm.matches;now={cv,full};
+    if(fromHome)from(all('.pd-desk'),{opacity:0},SHORT); // 홈의 밝은 바탕에서 포스터 색으로 이어지게
     if(!full){from(all('.pd-desk :is(.big,.line,.tag,.pd-info),.pd-desk svg,.pd-icons'),{opacity:0},SHORT);return}
     const hold=[
       ...from(all('.pd-desk .big.t'),{opacity:0,transform:`translateY(-${RISE}px)`},550),
