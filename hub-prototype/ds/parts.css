@@ -254,6 +254,6 @@ body.hub-bg::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:
 .hub-dock-item[aria-expanded="true"]{transform:translateY(-6px)}
 .hub-dock-item[aria-expanded="true"]:after,.hub-dock-item.on:after{content:"";position:absolute;bottom:-7px;left:50%;width:4px;height:4px;margin-left:-2px;border-radius:50%;background:var(--c-ink)}
 .hub-dock-item.bounce{animation:hubDockBounce .6s var(--spring)}
-@keyframes hubDockBounce{40%{transform:translateY(-14px)}}
+@keyframes hubDockBounce{40%{translate:0 -10px}} /* transform 이 아니라 translate: 호버로 커진 크기를 지키면서 튄다 */
 @media(hover:none){.hub-dock-item:hover,.hub-dock-item:hover+.hub-dock-item,.hub-dock-item:has(+.hub-dock-item:hover){transform:none}}
 @media(max-width:820px){.hub-dock{height:58px;gap:4px;padding:6px 8px;border-radius:20px}.hub-dock-item{width:44px;height:44px;border-radius:12px}.hub-dock-item svg{width:28px;height:28px}}

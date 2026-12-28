@@ -80,7 +80,7 @@ window.PairArt=(()=>{
       const cv=q('canvas');if(!p||!cv)return;
       const g=layout();if(!img?.naturalWidth)return;
       const key=[p.id,img.src,g.W,g.H,g.dock].join();if(cv._key===key)return; // 크기가 그대로면 다시 찍지 않는다
-      dots(g,img,{...BASE,...ART[p.id]});cv._key=key},
+      dots(g,img,{...BASE,...ART[p.id]});cv._key=key;return true}, // 새로 찍었으면 true
     /* 넓은 화면으로 바뀌면 휴대폰에서 준 자리를 거둔다 */
     clear(){const cv=q('canvas');if(!cv||!cv._key)return;cv._key='';['.big.t','.big.b','.line.t','.line.b','.pd-info'].forEach(s=>q(s).removeAttribute('style'));document.querySelector('.pd-icons').removeAttribute('style')},
   };

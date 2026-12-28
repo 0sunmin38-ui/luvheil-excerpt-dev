@@ -42,11 +42,12 @@ window.HubMobile=(()=>{
   const setTitle=(w,t)=>{q('.pd-ttl',w).textContent=t;w.setAttribute('aria-label',t)};
   function setState(w,s){
     const was=stateOf(w);w.dataset.st=s;w.style.transform='';
-    if(s==='off'){w.classList.add('closed');
+    if(s==='off'){if(!w.classList.contains('out'))pdAim(w,false);w.classList.add('closed');
       if(w._temp)setTimeout(()=>{if(stateOf(w)==='off'){w.remove();wins.delete(w)}},260);else w._pos=null}
     else{
       const r=s==='mini'?miniR(w):openR(w);
-      if(was==='off'){w.classList.add('drag');put(w,r);void w.offsetWidth;w.classList.remove('drag')}else put(w,r); // 닫혀 있던 창은 제자리에서 나타난다
+      if(was==='off'){w.classList.add('drag');put(w,r);void w.offsetWidth;w.classList.remove('drag');
+        pdAim(w,true);clearTimeout(w._aim);w._aim=setTimeout(()=>{if(stateOf(w)!=='off')w.style.transformOrigin=''},460)}else put(w,r); // 닫혀 있던 창은 누른 곳에서 나온다. 다 커지면 기준점을 가운데로 (작은 창을 집을 때 커지는 기준)
       w.classList.remove('closed');w.classList.toggle('mini',s==='mini');w.style.zIndex=s==='open'?300+stack.length:++z}
     w._draw?.();sync();
     if(w._app==='talk'&&s==='off')window.HubTalk?.closed();

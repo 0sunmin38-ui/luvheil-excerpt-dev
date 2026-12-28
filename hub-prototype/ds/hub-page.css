@@ -6,7 +6,7 @@
    차례: 바탕 · 유리 · 도구 메뉴 · About · 자리 값 · 홈 스테이지 · (잠시 끈) 폰 캐러셀 · 도구 화면 · 페어 바탕 · 창 · 독
    휴대폰(820px 이하)의 창 · 독 · 도구 메뉴 · About · 페어 바탕은 hub-mobile.css
    ===================================================================== */
-@import url("hub.css?v=16");
+@import url("hub.css?v=17");
 @import url("shared.css?v=1");
 
 html,body{height:100%}
@@ -178,7 +178,7 @@ main.pairpage{padding:0;min-height:100vh}
 .pd-win{position:absolute;pointer-events:auto;display:flex;flex-direction:column;border-radius:18px;overflow:hidden;color:var(--ink);
   background:var(--c-glass);-webkit-backdrop-filter:blur(22px) saturate(1.35);backdrop-filter:blur(22px) saturate(1.35);
   border:1px solid var(--edge);box-shadow:var(--shadow-float);transition:opacity .25s,transform .45s var(--spring)}
-.pd-win.closed{opacity:0;transform:scale(.92) translateY(18px);pointer-events:none;visibility:hidden;transition:opacity .2s,transform .2s,visibility 0s .2s}
+.pd-win.closed{opacity:0;transform:scale(.92) translateY(var(--from-y,18px));pointer-events:none;visibility:hidden;transition:opacity .2s,transform .2s,visibility 0s .2s}
 .pd-win:not(.front){background:rgba(255,255,255,.4)}
 .pd-bar{height:40px;flex:none;display:flex;align-items:center;gap:10px;padding:0 12px 0 14px;cursor:grab;user-select:none;-webkit-user-select:none;border-bottom:1px solid rgba(255,255,255,.6)}
 .pd-bar:active{cursor:grabbing}

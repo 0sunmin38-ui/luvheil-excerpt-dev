@@ -92,7 +92,7 @@ body.is-home .space:before{opacity:1;background:var(--m-home-dots);-webkit-mask-
   border:1px solid var(--m-edge-line);border-radius:var(--m-r-win);background:var(--m-win);box-shadow:var(--m-sh-win);
   -webkit-backdrop-filter:var(--m-blur-win);backdrop-filter:var(--m-blur-win);
   transition:left .42s var(--m-ease),top .42s var(--m-ease),width .42s var(--m-ease),height .42s var(--m-ease),opacity .22s,transform .42s var(--m-ease)}
-.pd-win.closed{opacity:0;transform:scale(.86) translateY(30px);visibility:hidden;pointer-events:none;transition:opacity .2s,transform .25s,visibility 0s .25s}
+.pd-win.closed{opacity:0;transform:scale(.86) translateY(var(--from-y,30px));visibility:hidden;pointer-events:none;transition:opacity .2s,transform .25s,visibility 0s .25s}
 .pd-body{flex:1;min-height:0;display:flex;flex-direction:column}
 
 /* 제목줄: 신호등 점 | 제목 | 오른쪽 단추 하나 */

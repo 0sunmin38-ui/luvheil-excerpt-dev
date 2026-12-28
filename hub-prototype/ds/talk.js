@@ -199,7 +199,7 @@ function place(){if(placed||innerWidth<=820)return;placed=true;
   const f=pdFrame(),w=360,h=Math.min(600,innerHeight-170);
   Object.assign(win.style,{left:Math.max(8,f.right-w-40)+'px',top:Math.max(8,Math.min(f.top+40,innerHeight-h-100))+'px'})}
 function openRoom(id){place();pdOpen('kakao');if(cur!==id)enter(id);else step()}
-dockBtn.onclick=()=>{place();pdOpen('kakao');if(cur)step();dockBtn.classList.remove('bounce');void dockBtn.offsetWidth;dockBtn.classList.add('bounce')};
+dockBtn.onclick=()=>{place();pdLaunch(dockBtn,()=>pdOpen('kakao'));if(cur)step()};
 // 창을 닫으면 대화가 멈춘다 (닫기 버튼은 본 스크립트가 처리 → 클래스가 바뀌는 것만 본다)
 new MutationObserver(()=>{if(win.classList.contains('closed'))clearTimeout(timer)}).observe(win,{attributes:true,attributeFilter:['class']});
 pdSyncDock();

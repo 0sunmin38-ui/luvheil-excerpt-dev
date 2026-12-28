@@ -13,11 +13,11 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=IBM+Plex+Mono:wght@400;500&family=Lexend:wght@200;300&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
-<link rel="stylesheet" href="ds/hub-page.css?v=16">  <!-- 허브 화면 CSS 하나 (안에서 공용 hub.css 를 먼저 부른다) -->
+<link rel="stylesheet" href="ds/hub-page.css?v=17">  <!-- 허브 화면 CSS 하나 (안에서 공용 hub.css 를 먼저 부른다) -->
 <link rel="stylesheet" href="ds/talk.css?v=7">  <!-- 대화(Talk) 알림·창 (ds/talk.js 와 짝) -->
 <link rel="stylesheet" href="ds/note-win.css?v=6">  <!-- 글 창: 경로 + 왼쪽 목록 -->
 <link rel="stylesheet" href="ds/post.css?v=14">  <!-- 글 본문 서식 (ds/post-format.js 와 짝) -->
-<link rel="stylesheet" href="ds/hub-mobile.css?v=5">  <!-- 휴대폰 화면(820px 이하). 맨 마지막에 부른다 -->
+<link rel="stylesheet" href="ds/hub-mobile.css?v=6">  <!-- 휴대폰 화면(820px 이하). 맨 마지막에 부른다 -->
 </head>
 <body>
 <div class="space" aria-hidden="true"><canvas class="space-aura" id="spaceAura"></canvas></div>
@@ -42,8 +42,9 @@
 <script src="ds/post-format.js?v=10"></script>
 <script src="ds/hub-data.js?v=2"></script>
 <script src="ds/fonts.js?v=1"></script>
-<script src="ds/pair-art.js?v=1"></script>  <!-- 휴대폰 페어 포스터 -->
-<script src="ds/hub-mobile.js?v=3"></script>  <!-- 휴대폰 창 · 끌기 · 뒤로 가기 -->
+<script src="ds/pair-art.js?v=2"></script>  <!-- 휴대폰 페어 포스터 -->
+<script src="ds/poster-intro.js?v=1"></script>  <!-- 페어 포스터 등장 (넓은 화면 · 휴대폰) -->
+<script src="ds/hub-mobile.js?v=4"></script>  <!-- 휴대폰 창 · 끌기 · 뒤로 가기 -->
 <script>
 /* ===================== 홈 배경: 오라 + 그레인 =====================
    오라: 크기·방향이 다른 타원 8개를 아주 크게 흐려 겹친다. 바깥 녹색 → 안쪽 연노랑 → 가운데 흰빛. 색은 토큰
@@ -141,6 +142,7 @@ function render(r){
   else if(r.view==='tool')app.innerHTML=Tool(r);
   else app.innerHTML=`<div class="wrap view" style="padding:120px 0"><h1 style="font-family:var(--serif);font-weight:400;font-size:64px;margin:0">이 주소에는 페이지가 없어요</h1><p><a class="linkbtn" href="#/">홈으로 가기</a></p></div>`;
   wire(r);pdScope(r);
+  if(r.view==='pair')PosterIntro.start(r.pair.id);
 }
 
 /* ===================== views ===================== */
@@ -323,7 +325,27 @@ function pdNewWin(app,cls,bar,body,from){
 }
 // 이미 그 내용을 띄운 창 (닫히는 중인 창은 빼고)
 const pdFind=(cls,key)=>$$('#pdLayer .'+cls).find(x=>x.dataset.key===key&&!x.classList.contains('closed'));
-function pdShow(w){void w.offsetWidth;w.classList.remove('closed');pdFront(w);pdSyncDock()}
+/* 창은 누른 곳(독 아이콘 · 폴더 · 사진)에서 커져 나오고, 닫으면 그쪽으로 작아진다. 휴대폰 창(hub-mobile.js)도 같이 쓴다.
+   누른 곳이 없으면(새로고침 · 화면 이동으로 열린 창) CSS 기본대로 제자리에서 나온다 */
+let pdTap=null;
+addEventListener('click',e=>{const r=e.target.closest?.('button,a')?.getBoundingClientRect();pdTap=r?.width?{x:r.left+r.width/2,y:r.top+r.height/2,t:performance.now()}:null},true);
+function pdAim(w,opening){
+  const cs=getComputedStyle(w),hidden=cs.visibility==='hidden';
+  if(opening!==hidden)return; // 닫히는 중에 다시 열면 지금 모양에서 그대로 이어 간다
+  if(opening)w._from=pdTap&&performance.now()-pdTap.t<300?pdTap:null;
+  else if(cs.transform!=='none'&&new DOMMatrix(cs.transform).a!==1)return; // 아직 커지는 중에 기준점을 옮기면 튄다
+  const p=w._from;
+  if(opening)w.style.transition='none';
+  w.style.transformOrigin=p?`${p.x-w.offsetLeft}px ${p.y-w.offsetTop}px`:'';
+  if(p)w.style.setProperty('--from-y','0px');else w.style.removeProperty('--from-y');
+  if(opening){void w.offsetWidth;w.style.transition=''}
+}
+/* 독 칸: 창이 새로 열릴 때만 한 번 튄다 (이미 열린 창은 앞으로 오는 것으로 충분) */
+function pdLaunch(b,open){
+  const n=()=>$$('#pdLayer .pd-win:not(.closed)').length,was=n();open();
+  if(n()>was){b.classList.remove('bounce');void b.offsetWidth;b.classList.add('bounce')}
+}
+function pdShow(w){pdAim(w,true);void w.offsetWidth;w.classList.remove('closed');pdFront(w);pdSyncDock()}
 
 /* 프롬프트 = 아이폰 메모 앱처럼: 날짜(옆에 복사) · 굵은 제목 · 본문. 프롬프트마다 창 하나 */
 const pnDate=d=>{const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(d||'');return m?`${m[1]}년 ${+m[2]}월 ${+m[3]}일`:''};
@@ -380,8 +402,8 @@ function pdSheets(){const s=$('#pdScrim');if(!s)return;
   if(!open.length){s.classList.remove('on');s._top=null;return}
   const top=open.reduce((a,b)=>(+b.style.zIndex||0)>(+a.style.zIndex||0)?b:a);
   s.style.zIndex=(+top.style.zIndex||2)-1;s._top=top;s.classList.add('on')}
-function pdOpen(a,quiet){const w=pdW(a),was=w.classList.contains('closed');w.classList.remove('closed');pdFront(w);pdSyncDock();if(a==='booth'&&was)pdBoothFit();if(!quiet&&innerWidth<=820)w.scrollIntoView({behavior:'smooth',block:'start'})}
-function pdClose(a){const w=pdW(a);w.classList.add('closed');w.classList.remove('front');pdSyncDock()}
+function pdOpen(a,quiet){const w=pdW(a),was=w.classList.contains('closed');pdAim(w,true);w.classList.remove('closed');pdFront(w);pdSyncDock();if(a==='booth'&&was)pdBoothFit();if(!quiet&&innerWidth<=820)w.scrollIntoView({behavior:'smooth',block:'start'})}
+function pdClose(a){const w=pdW(a);pdAim(w,false);w.classList.add('closed');w.classList.remove('front');pdSyncDock()}
 function pdBoothTo(i){const ph=pdBoothList();if(!ph.length)return;pd.bi=i;$('#pdShot').setAttribute('style',pdIm(ph[i]));
   $$('#pdStrip button').forEach((b,k)=>{b.classList.toggle('cur',k===i);if(k===i){const st=$('#pdStrip');st.scrollTo({left:b.offsetLeft-(st.clientWidth-b.offsetWidth)/2})}});
   $('#pdCount').textContent=`${i+1} / ${ph.length}`}
@@ -501,7 +523,7 @@ function pdWireWin(w){
   const cl=w.querySelector('.pd-dots [data-action="close"]'),zm=w.querySelector('.pd-dots [data-action="zoom"]');
   zm.disabled=innerWidth<=820;
   cl.addEventListener('click',e=>{e.stopPropagation();const focused=document.activeElement===cl;
-    if(w.hasAttribute('data-dyn')){w.classList.add('closed');w.classList.remove('front');pdSyncDock();setTimeout(()=>w.remove(),360)}else pdClose(a);
+    if(w.hasAttribute('data-dyn')){pdAim(w,false);w.classList.add('closed');w.classList.remove('front');pdSyncDock();setTimeout(()=>w.remove(),360)}else pdClose(a);
     if(focused){const [pid,poid]=(w.dataset.key||'').split('/');
       const target=a==='note'?$(`#pdMemo .row[data-pair="${pid}"][data-post="${poid}"]`)||$('.hub-dock-item[data-open="photos"]'):$(`.hub-dock-item[data-open="${{prev:'photos',prompt:'memo'}[a]||a}"]`);
       (target||$('#pdHome')).focus()}});
@@ -587,7 +609,7 @@ function winRestore(){
 addEventListener('pagehide',winSave);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')winSave()});
 function pdGlyph(){
-  if(phone()){PairArt.draw(pdGlyph.pair,pdGlyph.img);return}
+  if(phone()){if(PairArt.draw(pdGlyph.pair,pdGlyph.img))PosterIntro.drawn();return}
   PairArt.clear();
   const cv=$('#pdGlyph');if(!cv)return;const img=pdGlyph.img;if(!img||!img.complete||!img.naturalWidth)return;
   const box=cv.getBoundingClientRect(),dpr=devicePixelRatio||1;if(!box.width)return;cv.width=box.width*dpr;cv.height=box.height*dpr;
@@ -615,7 +637,8 @@ function pdGlyph(){
   g.fillStyle='#fff';for(const[x,y,ch,a]of pts){g.globalAlpha=a;g.fillText(ch,x,y)}
   g.globalAlpha=1;
   g.fillStyle='rgba(255,255,255,.2)';for(let y=8;y<H;y+=9)for(let x=8;x<W;x+=9)g.fillRect(x,y,1,1);
-  g.font='9px Menlo,monospace';g.fillStyle='rgba(255,255,255,.5)';for(let i=0;i<70;i++)g.fillText('+',R()*W,R()*H)}
+  g.font='9px Menlo,monospace';g.fillStyle='rgba(255,255,255,.5)';for(let i=0;i<70;i++)g.fillText('+',R()*W,R()*H);
+  PosterIntro.drawn()}
 /* 한 번만 묶는 것들 */
 (()=>{
   // 메모 창 안 이동 (메모 안에서만)
@@ -638,7 +661,7 @@ function pdGlyph(){
   // 독
   // «사진» = 사진 창 (이미 열려 있으면 앞으로). «폴더» 는 폴더 창
   const dockGo={photos:()=>pdFinder(pd.scope?.id,'photos')};
-  $$('.hub-dock-item[data-open]').forEach(b=>b.onclick=()=>{(dockGo[b.dataset.open]||(()=>pdOpen(b.dataset.open)))();b.classList.remove('bounce');void b.offsetWidth;b.classList.add('bounce')});
+  $$('.hub-dock-item[data-open]').forEach(b=>b.onclick=()=>pdLaunch(b,dockGo[b.dataset.open]||(()=>pdOpen(b.dataset.open))));
   $('#pdHome').onclick=()=>{location.hash='#/'};
 })();
 let wasPhone=phone();
@@ -912,6 +935,6 @@ window.hubReady=HubData.load().then(({site,pairs})=>{
 });
 window.hubReady.catch(e=>{console.error(e);app.innerHTML=`<div class="wrap view" style="padding:120px 0"><p>데이터를 읽지 못했어요 (${esc(e.message)})</p></div>`});
 </script>
-<script src="ds/talk.js?v=12"></script>
+<script src="ds/talk.js?v=13"></script>
 </body>
 </html>
