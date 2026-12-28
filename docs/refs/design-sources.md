@@ -9,7 +9,7 @@
 
 | 하고 싶은 것 | 먼저 볼 곳 |
 | --- | --- |
-| 전체 분위기 잡기 | `docs/refs/hub-ui/` → Inspora, The Internet Designs |
+| 전체 분위기 잡기 | `docs/refs/hub-ui/` → Inspora, The Internet Designs, Recent |
 | 랜딩 페이지 구성 | Landdding, Recent(옛 Godly) |
 | 버튼·가입 유도 구역 | CTA Gallery |
 | 움직이는 구역의 아이디어 | Motion(motionin.design), Scrolltide |
@@ -85,15 +85,16 @@
 | --- | --- | --- |
 | [Inspora](https://www.inspora.design/) | 웹, 브랜딩, 모션, 3D | |
 | [The Internet Designs](https://theinternetdesigns.com/) | X·Pinterest의 UI 모음 | |
+| [Recent](https://recent.design/) | 웹, 브랜딩, 모션, 포스터, 인쇄물 | 옛 Godly |
 | [Landdding](https://landdding.com/) | 랜딩 페이지, 업종별 분류 | |
 | [CTA Gallery](https://www.cta.gallery/) | 버튼, 폼, 팝업, 가격표 | |
 | [Motion](https://motionin.design/) | 인터랙티브 구역과 프롬프트 | 일부 유료 |
 | [Scrolltide](https://www.scrolltide.co/) | 스크롤 연출, 셰이더 미리보기 | 컴포넌트·셰이더는 유료 요금제에 포함 |
 | [Recordmee](https://recordmee.com/) | 업종별 웹 디자인 | 코드·프롬프트는 유료 체험 필요 |
 | [Neat Icons](https://neaticons.com/) | 움직이는 아이콘 | 201개 무료. MCP 연결은 하지 않음 |
+| [Modulify 템플릿](https://modulify.ai/templates) | 랜딩 페이지 구성 구경 | AI 사이트 제작 서비스의 무료 템플릿 176개 |
 | [Shotreel](https://shotreel.app/) | 스크린샷으로 반복 영상 만들기 | 내보내려면 가입 필요 |
 | [shadcn/ui](https://ui.shadcn.com/) | 컴포넌트 상태와 접근성 | React 전용 |
-| Godly | | `recent.design`으로 이동. 이동 주소가 http라 열어 보지 않음 |
 | Recordmee 3D, Launchpad Skills | | 2026-12-28 기준 사라진 주소(404). 나중에 살아나도 다시 검토 |
 
 ## 보안
