@@ -1,6 +1,6 @@
 {
   "id": "p1",
-  "title": "English tutoring",
+  "title": "[OOC] English tutoring",
   "date": "2026-12-23",
   "public": true,
   "noti": true,
@@ -15,8 +15,10 @@
     "paren": false,
     "colors": {
       "": "#636366",
-      "Nick": "#C2326D"
-    }
+      "9": "#C2326D"
+    },
+    "layout": "",
+    "sides": {}
   },
   "blocks": [
     {
@@ -35,7 +37,7 @@
     },
     {
       "t": "line",
-      "who": "Nick",
+      "who": "9",
       "text": "Hold on—did Marco Rossi's polite little daughter just drop a proper British 'bloody hell' in the middle of the Mugello paddock, Squirrel?\n(잠깐만—마르코 로씨의 그 얌전한 따님이 방금 무젤로 패독 한복판에서 완벽한 영국식 억양으로 '빌어먹을'이라고 한 거야, 다람쥐?)"
     },
     {
@@ -55,7 +57,7 @@
     },
     {
       "t": "line",
-      "who": "Nick",
+      "who": "9",
       "text": "I don't know whether to be proud of my English tutoring or terrified that Marco's going to murder me for corrupting you—drink that before your ears catch fire, Gu-reum.\n(내 영어 과외 실력을 자랑스러워해야 할지, 아니면 너한테 나쁜 물 들였다고 마르코한테 살해당할 걱정을 해야 할지 모르겠네—귀에 불붙기 전에 그거부터 마셔, 구름.)"
     },
     {
@@ -65,7 +67,7 @@
     },
     {
       "t": "line",
-      "who": "Nick",
+      "who": "9",
       "text": "If that's what comes out when you're startled, you've clearly been spending way too much time in my bed, Squirrel—at least you got the Silverstone accent spot on.\n(놀랐을 때 튀어나오는 말이 그거라면, 네가 내 침대에서 시간을 너무 많이 보냈다는 뜻이네, 다람쥐—적어도 실버스톤 억양 하나는 완벽하게 똑같았어.)"
     },
     {
@@ -85,7 +87,7 @@
     },
     {
       "t": "line",
-      "who": "Nick",
+      "who": "9",
       "text": "Number twenty is lurking by the back door again, so chew that fast—I'll text you from the hotel tonight after I wash off this coffee, Gu-reum.\n(20번 녀석이 또 뒷문 근처에서 어슬렁거리니까 그거 얼른 씹어 삼켜—이 커피 자국 다 씻어 내고 오늘 밤에 호텔에서 문자할게, 구름.)"
     },
     {

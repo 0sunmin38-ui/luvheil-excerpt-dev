@@ -1,7 +1,7 @@
 {
   "id": "p3",
   "title": "수사와 이자",
-  "date": "2026-12-22",
+  "date": "2026-12-23",
   "public": true,
   "noti": true,
   "notice": "if you don’t come to Qatar, the interest doubles.",
@@ -16,7 +16,7 @@
     "colors": {},
     "layout": "bubble",
     "sides": {
-      "Nick": "R",
+      "9": "R",
       "Claudia": "L"
     }
   },
@@ -48,7 +48,7 @@
     },
     {
       "t": "line",
-      "who": "Nick",
+      "who": "9",
       "text": "Are you still awake? I just landed.\n(아직 안 자? 나 방금 내렸는데.)"
     },
     {
@@ -58,7 +58,7 @@
     },
     {
       "t": "line",
-      "who": "Nick",
+      "who": "9",
       "text": "Sorry about earlier. I was being a bit of a dick.\n(아까는 미안. 내가 좀 병신같이 굴었어.)"
     },
     {
@@ -93,7 +93,7 @@
     },
     {
       "t": "line",
-      "who": "Nick",
+      "who": "9",
       "text": "Korea? What the hell are you doing in Korea?\n(한국? 한국에서 대체 뭐 하는데.)"
     },
     {
@@ -103,7 +103,7 @@
     },
     {
       "t": "line",
-      "who": "Nick",
+      "who": "9",
       "text": "Look, if you don’t come to Qatar, the interest doubles. And it’s compound interest, by the way.\n(응. 잘 들어, 카타르 안 오면 이자 두 배야. 참고로 복리다.)"
     },
     {
@@ -113,7 +113,7 @@
     },
     {
       "t": "line",
-      "who": "Nick",
+      "who": "9",
       "text": "I’m home. You should get some sleep, it must be early morning there.\n(나 집 도착했어. 너도 이제 자야지, 거긴 새벽이겠네.)"
     },
     {
@@ -133,7 +133,7 @@
     },
     {
       "t": "line",
-      "who": "Nick",
+      "who": "9",
       "text": "Good girl.\n(착하네.)"
     },
     {
@@ -143,7 +143,7 @@
     },
     {
       "t": "line",
-      "who": "Nick",
+      "who": "9",
       "text": "Just about to. Now that I know you’re coming, I think I can finally sleep.\n(이제 자려고. 네가 온다고 하니까 이제야 잠이 좀 올 것 같네.)"
     },
     {
@@ -153,7 +153,7 @@
     },
     {
       "t": "line",
-      "who": "Nick",
+      "who": "9",
       "text": "Talk to you tomorrow. Sweet dreams.\n(내일 얘기해. 좋은 꿈 꿔.)"
     },
     {
@@ -199,7 +199,7 @@
     },
     {
       "t": "line",
-      "who": "Nick",
+      "who": "9",
       "text": "You’re late. The interest is now triple.\n(늦었어. 이자는 이제 세 배다.)"
     }
   ]

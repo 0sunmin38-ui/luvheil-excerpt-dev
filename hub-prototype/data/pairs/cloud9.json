@@ -2,7 +2,7 @@
   "id": "cloud9",
   "name": "Cloud 9",
   "a": "Claudia",
-  "b": "Nick",
+  "b": "9",
   "owner": "hearts",
   "since": "2026-11-02",
   "grad": [
@@ -56,6 +56,9 @@
       "src": "media/cloud9/best-quality-8k-highres-colored-lineart--c54471.jpg"
     },
     {
+      "src": "media/cloud9/450671355052919-07078b.jpg"
+    },
+    {
       "src": "media/cloud9/best-quality-8k-highres-colored-lineart--2137a7.jpg"
     },
     {
@@ -107,10 +110,16 @@
       "src": "media/cloud9/best-quality-8k-highres-colored-lineart--00a1af.jpg"
     },
     {
-      "src": "media/cloud9/best-quality-8k-highres-colored-lineart--a77723.jpg"
+      "src": "media/cloud9/494136022614402-4c0d15.jpg"
     },
     {
       "src": "media/cloud9/best-quality-8k-highres-colored-lineart--e16c15.jpg"
+    },
+    {
+      "src": "media/cloud9/914150074785493-1ce8e2.jpg"
+    },
+    {
+      "src": "media/cloud9/best-quality-8k-highres-colored-lineart--a77723.jpg"
     },
     {
       "src": "media/cloud9/best-quality-8k-highres-clean-lineart-de-23e961.jpg"
@@ -191,18 +200,28 @@
   ],
   "posts": [
     {
+      "id": "p5",
+      "title": "at the drop of the flag (2)",
+      "date": "2026-12-25"
+    },
+    {
+      "id": "p4",
+      "title": "at the drop of the flag (1)",
+      "date": "2026-12-24"
+    },
+    {
       "id": "p1",
-      "title": "English tutoring",
+      "title": "[OOC] English tutoring",
+      "date": "2026-12-23"
+    },
+    {
+      "id": "p3",
+      "title": "수사와 이자",
       "date": "2026-12-23"
     },
     {
       "id": "p2",
       "title": "HIT-AND-RUN",
-      "date": "2026-12-22"
-    },
-    {
-      "id": "p3",
-      "title": "수사와 이자",
       "date": "2026-12-22"
     }
   ],
@@ -211,7 +230,7 @@
     "date": "2026-12-16",
     "lines": [
       {
-        "who": "Nick",
+        "who": "9",
         "text": "I never taught you how to open the throttle, did I? \n(너한테 처음 쓰로틀 여는 법을 가르쳐준 적 없지.)"
       },
       {
@@ -219,11 +238,11 @@
         "text": "No, you didn't. \n(네, 없어요.)"
       },
       {
-        "who": "Nick",
+        "who": "9",
         "text": "Funny thing is, whenever you stop, I find myself reaching for the brakes too. \n(근데 이상하게, 네가 멈춰 있으면 나도 브레이크를 잡게 돼.)"
       },
       {
-        "who": "Nick",
+        "who": "9",
         "text": "Never happened to me before. Not once in my life. \n(평생 그런 적 없었는데.)"
       },
       {
@@ -231,15 +250,15 @@
         "text": "(답장 없음)"
       },
       {
-        "who": "Nick",
+        "who": "9",
         "text": "It's not that I knew how to stop. It's that, for the first time, I wanted to stop for someone.  \n(멈추는 법을 아는 게 아니라, 처음으로 누군가를 위해 멈추고 싶었던 거야.)"
       },
       {
-        "who": "Nick",
+        "who": "9",
         "text": "For you. (너를 위해서.)"
       },
       {
-        "who": "Nick",
+        "who": "9",
         "text": "That's what made it different. (그게 달랐어.)"
       },
       {
@@ -251,15 +270,15 @@
         "text": "What about now? (지금은요?)"
       },
       {
-        "who": "Nick",
+        "who": "9",
         "text": "Now, you keep nudging me in the ribs and telling me to stop talking rubbish. I like that. \n(지금은 네가 내 옆구리를 찌르면서 쓸데없는 말 그만하라고 하잖아. 그게 좋아.)"
       },
       {
-        "who": "Nick",
+        "who": "9",
         "text": "Feels like you're starting to open the throttle yourself. \n(네가 조금씩 쓰로틀을 여는 것 같아서.)"
       },
       {
-        "who": "Nick",
+        "who": "9",
         "text": "Little by little. At a proper squirrel's pace. \n(아주 천천히, 다람쥐 페이스로.)"
       }
     ],

@@ -16,7 +16,7 @@
     "colors": {},
     "layout": "bubble",
     "sides": {
-      "Nick": "R",
+      "9": "R",
       "Claudia": "L"
     }
   },
@@ -63,7 +63,7 @@
     },
     {
       "t": "line",
-      "who": "Nick",
+      "who": "9",
       "text": "You alive? \n(살아 있냐?)"
     },
     {
@@ -116,7 +116,7 @@
     },
     {
       "t": "line",
-      "who": "Nick",
+      "who": "9",
       "text": "Bloody hell, \nyou really did run off with my hoodie.\n(씨발, 진짜 내 후드 집업 들고 튄 거네.)"
     },
     {
@@ -126,12 +126,12 @@
     },
     {
       "t": "line",
-      "who": "Nick",
+      "who": "9",
       "text": "Where the hell did you go anyway?\n(어쨌든 도대체 어디로 간 거야?)"
     },
     {
       "t": "line",
-      "who": "Nick",
+      "who": "9",
       "text": "And don't think you're getting out of those two peach juices just because you left the country.\n(그리고 나라 떴다고 복숭아 주스 두 개 빚진 거 탕감해 줄 생각은 마.)"
     },
     {
@@ -166,7 +166,7 @@
     },
     {
       "t": "line",
-      "who": "Nick",
+      "who": "9",
       "text": "Keep Marco out of this. \nI'm not getting my own hoodie back from your dad like some grounded teenager. \n(마르코는 빼. 무슨 외출 금지당한 십 대 애새끼도 아니고, 네 아빠한테 내 후드 집업을 돌려받으라고?)"
     },
     {
@@ -204,7 +204,7 @@
     },
     {
       "t": "line",
-      "who": "Nick",
+      "who": "9",
       "text": "P12. Brilliant start to the season, yeah?\n(P12. 시즌 시작 참 찬란하지, 안 그래?)"
     },
     {
@@ -214,12 +214,12 @@
     },
     {
       "t": "line",
-      "who": "Nick",
+      "who": "9",
       "text": "I'm flying back to Silverstone tomorrow. \n(나 내일 실버스톤으로 돌아가.)"
     },
     {
       "t": "line",
-      "who": "Nick",
+      "who": "9",
       "text": "Don't lose my hoodie before Qatar, or I'm charging double on the peach juice.\n<small>(카타르 전까지 내 후드 집업 잃어버리지 마, \n아니면 복숭아 주스 이자 두 배로 받을 거니까.)</small>"
     },
     {
