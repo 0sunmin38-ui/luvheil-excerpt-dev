@@ -196,7 +196,7 @@ window.HubMobile=(()=>{
   function noteWin(n,pid){ // 프롬프트
     let w=alive(x=>x._note===n.id);
     if(!w){w=make('folder',n.title,`<h3>${esc(n.title)}</h3>${esc(n.body||'').replace(/\n/g,'<br>')}`,'pd-pnote');q('.pd-body',w).classList.add('pn-body');
-      q('.pd-bar',w).insertAdjacentHTML('beforeend','<button type="button" class="pn-act" data-copy aria-label="본문 복사"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2.5"/><path d="M16 8V6.5A2.5 2.5 0 0 0 13.5 4h-7A2.5 2.5 0 0 0 4 6.5v7A2.5 2.5 0 0 0 6.5 16H8"/></svg></button>');
+      q('.pd-bar',w).insertAdjacentHTML('beforeend',actBtn('copy','본문 복사','data-copy'));
       Object.assign(w,{_text:n.body||'',_note:n.id,_pid:pid,_temp:true,_mid:()=>420,_mini:()=>[136,150]})}
     return w;
   }
@@ -204,12 +204,18 @@ window.HubMobile=(()=>{
   function postWin(pid,poid){ // 로그 글: 종이는 메모와 같고, 길어서 화면을 다 쓴다. 본문은 글 파일에서 읽는다
     const x=pairOf(pid),po=x?.posts.find(n=>n.id===poid);if(!po||!layer)return null;const key=pid+'/'+poid;
     let w=alive(v=>v._post===key);
-    if(!w){w=make('folder',po.title,`<h3>${esc(po.title)}</h3><time class="pn-date">${esc(po.date)}</time><div class="post-body" aria-busy="true"></div>`,'pd-pnote pd-post');q('.pd-body',w).classList.add('pn-body');
-      Object.assign(w,{_post:key,_temp:true,_mini:()=>[150,170]});
-      HubData.post(pid,poid).then(d=>{loadPostFont(d);
-        q('.post-body',w).outerHTML=PostFormat.renderPost(d,{defaults:SITE.type,pair:{a:x.a,b:x.b},style:PostFormat.typeVars(d.type,SITE.type)})},
-        ()=>{q('.post-body',w).outerHTML='<p class="pd-empty">글을 불러오지 못했어요</p>'})}
+    if(!w){w=make('folder',po.title,'','pd-pnote pd-post');const b=q('.pd-body',w);b.classList.add('pn-body');
+      q('.pd-bar',w).insertAdjacentHTML('beforeend',actBtn('link','글 링크 복사','data-link'));
+      Object.assign(w,{_temp:true,_mini:()=>[150,170]});
+      ReadPos.watch(b,()=>stateOf(w)==='open'?w._post:null);postFill(w,x,po)}
     markRead(pid+poid);if(W.folder&&fk==='log')folderTo('log');return w;
+  }
+  function postFill(w,x,po){ // 글 넣기. 이전 글 · 다음 글은 창을 새로 열지 않고 이 창의 내용만 바꾼다 (뒤로 가기는 그대로 목록으로)
+    const key=w._post=x.id+'/'+po.id,b=q('.pd-body',w);setTitle(w,po.title);
+    b.innerHTML=`<h3>${esc(po.title)}</h3><time class="pn-date">${esc(po.date)}</time><div class="post-body" aria-busy="true"></div>${postNav(x,po.id)}`;b.scrollTop=0;
+    HubData.post(x.id,po.id).then(d=>{if(w._post!==key)return;loadPostFont(d);
+      q('.post-body',w).outerHTML=PostFormat.renderPost(d,{defaults:SITE.type,pair:{a:x.a,b:x.b},style:PostFormat.typeVars(d.type,SITE.type)});ReadPos.resume(b,key)},
+      ()=>{if(w._post===key)q('.post-body',w).outerHTML='<p class="pd-empty">글을 불러오지 못했어요</p>'});
   }
   function post(pid,poid,nested){const w=postWin(pid,poid);if(w)open(w,nested)}
 
@@ -245,13 +251,6 @@ window.HubMobile=(()=>{
     card.addEventListener('pointerup',end);card.addEventListener('pointercancel',end);
   }
 
-  async function copy(t){ // clipboard API 가 막힌 곳(http 주소)에서는 예전 방식으로
-    let ok=false;try{await navigator.clipboard.writeText(t);ok=true}catch{
-      const a=document.createElement('textarea');a.value=t;a.readOnly=true;a.style.cssText='position:fixed;left:0;top:0;opacity:0;font-size:16px;user-select:text;-webkit-user-select:text';
-      document.body.append(a);a.select();a.setSelectionRange(0,t.length);try{ok=document.execCommand('copy')}catch{}a.remove()}
-    toast(ok?'복사했어요':'복사하지 못했어요');
-  }
-
   /* ---------- 누르기 ---------- */
   function dock(k){
     if(k==='memo'){if(!W.folder||stateOf(W.folder)!=='mini')folderTo('',p);open(W.folder)} // 작게 둔 폴더는 보던 자리 그대로
@@ -274,7 +273,9 @@ window.HubMobile=(()=>{
     if(stateOf(w)!=='open')return;
     if(t('[data-min]'))return mini(w);
     if(t('[data-klist]'))return HubTalk.leave();if(b=t('[data-kk]'))return HubTalk.enter(b.dataset.kk);
-    if(t('[data-copy]'))return copy(w._text);
+    if(b=t('[data-copy]'))return copyText(w._text,b);
+    if(b=t('[data-link]'))return copyPostLink(...w._post.split('/'),b);
+    if(b=t('.po-nav [data-post]')){const x=pairOf(b.dataset.pair),po=x?.posts.find(n=>n.id===b.dataset.post);if(po){postFill(w,x,po);markRead(x.id+po.id);if(W.folder&&fk==='log')folderTo('log')}return}
     if(t('[data-up]'))return folderTo('',fk?fp:p);
     if(b=t('[data-pair]'))return folderTo('',pairOf(b.dataset.pair));
     if(b=t('[data-f]'))return b.dataset.f==='photos'?open(photosTo(false,fp)):folderTo(b.dataset.f);

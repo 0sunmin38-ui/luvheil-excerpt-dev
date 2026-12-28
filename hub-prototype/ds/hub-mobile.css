@@ -39,7 +39,7 @@
   --m-fill:rgba(255,255,255,.4); --m-fill-btn:rgba(255,255,255,.75); --m-fill-on:rgba(255,255,255,.85);
   --m-press:rgba(28,28,30,.08); --m-shot:#CCD3E0;
   --m-dot-close:#FF5F57; --m-dot-mini:#FEBC2E; --m-dot-full:#28C840;
-  --m-snap:#E5483F; --m-new:#E5332A; --m-copy:#A87B00; --m-focus:#2F6FDB;
+  --m-snap:#E5483F; --m-new:#E5332A; --m-focus:#2F6FDB;
   --m-poster-ink:rgba(255,250,240,.9); --m-poster-line:rgba(255,255,255,.9); --m-orb:rgba(255,255,255,.5);
   --m-toast:rgba(28,28,30,.85); --m-sep:rgba(28,28,30,.15); --m-ring:rgba(255,255,255,.7); --m-shade:#000;   /* shade: 폴더 색을 어둡게 섞을 때 */
   --m-talk-ink:#1F2A35; --m-talk-act:#2B3947; --m-talk-time:#3F4F5E; --m-talk-sub:#666B70; --m-talk-date:rgba(31,48,64,.55);
@@ -107,7 +107,7 @@ body.is-home .space:before{opacity:1;background:var(--m-home-dots);-webkit-mask-
 .pd-dots i{width:12px;height:12px;border-radius:50%;background:var(--m-dot-close);box-shadow:var(--m-sh-dot)}
 .pd-dots button:nth-child(2) i{background:var(--m-dot-mini)}
 .pd-dots button:nth-child(3) i{background:var(--m-dot-full)}
-/* 오른쪽 단추: 상위 폴더(.up) · 대화 목록 · 메모 복사(.pn-act) */
+/* 오른쪽 단추: 상위 폴더(.up) · 대화 목록 · 본문 · 글 링크 복사(.pn-act, 모양은 pair-extra.css) */
 .pd-act{position:absolute;right:0;top:0;height:var(--m-bar);padding:0 16px;font-size:var(--fs-md);font-weight:500}
 .pd-act:active{opacity:.5}
 .pd-act.up{max-width:34%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--m-ink-2)}
@@ -190,9 +190,7 @@ body.is-home .space:before{opacity:1;background:var(--m-home-dots);-webkit-mask-
 .pd-pnote,.pd-pnote.mini{background:var(--m-paper)}
 .pn-body{display:block;overflow:auto;padding:6px 20px 24px;font-size:var(--fs-base);line-height:1.65;overflow-wrap:anywhere}
 .pn-body h3{margin:6px 0 8px;font-size:var(--m-fs-title)}
-.pn-act{position:absolute;right:4px;top:0;display:grid;place-items:center;width:var(--m-hit);height:var(--m-hit);color:var(--m-copy)}
-.pn-act:active{opacity:.5}
-.pn-act svg{width:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round}
+.pn-act{position:absolute;right:4px;top:0;width:var(--m-hit);height:var(--m-hit)}
 /* 로그 글: 종이는 메모와 같다. 글꼴 · 자간 · 줄 간격은 CMS 에서 정한 값(--post-*) */
 .pn-date{display:block;margin:-4px 0 16px;font:var(--fs-sm) var(--font-mono);color:var(--m-ink-3)}
 .pd-post .post-body{line-height:var(--post-lead,1.7)}

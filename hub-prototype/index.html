@@ -13,11 +13,12 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=IBM+Plex+Mono:wght@400;500&family=Lexend:wght@200;300&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
-<link rel="stylesheet" href="ds/hub-page.css?v=18">  <!-- 허브 화면 CSS 하나 (안에서 공용 hub.css 를 먼저 부른다) -->
+<link rel="stylesheet" href="ds/hub-page.css?v=19">  <!-- 허브 화면 CSS 하나 (안에서 공용 hub.css 를 먼저 부른다) -->
 <link rel="stylesheet" href="ds/talk.css?v=7">  <!-- 대화(Talk) 알림·창 (ds/talk.js 와 짝) -->
 <link rel="stylesheet" href="ds/note-win.css?v=6">  <!-- 글 창: 경로 + 왼쪽 목록 -->
 <link rel="stylesheet" href="ds/post.css?v=14">  <!-- 글 본문 서식 (ds/post-format.js 와 짝) -->
-<link rel="stylesheet" href="ds/hub-mobile.css?v=7">  <!-- 휴대폰 화면(820px 이하). 맨 마지막에 부른다 -->
+<link rel="stylesheet" href="ds/pair-extra.css?v=1">  <!-- D-day 칸 · 꽃잎 · 이어 읽기 · 복사 단추 -->
+<link rel="stylesheet" href="ds/hub-mobile.css?v=8">  <!-- 휴대폰 화면(820px 이하). 맨 마지막에 부른다 -->
 </head>
 <body>
 <div class="space" aria-hidden="true"><canvas class="space-aura" id="spaceAura"></canvas></div>
@@ -42,9 +43,12 @@
 <script src="ds/post-format.js?v=10"></script>
 <script src="ds/hub-data.js?v=2"></script>
 <script src="ds/fonts.js?v=1"></script>
-<script src="ds/pair-art.js?v=2"></script>  <!-- 휴대폰 페어 포스터 -->
-<script src="ds/poster-intro.js?v=2"></script>  <!-- 페어 포스터 등장 (넓은 화면 · 휴대폰) -->
-<script src="ds/hub-mobile.js?v=5"></script>  <!-- 휴대폰 창 · 끌기 · 뒤로 가기 -->
+<script src="ds/pair-art.js?v=8"></script>  <!-- 페어 포스터의 점 그림 -->
+<script src="ds/pair-day.js?v=2"></script>  <!-- 기념일 · D-day 칸 -->
+<script src="ds/petals.js?v=2"></script>  <!-- 포스터에 늘 내리는 꽃잎 -->
+<script src="ds/poster-intro.js?v=9"></script>  <!-- 페어 포스터 등장 · 물결 -->
+<script src="ds/read-pos.js?v=1"></script>  <!-- 로그 이어 읽기 -->
+<script src="ds/hub-mobile.js?v=7"></script>  <!-- 휴대폰 창 · 끌기 · 뒤로 가기 -->
 <script>
 /* ===================== 홈 배경: 오라 + 그레인 =====================
    오라: 크기·방향이 다른 타원 8개를 아주 크게 흐려 겹친다. 바깥 녹색 → 안쪽 연노랑 → 가운데 흰빛. 색은 토큰
@@ -106,7 +110,20 @@ const $=s=>document.querySelector(s), app=$('#app');
 const phone=()=>innerWidth<=820; // 휴대폰 화면 (ds/hub-mobile.css 와 같은 기준)
 const pairOf=id=>PAIRS.find(p=>p.id===id);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-function dday(s){const t=new Date();t.setHours(0,0,0,0);const d=Math.round((t-new Date(s+'T00:00'))/864e5);return d>=0?`D+${d+1}`:`D${d}`}
+/* 글 하나의 주소. 받은 사람이 열면 그 글 창이 바로 뜬다 (route · openLinked) */
+const copyPostLink=(pid,poid,btn)=>copyText(`${location.origin}${location.pathname}#/pair/${pid}/log/${poid}`,btn,'글 링크를 복사했어요');
+/* 창 제목줄 오른쪽 끝의 아이콘 단추 (넓은 화면 · 휴대폰 공용, 모양은 pair-extra.css). kind = link | copy. 복사되면 잠깐 체크로 바뀐다 */
+const actBtn=(kind,label,attr='')=>`<button type="button" class="pn-act ic-${kind}" aria-label="${label}" title="${label}" ${attr}></button>`;
+async function copyText(t,btn,msg='복사했어요'){ // clipboard API 가 막힌 곳(http 주소)에서는 예전 방식으로
+  let ok=false;try{await navigator.clipboard.writeText(t);ok=true}catch{
+    const a=document.createElement('textarea');a.value=t;a.readOnly=true;a.style.cssText='position:fixed;left:0;top:0;opacity:0;font-size:16px;user-select:text;-webkit-user-select:text';
+    document.body.append(a);a.select();a.setSelectionRange(0,t.length);try{ok=document.execCommand('copy')}catch{}a.remove()}
+  toast(ok?msg:'복사하지 못했어요');if(ok&&btn){btn.classList.add('done');clearTimeout(btn._t);btn._t=setTimeout(()=>btn.classList.remove('done'),1600)}
+}
+/* 로그 목록 차례 = 날짜가 최근인 것부터 (폴더의 목록과 같다). 이전 글 = 더 오래된 글 */
+const postsByDate=p=>[...p.posts].sort((a,b)=>b.date.localeCompare(a.date));
+function postNav(p,id){const l=postsByDate(p),i=l.findIndex(x=>x.id===id),b=(x,c,t)=>x?`<button type="button" class="${c}" data-pair="${esc(p.id)}" data-post="${esc(x.id)}"><small>${t}</small><span>${esc(x.title)}</span></button>`:'';
+  const h=b(l[i+1],'prev','이전 글')+b(l[i-1],'next','다음 글');return h&&`<nav class="po-nav" aria-label="다른 글">${h}</nav>`}
 /* 읽음 기록: 하루 단위. 날짜(기기 시간 기준)가 바뀌면 비운다. 저장 형식 {day:'YYYY-MM-DD',ids:[...]} */
 const today=()=>new Date().toLocaleDateString('sv-SE');
 const readSaved=(()=>{try{return JSON.parse(localStorage.getItem('hub-read'))||{}}catch{return {}}})();
@@ -124,7 +141,7 @@ function parse(){
   const parts=(location.hash.replace(/^#/,'')||'/').split('/').filter(Boolean);
   if(parts[0]==='pair'){const p=pairOf(parts[1]);if(!p)return{view:'404'};
     // 예전 주소(/gallery · /posts · /read · /cut)는 모두 페어 페이지로. /gallery 는 사진 창을 열어 준다
-    return{view:'pair',pair:p,page:parts[2]==='gallery'?'gallery':'main',base:`pair/${p.id}`}}
+    return{view:'pair',pair:p,page:parts[2]==='gallery'?'gallery':'main',post:parts[2]==='log'&&parts[3]||null,base:`pair/${p.id}`}} // /log/글 = 그 글 창을 연다
   if(parts[0]==='tools'){const t=TOOLS.find(t=>t.id===parts[1]);if(!t||!t.src||t.locked)return{view:'404'};return{view:'tool',tool:t,theme:parts[2],base:`tools/${t.id}/${parts[2]||''}`}}
   return{view:'home',base:'home'};
 }
@@ -133,6 +150,12 @@ function route(){
   if(syncReadDay())curBase=null; // 자정을 넘겨 열어 둔 화면도 다음 이동 때 읽음 표시를 지운다
   if(r.base!==curBase){curBase=r.base;subnavState='closed';render(r);window.scrollTo({top:0})} // 페이지를 옮기면 Tool 메뉴는 닫힌다
   setSubnav(subnavState,r);
+  if(r.post)setTimeout(openLinked,30,r); // 새로고침 때 되살리는 창(winRestore)보다 나중에 열어 맨 앞에 둔다
+}
+function openLinked(r){ // 글 주소로 들어왔다: 글을 열고 주소는 페어 페이지로 되돌린다 (새로고침 · 뒤로 가기가 다시 열지 않게)
+  history.replaceState(history.state,'',`#/pair/${r.pair.id}`);
+  if(!r.pair.posts.some(x=>x.id===r.post)){toast('글을 찾지 못했어요');return}
+  if(phone())HubMobile.post(r.pair.id,r.post);else pdNote(r.pair.id,r.post);
 }
 function render(r){
   const fromHome=!!$('#stage');
@@ -143,7 +166,7 @@ function render(r){
   else if(r.view==='tool')app.innerHTML=Tool(r);
   else app.innerHTML=`<div class="wrap view" style="padding:120px 0"><h1 style="font-family:var(--serif);font-weight:400;font-size:64px;margin:0">이 주소에는 페이지가 없어요</h1><p><a class="linkbtn" href="#/">홈으로 가기</a></p></div>`;
   wire(r);pdScope(r);
-  if(r.view==='pair')PosterIntro.start(r.pair.id,fromHome);
+  if(r.view==='pair'){Petals.start(r.pair);PosterIntro.start(r.pair.id,fromHome)}
 }
 
 /* ===================== views ===================== */
@@ -214,7 +237,7 @@ function PairDesk(p){
    <div class="tag" style="right:22px;top:27%;flex-direction:row-reverse" aria-hidden="true"><i></i><span>· B</span><b>${esc(p.b)}</b></div>
    <svg class="orb" aria-hidden="true"><ellipse/><ellipse/></svg>
    <aside class="pd-info" aria-label="페어 정보">
-    <div><small>SINCE ${p.since.replaceAll('-','.')}</small><div class="dd">${dday(p.since)}</div></div>
+    ${PairDay.html(p.since)}
     <dl><dt>페어</dt><dd>${esc(p.b)} × ${esc(p.a)}</dd><dt>제작자</dt><dd>@${esc(p.owner)}</dd></dl>
    </aside>
   </div></div>
@@ -225,8 +248,8 @@ function pdIcons(p){
   const first=pdPhotosOf(p).find(x=>!x.gift);
   return [['booth','포토부스'],['prompts','프롬프트'],['photos','사진'],['log','로그']].map(([k,t])=>`<button type="button" class="pd-fold" data-go="${k}"><span class="${k==='booth'?'ph':'ic'}"${k==='booth'&&first?` style="--i:${pdUrl(first.src)}"`:''}></span><span>${t}</span></button>`).join('')}
 function pdArt(p){ // 바탕 점묘에 쓸 그림 읽기
-  const src=phone()?PairArt.src(p):p.cover;pdGlyph.pair=p;
-  if(!pdGlyph.img||pdGlyph.src!==src){pdGlyph.img=new Image();pdGlyph.src=src;pdGlyph.img.onload=()=>requestAnimationFrame(pdGlyph);pdGlyph.img.src=src}
+  const src=PairArt.src(p);pdGlyph.pair=p;
+  if(!pdGlyph.img||pdGlyph.src!==src){pdGlyph.img=new Image();pdGlyph.src=src;pdGlyph.img.onload=e=>e.target.decode().catch(()=>{}).then(()=>requestAnimationFrame(pdGlyph));pdGlyph.img.src=src}
 }
 function pdDesk(r){ // 바탕 점묘
   pdArt(r.pair);requestAnimationFrame(pdGlyph);
@@ -304,7 +327,8 @@ function pdMemo(){
 }
 // 폴더 · 글 창 안을 누를 때 (둘이 같이 쓴다). go(m,f) = 그 창 안에서 옮기기, post(pair,id) = 글 열기
 function pdNavClick(e,w,go,post){
-  const t=e.target.closest('[data-home],[data-m],[data-post],[data-prompt],[data-ph]');if(!t)return;
+  const t=e.target.closest('[data-home],[data-m],[data-link],[data-post],[data-prompt],[data-ph]');if(!t)return;
+  if(t.dataset.link){copyPostLink(...t.dataset.link.split('/'),t);return}
   if(t.hasAttribute('data-home')){location.hash='#/';return}
   if(t.dataset.post){post(t.dataset.pair,t.dataset.post);return}
   if(t.dataset.prompt){const[pid,qid]=t.dataset.prompt.split('/');pdPrompt(pid,qid,w);return}
@@ -350,18 +374,18 @@ function pdLaunch(b,open){
 }
 function pdShow(w){pdAim(w,true);void w.offsetWidth;w.classList.remove('closed');pdFront(w);pdSyncDock()}
 
-/* 프롬프트 = 아이폰 메모 앱처럼: 날짜(옆에 복사) · 굵은 제목 · 본문. 프롬프트마다 창 하나 */
+/* 프롬프트 = 아이폰 메모 앱처럼: 날짜 · 굵은 제목 · 본문, 복사는 제목줄 오른쪽 끝. 프롬프트마다 창 하나 */
 const pnDate=d=>{const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(d||'');return m?`${m[1]}년 ${+m[2]}월 ${+m[3]}일`:''};
 function pdPrompt(pid,qid,from){
   const p=pairOf(pid),q=(p?.prompts||[]).find(x=>x.id===qid);if(!q)return;
   const key=pid+'/'+qid;let w=pdFind('pd-pnote',key);
   if(!w){
-    w=pdNewWin('prompt','pd-pnote','<span class="pd-ttl">메모</span>',
-      `<div class="pn-body"><div class="pn-meta"><time></time><button type="button" class="pn-act" aria-label="본문 복사" title="복사"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2.5"/><path d="M16 8V6.5A2.5 2.5 0 0 0 13.5 4h-7A2.5 2.5 0 0 0 4 6.5v7A2.5 2.5 0 0 0 6.5 16H8"/></svg></button></div><h3></h3><p></p></div>`,from);
+    w=pdNewWin('prompt','pd-pnote','<span class="pd-ttl">메모</span>'+actBtn('copy','본문 복사'),
+      `<div class="pn-body"><div class="pn-meta"><time></time></div><h3></h3><p></p></div>`,from);
     w.dataset.key=key;
     w.querySelector('time').textContent=pnDate(q.date);
     w.querySelector('h3').textContent=q.title;w.querySelector('p').textContent=q.body||'';
-    w.querySelector('.pn-act').onclick=()=>{const t=q.body||'';(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>toast('복사했어요'),()=>toast('복사하지 못했어요'))};
+    w.querySelector('.pn-act').onclick=e=>copyText(q.body||'',e.currentTarget);
   }
   pdShow(w);
 }
@@ -466,9 +490,10 @@ function pdView(w,m,poid,f){
   if(po)f='log';const list=po?null:pdList(m,f||'');
   w.querySelector('.pd-side').innerHTML=pdSide(m);
   w.querySelector('.pd-addr').innerHTML=pdCrumb(m,f||'',po?.title);
+  w.querySelector('.pn-act')?.remove();if(po)w.querySelector('.pd-bar').insertAdjacentHTML('beforeend',actBtn('link','글 링크 복사',`data-link="${esc(p.id)}/${esc(po.id)}"`));
   w.dataset.key=po?p.id+'/'+po.id:'f:'+(m||'')+'/'+(f||'');w.dataset.f=f||'';w._ph=list?list.ph:[];if(w.isConnected)pdSyncDock();
-  main.innerHTML=po?`<article class="pd-post"><div class="meta">${esc(p.name)}</div><h3>${esc(po.title)}</h3><div class="post-body" aria-busy="true"></div></article>`:list.html;
-  main.scrollTop=0;
+  main.innerHTML=po?`<article class="pd-post"><div class="meta">${esc(p.name)}</div><h3>${esc(po.title)}</h3><div class="post-body" aria-busy="true"></div>${postNav(p,po.id)}</article>`:list.html;
+  main.scrollTop=0;if(!main._rp){main._rp=1;ReadPos.watch(main,()=>w.classList.contains('closed')||!w.querySelector('.pd-post')?null:w.dataset.key)}
   if(po){ // 본문은 글 파일에서 (글을 열 때 읽는다). 그 사이 창이 다른 화면으로 바뀌었으면 버린다
     const key=w.dataset.key;
     HubData.post(p.id,po.id).then(post=>{
@@ -476,6 +501,7 @@ function pdView(w,m,poid,f){
       loadPostFont(post);
       const html=PostFormat.renderPost(post,{defaults:SITE.type,pair:{a:p.a,b:p.b},style:PostFormat.typeVars(post.type,SITE.type)});
       main.querySelector('.post-body').outerHTML=html;
+      ReadPos.resume(main,key);
     },()=>{if(w.dataset.key===key)main.querySelector('.post-body').outerHTML='<p class="pd-empty">글을 불러오지 못했어요</p>'});
   }
   if(po){markRead(p.id+po.id);$$(`.row[data-pair="${p.id}"][data-post="${po.id}"]`).forEach(r=>r.classList.add('read'))}
@@ -547,8 +573,8 @@ function pdWireWin(w){
     let W2=maxW;if(ratio){const k=a==='prev'?1:.75,chrome=w.offsetHeight-w.offsetWidth*k;W2=Math.min(maxW,(maxH-chrome)/k)}
     if(!ratio)w.classList.add('sized');Object.assign(w.style,{right:'auto',left:(d.left+(d.width-W2)/2)+'px',top:(d.top+pad+34)+'px',width:W2+'px',height:ratio?'':maxH+'px'})});
   const bar=w.querySelector('.pd-bar');
-  bar.addEventListener('dblclick',e=>{if(!e.target.closest('.pd-dots,.pd-addr'))zm.click()});
-  bar.addEventListener('pointerdown',e=>{if(innerWidth<=820||e.target.closest('.pd-dots,.pd-addr a'))return;const r0=w.getBoundingClientRect(),dx=e.clientX-r0.left,dy=e.clientY-r0.top;bar.setPointerCapture(e.pointerId);
+  bar.addEventListener('dblclick',e=>{if(!e.target.closest('.pd-dots,.pd-addr,.pn-act'))zm.click()});
+  bar.addEventListener('pointerdown',e=>{if(innerWidth<=820||e.target.closest('.pd-dots,.pd-addr a,.pn-act'))return;const r0=w.getBoundingClientRect(),dx=e.clientX-r0.left,dy=e.clientY-r0.top;bar.setPointerCapture(e.pointerId);
     const mv=ev=>{w._auto=false;w.style.left=Math.max(-r0.width+90,Math.min(innerWidth-90,ev.clientX-dx))+'px';w.style.top=Math.max(0,Math.min(innerHeight-120,ev.clientY-dy))+'px';w.style.right='auto'};
     const up=()=>{bar.removeEventListener('pointermove',mv);bar.removeEventListener('pointerup',up)};
     bar.addEventListener('pointermove',mv);bar.addEventListener('pointerup',up)});
@@ -621,35 +647,23 @@ function winRestore(){
 }
 addEventListener('pagehide',winSave);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')winSave()});
+/* 브라우저가 그림을 덜 준비한 채 넘겨 점이 하나도 안 찍힐 때가 드물게 있다: 잠깐 뒤 다시 찍는다. 정말 흰 그림일 수도 있어 다섯 번까지만. 다시 찍기로 했으면 true */
+pdGlyph.again=()=>{
+  if(pdGlyph.triedFor!==pdGlyph.img){pdGlyph.triedFor=pdGlyph.img;pdGlyph.tries=0}
+  if(pdGlyph.tries>=5)return false;
+  const img=pdGlyph.img,wait=100*2**pdGlyph.tries++;setTimeout(()=>img.decode().catch(()=>{}).then(()=>{if(pdGlyph.img===img)pdGlyph()}),wait);return true};
 function pdGlyph(){
   if(phone()){if(PairArt.draw(pdGlyph.pair,pdGlyph.img))PosterIntro.drawn();return}
   PairArt.clear();
   const cv=$('#pdGlyph');if(!cv)return;const img=pdGlyph.img;if(!img||!img.complete||!img.naturalWidth)return;
-  const box=cv.getBoundingClientRect(),dpr=devicePixelRatio||1;if(!box.width)return;cv.width=box.width*dpr;cv.height=box.height*dpr;
-  const g=cv.getContext('2d');g.scale(dpr,dpr);const W=box.width,H=box.height;let s=9;const R=()=>(s=(s*16807)%2147483647)/2147483647;
-  // 점묘 자리: 그림 전체가 바탕 안에 들어가게 (가로 그림은 바탕 너비, 세로 그림은 높이 98% 까지).
-  // 바탕이 세로로 긴 좁은 화면에서는 예전처럼 높이에 맞춘다 (넘치는 좌우는 잘린다)
-  const nw=img.naturalWidth,nh=img.naturalHeight,k=W>=H?Math.min(H*.98/nh,W/nw):H*.98/nh;
-  const ih=nh*k,iw=nw*k,ox=(W-iw)/2,oy=(H-ih)/2+(ih>H*.9?10:0),cell=6;
-  const t=document.createElement('canvas'),cols=Math.floor(iw/cell),rows=Math.floor(ih/cell);t.width=cols;t.height=rows;
-  const tg=t.getContext('2d');tg.drawImage(img,0,0,cols,rows);const d=tg.getImageData(0,0,cols,rows).data;
-  // 칸마다: 투명하거나 거의 흰 칸은 비운다. 어두울수록 빽빽한 글자. 밝은 색(꽃잎 등)도 글자가 남게 어둠을 0.6 제곱으로 끌어올린다
-  const set=' .·:-=+*#%@',pts=[];let sum=0,n=0;
-  for(let r=0;r<rows;r++)for(let c=0;c<cols;c++){const k=(r*cols+c)*4,l=(d[k]*.3+d[k+1]*.59+d[k+2]*.11)/255;
-    sum+=d[k+3]<128?1:l;n++;
-    if(d[k+3]<128||l>.94)continue;
-    const v=Math.min(1,Math.pow(1-l,.6)*1.05+.06),ch=set[Math.max(1,Math.min(set.length-1,Math.round(v*(set.length-1))))];
-    const dx=c/cols-.5,dy=r/rows-.45,fall=Math.max(0,1-Math.hypot(dx*1.6,dy*1.2)*1.5);
-    pts.push([ox+c*cell,oy+r*cell,ch,Math.min(1,(.55+.45*v)*(.6+.4*fall))])}
-  // 밝은 표지(흰 바탕 그림)일수록 바탕의 흐린 표지 층을 옅게 — 바탕이 하얗게 바래 흰 점묘가 묻히지 않게
-  const bgEl=document.querySelector('.pd-desk .bg');if(bgEl)bgEl.style.opacity=String(Math.max(.35,Math.min(.9,.9-(sum/n-.5)*1.4)));
-  // 그림자(페어 첫 색) 한 벌 → 흰 글자 한 벌: 밝은 바탕에서도 글자 모양이 또렷하게
+  const W=cv.clientWidth,H=cv.clientHeight;if(!W)return;
+  // 밝은 그림(흰 바탕이 많은 그림)일수록 바탕의 흐린 표지 층을 옅게 — 바탕이 하얗게 바래 흰 점묘가 묻히지 않게
+  const t=Object.assign(document.createElement('canvas'),{width:160,height:90}),tg=t.getContext('2d');tg.drawImage(img,0,0,160,90);const d=tg.getImageData(0,0,160,90).data;
+  let sum=0;for(let k=0;k<d.length;k+=4)sum+=d[k+3]<128?1:(d[k]*.3+d[k+1]*.59+d[k+2]*.11)/255;
+  const bgEl=document.querySelector('.pd-desk .bg');if(bgEl)bgEl.style.opacity=String(Math.max(.35,Math.min(.9,.9-(sum/14400-.5)*1.4)));
   const p1=(getComputedStyle(cv.closest('.pd')||cv).getPropertyValue('--p1')||'#1C1C1E').trim();
-  g.font=`600 ${cell+2}px Menlo,monospace`;g.textBaseline='top';
-  g.fillStyle=p1;for(const[x,y,ch,a]of pts){g.globalAlpha=a*.55;g.fillText(ch,x+.8,y+.8)}
-  g.fillStyle='#fff';for(const[x,y,ch,a]of pts){g.globalAlpha=a;g.fillText(ch,x,y)}
-  g.globalAlpha=1;
-  g.fillStyle='rgba(255,255,255,.2)';for(let y=8;y<H;y+=9)for(let x=8;x<W;x+=9)g.fillRect(x,y,1,1);
+  if(!PairArt.wide(pdGlyph.pair,img,p1)&&pdGlyph.again())return;
+  const g=cv.getContext('2d');let s=9;const R=()=>(s=(s*16807)%2147483647)/2147483647; // 바탕에 흩뿌린 + 표시
   g.font='9px Menlo,monospace';g.fillStyle='rgba(255,255,255,.5)';for(let i=0;i<70;i++)g.fillText('+',R()*W,R()*H);
   PosterIntro.drawn()}
 /* 한 번만 묶는 것들 */
