@@ -48,6 +48,7 @@
 </style>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" media="(max-width:820px)">
 <link rel="stylesheet" href="ds/tokens.css"> <!-- 고리 색을 토큰에서 읽는다(변수만 있는 파일) -->
+<script src="ds/frame-msg.js?v=1"></script>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/"}}</script>
 </head>
 <body>
@@ -192,7 +193,7 @@
   let settleTimer;
   renderer.domElement.addEventListener('pointerdown',()=>{
     dragging=true;clearTimeout(settleTimer);document.body.classList.add('is-turning');markerHost.inert=true;
-    parent.postMessage({type:'clover:turn'},location.origin);
+    parent.postMessage({type:'clover:turn'},FrameMsg.to);
   });
   const finishTurn=()=>{
     if(!dragging)return;
@@ -208,9 +209,9 @@
     pointerX=(e.clientX/innerWidth-.5)*2;pointerY=(e.clientY/innerHeight-.5)*2;
     const now=performance.now();if(now-lastPointerReport<30)return;
     lastPointerReport=now;
-    parent.postMessage({type:'clover:pointer',value:{x:e.clientX/innerWidth,y:e.clientY/innerHeight}},location.origin);
+    parent.postMessage({type:'clover:pointer',value:{x:e.clientX/innerWidth,y:e.clientY/innerHeight}},FrameMsg.to);
   });
-  const leavePointer=()=>{pointerInside=false;parent.postMessage({type:'clover:pointer-leave'},location.origin)};
+  const leavePointer=()=>{pointerInside=false;parent.postMessage({type:'clover:pointer-leave'},FrameMsg.to)};
   document.documentElement.addEventListener('pointerleave',leavePointer);
   addEventListener('blur',leavePointer);
   const tempP=new THREE.Vector3(),tempN=new THREE.Vector3(),tempColor=new THREE.Color();
@@ -405,7 +406,7 @@
       const title=document.createElement('b');title.textContent=p.name;if(/^[ -~]+$/.test(p.name)&&!/[gjpqy]/.test(p.name))copy.classList.add('flat');
       const owner=document.createElement('small');owner.textContent='@'+p.owner.replace(/^@/,'');
       copy.append(title,owner);name.append(icon,copy);
-      const selectPair=e=>{e.preventDefault();e.stopPropagation();parent.postMessage({type:'clover:select',id:p.id},location.origin)};
+      const selectPair=e=>{e.preventDefault();e.stopPropagation();parent.postMessage({type:'clover:select',id:p.id},FrameMsg.to)};
       name.addEventListener('click',selectPair);
       name.addEventListener('touchend',selectPair,{passive:false});
       tag.append(name);markerHost.append(tag);
@@ -433,14 +434,14 @@
   addEventListener('pointerup',e=>{
     if(!press)return;const moved=Math.hypot(e.clientX-press.x,e.clientY-press.y),held=performance.now()-press.t;press=null;
     if(moved>6||held>600||document.body.classList.contains('phone-focus'))return;
-    const id=pickPair(e.clientX,e.clientY);if(id)parent.postMessage({type:'clover:select',id},location.origin);
+    const id=pickPair(e.clientX,e.clientY);if(id)parent.postMessage({type:'clover:select',id},FrameMsg.to);
   });
   renderer.domElement.addEventListener('pointermove',e=>{
     if(dragging||e.pointerType==='touch')return;const now=performance.now();if(now-hoverPickAt<60)return;hoverPickAt=now;
     renderer.domElement.style.cursor=pickPair(e.clientX,e.clientY)?'pointer':'';
   });
   addEventListener('message',e=>{
-    if(e.source!==parent||e.origin!==location.origin)return;
+    if(e.source!==parent||!FrameMsg.ok(e))return;
     if(e.data?.type==='clover:pairs'&&Array.isArray(e.data.value))setPairs(e.data.value);
     if(e.data?.type==='clover:floor'&&Number.isFinite(e.data.value))floor=e.data.value;
     if(e.data?.type==='clover:cover'){covered=!!e.data.value;syncFrame()}

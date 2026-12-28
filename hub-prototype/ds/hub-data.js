@@ -22,7 +22,13 @@
     return out;
   }
 
+  /* 정적 폴더(cms/build_static.py)에는 데이터와 점 그림 원본이 hub-files.js 하나에 들어 있다: {경로: 내용}.
+     더블클릭해 연 화면(file://)에서는 fetch 도, 그림의 색 읽기도 막히기 때문이다. 없으면 늘 하던 대로 파일을 읽는다 */
+  const packed = (root && root.HUB_FILES) || {};
+  const img = src => packed[src] || src;
+
   const getJson = async url => {
+    if (packed[url]) return JSON.parse(JSON.stringify(packed[url]));
     const r = await fetch(url);
     if (!r.ok) throw new Error(url + ' ' + r.status);
     return r.json();
@@ -45,7 +51,7 @@
     return cache.get(k);
   }
 
-  const api = { toPair, load, post };
+  const api = { toPair, load, post, img };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.HubData = api;
 })(typeof window !== 'undefined' ? window : this);

@@ -56,7 +56,7 @@ window.HubMobile=(()=>{
   function sync(){
     if(!layer)return;const view=parse().view,on=a=>[...wins].some(w=>w._app===a&&stateOf(w)!=='off');
     qa('.hub-dock-item[data-open]').forEach(b=>b.classList.toggle('on',on(DOCK[b.dataset.open])));q('#pdHome').classList.toggle('on',view==='home');
-    q('#cloverStageFrame')?.contentWindow?.postMessage({type:'clover:cover',value:[...wins].some(w=>stateOf(w)==='open'&&!w._mid)},location.origin);
+    q('#cloverStageFrame')?.contentWindow?.postMessage({type:'clover:cover',value:[...wins].some(w=>stateOf(w)==='open'&&!w._mid)},FrameMsg.to);
   }
 
   /* ---------- 열고 닫기 = 뒤로 가기 ---------- */

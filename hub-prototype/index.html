@@ -41,14 +41,15 @@
 <div class="toast glass" id="toast" role="status"></div>
 
 <script src="ds/post-format.js?v=10"></script>
-<script src="ds/hub-data.js?v=2"></script>
+<script src="ds/frame-msg.js?v=1"></script>  <!-- 클로버 화면과 주고받는 메시지 -->
+<script src="ds/hub-data.js?v=3"></script>
 <script src="ds/fonts.js?v=1"></script>
 <script src="ds/pair-art.js?v=8"></script>  <!-- 페어 포스터의 점 그림 -->
 <script src="ds/pair-day.js?v=2"></script>  <!-- 기념일 · D-day 칸 -->
 <script src="ds/petals.js?v=2"></script>  <!-- 포스터에 늘 내리는 꽃잎 -->
 <script src="ds/poster-intro.js?v=9"></script>  <!-- 페어 포스터 등장 · 물결 -->
 <script src="ds/read-pos.js?v=1"></script>  <!-- 로그 이어 읽기 -->
-<script src="ds/hub-mobile.js?v=7"></script>  <!-- 휴대폰 창 · 끌기 · 뒤로 가기 -->
+<script src="ds/hub-mobile.js?v=8"></script>  <!-- 휴대폰 창 · 끌기 · 뒤로 가기 -->
 <script>
 /* ===================== 홈 배경: 오라 + 그레인 =====================
    오라: 크기·방향이 다른 타원 8개를 아주 크게 흐려 겹친다. 바깥 녹색 → 안쪽 연노랑 → 가운데 흰빛. 색은 토큰
@@ -249,7 +250,7 @@ function pdIcons(p){
   return [['booth','포토부스'],['prompts','프롬프트'],['photos','사진'],['log','로그']].map(([k,t])=>`<button type="button" class="pd-fold" data-go="${k}"><span class="${k==='booth'?'ph':'ic'}"${k==='booth'&&first?` style="--i:${pdUrl(first.src)}"`:''}></span><span>${t}</span></button>`).join('')}
 function pdArt(p){ // 바탕 점묘에 쓸 그림 읽기
   const src=PairArt.src(p);pdGlyph.pair=p;
-  if(!pdGlyph.img||pdGlyph.src!==src){pdGlyph.img=new Image();pdGlyph.src=src;pdGlyph.img.onload=e=>e.target.decode().catch(()=>{}).then(()=>requestAnimationFrame(pdGlyph));pdGlyph.img.src=src}
+  if(!pdGlyph.img||pdGlyph.src!==src){pdGlyph.img=new Image();pdGlyph.src=src;pdGlyph.img.onload=e=>e.target.decode().catch(()=>{}).then(()=>requestAnimationFrame(pdGlyph));pdGlyph.img.src=HubData.img(src)}
 }
 function pdDesk(r){ // 바탕 점묘
   pdArt(r.pair);requestAnimationFrame(pdGlyph);
@@ -707,7 +708,7 @@ function wire(r){
 function Stage(){
   return `<section class="stage" id="stage" aria-label="초록 글래스 클로버 3D 스테이지">
    <div class="stage-window glass" aria-hidden="true"><canvas class="win-grain" id="winGrain"></canvas><div class="win-bar stage-win-bar"><span class="dot on"></span><span class="dot"></span><span class="dot"></span></div></div>
-   <iframe class="stage-frame" id="cloverStageFrame" src="clover-scene.html?v=36" title="초록 글래스 클로버 3D. 드래그해서 돌릴 수 있어요" loading="eager"></iframe>
+   <iframe class="stage-frame" id="cloverStageFrame" src="clover-scene.html?v=37" title="초록 글래스 클로버 3D. 드래그해서 돌릴 수 있어요" loading="eager"></iframe>
    <div class="stage-glow" aria-hidden="true"></div>
    <button class="clover-dock" id="cloverDock" type="button" aria-label="캐러셀 닫기" title="닫기" aria-hidden="true" tabindex="-1"><span class="x" aria-hidden="true"><svg viewBox="0 0 14 14"><path d="M2.5 2.5l9 9M11.5 2.5l-9 9"/></svg></span></button>
   </section>`;
@@ -717,9 +718,9 @@ function initStage(){paintWinGrain();
   const frame=$('#cloverStageFrame');
   const stage=$('#stage');
   $('#cloverDock')?.addEventListener('click',undockThenClose);
-  const send=(type,value)=>frame?.contentWindow?.postMessage({type,value},location.origin);
+  const send=(type,value)=>frame?.contentWindow?.postMessage({type,value},FrameMsg.to);
   const receive=e=>{
-    if(e.source!==frame.contentWindow||e.origin!==location.origin)return;
+    if(e.source!==frame.contentWindow||!FrameMsg.ok(e))return;
     if(e.data?.type==='clover:pointer'){
       if(stage.classList.contains('phone-open'))return;
       const {x,y}=e.data.value||{};if(!Number.isFinite(x)||!Number.isFinite(y))return;

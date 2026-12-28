@@ -10,6 +10,16 @@ python3 -m http.server 8080 --directory hub-prototype
 # http://localhost:8080/
 ```
 
+## 정적 폴더로 뽑기
+
+```bash
+python3 cms/build_static.py ~/Desktop/hub-static
+```
+
+`index.html` 을 더블클릭해도 열리고, 폴더째 웹 호스팅에 올려도 된다. 허브가 쓰는 파일만 담기고 CMS · 도구 복제본은 빠진다.
+글이나 사진을 고친 뒤에는 같은 명령을 다시 돌린다 (폴더가 통째로 새로 바뀌므로, 뽑은 폴더 안을 직접 고치지 않는다).
+홈의 3D 클로버와 일부 글꼴은 인터넷에서 불러온다.
+
 ## 구조
 
 | 경로 | 설명 |
