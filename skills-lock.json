@@ -7,6 +7,20 @@
       "skillPath": "skills/agent-browser/SKILL.md",
       "computedHash": "13d4c36e4147478e4749ece397f7a37c7ed04cd2697d81f37ba3c241431e085f"
     },
+    "animation-vocabulary": {
+      "source": "emilkowalski/skills",
+      "commit": "3ee2f065beba5b627beba0217d79d17b9c2a8423",
+      "sourceType": "github",
+      "skillPath": "skills/animation-vocabulary/SKILL.md",
+      "computedHash": "da8b5b74890f2f65fc330251f6223e45d5468dfeff4ac432105cd6c65b76a3d0"
+    },
+    "apple-design": {
+      "source": "emilkowalski/skills",
+      "commit": "3ee2f065beba5b627beba0217d79d17b9c2a8423",
+      "sourceType": "github",
+      "skillPath": "skills/apple-design/SKILL.md",
+      "computedHash": "bb6e41b769c7b7357dfdcb46e03fdb7d3ca38cd2038db848b862acb1e6634ede"
+    },
     "brainstorming": {
       "source": "obra/superpowers",
       "commit": "22f0b463e7a5e579904dd6211a520321035526f7",
@@ -14,6 +28,20 @@
       "skillPath": "skills/brainstorming/SKILL.md",
       "computedHash": "a7424777b7f81e3eb9b4556d29fe233553736d8255780d3e1feea190fef61fef",
       "installMode": "copy"
+    },
+    "break-ui": {
+      "source": "emilkowalski/skills",
+      "commit": "3ee2f065beba5b627beba0217d79d17b9c2a8423",
+      "sourceType": "github",
+      "skillPath": "skills/break-ui/SKILL.md",
+      "computedHash": "0f60a4fd1394c35199ef0fd1ece499dbb452d7ab2571fb84f7dedabee07c0e4a"
+    },
+    "choreograph": {
+      "source": "emilkowalski/skills",
+      "commit": "3ee2f065beba5b627beba0217d79d17b9c2a8423",
+      "sourceType": "github",
+      "skillPath": "skills/choreograph/SKILL.md",
+      "computedHash": "ec4050ec126679cd980148763521d996f60911e3fbb1de561b062cc48db2029c"
     },
     "context7-cli": {
       "source": "upstash/context7",
@@ -55,9 +83,10 @@
     },
     "emil-design-eng": {
       "source": "emilkowalski/skills",
+      "commit": "3ee2f065beba5b627beba0217d79d17b9c2a8423",
       "sourceType": "github",
       "skillPath": "skills/emil-design-eng/SKILL.md",
-      "computedHash": "479c09fe9e574178112bbbcd8473c60064539b9687a3c1a6ebd36e1c2370898e"
+      "computedHash": "0cf222ea4ba3fdf76a9d7eab56887d41303288fcdde4d00c68d4f8e403cb1780"
     },
     "executing-plans": {
       "source": "obra/superpowers",
@@ -91,6 +120,13 @@
       "computedHash": "7e24d821d45b8f10773edd9f1a4be2fac90eedae4f8fc8e70e34e27e44d3f3c0",
       "installMode": "copy"
     },
+    "gestures": {
+      "source": "emilkowalski/skills",
+      "commit": "3ee2f065beba5b627beba0217d79d17b9c2a8423",
+      "sourceType": "github",
+      "skillPath": "skills/gestures/SKILL.md",
+      "computedHash": "207bf62239c1d2a1d3c98492906745a7182a715d47e6af1903c8adb83a7aede7"
+    },
     "grilling": {
       "source": "mattpocock/skills",
       "sourceType": "github",
@@ -119,6 +155,13 @@
       "skillPath": "skills/hyperframes-cli/SKILL.md",
       "computedHash": "2be1e4b9c43f376e8ca271496341c7151f04a3731b2845ba0fe59cb6a76470c9"
     },
+    "improve-animations": {
+      "source": "emilkowalski/skills",
+      "commit": "3ee2f065beba5b627beba0217d79d17b9c2a8423",
+      "sourceType": "github",
+      "skillPath": "skills/improve-animations/SKILL.md",
+      "computedHash": "2d2a67436bcd74d8eef0dbfaac3072294867aecbf75b4c85cdf2d5ec447612fc"
+    },
     "mcp-builder": {
       "source": "anthropics/skills",
       "commit": "e4bb5d960d87126ff3b3a8af1a104b7db67560ba",
@@ -127,11 +170,32 @@
       "computedHash": "5a699fa929d99d7e6b1ebe10f13bf960d9ad452b70bd0733efd5d1de9524e285",
       "installMode": "copy"
     },
+    "mobile-native": {
+      "source": "emilkowalski/skills",
+      "commit": "3ee2f065beba5b627beba0217d79d17b9c2a8423",
+      "sourceType": "github",
+      "skillPath": "skills/mobile-native/SKILL.md",
+      "computedHash": "f37e2dcb668dfbba57b0ff386db782a85d7fa6a3db402de5fb45a3182719c3ce"
+    },
     "neon-postgres": {
       "source": "neondatabase/agent-skills",
       "sourceType": "github",
       "skillPath": "skills/neon-postgres/SKILL.md",
       "computedHash": "3a8ff3797936797a24dc444b43cf6f88806b4798ef03e8f96bec92253413969a"
+    },
+    "no-slop-ui": {
+      "source": "LeoStehlik/no-slop-ui",
+      "commit": "50a6a729f009597b3d1b992af475c455bec777ba",
+      "sourceType": "github",
+      "skillPath": "SKILL.md",
+      "computedHash": "7777b5655013d5630ffb0e5ff6a2c8f2c17c9bc4fdf633a0fec13152174a6779"
+    },
+    "prototype": {
+      "source": "emilkowalski/skills",
+      "commit": "3ee2f065beba5b627beba0217d79d17b9c2a8423",
+      "sourceType": "github",
+      "skillPath": "skills/prototype/SKILL.md",
+      "computedHash": "fc31803bc5b429a9cccc292ff49272dd85b08a6d54e61dcac8e860924e05aa65"
     },
     "receiving-code-review": {
       "source": "obra/superpowers",
@@ -172,6 +236,20 @@
       "skillPath": "skills/test-driven-development/SKILL.md",
       "computedHash": "2782702b2cf69ace085ed30d067b6f8bfd2d777ad51770fc5bdae9cb5c1b5c04",
       "installMode": "copy"
+    },
+    "ui-research": {
+      "source": "emilkowalski/skills",
+      "commit": "3ee2f065beba5b627beba0217d79d17b9c2a8423",
+      "sourceType": "github",
+      "skillPath": "skills/ui-research/SKILL.md",
+      "computedHash": "4ec6f54d5873d9902e8a769cf81f9aacf5cdcd8c3404047406ca136127c52954"
+    },
+    "ui-ux-pro-max": {
+      "source": "nextlevelbuilder/ui-ux-pro-max-skill",
+      "commit": "a38d04c3d5c298c851dbe5e6ee1965ee3de42cb5",
+      "sourceType": "github",
+      "skillPath": ".claude/skills/ui-ux-pro-max/SKILL.md",
+      "computedHash": "52d39fe25a1fdeffd28010b02005d60222db855cbf102efb9291cffaa1e3745e"
     },
     "using-git-worktrees": {
       "source": "obra/superpowers",
