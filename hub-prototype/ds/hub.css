@@ -6,7 +6,7 @@
    components.css 는 아직 프로필 메이커·카탈로그(ds/index.html)만 쓴다 — .btn/.tabs 같은 이름이 도구와 겹쳐서,
    이름을 hub- 로 옮기면서 하나씩 parts.css 로 합친다.
    ===================================================================== */
-@import url("tokens.css?v=6");
+@import url("tokens.css?v=7");
 @import url("base.css?v=3");
 @import url("color-picker.css?v=3");
 @import url("parts.css?v=14");

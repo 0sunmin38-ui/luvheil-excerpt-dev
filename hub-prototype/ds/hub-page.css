@@ -6,7 +6,7 @@
    차례: 바탕 · 유리 · 도구 메뉴 · About · 자리 값 · 홈 스테이지 · (잠시 끈) 폰 캐러셀 · 도구 화면 · 페어 바탕 · 창 · 독
    휴대폰(820px 이하)의 창 · 독 · 도구 메뉴 · About · 페어 바탕은 hub-mobile.css
    ===================================================================== */
-@import url("hub.css?v=17");
+@import url("hub.css?v=18");
 @import url("shared.css?v=1");
 
 html,body{height:100%}
@@ -163,12 +163,12 @@ main.pairpage{padding:0;min-height:100vh}
 .pd-desk .line{position:absolute;left:28px;right:28px;display:flex;justify-content:space-between;font:12px "Times New Roman",serif;color:rgba(255,255,255,.9);letter-spacing:.02em;pointer-events:none}
 .pd-desk .line.t{top:46px}.pd-desk .line.b{bottom:12px}
 .pd-desk svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
-.pd-desk .tag{position:absolute;font:10px var(--mono,ui-monospace),monospace;color:#fff;letter-spacing:.06em;display:flex;align-items:center;gap:6px;text-transform:uppercase;pointer-events:none}
+.pd-desk .tag{position:absolute;font:var(--fs-xs) var(--mono,ui-monospace),monospace;color:#fff;letter-spacing:.06em;display:flex;align-items:center;gap:6px;text-transform:uppercase;pointer-events:none}
 .pd-desk .tag b{font:500 15px var(--sans,-apple-system),sans-serif;letter-spacing:0;text-transform:none}
 .pd-desk .tag i{width:7px;height:7px;border-radius:50%;background:#fff;box-shadow:0 0 0 3px rgba(255,255,255,.25)}
 /* 페어 정보 상자 (왼쪽 아래 구석) */
 .pd-info{position:absolute;left:22px;bottom:38px;z-index:1;width:230px;padding:16px 18px;border-radius:20px;color:#fff;background:rgba(255,255,255,.16);-webkit-backdrop-filter:blur(18px) saturate(1.4);backdrop-filter:blur(18px) saturate(1.4);box-shadow:inset 0 0 0 1px rgba(255,255,255,.35)}
-.pd-info small{font-family:var(--mono,ui-monospace),monospace;font-size:10px;letter-spacing:.18em;opacity:.8}
+.pd-info small{font-family:var(--mono,ui-monospace),monospace;font-size:var(--fs-xs);letter-spacing:.14em;opacity:.8}
 .pd-info .dd{font-family:var(--serif,"Instrument Serif"),serif;font-size:56px;line-height:1;margin:4px 0 10px}
 .pd-info dl{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;margin:0;font-size:12px}
 .pd-info dt{opacity:.7}.pd-info dd{margin:0}
@@ -179,7 +179,8 @@ main.pairpage{padding:0;min-height:100vh}
   background:var(--c-glass);-webkit-backdrop-filter:blur(22px) saturate(1.35);backdrop-filter:blur(22px) saturate(1.35);
   border:1px solid var(--edge);box-shadow:var(--shadow-float);transition:opacity .25s,transform .45s var(--spring)}
 .pd-win.closed{opacity:0;transform:scale(.92) translateY(var(--from-y,18px));pointer-events:none;visibility:hidden;transition:opacity .2s,transform .2s,visibility 0s .2s}
-.pd-win:not(.front){background:rgba(255,255,255,.4)}
+.pd-win:not(.front){background:rgba(255,255,255,.5)}
+:is(.pd-win,.about){--c-ink-3:var(--c-ink-glass);--c-ink-2:var(--c-ink-glass);--ink-2:var(--c-ink-glass)} /* 유리 위에서는 옅은 회색이 포스터 색에 묻힌다 */
 .pd-bar{height:40px;flex:none;display:flex;align-items:center;gap:10px;padding:0 12px 0 14px;cursor:grab;user-select:none;-webkit-user-select:none;border-bottom:1px solid rgba(255,255,255,.6)}
 .pd-bar:active{cursor:grabbing}
 .pd-dots{display:flex;gap:7px;padding:4px 0}
@@ -188,6 +189,14 @@ main.pairpage{padding:0;min-height:100vh}
 .pd-dots button:disabled{cursor:default;opacity:1}
 :is(.pd-win,.about) .pd-dots:hover :nth-child(1){background:#FF5F57}:is(.pd-win,.about) .pd-dots:hover :nth-child(2){background:#FEBC2E}:is(.pd-win,.about) .pd-dots:hover :nth-child(3){background:#28C840}
 .about-bar{cursor:default;height:36px}.about-bar:active{cursor:default}
+/* 손가락으로 쓰는 넓은 화면(태블릿): 점은 12px 로 보이고 누르는 자리는 44px. 점 사이 22px × 2 = 두 단추의 자리가 겹치지 않는다 */
+@media (pointer:coarse) and (min-width:821px){
+  :is(.pd-win,.about) .pd-bar{height:44px;padding-left:16px}
+  :is(.pd-win,.about) .pd-dots{gap:10px;padding:0}
+  :is(.pd-win,.about) .pd-dots :is(i,button){position:relative;width:12px;height:12px}
+  :is(.pd-win,.about) .pd-dots i{pointer-events:none}
+  :is(.pd-win,.about) .pd-dots button::after{content:"";position:absolute;inset:-16px}
+}
 .pd-addr{flex:1;min-width:0;height:26px;display:flex;align-items:center;gap:5px;padding:0 12px;border-radius:9px;background:rgba(255,255,255,.55);box-shadow:inset 0 0 0 1px rgba(28,28,30,.06);font-size:12px;color:var(--c-ink-3);white-space:nowrap;overflow:hidden}
 .pd-addr a{cursor:pointer;color:var(--ink-2,#48484D)}.pd-addr a:hover{color:var(--ink);text-decoration:underline}
 .pd-addr b{font-weight:600;color:var(--ink);overflow:hidden;text-overflow:ellipsis}
@@ -202,7 +211,7 @@ main.pairpage{padding:0;min-height:100vh}
 .pd-folder{width:min(640px,50vw)}
 .pd-folder .body{flex:1;display:flex;min-height:0}
 .pd-side{width:150px;flex:none;padding:12px 10px;background:rgba(255,255,255,.22);border-right:1px solid rgba(255,255,255,.55);display:flex;flex-direction:column;gap:2px;font-size:13px}
-.pd-side h5{font-size:10px;font-weight:600;letter-spacing:.08em;color:var(--c-ink-3);margin:6px 8px 4px}
+.pd-side h5{font-size:var(--fs-xs);font-weight:600;letter-spacing:.08em;color:var(--c-ink-3);margin:6px 8px 4px}
 .pd-side button{display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:8px;text-align:left;color:#48484D}
 .pd-side button svg{width:18px;height:18px;flex:none}
 .pd-side button:hover{background:rgba(255,255,255,.45)}
@@ -212,9 +221,9 @@ main.pairpage{padding:0;min-height:100vh}
 .pd-main{flex:1;min-width:0;padding:20px 24px 24px;overflow:auto;overscroll-behavior:contain;background:rgba(255,255,255,.28)}
 .pd-main h2{font-size:28px;font-weight:700;letter-spacing:-.02em;margin:0 0 18px;display:flex;align-items:center;gap:8px}
 .pd-main h2 small{font-size:12px;font-weight:500;color:var(--c-ink-3);letter-spacing:0;margin-left:4px}
-.pd-back{width:28px;height:28px;border-radius:8px;display:grid;place-items:center;font-size:20px;color:var(--gray-500)}
+.pd-back{width:28px;height:28px;border-radius:8px;display:grid;place-items:center;font-size:20px;color:var(--c-ink-3)}
 .pd-back:hover{background:rgba(255,255,255,.6);color:var(--ink)}
-.pd-folders{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:16px 10px}
+.pd-folders{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:16px 10px}
 .pd-fold{display:flex;flex-direction:column;align-items:center;gap:7px;padding:10px 4px;border-radius:12px;font-size:13px}
 .pd-fold:hover{background:rgba(255,255,255,.5)}
 .pd-fold .ic{position:relative;width:78px;height:58px;transition:transform .15s var(--ease-out)}
@@ -269,7 +278,7 @@ main.pairpage{padding:0;min-height:100vh}
 .pd-pnote .pd-bar{border-bottom:0}
 .pn-body{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;padding:2px 22px 26px}
 .pn-meta{position:relative;display:flex;align-items:center;justify-content:center;min-height:32px;margin-bottom:8px}
-.pn-meta time{font-size:12px;color:#8E8E93}
+.pn-meta time{font-size:12px;color:var(--c-ink-3)}
 .pn-body h3{font-size:20px;font-weight:700;letter-spacing:-.01em;line-height:1.25;margin:0 0 8px;color:#1C1C1E}
 .pn-body p{margin:0;font-size:14px;line-height:1.6;color:#1C1C1E;white-space:pre-wrap;overflow-wrap:anywhere;user-select:text;-webkit-user-select:text}
 
@@ -294,7 +303,7 @@ main.pairpage{padding:0;min-height:100vh}
 .pd-snap{width:44px;height:44px;border-radius:50%;background:#E5483F;display:grid;place-items:center;box-shadow:0 0 0 4px rgba(255,255,255,.7),0 4px 10px rgba(229,72,63,.45);transition:transform .3s var(--spring)}
 .pd-snap:active{transform:scale(.9)}
 .pd-snap svg{width:22px;height:22px}
-.pd-count{justify-self:end;font-family:var(--mono,ui-monospace),monospace;font-size:11px;color:var(--c-ink-3)}
+.pd-count{justify-self:end;font-family:var(--mono,ui-monospace),monospace;font-size:11px;color:var(--ink)}
 
 /* 3. 미리보기 (여러 장 넘기기) */
 .pd-prev{width:min(420px,32vw)}
@@ -316,6 +325,7 @@ main.pairpage{padding:0;min-height:100vh}
 .pd-win:hover .pd-rz.c:after{opacity:1}
 .pd-prev .pd-rz.b{display:none}
 /* 포토부스 높이를 바꾸면 사진 칸이 남는 자리를 다 채우고, 사진은 채우기(cover)로 맞춘다 */
+.pd-booth.low:not(.sized) .pd-shot{background:rgba(28,28,30,.08)}.pd-booth.low:not(.sized) .pd-shot .pd-im{background-size:contain;background-color:transparent}
 .pd-booth.sized .pd-shot{aspect-ratio:auto;flex:1;min-height:120px}
 .pd-win.resizing,.pd-win.resizing *{user-select:none;-webkit-user-select:none}
 .pd-win.zooming{transition:left .4s var(--soft),top .4s var(--soft),width .4s var(--soft),height .4s var(--soft)}

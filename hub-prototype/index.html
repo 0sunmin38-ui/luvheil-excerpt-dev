@@ -13,12 +13,12 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=IBM+Plex+Mono:wght@400;500&family=Lexend:wght@200;300&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
-<link rel="stylesheet" href="ds/hub-page.css?v=19">  <!-- 허브 화면 CSS 하나 (안에서 공용 hub.css 를 먼저 부른다) -->
-<link rel="stylesheet" href="ds/talk.css?v=7">  <!-- 대화(Talk) 알림·창 (ds/talk.js 와 짝) -->
+<link rel="stylesheet" href="ds/hub-page.css?v=20">  <!-- 허브 화면 CSS 하나 (안에서 공용 hub.css 를 먼저 부른다) -->
+<link rel="stylesheet" href="ds/talk.css?v=8">  <!-- 대화(Talk) 알림·창 (ds/talk.js 와 짝) -->
 <link rel="stylesheet" href="ds/note-win.css?v=6">  <!-- 글 창: 경로 + 왼쪽 목록 -->
-<link rel="stylesheet" href="ds/post.css?v=14">  <!-- 글 본문 서식 (ds/post-format.js 와 짝) -->
+<link rel="stylesheet" href="ds/post.css?v=15">  <!-- 글 본문 서식 (ds/post-format.js 와 짝) -->
 <link rel="stylesheet" href="ds/pair-extra.css?v=1">  <!-- D-day 칸 · 꽃잎 · 이어 읽기 · 복사 단추 -->
-<link rel="stylesheet" href="ds/hub-mobile.css?v=8">  <!-- 휴대폰 화면(820px 이하). 맨 마지막에 부른다 -->
+<link rel="stylesheet" href="ds/hub-mobile.css?v=9">  <!-- 휴대폰 화면(820px 이하). 맨 마지막에 부른다 -->
 </head>
 <body>
 <div class="space" aria-hidden="true"><canvas class="space-aura" id="spaceAura"></canvas></div>
@@ -462,11 +462,15 @@ function pdBoothFit(){
   img.onload=()=>{
     if(tok!==pdBoothFit.t||!img.naturalWidth)return;
     const ar=img.naturalWidth/img.naturalHeight;w.style.setProperty('--shot-ar',ar);
-    if(w._keep){w._keep=false;return} // 새로고침 뒤 되살린 자리 · 크기는 그대로 둔다
+    if(w._keep){w._keep=false;w.classList.toggle('low',!!w._low);if(w._low)w.style.setProperty('--shot-ar',w._low);return} // 새로고침 뒤 되살린 자리 · 크기는 그대로 둔다
     if(innerWidth<=820||w.classList.contains('sized')||w.classList.contains('closed'))return;
     const r=w.getBoundingClientRect(),chrome=w.offsetHeight-$('#pdShot').offsetHeight;
     const info=pd.scope?$('.pd-info')?.getBoundingClientRect():null;
     const bottom=info&&info.height?info.top-14:innerHeight-hubGnbSpace()-10;
+    // 창을 맨 위로 올려도 정보 상자를 덮는 낮은 화면(태블릿): 사진 칸을 남은 높이만큼만 두고, 사진은 그 안에 통째로 보여 준다
+    const room=bottom-8-chrome,low=room<280/ar;w.classList.toggle('low',low);
+    if(low){const h=Math.max(150,room);w.style.setProperty('--shot-ar',280/h);
+      Object.assign(w.style,{width:'300px',right:'auto',top:'8px',left:(pd.scope?(w._auto?pdSideX('booth',300):r.left):Math.max(8,r.right-300))+'px'});return}
     // 자리에 딱 맞는 크기보다 15% 크게, 적어도 300 (길어지면 아래에서 창을 위로 올린다)
     const bw=Math.round(Math.max(300,Math.min(600,innerWidth*.45,((bottom-r.top-chrome)*ar+20)*1.15)));
     // 그래도 길면(아주 긴 세로 사진) 창을 위로 올린다. 홈에서는 오른쪽에 붙어 있으니 오른쪽 끝을 지킨다
@@ -519,7 +523,10 @@ function pdFrame(){
 function pdSideX(a,w,f=pdFrame()){
   return a==='booth'?Math.max(16,f.left-w+80):Math.max(16,Math.min(innerWidth-16-w,f.right-w+200))}
 addEventListener('resize',()=>{if(innerWidth<=820||!pd.scope)return;const f=pdFrame();
-  ['booth','memo'].forEach(a=>{const w=pdW(a);if(w._auto)w.style.left=pdSideX(a,w.offsetWidth,f)+'px'})});
+  ['booth','memo'].forEach(a=>{const w=pdW(a);if(!w._auto)return;const n=a==='memo'?pdMemoW():w.offsetWidth;if(a==='memo')w.style.width=n+'px';w.style.left=pdSideX(a,n,f)+'px'});
+  clearTimeout(pdBoothFit.rs);pdBoothFit.rs=setTimeout(()=>{if(innerWidth>820&&pd.scope&&pdW('booth')._auto)pdBoothFit()},150)});
+// 폴더 창 너비: 폴더 세 개가 한 줄(540). 좁은 화면에서는 페어 정보 상자 오른쪽 끝까지만
+const pdMemoW=()=>{const i=pd.scope&&$('.pd-info')?.getBoundingClientRect();return i&&i.height?Math.max(PD_MIN.memo[0],Math.min(540,innerWidth-16-i.right-14)):540};
 /* 처음 자리: 조금씩 불규칙하게. 화면이 넉넉하면(바탕 창 옆 여백이 넓으면) 바탕 창 밖으로 걸치기도 한다 */
 function pdPlace(){
   if(innerWidth<=820)return;
@@ -527,7 +534,7 @@ function pdPlace(){
   const put=(a,o)=>{const w=pdW(a);w._saved=null;w._auto=!!pd.scope;w.classList.remove('sized');Object.assign(w.style,{right:'auto',width:'',height:''},o)};
   // 폴더 창 처음 크기: 폴더 세 개가 한 줄에 들어가는 너비(왼쪽 목록 150 + 안쪽 여백 48 + 폴더 104×3 + 사이 10×2 + 테두리),
   // 높이는 그 한 줄이 들어가는 만큼만 (PD_MIN 의 최소 높이)
-  const mw=540,mh=PD_MIN.memo[1],b=pdW('booth');
+  const mw=pdMemoW(),mh=PD_MIN.memo[1],b=pdW('booth');
   if(pd.scope){
     // 페어 페이지: 포토부스는 왼쪽 위, 메모(글 목록)는 오른쪽 아래. 포토부스는 페어 정보 상자 위에서 멈추는 크기로
     const info=$('.pd-info')?.getBoundingClientRect(),infoTop=info&&info.height?info.top:f.bottom-250;
@@ -604,7 +611,7 @@ function pdSnapshot(){
     const s={app:a,z:+st.zIndex||0,rect:{left:st.left,top:st.top,width:st.width,height:st.height,maxHeight:st.maxHeight,right:st.right},
       sized:w.classList.contains('sized'),saved:w._saved||null,auto:!!w._auto,scroll:main?main.scrollTop:0};
     if(a==='memo')Object.assign(s,{m:pd.m,f:pd.f});
-    else if(a==='booth')s.bi=pd.bi;
+    else if(a==='booth'){s.bi=pd.bi;if(w.classList.contains('low'))s.low=w.style.getPropertyValue('--shot-ar')}
     else if(a==='kakao')s.room=window.HubTalk?.cur()||null;
     else if(a==='note'){const k=w.dataset.key||'',fo=pdKeyFolder(k);if(fo)Object.assign(s,fo);else{const[pid,poid]=k.split('/');Object.assign(s,{pid,poid})}}
     else if(a==='prompt'){const[pid,qid]=(w.dataset.key||'').split('/');Object.assign(s,{pid,qid})}
@@ -620,7 +627,7 @@ function pdRestore(list){
   [...list].sort((a,b)=>a.z-b.z).forEach(s=>{
     let w=null;
     if(s.app==='memo'){pd.m=s.m;pd.f=s.f||'';pdMemo();w=pdW('memo');w.classList.remove('closed')}
-    else if(s.app==='booth'){const n=pdBoothList().length;if(!n)return;w=pdW('booth');w._keep=true;pdBoothTo(Math.min(s.bi||0,n-1));pdOpen('booth',1)}
+    else if(s.app==='booth'){const n=pdBoothList().length;if(!n)return;w=pdW('booth');w._keep=true;w._low=s.low||'';pdBoothTo(Math.min(s.bi||0,n-1));pdOpen('booth',1)}
     else if(s.app==='kakao'){if(!window.HubTalk?.show)return;HubTalk.show(s.room);w=pdW('kakao')}
     else if(s.app==='note'){if(s.poid){pdNote(s.pid,s.poid);w=pdFind('pd-note',s.pid+'/'+s.poid)}else{pdFinder(s.m,s.f);w=pdFind('pd-note','f:'+(s.m||'')+'/'+(s.f||''))}}
     else if(s.app==='prompt'){pdPrompt(s.pid,s.qid);w=pdFind('pd-pnote',s.pid+'/'+s.qid)}
