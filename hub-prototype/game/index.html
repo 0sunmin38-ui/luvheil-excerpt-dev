@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>도트 방</title>
+<link rel="stylesheet" href="../fonts/galmuri.css">
+<link rel="stylesheet" href="game.css?v=62">
+</head>
+<body>
+<!-- index.html?pair=cloud9|joy|yun  허브에 붙일 때는 &embed=1 (페어 고르는 줄을 뺀다). 가로 660×524 보다 작으면 휴대폰 배치 -->
+<div id="back" aria-hidden="true"></div>
+<main id="game">
+  <div id="stage">
+    <canvas id="view" tabindex="0" aria-label="게임 화면. 화살표로 고르고 스페이스로 살펴봅니다"></canvas>
+    <div id="stand"></div>
+    <div id="tag" aria-hidden="true"></div>
+  </div>
+  <div id="hud"><div id="hp" role="img"></div><div id="place"><b></b><span></span></div></div>
+  <div id="tools"><section id="slots" aria-label="소지품"></section><button id="snd" type="button" aria-pressed="true" aria-label="소리" title="소리 켜고 끄기"></button></div>
+  <button id="who" class="box" type="button" aria-label="캐릭터 설명 보기"><img alt=""></button>
+  <section id="panel" class="box">
+    <b id="name"></b>
+    <div id="talk"><p id="text"></p><small id="sub"></small><span id="live" aria-live="polite"></span></div>
+    <button id="next" type="button" aria-label="다음 대사"></button>
+  </section>
+  <div id="shade" hidden></div>
+  <section id="card" class="win box" role="dialog" aria-modal="true" aria-labelledby="cName" hidden></section>
+  <section id="look" class="win box" role="dialog" aria-modal="true" aria-labelledby="lName" hidden></section>
+</main>
+<nav id="pairs" aria-label="페어"></nav>
+<script src="data.js?v=62"></script>
+<script src="tone.js?v=62"></script>
+<script src="sprites.js?v=62"></script>
+<script src="rooms.js?v=62"></script>
+<script src="game.js?v=62"></script>
+</body>
+</html>
