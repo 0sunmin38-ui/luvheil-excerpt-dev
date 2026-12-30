@@ -2,7 +2,7 @@
 'use strict';
 const $=s=>document.querySelector(s),VW=320,BH=264;
 const Q=new URLSearchParams(location.search),still=matchMedia('(prefers-reduced-motion:reduce)').matches;
-const {cv}=Sprites,view=$('#view'),ctx=Tone.brush(view.getContext('2d')),body=document.body,game=$('#game'),V='?v=69';
+const {cv}=Sprites,view=$('#view'),ctx=Tone.brush(view.getContext('2d')),body=document.body,game=$('#game'),V='?v=72';
 let dots=1,VH=240,hp=0;const HP=5;
 // cast[0] = 유저(여자, 초상화로만 나온다). cast[1] = 가운데에 서 있는 사람
 let P,D,room,bg,bag,seen,cam=0,camAt=null,camW=VW,scale=3,time=0,hover=null,sel=-1,sound=true;
@@ -49,7 +49,9 @@ function fit(){
   dots=Math.max(1,Math.floor((tall?(h-16)/VH:Math.min(w/336,h/256))*r+.001));if(dots>3)dots-=dots%2;scale=dots/r;
   camW=tall?Math.min(VW,Math.floor((w-24)/scale)):VW;
   view.width=camW*dots;view.height=VH*dots;const v=(k,x)=>body.style.setProperty(k,x);v('--s',scale);v('--item',Math.max(1,Math.floor((tall?2:scale)*r/2+.01))*32/r+'px');v('--vh',VH);v('--vw',camW);v('--u',tall?2:scale);
-  view.style.width=camW*scale+'px'}
+  view.style.width=camW*scale+'px';
+  // 가운데 맞추다 반 픽셀에 걸리면 글자가 깎인다: 남는 자리가 홀수면 1픽셀 밀어 맞춘다
+  const odd=(a,b)=>(Math.round(a*r)-b)%2?1/r+'px':'';game.style.marginLeft=odd(w,camW*dots);game.style.marginTop=odd(h,VH*dots)}
 addEventListener('resize',()=>{fit();if(!line)rest();cam=camTo()});
 const camTo=()=>Math.max(0,Math.min(VW-camW,(camAt??VW/2)-camW/2));
 
@@ -58,7 +60,7 @@ function hearts(up){const el=$('#hp');el.replaceChildren(...Array.from({length:H
 function heal(){if(hp>=HP)return;hp++;hearts(true);beep(660,.08);setTimeout(()=>beep(990,.14),90)}
 
 /* ---------- 가운데에 서 있는 사람: 자리마다 반응이 다르고, 처음 누를 때마다 하트가 찬다 ---------- */
-function stand(){{const im=$('#who img'),[r,h]={claudia:[905/979,108],inah:[664/1004,110],seoyun:[1024/1014,106]}[D.cast[0].id];im.src=`assets/bust-${D.cast[0].id}.webp${V}`;im.alt=D.cast[0].name;body.style.setProperty('--br',r);body.style.setProperty('--bh',h)}
+function stand(){{const im=$('#who img'),[r,h,x=0]={claudia:[905/979,108],inah:[664/1004,110,6],seoyun:[1024/1014,106]}[D.cast[0].id];im.src=`assets/bust-${D.cast[0].id}.webp${V}`;im.alt=D.cast[0].name;body.style.setProperty('--br',r);body.style.setProperty('--bh',h);body.style.setProperty('--bx',x)} // x = 왼쪽으로 옮기기
   const s=D.stand,c=D.cast[1],el=$('#stand');for(const[k,v]of[['--h',s.h],['--x',s.x||0],['--b',s.b||0],['--ratio',s.ratio]])el.style.setProperty(k,v);el.classList.toggle('fade',!!s.fade);
   const z=(i,name,[x,y,w,h],label)=>`<button type="button" tabindex="-1" data-z="${i}" data-name="${esc(name)}" aria-label="${esc(label)}" style="left:${x}%;top:${y}%;width:${w}%;height:${h}%"></button>`;
   el.innerHTML=`<img src="assets/stand-${c.id}.webp${V}" alt="${esc(c.name)}" draggable="false">`+`<i style="top:${s.b>40?56:36}%"></i>`+D.touch.map(([n,r],i)=>z(i,n,r,`${c.name}의 ${n}`)).join('');

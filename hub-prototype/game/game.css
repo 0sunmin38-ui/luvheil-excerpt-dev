@@ -51,8 +51,8 @@ body.embed #pairs{display:none}
 #tag{position:absolute;left:0;top:0;background:var(--dark);color:var(--line);font-size:10px;line-height:20px;padding:0 6px;white-space:nowrap;pointer-events:none;opacity:0}
 #tag.on{opacity:1}
 /* 유저: 액자 없이 오른쪽 아래에 서서 대화창 앞을 가린다. 누르는 자리(i)는 몸 쪽만 */
-body{--bhp:calc(var(--bh)*1px*var(--s));--bw:calc(var(--bhp)*var(--br))}
-#who{position:absolute;z-index:2;right:0;bottom:0;height:var(--bhp);width:var(--bw);pointer-events:none}
+body{--bhp:calc(var(--bh)*1px*var(--s));--bw:calc(var(--bhp)*var(--br));--bxp:calc(var(--bx)*var(--bhp)/var(--bh))}
+#who{position:absolute;z-index:2;right:var(--bxp);bottom:0;height:var(--bhp);width:var(--bw);pointer-events:none}
 #who img{image-rendering:auto;width:100%;height:100%;transition:filter .2s}
 #who.dim img{filter:brightness(.72)}
 #who i{position:absolute;inset:38% 8% 0 14%;pointer-events:auto}
@@ -60,9 +60,9 @@ body{--bhp:calc(var(--bh)*1px*var(--s));--bw:calc(var(--bhp)*var(--br))}
 #ic{position:absolute;left:calc(8px*var(--u));top:calc(50% - var(--item)/2);width:var(--item);height:var(--item)}
 #ic:not([hidden])~#talk{left:calc(12px*var(--u) + var(--item))}
 #name{position:absolute;left:calc(3px*var(--u));top:calc(-11px*var(--u));min-width:calc(42px*var(--u));height:max(24px,12px*var(--u));padding:0 calc(6px*var(--u));display:flex;align-items:center;justify-content:center;white-space:nowrap;font-weight:400;color:var(--dark);border:0 solid;border-image:var(--ui-tab) 11 fill/calc(5.5px*var(--u)) stretch;image-rendering:pixelated}
-#talk{position:absolute;left:calc(8px*var(--u));right:calc(var(--bw) - 4px*var(--u));top:calc(3px*var(--u));bottom:calc(2px*var(--u));display:flex;flex-direction:column;padding-top:calc(5px*var(--u));gap:3px;min-width:0;text-align:left;text-wrap:pretty;overflow:auto;scrollbar-width:none}
+#talk{position:absolute;left:calc(8px*var(--u));right:calc(var(--bw) + var(--bxp) - 4px*var(--u));top:calc(3px*var(--u));bottom:calc(2px*var(--u));display:flex;flex-direction:column;padding:calc(5px*var(--u)) 0 0 4px;gap:3px;min-width:0;text-align:left;text-wrap:pretty;overflow:auto;scrollbar-width:none}
 #text{line-height:1.5}
-#sub{font-size:10px;line-height:1.35;opacity:.72}
+#sub{font-size:10px;line-height:1.35;color:color-mix(in srgb,var(--line) 72%,var(--bg))} /* opacity 를 쓰면 따로 그려지면서 첫 획이 깎인다 */
 #sub:empty{display:none}
 #text .yet{visibility:hidden}
 
@@ -80,7 +80,7 @@ body{--bhp:calc(var(--bh)*1px*var(--s));--bw:calc(var(--bhp)*var(--br))}
 #live{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 #next{position:absolute;inset:0;display:none}
 .talking #next{display:block}
-.talking #next::after{content:"";position:absolute;right:calc(var(--bw) - 4px*var(--u));bottom:calc(2px*var(--u));border:calc(2.5px*var(--u)) solid transparent;border-top-color:var(--acc);border-bottom:0;animation:nod .8s steps(2) infinite}
+.talking #next::after{content:"";position:absolute;right:calc(var(--bw) + var(--bxp) - 4px*var(--u));bottom:calc(2px*var(--u));border:calc(2.5px*var(--u)) solid transparent;border-top-color:var(--acc);border-bottom:0;animation:nod .8s steps(2) infinite}
 .talking.typing #next::after{display:none}
 @keyframes nod{50%{transform:translateY(calc(1px*var(--s)))}}
 #slots{display:grid;grid-template-columns:repeat(5,calc(17px*var(--u)));gap:calc(1px*var(--u))}

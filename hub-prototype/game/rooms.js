@@ -2,11 +2,11 @@
 (function(root){
 'use strict';
 const {R}=root.Sprites;
-const sheet=(name,S,n=24)=>{const im=new Image();im.src='assets/spin-'+name+'.png?v=69';return{im,S,n}};
+const sheet=(name,S,n=24)=>{const im=new Image();im.src='assets/spin-'+name+'.png?v=72';return{im,S,n}};
 const SPIN={bike:sheet('bike',192,36),chalice:sheet('chalice',192,36),bouquet:sheet('bouquet',192,36),rings:sheet('rings',192,36)};
 
 // 2배로 촘촘하게 구운 그림 (assets/, _bake/paddock3d.js · room3d.js 에서 만든다)
-const art=n=>Object.assign(new Image(),{src:'assets/'+n+'.png?v=69'});
+const art=n=>Object.assign(new Image(),{src:'assets/'+n+'.png?v=72'});
 
 /* ---------- Cloud 9: 패독 뒷골목 ---------- */
 const paddock={
