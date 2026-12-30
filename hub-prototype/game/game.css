@@ -42,7 +42,7 @@ body.embed #pairs{display:none}
 #hp .up{animation:up .5s steps(5)}
 @keyframes up{40%{transform:translateY(calc(-4px*var(--u))) scale(1.25)}}
 /* 갈무리는 글자마다 오른쪽에 1px 빈칸이 있어서, 가운데 맞추는 곳은 왼쪽에 1px 을 더해 맞춘다 */
-#place,#tag,#text,#sub,#pairs button,.btn:not(.x),#look b{text-indent:1px}
+#place,#tag,#pairs button,.btn:not(.x),#look b{text-indent:1px}
 #place{text-align:center;margin-top:calc(4px*var(--u));width:max-content;padding:5px 9px;background:var(--dark);font-size:10px;line-height:17px;opacity:0}
 #place b{display:block;font-weight:400}#place span{color:var(--acc)}
 #place.in{animation:place 4s steps(24) forwards}
@@ -50,14 +50,19 @@ body.embed #pairs{display:none}
 #tools{position:absolute;z-index:1;right:calc(5px*var(--u));top:calc(5px*var(--u));display:flex;gap:calc(3px*var(--u))}
 #tag{position:absolute;left:0;top:0;background:var(--dark);color:var(--line);font-size:10px;line-height:20px;padding:0 6px;white-space:nowrap;pointer-events:none;opacity:0}
 #tag.on{opacity:1}
-#who{position:absolute;z-index:2;left:calc(6px*var(--u));bottom:calc(6px*var(--u));width:calc(54px*var(--u));height:calc(54px*var(--u))}
-#who img{image-rendering:auto;width:100%;height:100%;border-radius:calc(3px*var(--u));background:var(--face)}
-#who img.ic{background:linear-gradient(var(--page),var(--bg2));image-rendering:pixelated}
-#panel{position:absolute;z-index:2;left:calc(64px*var(--u));right:calc(6px*var(--u));bottom:calc(6px*var(--u));height:calc(47px*var(--u))}
+/* 유저: 액자 없이 오른쪽 아래에 서서 대화창 앞을 가린다. 누르는 자리(i)는 몸 쪽만 */
+body{--bhp:calc(var(--bh)*1px*var(--s));--bw:calc(var(--bhp)*var(--br))}
+#who{position:absolute;z-index:2;right:0;bottom:0;height:var(--bhp);width:var(--bw);pointer-events:none}
+#who img{image-rendering:auto;width:100%;height:100%;transition:filter .2s}
+#who.dim img{filter:brightness(.72)}
+#who i{position:absolute;inset:38% 8% 0 14%;pointer-events:auto}
+#panel{position:absolute;z-index:2;left:calc(6px*var(--u));right:calc(6px*var(--u));bottom:calc(6px*var(--u));height:calc(47px*var(--u))}
+#ic{position:absolute;left:calc(8px*var(--u));top:calc(50% - var(--item)/2);width:var(--item);height:var(--item)}
+#ic:not([hidden])~#talk{left:calc(12px*var(--u) + var(--item))}
 #name{position:absolute;left:calc(3px*var(--u));top:calc(-11px*var(--u));min-width:calc(42px*var(--u));height:max(24px,12px*var(--u));padding:0 calc(6px*var(--u));display:flex;align-items:center;justify-content:center;white-space:nowrap;font-weight:400;color:var(--dark);border:0 solid;border-image:var(--ui-tab) 11 fill/calc(5.5px*var(--u)) stretch;image-rendering:pixelated}
-#talk{position:absolute;left:calc(5px*var(--u));right:calc(5px*var(--u));top:calc(3px*var(--u));bottom:calc(2px*var(--u));display:flex;flex-direction:column;padding-top:calc(5px*var(--u));gap:3px;min-width:0;text-align:center;text-wrap:balance;overflow:auto;scrollbar-width:none}
+#talk{position:absolute;left:calc(8px*var(--u));right:calc(var(--bw) - 4px*var(--u));top:calc(3px*var(--u));bottom:calc(2px*var(--u));display:flex;flex-direction:column;padding-top:calc(5px*var(--u));gap:3px;min-width:0;text-align:left;text-wrap:pretty;overflow:auto;scrollbar-width:none}
 #text{line-height:1.5}
-#sub{font-size:10px;line-height:1.35;opacity:.72;padding:0 24px}
+#sub{font-size:10px;line-height:1.35;opacity:.72}
 #sub:empty{display:none}
 #text .yet{visibility:hidden}
 
@@ -75,7 +80,7 @@ body.embed #pairs{display:none}
 #live{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 #next{position:absolute;inset:0;display:none}
 .talking #next{display:block}
-.talking #next::after{content:"";position:absolute;right:calc(4px*var(--u));bottom:calc(2px*var(--u));border:calc(2.5px*var(--u)) solid transparent;border-top-color:var(--acc);border-bottom:0;animation:nod .8s steps(2) infinite}
+.talking #next::after{content:"";position:absolute;right:calc(var(--bw) - 4px*var(--u));bottom:calc(2px*var(--u));border:calc(2.5px*var(--u)) solid transparent;border-top-color:var(--acc);border-bottom:0;animation:nod .8s steps(2) infinite}
 .talking.typing #next::after{display:none}
 @keyframes nod{50%{transform:translateY(calc(1px*var(--s)))}}
 #slots{display:grid;grid-template-columns:repeat(5,calc(17px*var(--u)));gap:calc(1px*var(--u))}
@@ -109,10 +114,9 @@ body.embed #pairs{display:none}
 #look canvas{height:calc(96px*var(--s));aspect-ratio:1;cursor:grab;touch-action:none;transform:translateX(var(--dx,0))}
 #look canvas:active{cursor:grabbing}
 
-/* ---------- 휴대폰: 방이 옆으로 따라다니고, 대화창은 가로를 다 쓰고 초상화는 그 위 ---------- */
-.tall #who{width:108px;height:108px;left:10px;bottom:136px}
+/* ---------- 휴대폰: 방이 옆으로 따라다니고, 배치는 넓은 화면과 같다 ---------- */
+.tall{--bhp:calc(var(--bh)*1.8px)}
 .tall #panel{left:10px;right:10px;bottom:10px;height:122px}
-.tall #name{left:116px} /* 초상화 옆 */
 .tall #stand{bottom:calc(min(var(--b),36)*1px*var(--s))}
 .tall #place{margin-top:20px} /* 소지품 줄 아래로 */
 .tall .win{--b:2;width:calc(100% - 24px);padding:16px;max-height:calc(100% - 24px);overflow:auto}

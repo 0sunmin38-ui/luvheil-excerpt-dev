@@ -56,6 +56,7 @@ function atlas(){
   area(1024,832,128,128,()=>{k.r('#000',0,0,128,128);T('#fff','9',60,112,136)});
   area(1152,832,256,144,()=>{k.r('#123048',0,0,256,144);for(let y=24;y<144;y+=24)k.r('#1c4460',0,y,256,2);k.l('#6ff0d0',6,8,110,40,80,66,92,100,36,130,64,170,44,200,90,246,58);k.l('#ff8070',5,8,128,60,118,110,122,160,104,246,118);k.r('#e8f8ff',10,8,80,10)});
   area(1152,976,256,64,()=>{k.r('#d8433c',0,0,256,64);T('#fff','MUGELLO',128,48,46)});
+  area(1152,1056,512,96,()=>{k.r('#000',0,0,512,96);T('#fff','RAVEN',256,84,96)});
   // 성배 무늬 (0,1536,1024,256): 둘레 한 바퀴. 밝을수록 도드라진다
   area(0,1536,1024,256,()=>{k.r('#555',0,0,1024,256);for(const y of[10,236]){k.r('#999',0,y,1024,10);for(let x=0;x<1024;x+=32)k.e('#eee',x+16,y+5,10,8)}
     for(let q=0;q<4;q++){const x=q*256+128;for(const d of[-1,1]){for(let i=0;i<=40;i++){const t=i/40;k.e('#bbb',x+d*(30+t*92),128+Math.sin(t*6.28)*46,6)}for(const[u,v,s]of[[.22,-70,1],[.45,34,-1],[.72,60,1],[.92,-34,-1]]){const X=x+d*(30+u*92),Y=128+v*.9;k.p('#ddd',X,Y-20*s,X+16,Y-4*s,X+10,Y+14*s,X,Y+22*s,X-10,Y+14*s,X-16,Y-4*s);k.l('#777',3,X,Y-14*s,X,Y+18*s)}}
@@ -68,46 +69,79 @@ export const LIB=`
 vec3 tz(vec2 uv,vec4 r){return L(texture(T,(r.xy+clamp(uv,.004,.996)*r.zw)/2048.).rgb);}
 float pg(vec2 p,vec2 v[8]){float d=dot(p-v[0],p-v[0]),s=1.;for(int i=0,j=7;i<8;j=i,i++){vec2 e=v[j]-v[i],w=p-v[i];vec2 b=w-e*clamp(dot(w,e)/dot(e,e),0.,1.);d=min(d,dot(b,b));bvec3 c=bvec3(p.y>=v[i].y,p.y<v[j].y,e.x*w.y>e.y*w.x);if(all(c)||all(not(c)))s=-s;}return s*sqrt(d);}
 float slab(float d,float z,float w,float k){return smx(d,abs(z)-w,k)*.8;}
-// 바이크: x = 앞, y = 위, z = 옆. 바퀴 축은 x ±.71
-vec2 wheel(vec3 q,float w){float l=length(q.xy);vec2 r=vec2((length(vec2((l-.232),q.z*.078/w))-.078)*.62,21.);
-  r=A(r,max(abs(l-.168)-.016,abs(q.z)-w*.72)-.003,22.);float a=atan(q.y,q.x),s=2.*PI/5.;a=mod(a+s*.5,s)-s*.5;vec2 u=vec2(cos(a),sin(a))*l;r=A(r,max(length(vec2(u.y,q.z*.6))-.013-.012*(.17-l),max(.03-u.x,u.x-.165))*.8,22.);r=A(r,cz(q,.034,w*.8)-.004,23.);return r;}
-vec2 bike(vec3 p){
-  vec2 r=vec2(1e3,0);float az=abs(p.z);vec3 m=vec3(p.xy,az);
-  r=U(r,wheel(p-vec3(.71,.31,0),.062));r=U(r,wheel(p-vec3(-.71,.31,0),.095));
-  // 브레이크 디스크 · 캘리퍼
-  vec3 q=m-vec3(.71,.31,.075);float l=length(q.xy);r=A(r,max(max(l-.135,.085-l),abs(q.z)-.004),23.);r=A(r,rb(q-vec3(-.10,.085,.005),vec3(.026,.045,.022),.01),24.);q=m-vec3(-.71,.31,.085);l=length(q.xy);r=A(r,max(max(l-.10,.06-l),abs(q.z)-.004),23.);
-  // 포크 · 앞 흙받기
-  r=A(r,cap(m,vec3(.71,.31,.10),vec3(.60,.57,.10),.026),25.);r=A(r,cap(m,vec3(.60,.57,.10),vec3(.45,.92,.10),.021),24.);
-  q=p-vec3(.71,.31,0);float an=atan(q.y,q.x);r=A(r,max(max(abs(length(vec2(length(q.xy),q.z*.55))-.335)-.006,abs(p.z)-.082),max(.55-an,an-2.35))*.8,20.);
-  // 스윙암 · 엔진
-  r=A(r,smn(cap(m,vec3(-.71,.31,.12),vec3(-.36,.37,.115),.030),cap(m,vec3(-.36,.37,.115),vec3(-.10,.42,.09),.045),.05),23.);
-  float en=rb(p-vec3(-.02,.50,0),vec3(.27,.20,.125),.03);en+=.006*sin(p.y*120.)*step(.45,p.y);r=A(r,en*.8,25.);r=A(r,cz(m-vec3(-.08,.40,.125),.075,.025)-.01,23.);r=A(r,cz(m-vec3(-.08,.40,.15),.045,.012)-.004,25.);
-  // 배기통
-  if(p.z>0.){r=A(r,cap(p,vec3(.05,.24,.12),vec3(-.36,.30,.17),.032),23.);float ex=cap(p,vec3(-.38,.31,.185),vec3(-.70,.47,.195),.056);r=A(r,ex,23.);r=A(r,cap(p,vec3(-.71,.475,.196),vec3(-.755,.497,.197),.046),25.);}
-  // 카울
-  float w=.205-.14*smoothstep(.44,.80,p.x)-.05*smoothstep(.34,.16,p.y);
-  float f1=pg(p.xy,vec2[8](vec2(.70,.80),vec2(.56,.63),vec2(.37,.40),vec2(.25,.16),vec2(-.36,.145),vec2(-.31,.29),vec2(-.02,.44),vec2(.12,.84)));float fa=slab(f1-.012,p.z,w,.05);fa=max(fa,-(rb(m-vec3(.20,.56,.21),vec3(.10,.018,.03),.01)));fa=max(fa,-(rb(m-vec3(.16,.50,.21),vec3(.08,.014,.03),.01)));r=A(r,fa,20.);
-  float f2=pg(p.xy,vec2[8](vec2(.80,.80),vec2(.68,.76),vec2(.40,.78),vec2(.20,.86),vec2(.28,.97),vec2(.46,.99),vec2(.66,.94),vec2(.78,.86)));float no=slab(f2-.01,p.z,.185-.12*smoothstep(.45,.83,p.x),.09);r=A(r,no,20.);
-  float ws=ell(p-vec3(.45,.93,0),vec3(.27,.150,.118));ws=max(ws,-(p.y-.93-.0*p.x));ws=max(ws,.30-p.x);r=A(r,ws*.7,26.);
-  r=A(r,ell(m-vec3(.735,.835,.052),vec3(.05,.024,.034)),27.);
-  // 탱크 · 시트 · 꼬리
-  float tk=ell(p-vec3(.10,.87,0),vec3(.29,.165,.165));tk=smx(tk,-(p.y-.76),.05);tk=smx(tk,-.17-p.x+(p.y-.8)*.4,.05);tk=max(tk,-(ell(m-vec3(-.06,.82,.19),vec3(.15,.09,.06))));r=A(r,tk*.75,20.);r=A(r,cy(p-vec3(.12,1.035,0),.035,.008)-.004,23.);
-  float se=pg(p.xy,vec2[8](vec2(-.10,.80),vec2(-.14,.86),vec2(-.24,.855),vec2(-.46,.875),vec2(-.50,.93),vec2(-.54,.86),vec2(-.40,.80),vec2(-.22,.78)));r=A(r,slab(se-.006,p.z,.115,.03),28.);
-  float ta=pg(p.xy,vec2[8](vec2(-.12,.72),vec2(-.10,.80),vec2(-.44,.84),vec2(-.54,.95),vec2(-.92,1.05),vec2(-.95,1.01),vec2(-.64,.83),vec2(-.34,.72)));r=A(r,slab(ta-.008,p.z,.135-.085*smoothstep(-.4,-.95,p.x),.035),20.);
-  r=A(r,rb(p-vec3(-.945,1.02,0),vec3(.014,.016,.038),.008),29.);
-  // 핸들
-  r=A(r,cap(m,vec3(.40,.93,.08),vec3(.34,.90,.21),.014),23.);r=A(r,cap(m,vec3(.34,.90,.21),vec3(.30,.885,.33),.021),25.);r=A(r,cap(m,vec3(.38,.905,.21),vec3(.37,.89,.33),.007),23.);r=A(r,rb(m-vec3(-.13,.42,.17),vec3(.05,.010,.035),.005),23.);
+// 바이크: x = 앞, y = 위, z = 옆. 바퀴 축은 x ±.71. 검은 레이서: 카울 · 탱크 · 꼬리는 여러 겹, 그 사이로 엔진과 프레임이 보인다
+vec2 wheel(vec3 q,float w,float sd){float l=length(q.xy);vec2 r=vec2((length(vec2((l-.232),q.z*.078/w))-.078)*.62,21.);
+  r=A(r,max(abs(l-.166)-.018,abs(q.z)-w*.74)-.003,22.);float a=atan(q.y,q.x),s=2.*PI/5.;a=mod(a+s*.5,s)-s*.5;vec2 u=vec2(cos(a),sin(a))*l;float y=abs(u.y)-.030*smoothstep(.05,.15,u.x);r=A(r,max(length(vec2(y,q.z*.55))-.010-.008*(.17-l),max(.03-u.x,u.x-.160))*.75,25.);r=A(r,cz(q,.036,w*.85)-.004,23.);
+  // 양쪽 디스크: 구멍 뚫린 바깥 고리 + 금색 받침
+  vec3 d=vec3(q.xy,abs(q.z)-w*.95);if(sd>0.||q.z>0.){float R1=sd>0.?.146:.105,R0=R1-.050;float g=max(max(l-R1-.003*sin(atan(q.y,q.x)*16.),R0-l),abs(d.z)-.0035);r=A(r,g*.9,23.);a=atan(q.y,q.x);s=2.*PI/6.;a=mod(a+s*.5,s)-s*.5;u=vec2(cos(a),sin(a))*l;r=A(r,rb(vec3(u.x-R0*.72,u.y,d.z),vec3(R0*.36,.011,.004),.002),24.);}
   return r;}
+vec2 bike(vec3 p){
+  vec2 r=vec2(1e3,0);float az=abs(p.z),d;vec3 m=vec3(p.xy,az),q;
+  r=U(r,wheel(p-vec3(.71,.31,0),.066,1.));r=U(r,wheel(p-vec3(-.71,.31,0),.098,-1.));
+  // 앞: 캘리퍼 · 포크 · 흙받기
+  q=m-vec3(.612,.375,.088);q.xy=R(.5)*q.xy;r=A(r,rb(q,vec3(.030,.056,.024),.012),24.);r=A(r,cz(vec3(q.x,abs(q.y)-.026,q.z-.024),.012,.004),23.);
+  r=A(r,cz(m-vec3(.71,.31,.105),.030,.018)-.005,25.);r=A(r,cap(m,vec3(.705,.32,.112),vec3(.640,.475,.112),.030),25.);r=A(r,cap(m,vec3(.640,.475,.112),vec3(.50,.80,.112),.025),23.);
+  q=p-vec3(.71,.31,0);float an=atan(q.y,q.x),l=length(q.xy);d=max(abs(length(vec2(l,q.z*.62))-.338)-.007,az-.088);d=max(d,max(.80-an,an-2.55));vec2 f=vec2(q.x+.105,q.y-.20);d=min(d,max(max(abs(f.x+f.y*.42)-.060,abs(f.y)-.13),abs(az-.088)-.007));r=A(r,d*.75,33.);
+  // 뒤: 스윙암 · 체인 · 완충기
+  r=A(r,rb(vec3((m-vec3(-.715,.31,.128)).xy,m.z-.128),vec3(.055,.038,.016),.012),25.);float t=clamp((p.x+.72)/.50,0.,1.);r=A(r,rb(vec3(p.x+.47,p.y-mix(.315,.42,t),az-.122),vec3(.26,mix(.026,.050,t),.018),.010)*.85,25.);r=A(r,cz(m-vec3(-.715,.31,.150),.022,.008)-.004,23.);
+  r=A(r,max(abs(p.y-mix(.365,.445,t))-.008,max(az-.150,.142-az))+max(abs(p.x+.46)-.25,0.),24.);
+  q=p-vec3(-.36,.56,0);q.xy=R(.32)*q.xy;if(length(q)<.3){r=A(r,cy(q,.020,.13),23.);r=A(r,(length(vec2(length(q.xz)-.042,(fract(q.y/.034)-.5)*.034))-.009)*.8+max(abs(q.y)-.095,0.),35.);}
+  // 엔진 · 프레임
+  d=rb(p-vec3(-.06,.48,0),vec3(.25,.16,.130),.03);r=A(r,d,25.);q=p-vec3(.05,.60,0);q.xy=R(-.35)*q.xy;d=rb(q,vec3(.13,.13,.120),.02)+.007*sin(q.y*150.);r=A(r,d*.75,25.);
+  q=m-vec3(-.115,.405,.150);l=length(q.xy);an=atan(q.y,q.x);r=A(r,cz(q,.105,.018)-.008,37.);r=A(r,(length(vec2(l-.088,q.z-.026))-.006),23.);r=A(r,cz(q-vec3(0,0,.024),.056,.010)-.005,25.);{float s=2.*PI/7.,b=mod(an+s*.5,s)-s*.5;r=A(r,length(vec3(cos(b)*l-.100,sin(b)*l,q.z-.028))-.009,23.);}
+  q=m-vec3(-.265,.375,.140);r=A(r,cz(q,.050,.016)-.007,25.);r=A(r,cz(q-vec3(0,0,.02),.020,.006)-.003,23.);
+  r=A(r,rb(vec3(R(.62)*(m.xy-vec2(-.13,.590)),m.z-.150),vec3(.235,.040,.018),.014),36.);r=A(r,rb(vec3(R(-1.35)*(m.xy-vec2(-.315,.440)),m.z-.140),vec3(.115,.040,.018),.014),36.);r=A(r,cz(m-vec3(-.31,.375,.158),.026,.008)-.004,23.);
+  r=A(r,cap(m,vec3(-.27,.63,.09),vec3(-.70,.92,.06),.014),25.);r=A(r,cap(m,vec3(-.33,.50,.09),vec3(-.52,.83,.075),.012),25.);r=A(r,cap(m,vec3(-.20,.62,.165),vec3(.0,.44,.165),.009),25.);
+  // 발판
+  q=m-vec3(-.365,.455,.160);d=max(abs(q.x*.8+q.y*.35)-.022,abs(q.y)-.085);r=A(r,max(d,abs(q.z)-.007)-.003,23.);r=A(r,cap(m,vec3(-.375,.395,.16),vec3(-.375,.395,.235),.011),23.);r=A(r,cap(m,vec3(-.35,.40,.185),vec3(-.235,.385,.185),.007),23.);
+  // 배기: 앞 파이프 넷 · 소음기
+  for(int i=0;i<2;i++){float z=.035+.062*float(i);r=A(r,smn(cap(m,vec3(.20,.56,z),vec3(.385,.47,z),.022),cap(m,vec3(.385,.47,z),vec3(.335,.24,z),.022),.03),34.);}
+  if(p.z>0.){r=A(r,cap(p,vec3(-.30,.235,.09),vec3(-.415,.310,.195),.034),34.);q=p-vec3(-.580,.405,.205);q.xy=R(-.50)*q.xy;d=max(length(q.yz*vec2(1.,1.2))-.066-.012*smoothstep(.2,-.2,q.x),abs(q.x)-.205)-.006;r=A(r,d*.8,38.);r=A(r,max(length(q.yz*vec2(1.,1.2))-.079,abs(q.x+.196)-.020)-.004,23.);r=A(r,max(length(q.yz)-.045,abs(q.x+.22)-.008),21.);r=A(r,max(length(q.yz*vec2(1.,1.2))-.076,abs(q.x-.155)-.010)-.003,23.);}
+  // 아래 카울
+  float w=.185-.11*smoothstep(.34,.13,p.y)-.05*smoothstep(.28,.48,p.x)-.03*smoothstep(-.2,-.46,p.x);
+  float g=pg(p.xy,vec2[8](vec2(.435,.485),vec2(.375,.235),vec2(.235,.125),vec2(-.40,.150),vec2(-.47,.215),vec2(-.12,.285),vec2(.02,.400),vec2(.10,.520)));d=slab(g-.006,p.z,w,.035);
+  q=vec3(R(-.95)*(m.xy-vec2(.245,.345)),m.z-w-.01);d=max(d,-rb(q,vec3(.075,.016,.035),.008));q.y+=.050;d=max(d,-rb(q,vec3(.055,.014,.035),.008));r=A(r,d,32.);
+  // 옆 카울: 바깥 겹이 도드라지고, 뒤쪽은 공기 구멍
+  w=.232-.115*smoothstep(.34,.74,p.x)-.035*smoothstep(.60,.40,p.y)-.03*smoothstep(.80,.94,p.y);
+  g=pg(p.xy,vec2[8](vec2(.70,.800),vec2(.600,.655),vec2(.455,.500),vec2(.080,.480),vec2(-.050,.560),vec2(.030,.700),vec2(-.10,.835),vec2(.40,.900)));d=slab(g-.008,p.z,w,.045);
+  float g2=pg(p.xy,vec2[8](vec2(.115,.545),vec2(.030,.590),vec2(.110,.690),vec2(.060,.745),vec2(.140,.765),vec2(.235,.705),vec2(.170,.640),vec2(.165,.570)));d=max(d,-max(g2,w-.050-az));r=A(r,d,20.);
+  g=pg(p.xy,vec2[8](vec2(.69,.795),vec2(.52,.700),vec2(.30,.665),vec2(.255,.715),vec2(.10,.795),vec2(-.10,.835),vec2(.10,.875),vec2(.42,.880)));r=A(r,slab(g,p.z,w+.016,.030),31.);
+  // 머리: 뾰족한 코, 길게 찢어진 전조등, 공기 흡입구
+  w=.200-.135*smoothstep(.36,.86,p.x)-.05*smoothstep(.90,1.02,p.y);g=pg(p.xy,vec2[8](vec2(.850,.830),vec2(.800,.755),vec2(.620,.700),vec2(.400,.790),vec2(.300,.900),vec2(.430,.995),vec2(.620,.980),vec2(.780,.915)));d=slab(g-.008,p.z,w,.070);
+  vec3 hl=vec3(R(.42)*(m.xy-vec2(.715,.850)),m.z-w-.002);d=max(d,-(rb(hl,vec3(.092,.020,.022),.010)));d=max(d,-rb(p-vec3(.850,.795,0),vec3(.05,.022,.034),.01));r=A(r,d,20.);r=A(r,rb(hl+vec3(0,0,.016),vec3(.082,.012,.006),.004),27.);
+  // 바람막이
+  d=ell(p-vec3(.400,.925,0),vec3(.360,.235,.125));d=max(d,-(p.y-.945-(.70-p.x)*.14));d=max(d,(.300-p.x)+(p.y-1.0)*.25);d=max(d,-(d+.012));r=A(r,d*.6,26.);
+  // 계기판 · 핸들 · 거울
+  r=A(r,rb(p-vec3(.40,.975,0),vec3(.03,.035,.065),.01),25.);r=A(r,cap(m,vec3(.42,.945,.07),vec3(.355,.945,.185),.018),25.);r=A(r,cap(m,vec3(.355,.945,.185),vec3(.300,.925,.325),.022),21.);r=A(r,cap(m,vec3(.298,.925,.330),vec3(.294,.923,.345),.024),22.);r=A(r,cap(m,vec3(.385,.945,.18),vec3(.365,.915,.320),.007),23.);r=A(r,cy(m-vec3(.415,.995,.135),.022,.022)-.004,25.);
+  r=A(r,cap(m,vec3(.560,.985,.105),vec3(.490,1.075,.225),.011),25.);q=m-vec3(.470,1.100,.285);q.xz=R(-.35)*q.xz;q.xy=R(-.12)*q.xy;r=A(r,max(ell(q,vec3(.050,.046,.085)),-q.x-.022)*.8,37.);
+  // 탱크 · 옆판
+  float tk=ell(p-vec3(.095,.895,0),vec3(.300,.175,.178));tk=smx(tk,-(p.y-.775),.05);tk=smx(tk,-.170-p.x+(p.y-.80)*.45,.05);tk=smx(tk,p.x-.345,.06);tk=smx(tk,-(ell(m-vec3(-.075,.825,.205),vec3(.17,.085,.075))),.02);r=A(r,tk*.72,31.);r=A(r,cy(p-vec3(.12,1.070,0),.042,.006)-.004,23.);r=A(r,cy(p-vec3(.12,1.078,0),.022,.005)-.003,25.);
+  g=pg(p.xy,vec2[8](vec2(-.36,.690),vec2(-.40,.790),vec2(-.16,.835),vec2(.02,.800),vec2(.10,.745),vec2(-.02,.690),vec2(-.14,.645),vec2(-.24,.660)));r=A(r,slab(g,p.z,.158,.030),20.);
+  // 안장 · 꼬리
+  float se=pg(p.xy,vec2[8](vec2(-.10,.800),vec2(-.15,.862),vec2(-.27,.850),vec2(-.43,.872),vec2(-.490,.935),vec2(-.53,.86),vec2(-.40,.800),vec2(-.22,.780)));r=A(r,slab(se-.008,p.z,.128,.035),28.);
+  float tw=.140-.095*smoothstep(-.42,-.98,p.x);g=pg(p.xy,vec2[8](vec2(-.34,.730),vec2(-.40,.850),vec2(-.53,.965),vec2(-.90,1.085),vec2(-.965,1.045),vec2(-.86,.945),vec2(-.64,.825),vec2(-.48,.745)));d=slab(g-.006,p.z,tw,.030);r=A(r,d,31.);
+  g=pg(p.xy,vec2[8](vec2(-.50,.880),vec2(-.525,.945),vec2(-.90,1.065),vec2(-.96,1.050),vec2(-.86,.990),vec2(-.74,.930),vec2(-.62,.885),vec2(-.56,.870)));r=A(r,slab(g,p.z,tw+.012,.020),20.);
+  r=A(r,ell(p-vec3(-.670,.975,0),vec3(.185,.070,.092)),28.);r=A(r,rb(p-vec3(-.955,1.035,0),vec3(.012,.014,.040),.006),29.);
+  return r;}
+float sg(vec2 p,vec2 a,vec2 b,float w0,float w1){vec2 q=p-a,e=b-a;float t=dot(q,e)/dot(e,e);return max(abs(dot(q,normalize(vec2(-e.y,e.x))))-mix(w0,w1,clamp(t,0.,1.)),max(-t,t-1.)*length(e));} // 한쪽으로 가늘어지는 띠
 void bikeMat(int m,vec3 p,vec3 n,inout vec3 c,inout float gl,inout float em){
-  if(m==20){c=hx(0x343844);gl=.9;float s=sign(p.z);
-    // 빨간 띠와 숫자
-    float k=p.y-.50-(p.x-.1)*1.15;if(p.y<.80&&abs(k+.30)<.020&&p.x>-.3)c=hx(0xe8443c);if(p.y<.205&&p.x<.30)c=hx(0xe8443c);
-    if(p.x<-.40&&abs(p.y-.885+(p.x+.6)*.22)<.010)c=hx(0xe8443c);if(p.y>.9&&p.x<.32&&p.x>-.2&&abs(abs(p.z)-.055)<.012)c=hx(0xe8443c);
-    vec2 u=vec2(s*(p.x-.31),-(p.y-.62))/.21+.5;if(abs(n.z)>.4&&all(greaterThan(u,vec2(0)))&&all(lessThan(u,vec2(1))))c=mix(c,vec3(1),tz(u,vec4(1024,832,128,128)).r);
-    u=vec2(s*(p.x+.70),-(p.y-.935))/.11+.5;if(abs(n.z)>.4&&all(greaterThan(u,vec2(0)))&&all(lessThan(u,vec2(1))))c=mix(c,vec3(1),tz(u,vec4(1024,832,128,128)).r);}
-  else if(m==21){c=hx(0x33343e);gl=.12;float l=length(vec2(abs(p.x)-.71,p.y-.31));if(abs(l-.222)<.007)c=hx(0xe8443c);}
-  else if(m==22){c=hx(0xe8443c);gl=.7;}else if(m==23){c=hx(0xb4bccc);gl=1.;}else if(m==24){c=hx(0xe8b04c);gl=1.;}else if(m==25){c=hx(0x3e4250);gl=.5;}
-  else if(m==26){c=hx(0x5c6a86);gl=1.;}else if(m==27){c=hx(0xfff4c8);em=.9;}else if(m==28){c=hx(0x2c2e3a);gl=.1;if(abs(abs(p.z)-.085)<.006)c=hx(0xe8443c);}else if(m==29){c=hx(0xff4a44);em=.85;}}
+  const int RED=0xf0443c;float s=sign(p.z);vec2 x=p.xy;
+  if(m==20||m==31||m==32||m==33){c=hx(m==31?0x454a5a:m==32?0x363a48:0x3c404e);gl=m==33?.5:.85;float r=1e3;bool side=abs(n.z)>.30;
+    if(m==20&&side){r=min(r,sg(x,vec2(.50,.545),vec2(.13,.500),.034,.003));r=min(r,sg(x,vec2(.60,.690),vec2(.33,.640),.013,.001));r=min(r,sg(x,vec2(-.90,1.052),vec2(-.52,.905),.020,.006));r=min(r,sg(x,vec2(-.36,.765),vec2(-.04,.735),.012,.002));}
+    if(m==20&&p.x>.42&&p.y>.86)r=min(r,abs(abs(p.z)-.055-.09*(.80-p.x))-.011);
+    if(m==31&&p.x>-.3){if(side)r=min(r,sg(x,vec2(.64,.800),vec2(.20,.800),.014,.002));if(p.y>.97)r=min(r,abs(abs(p.z)-.060)-.010);}
+    if(m==32&&side){r=min(r,sg(x,vec2(.395,.330),vec2(.10,.440),.030,.002));r=min(r,p.y-.165-.03*step(.25,p.x));}
+    if(m==33&&side)r=min(r,sg(x,vec2(.60,.55),vec2(.68,.42),.020,.003));
+    if(r<0.)c=hx(RED);
+    if(side&&m==20){vec2 u=vec2(s*(p.x-.355),-(p.y-.590))/.185+.5;if(all(greaterThan(u,vec2(0)))&&all(lessThan(u,vec2(1))))c=mix(c,vec3(1),tz(u,vec4(1024,832,128,128)).r);}
+    if(side&&m==32){vec2 u=vec2(s*(p.x+.02),-(p.y-.225))/vec2(.30,.066)+.5;if(all(greaterThan(u,vec2(0)))&&all(lessThan(u,vec2(1))))c=mix(c,vec3(1),tz(u,vec4(1152,1056,512,96)).r);}}
+  else if(m==21){c=hx(0x33343e);gl=.12;vec2 q=vec2(abs(p.x)-.71,p.y-.31);float l=length(q);if(p.y<.62&&abs(l-.216)<.0055)c=hx(RED);}
+  else if(m==22){float a=atan(p.y-.31,p.x>0.?p.x-.71:p.x+.71);c=fract(a*5./(2.*PI)+.2)<.66||p.y>.7?hx(RED):hx(0x3a3d4a);gl=.7;}
+  else if(m==23){c=hx(0xb8c0d0);gl=1.;vec2 q=vec2(p.x>0.?p.x-.71:p.x+.71,p.y-.31);float l=length(q),a=atan(q.y,q.x);if(l<.15&&l>.055){float k=p.x>0.?.121:.080;float b=abs(fract(a*16./(2.*PI)+(l>k?.5:0.))-.5);if(abs(abs(l-k)-.010)<.0065&&b<.20)c=hx(0x4c5162);}}
+  else if(m==24){c=hx(0xe8b04c);gl=1.;}else if(m==25){c=hx(0x4a4e5e);gl=.55;}
+  else if(m==26){c=hx(0x55607a);gl=1.;}else if(m==27){c=hx(0xf2f8ff);em=1.1;}else if(m==28){c=hx(0x2a2c37);gl=.12;}else if(m==29){c=hx(0xff4a44);em=.85;}
+  else if(m==34){c=hx(0xc08a5c);gl=1.;}else if(m==35){c=hx(RED);gl=.5;}else if(m==36){c=hx(0x7c8498);gl=.7;}else if(m==37){c=hx(0x343743);gl=.7;}
+  else if(m==38){c=hx(0x4a5062);gl=.8;}}
 `;
 const SCENE=`
 const vec3 BP=vec3(-1.36,0.,1.42);const float BR=-.42;
@@ -140,7 +174,7 @@ vec2 map(vec3 p){
   q=p-vec3(-1.055,1.60,.03);if(p.z<.5&&abs(q.x)<.5){r=A(r,rb(q,vec3(.215,.285,.018),.004),14.);r=A(r,max(rb(q,vec3(.24,.31,.032),.008),-bx(q-vec3(0,0,.05),vec3(.208,.278,.05))),15.);
     vec3 e=q-vec3(0,.50,.06);r=A(r,cap(e,vec3(0,.05,-.10),vec3(0,.05,.05),.012),9.);r=A(r,abs(cone(e-vec3(0,-.03,.05),.10,.035,.09))-.004,9.);r=A(r,ell(e-vec3(0,-.03,.05),vec3(.045,.03,.045)),13.);}
   // 바이크와 스탠드
-  q=toBike(p);d=bx(q-vec3(-.08,.56,0),vec3(1.12,.60,.38));if(d>.2)r=A(r,d,20.);else{r=U(r,bike(q));vec3 m=vec3(q.xy,abs(q.z));r=A(r,cap(m,vec3(-.71,.31,.15),vec3(-.60,.05,.20),.014),30.);r=A(r,cap(m,vec3(-.60,.05,.20),vec3(-1.05,.04,.20),.014),30.);r=A(r,cap(m,vec3(-1.05,.04,0),vec3(-1.05,.04,.20),.014),30.);r=A(r,cap(m,vec3(-.71,.31,.15),vec3(-.98,.04,.20),.012),30.);r=A(r,cz(m-vec3(-.60,.045,.22),.042,.012)-.004,42.);}
+  q=toBike(p);d=bx(q-vec3(-.08,.60,0),vec3(1.12,.64,.40));if(d>.2)r=A(r,d,20.);else{r=U(r,bike(q));vec3 m=vec3(q.xy,abs(q.z));r=A(r,cap(m,vec3(-.71,.31,.15),vec3(-.60,.05,.20),.014),30.);r=A(r,cap(m,vec3(-.60,.05,.20),vec3(-1.05,.04,.20),.014),30.);r=A(r,cap(m,vec3(-1.05,.04,0),vec3(-1.05,.04,.20),.014),30.);r=A(r,cap(m,vec3(-.71,.31,.15),vec3(-.98,.04,.20),.012),30.);r=A(r,cz(m-vec3(-.60,.045,.22),.042,.012)-.004,42.);}
   // 오른쪽 건물
   d=bx(p-vec3(2.95,1.8,-1.4),vec3(2.0,1.8,1.4));float sh=max(max(abs(p.x-2.95)-.72,p.y-2.02),-.12-p.z);d=max(d,-sh);r=A(r,d,3.);
   if(p.z<.4&&p.x>.6){r=A(r,rb(p-vec3(2.95,2.71,.05),vec3(2.02,.26,.07),.01),7.);r=A(r,(bx(p-vec3(2.95,1.,-.09),vec3(.73,1.04,.02))+.010*cos(p.y*2.*PI/.105))*.7,8.);r=A(r,rb(vec3(abs(p.x-2.95)-.745,p.y-1.02,p.z-.01),vec3(.03,1.05,.04),.008),78.);r=A(r,rb(p-vec3(2.95,2.06,.01),vec3(.78,.035,.045),.008),78.);
@@ -185,7 +219,7 @@ void mat(float id,vec3 p,vec3 n,out vec3 c,out float gl,out float em){
   else if(m==11)c=hx(0xa8a8b8)*(.85+.3*n2(p.xy*40.));
   else if(m==12){c=hx(0x8c94ac);gl=.4;}else if(m==13){c=hx(0xfff2cc);em=1.15;}
   else if(m==14)c=tz(vec2((p.x+1.27)/.43,(1.885-p.y)/.57),vec4(1536,320,256,336));else if(m==15)c=hx(0x8a5a44)*(.8+.4*n2(p.xy*vec2(20.,60.)));
-  else if(m>=20&&m<=29)bikeMat(m,toBike(p),R3(n),c,gl,em);
+  else if((m>=20&&m<=29)||(m>=31&&m<=38))bikeMat(m,toBike(p),R3(n),c,gl,em);
   else if(m==30||m==73){c=hx(0xe4463e);gl=.5;}
   else if(m==40){c=hx(0xe0443e);gl=.55;q=p-vec3(-2.76,0,.46);vec2 u=(q.xy-vec2(-.21,.80))/vec2(.05,-.05)+.5;if(n.z>.5&&all(greaterThan(u,vec2(0)))&&all(lessThan(u,vec2(1))))c=mix(hx(0xfff4e4),hx(0x2a2c3a),tz(u,vec4(1024,832,128,128)).r);}
   else if(m==41){c=hx(0x5c647c);gl=.6;}else if(m==42){c=hx(0x2e303c);gl=.2;}else if(m==43){c=hx(0xc8cede);gl=1.;}
@@ -212,7 +246,7 @@ vec3 env(vec3 r){vec3 c=mix(L(vec3(.40,.38,.50)),L(vec3(.62,.74,.98)),smoothstep
 struct Lt{vec3 p;vec3 c;float r;float k;};
 const vec3 SUN=vec3(.1457,.3824,-.9124);
 float sunS(vec3 p){float s=1.,t=.03;for(int i=0;i<140;i++){float h=map(p+SUN*t).x;s=min(s,.5+.5*h*34./t);if(s<.02||t>6.5)break;t+=clamp(h,.02,.30);}s=clamp(s,0.,1.);return s*s*(3.-2.*s);}
-bool metal(float i){return i==22.||i==23.||i==24.||i==43.||i==26.||i==76.||i==80.||i==86.||i==41.;}
+bool metal(float i){return i==22.||i==34.||i==23.||i==24.||i==43.||i==26.||i==76.||i==80.||i==86.||i==41.;}
 vec3 lit(vec3 p,vec3 n,vec3 v,vec3 c,float gl,float id,bool full){
   float o=full?ao(p,n):.8;bool in_=p.z<-.02&&p.x<-1.3;
   vec3 am=mix(vec3(.23,.19,.24),vec3(.25,.31,.47),n.y*.5+.5);if(id==1.)am*=.80;if(in_)am*=.42;
@@ -252,9 +286,9 @@ void main(){
 const BIKE=`#define SZ 192.
 #define ELEV .20
 #define PPU 84.
-#define CEN vec3(0,.56,0)
-#define MET(i) (i==22.||i==23.||i==24.||i==26.)
-vec2 map(vec3 p){p=turn(p);float d=bx(p-vec3(-.08,.56,0),vec3(1.10,.60,.36));if(d>.2)return vec2(d,0.);return bike(p);}`;
+#define CEN vec3(-.06,.60,0)
+#define MET(i) (i==22.||i==23.||i==24.||i==26.||i==34.)
+vec2 map(vec3 p){p=turn(p);float d=bx(p-vec3(-.08,.60,0),vec3(1.10,.64,.40));if(d>.2)return vec2(d,0.);return bike(p);}`;
 const CHAL=`#define SZ 192.
 #define ELEV .30
 #define PPU 76.

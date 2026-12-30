@@ -6,7 +6,8 @@ export const W=640,H=528,EYE=[0,1.55,7.5],PX=100,HORIZON=145;
 export const project=(x,y,z)=>{const s=PX*EYE[2]/(EYE[2]-z);return[320+x*s,HORIZON+(EYE[1]-y)*s]};
 
 /* ---------- 평평한 그림들: 창밖 · 그림 · 벽지 · 러그 (1024×1024 한 장) ---------- */
-function atlas(){
+export const art={}; // bake.js 가 넣어 준다: roses · mary (액자 그림), mirror (거울에 비친 방)
+export function atlas(){
   const c=canvas(1024,1024),g=c.getContext('2d'),k=kit(g),r=rng(23);
   // 창밖 (0,0,256,420)
   g.save();g.beginPath();g.rect(0,0,256,420);g.clip();k.v(0,0,256,420,'#141f48','#28407c','#5470b4','#a3aede');
@@ -16,10 +17,8 @@ function atlas(){
   k.r('#28315f',55,196,9,24);k.r('#f4f8ff',53,193,13,5);hill('#c6d5f6',336,10,.03,2.4);hill('#eef4ff',372,8,.022,.4);
   const fir=(x,y,h)=>{for(let i=0;i<5;i++){const w=h*(.13+i*.085),Y=y-h+i*h*.19;k.p('#20405a',x,Y,x+w,Y+h*.28,x-w,Y+h*.28);k.p('#f4f9ff',x,Y,x+w*.7,Y+h*.2,x+w*.25,Y+h*.14,x-w*.15,Y+h*.2,x-w*.65,Y+h*.18)}k.r('#2a2434',x-2,y-h*.06,4,h*.1)};fir(24,376,92);fir(60,392,66);fir(228,384,110);fir(196,398,62);
   for(let i=0;i<70;i++)k.e('rgba(255,255,255,.85)',r()*256,r()*400,1.2+r()*1.6);g.restore();
-  // 풍경화 (256,0,320,170)
-  g.save();g.translate(256,0);g.beginPath();g.rect(0,0,320,170);g.clip();k.v(0,0,320,170,'#46559a','#8f86bc','#f0b49c','#f6d8b0');k.glow('#fff0c8',250,84,60,.8);k.e('#fff4d6',250,84,13);k.p('#8f9ccc',0,104,50,54,96,96,150,44,214,104,270,70,320,100,320,170,0,170);k.p('#f4f8ff',32,72,50,54,70,72,58,68,48,78);k.p('#f4f8ff',126,66,150,44,176,68,158,62,146,74);k.p('#e8effc',0,124,90,108,180,122,320,112,320,170,0,170);for(const[x,h]of[[22,54],[44,40],[272,58],[298,44],[250,34]])for(let i=0;i<4;i++)k.p('#2c4a5e',x,134-h+i*h*.2,x+7+i*3,134-h*.6+i*h*.2,x-7-i*3,134-h*.6+i*h*.2);k.r('#70382f',142,108,38,24);k.p('#fff',134,110,161,88,188,110);k.r('#ffd27a',152,114,9,10);k.p('#c6d4ee',150,132,172,132,196,170,130,170);g.restore();
-  // 초상화 (576,0,150,190)
-  g.save();g.translate(576,0);g.beginPath();g.rect(0,0,150,190);g.clip();k.v(0,0,150,190,'#54403a','#7a5642','#3a2a2a');k.glow('#c08a5a',50,60,80,.5);k.p('#1c1a2a',4,190,14,138,50,118,100,118,136,138,146,190);k.p('#2e2b42',14,138,50,118,62,150,40,190,8,190);k.p('#f2ebe0',58,116,92,116,75,166);k.p('#8a2a3c',69,124,81,124,84,160,75,172,66,160);k.p('#d8aa8a',62,96,88,96,90,120,75,130,60,120);k.e('#eac4a2',75,74,25,33);k.p('#c89878',75,60,81,84,74,87);k.p('#d8a884',88,56,100,70,96,96,82,106);k.p('#a09ca6',48,72,46,44,60,30,92,30,104,46,102,72,96,56,72,48,54,56);k.p('#c8c4cc',52,50,62,34,84,33,66,44);k.l('#3a2a30',2.4,60,68,70,66);k.l('#3a2a30',2.4,82,66,92,68);k.e('#2a2434',66,73,2.6);k.e('#2a2434',86,73,2.6);k.l('#9a5a50',2,68,95,84,95);g.restore();
+  // 액자 그림 둘 (520,200,220,280) (760,200,220,280), 거울 속 (512,500,512,512)
+  g.imageSmoothingQuality='high';if(art.roses)g.drawImage(art.roses,520,200,220,280);if(art.mary)g.drawImage(art.mary,760,200,220,280);if(art.mirror)g.drawImage(art.mirror,512,500);
   // 벽지 한 칸 (0,512,128,160)
   g.save();g.translate(0,512);k.r('#3b5f86',0,0,128,160);for(let x=0;x<128;x+=32){k.r('#406690',x,0,15,160);k.r('#355679',x+15,0,1.5,160);k.r('#355679',x+31,0,1.5,160)}
   const dam=(x,y)=>{const a='#6490b2',b='#2c4a70',h='#8db4cc';for(const[q,o]of[[b,1.6],[a,0]]){k.e(q,x+o,y+o,7,17);for(const d of[-1,1]){k.l(q,4,x+d*3+o,y+20+o,x+d*17+o,y+13+o,x+d*23+o,y-2+o,x+d*17+o,y-11+o);k.e(q,x+d*15+o,y-12+o,4.6);k.l(q,3.4,x+d*4+o,y-14+o,x+d*12+o,y-27+o);k.e(q,x+d*12+o,y-29+o,3.6);k.l(q,3,x+d*4+o,y+22+o,x+d*13+o,y+31+o);k.e(q,x+d*14+o,y+31+o,3)}k.e(q,x+o,y-27+o,4,8);k.e(q,x+o,y+31+o,3.4,7)}k.e('#3b5f86',x,y+2,3.2,9);k.e(h,x-2,y-7,1.4,4.4);k.e(h,x-1,y-29,1.2,3)};
@@ -60,7 +59,7 @@ vec2 U(vec2 a,vec2 b){return a.x<b.x?a:b;}
 vec2 A(vec2 a,float d,float i){return d<a.x?vec2(d,i):a;}
 // 폭신한 베개: 귀퉁이는 얇고 가운데가 부푼다
 float pil(vec3 p,vec3 b,float s){vec2 u=clamp(p.xy/b.xy,-1.,1.);float f=(1.-pow(abs(u.x),2.6))*(1.-pow(abs(u.y),2.6));float t=b.z*(.16+.84*pow(max(f,0.),.42));vec2 e=b.xy*(1.-.07*(1.-u.yx*u.yx));vec2 q=abs(p.xy)-e+.03;
-  float w=.016*rid(p.xy*7.+s)*smoothstep(0.,.5,f)+.012*rid(vec2(atan(p.y,p.x)*3.,length(p.xy)*4.)+s);float d=max(length(max(q,0.))+min(max(q.x,q.y),0.)-.03,abs(p.z)-t+w);return d*.62;}
+  float w=.007*sin(p.x*5.+s)*(1.-u.y*u.y)*f;float d=max(length(max(q,0.))+min(max(q.x,q.y),0.)-.03,abs(p.z)-t+w);return d*.62;}
 const vec3 SO=vec3(-1.78,0.,1.0),BE=vec3(2.52,0.,.34);const float BA=.27;
 vec3 toBed(vec3 p){p-=BE;p.xz=R(BA)*p.xz;return p;}
 
@@ -76,37 +75,31 @@ float sofa(vec3 q,out float ma){
   vec3 a=vec3(abs(q.x)-.86,q.y,q.z-.03);float ar=rb(a-vec3(0,.32,0),vec3(.085,.30,.385),.04);float ro=cz(a-vec3(.02,.63,0),.125,.39)-.012;ar=smn(ar,ro,.05);
   float fr=length(a.xy-vec2(.02,.63));if(a.z>.36&&fr<.125)ar+=.007*sin(fr*95.);m=min(m,ar*.8);
   return m;}
+// 이불: 윗면은 판판하고, 옆은 곧게 떨어져 밑단이 일자로 끝난다. 주름은 모서리에서 시작해 아래로 갈수록 부드럽게 벌어진다
+float fall(float per){return sin(per*9.+1.3*sin(per*2.7+.8))+.35*sin(per*21.+2.);} // 가장자리에서 떨어지는 주름 (+ 가 골)
 float duvet(vec3 q){
-  float y=q.y;vec3 c=q-vec3(0,.37,1.10);
-  float side=smoothstep(.52,.30,y);
-  float per=q.z*1.+q.x*1.;
-  float fold=side*(.030*sin(per*21.+3.*n2(vec2(per*3.,2.)))+.018*sin(per*43.+1.));
-  float d=rb(c,vec3(.80,.24,.96),.12)+fold;
-  float top=smoothstep(.50,.58,y);
-  float qx=tuft(vec2(q.x/.40,q.z/.40));
-  d-=top*(.030*qx-.034*rid(vec2(q.x*2.3+q.z*.7,q.z*1.7)+4.)-.012*rid(vec2(q.x*6.,q.z*5.)));
-  return d*.6;}
+  vec2 c=abs(q.xz-vec2(0,1.10))-vec2(.80,.96)+.13;float s=length(max(c,0.))+min(max(c.x,c.y),0.)-.13;
+  float dn=smoothstep(.56,.12,q.y),per=q.z+q.x;s+=dn*(-.040+.034*fall(per));
+  float top=q.y-.625+.007*sin(q.x*3.4+1.)*sin(q.z*2.6);
+  float d=smx(s,top,.13);d+=.005*(1.-smoothstep(.004,.012,abs(q.y-.165)))*step(.3,dn);
+  return smx(d,.105-q.y,.02)*.8;}
 float headH(float x){float u=clamp(abs(x)/.80,0.,1.);return 1.02+.42*pow(cos(u*PI*.5),1.35)+.03*smoothstep(.8,1.,u);}
 vec2 bed(vec3 q){
   vec2 r=vec2(1e3,0);
   float hh=headH(q.x);float o=max(q.y-hh,abs(q.x)-.80);float hb=max(o*.75,abs(q.z+.02)-.055)-.012;r=A(r,hb,24.);
-  float in_=max(q.y-hh+.095,abs(q.x)-.70);float tf=tuft(vec2(q.x/.26,q.y/.26));float v=max(in_*.75,abs(q.z-.035)-.022-.040*tf);r=A(r,v*.7,25.);
-  float rim=length(vec2(max(abs(o+.05)-.012,0.),q.z-.045))-.022;if(q.y>.5)r=A(r,rim*.7,24.);
-  vec3 p=vec3(abs(q.x)-.83,q.y,q.z);r=A(r,cy(p-vec3(0,.55,0),.045,.55),24.);r=A(r,tor(p-vec3(0,.95,0),.045,.018),23.);r=A(r,length(p-vec3(0,1.17,0))-.066,23.);r=A(r,ell(q-vec3(0,1.40,.045),vec3(.085,.05,.03)),23.);
+  // 원목 머리판: 테두리 안쪽을 파고, 세로로 나눈 돋을 판 셋
+  float in_=max(q.y-hh+.100,abs(q.x)-.715);r=A(r,(length(vec2(in_,q.z-.040))-.017)*.75,24.);float px=abs(q.x)<.235?abs(q.x):abs(abs(q.x)-.475);float pa=max(max(in_+.055,px-(abs(q.x)<.235?.195:.195)),.62-q.y);r=A(r,(max(pa,abs(q.z-.040)-.012)-.010)*.7,45.);r=A(r,(length(vec2(pa+.045,q.z-.056))-.008)*.8,24.);
+  float rim=length(vec2(max(abs(o+.04)-.020,0.),q.z-.045))-.024;if(q.y>.5)r=A(r,rim*.7,24.);
+  vec3 p=vec3(abs(q.x)-.83,q.y,q.z);r=A(r,cy(p-vec3(0,.55,0),.050,.55),24.);r=A(r,tor(p-vec3(0,.97,0),.050,.018),24.);r=A(r,cy(p-vec3(0,1.11,0),.036,.02),24.);r=A(r,ell(p-vec3(0,1.185,0),vec3(.060,.072,.060)),24.);
   r=A(r,rb(q-vec3(0,.22,1.05),vec3(.77,.10,.98),.02),24.);
   float d=duvet(q);r=A(r,d,26.);
   // 접어 넘긴 시트
-  float sh=max(d-.030+.010*sin(q.x*16.+3.*n2(q.xz*4.)),abs(q.z-.62-.03*sin(q.x*5.))-.13);r=A(r,sh*.8,28.);
-  // 체크 담요: 이불 모양을 그대로 덮고 가장자리는 삐뚤게
-  float e=1.36+.05*sin(q.x*3.1+1.)+.02*sin(q.x*9.);float pl=smx(d-.032-.012*rid(q.xz*3.5+9.),e-q.z,.03);r=A(r,pl*.8,27.);
+  float sh=max(d-.024,abs(q.z-.66-.008*sin(q.x*4.))-.13)-.006;r=A(r,sh*.8,28.);
+  
   vec3 a=q-vec3(-.38,.80,.24);a.yz=R(.62)*a.yz;a.xy=R(.05)*a.xy;r=A(r,pil(a,vec3(.37,.25,.15),1.),28.);
   a=q-vec3(.40,.81,.23);a.yz=R(.58)*a.yz;a.xy=R(-.06)*a.xy;r=A(r,pil(a,vec3(.37,.25,.15),5.),28.);
-  a=q-vec3(-.20,.80,.43);a.yz=R(.72)*a.yz;a.xy=R(-.16)*a.xy;r=A(r,pil(a,vec3(.24,.19,.12),9.),29.);
-  a=q-vec3(.30,.79,.44);a.yz=R(.70)*a.yz;a.xy=R(.2)*a.xy;r=A(r,pil(a,vec3(.22,.18,.11),12.),30.);
-  // 쟁반과 케이크
-  vec3 k=q-vec3(-.34,.665,1.06);if(length(k)<.45){r=A(r,cy(k,.185,.008)-.006,23.);r=A(r,cy(k-vec3(0,.022,0),.145,.006)-.004,32.);
-    float w=.007*sin(atan(k.z,k.x)*16.);r=A(r,cy(k-vec3(0,.085,0),.112,.052)-.008,31.);r=A(r,(length(vec2(length(k.xz)-.112,k.y-.137+w))-.020)*.8,33.);r=A(r,(length(vec2(length(k.xz)-.118,k.y-.036-w*.6))-.016)*.8,33.);
-    float an=atan(k.z,k.x),s=PI/4.,ai=(floor(an/s)+.5)*s;vec3 ch=vec3(cos(ai)*.072,.165,sin(ai)*.072);r=A(r,length(k-ch)-.021,34.);r=A(r,cy(k-vec3(0,.205,0),.009,.062),35.);}else r=A(r,length(k)-.32,31.);
+  a=q-vec3(-.20,.80,.43);a.yz=R(.72)*a.yz;a.xy=R(-.16)*a.xy;r=A(r,pil(a,vec3(.27,.20,.13),9.),29.);
+  a=q-vec3(.30,.79,.44);a.yz=R(.70)*a.yz;a.xy=R(.2)*a.xy;r=A(r,pil(a,vec3(.26,.19,.12),12.),31.);
   return r;}
 float arch2(vec2 p,float w,float y0,float y1){return max(p.y>y1?length(p-vec2(0,y1))-w:abs(p.x)-w,y0-p.y);}
 vec2 fire(vec3 p){
@@ -176,7 +169,7 @@ vec2 small(vec3 p){
   // 벽 등
   q=vec3(abs(p.x)-.93,p.y-1.93,p.z-.12);if(length(q)<.4){r=A(r,ell(q-vec3(0,-.17,-.10),vec3(.045,.075,.025)),23.);r=A(r,cap(q,vec3(0,-.17,-.09),vec3(0,-.13,.02),.010),23.);r=A(r,cap(q,vec3(0,-.13,.02),vec3(0,-.03,.0),.012),23.);r=A(r,abs(cone(q-vec3(0,-.05,0),.088,.052,.15))-.003,47.);r=A(r,tor(q-vec3(0,-.05,0),.088,.006),23.);}else r=A(r,length(q)-.3,23.);
   // 그림 둘
-  for(int i=0;i<2;i++){vec3 c=i==0?vec3(1.47,2.07,.02):vec3(2.42,2.16,.02);vec2 h=i==0?vec2(.20,.255):vec2(.44,.235);q=p-c;vec2 d=abs(q.xy)-h;float e=max(d.x,d.y);r=A(r,max(e,abs(q.z)-.01),33.+15.);float bd=.005*sin((q.x+q.y)*110.);r=A(r,(length(vec2(e-.028,q.z-.01))-.034-bd)*.75,16.);r=A(r,(length(vec2(e-.004,q.z-.015))-.010)*.8,16.);}
+  for(int i=0;i<2;i++){vec3 c=vec3(i==0?1.62:2.53,2.09,.02);vec2 h=vec2(.33,.42);q=p-c;vec2 d=abs(q.xy)-h;float e=max(d.x,d.y);r=A(r,max(e,abs(q.z)-.01),33.+15.);float bd=.005*sin((q.x+q.y)*110.);r=A(r,(length(vec2(e-.028,q.z-.01))-.034-bd)*.75,16.);r=A(r,(length(vec2(e-.004,q.z-.015))-.010)*.8,16.);}
   return r;}
 vec2 map(vec3 p){
   vec2 r=vec2(1e3,0);
@@ -234,19 +227,17 @@ void mat(float id,vec3 p,vec3 n,out vec3 c,out float gl,out float em){
   else if(m==24){c=mix(hx(0x6e3c2a),hx(0xa4643f),wood(abs(n.y)>.6?p.xz:p.xy));gl=.45;}
   else if(m==45){c=mix(hx(0x7c4630),hx(0xb2704a),wood(p.yx));gl=.45;}
   else if(m==25){q=toBed(p);c=hx(0x9c2c50);if(but(vec2(q.x/.26,q.y/.26))<.075)c=hx(0xe8bc68);gl=.14;}
-  else if(m==26){c=hx(0xf7ecdf);q=toBed(p);if(but(vec2(q.x/.40,q.z/.40))<.05)c=hx(0xd8bfb8);}
-  else if(m==27){q=toBed(p);float dn=max(0.,.62-q.y),a=q.x+sign(q.x)*dn*smoothstep(.70,.82,abs(q.x)),b=q.z+dn;vec2 f=vec2(fract(a/.23),fract(b/.23));float k=step(.5,f.x)+step(.5,f.y);c=k>1.5?hx(0x641c36):k>.5?hx(0x90294a):hx(0xbe4258);if(abs(f.x-.25)<.035||abs(f.y-.25)<.035)c=hx(0xf2dcb4);if(abs(f.x-.75)<.025||abs(f.y-.75)<.025)c=hx(0x4c8474);}
-  else if(m==28)c=hx(0xfff6ea);
-  else if(m==29)c=hx(0xb4344c);
+  else if(m==26){q=toBed(p);c=hx(0xfbf7f4);float dn=smoothstep(.57,.44,q.y),lo=smoothstep(.50,.10,q.y);c=mix(c,hx(0xa9a6c4),.24*dn+.18*lo+.42*dn*(.45+.55*lo)*smoothstep(-.2,1.2,fall(q.z+q.x)));}
+  else if(m==27||m==28||m==31)c=hx(0xfbf7f4);
+  else if(m==29)c=p.x>1.75?hx(0xfbf7f4):hx(0xb4344c);
   else if(m==30)c=hx(0x4676a4);
-  else if(m==31){c=hx(0xf6dcc0);q=toBed(p);float y=q.y-.665;if(abs(y-.085)<.011)c=hx(0xc83a50);}
   else if(m==33)c=hx(0xfffaf4);else if(m==34){c=hx(0xd4283c);gl=.8;}else if(m==32||m==42){c=hx(0xf8f6fa);gl=.5;q=p-vec3(-.91,.485,1.75);if(m==42&&(abs(q.y-.084)<.005))c=hx(0xe8b04c);}
   else if(m==35){c=fract(p.y*28.+p.x*9.)<.5?hx(0xfff2d8):hx(0xe05a6a);}
   else if(m==36)c=hx(0x3a3038);else if(m==37){c=hx(0x8c1830);gl=.9;}else if(m==38){c=hx(0xfff4de);em=.25;}
   else if(m==39)c=hx(0xf0e2ca);else if(m==40){c=hx(0xeef4ff);em=.35;}
   else if(m==41)c=hx(0xf6ecda);else if(m==43)c=hx(0x4a2616);else if(m==44)c=hx(0xfff0d2);
   else if(m==47){c=hx(0xffe8b8);em=1.1;}
-  else if(m==48){if(p.x<1.9)c=tx(vec2((p.x-1.27)/.40,(2.325-p.y)/.51),vec4(576,0,150,190));else c=tx(vec2((p.x-1.98)/.88,(2.395-p.y)/.47),vec4(256,0,320,170));gl=.05;}
+  else if(m==48){vec2 u=vec2((p.x-(p.x<2.07?1.29:2.20))/.66,(2.51-p.y)/.84);c=tx(u,vec4(p.x<2.07?520:760,200,220,280));em=.34;}
   else if(m==49){c=mix(hx(0x6a3e2e),hx(0x96603f),wood(p.xy));gl=.25;}
   else if(m==50){c=tx(vec2((p.x+1.42)/2.84,(p.z-1.12)/1.72),vec4(0,700,512,300));c*=.9+.2*n2(p.xz*vec2(170.,120.));}
   else if(m==51){c=hx(0xffcc50);gl=1.;}
@@ -258,8 +249,8 @@ vec3 lit(vec3 p,vec3 n,vec3 v,vec3 c,float gl,float id,bool full){
   vec3 am=mix(vec3(.20,.13,.15),vec3(.21,.23,.36),n.y*.5+.5)*1.05;vec3 kd=normalize(vec3(-.35,.75,.9));
   vec3 s=am*o+vec3(.36,.34,.42)*max(dot(n,kd),0.)*mix(.55,1.,o);
   vec3 sp=vec3(0);
-  Lt l[6];l[0]=Lt(vec3(0,.42,.70),vec3(1.9,.82,.36)*.98,1.05,9.);l[1]=Lt(vec3(1.43,1.02,.62),vec3(1.,.68,.36)*1.0,.75,8.);l[2]=Lt(vec3(-.93,1.96,.34),vec3(1.,.72,.42)*.62,.70,8.);l[3]=Lt(vec3(.93,1.96,.34),vec3(1.,.72,.42)*.62,.70,8.);l[4]=Lt(vec3(-1.72,2.1,.32),vec3(.40,.56,1.15)*1.15,1.30,6.);l[5]=Lt(vec3(2.05,1.10,1.25),vec3(1.,.66,.34)*.20,.45,8.);
-  for(int i=0;i<6;i++){vec3 d=l[i].p-p;float t=length(d);d/=t;float at=1./(1.+t*t/(l[i].r*l[i].r)*1.6);float nl=dot(n,d);float w=(id>25.5&&id<30.5)||id==10.||id==4.?.25:.08;nl=max(0.,(nl+w)/(1.+w));if(at*nl<.004)continue;float sh=full?shd(p+n*.012,d,t-.06,l[i].k):1.;s+=l[i].c*at*nl*sh*1.55;
+  Lt l[5];l[0]=Lt(vec3(0,.42,.70),vec3(1.9,.82,.36)*.98,1.05,9.);l[1]=Lt(vec3(1.43,1.02,.62),vec3(1.,.68,.36)*1.0,.75,8.);l[2]=Lt(vec3(-.93,1.96,.34),vec3(1.,.72,.42)*.62,.70,8.);l[3]=Lt(vec3(.93,1.96,.34),vec3(1.,.72,.42)*.62,.70,8.);l[4]=Lt(vec3(-1.72,2.1,.32),vec3(.40,.56,1.15)*1.15,1.30,6.);
+  for(int i=0;i<5;i++){vec3 d=l[i].p-p;float t=length(d);d/=t;float at=1./(1.+t*t/(l[i].r*l[i].r)*1.6);float nl=dot(n,d);float w=(id>25.5&&id<31.5)||id==10.||id==4.?.25:.08;nl=max(0.,(nl+w)/(1.+w));if(at*nl<.004)continue;float sh=full?shd(p+n*.012,d,t-.06,l[i].k):1.;s+=l[i].c*at*nl*sh*1.55;
     vec3 h=normalize(d+v);sp+=l[i].c*at*sh*pow(max(dot(n,h),0.),mix(10.,70.,gl))*gl*(id==16.||id==23.||id==18.||id==46.?2.2:.55);}
   // 벨벳: 가장자리가 밝다
   if(id==4.||id==25.||id==7.)s*=1.+.75*pow(1.-max(dot(n,v),0.),2.5);
@@ -272,11 +263,11 @@ void main(){
   vec2 f=vec2(gl_FragCoord.x,528.*SS-gl_FragCoord.y)/SS;
   vec3 ro=vec3(0,1.55,7.5),tg=vec3((f.x-320.)/100.,1.55-(f.y-145.)/100.,0.),rd=normalize(tg-ro);
   vec2 h=march(ro+rd*2.,rd,8.5,260);h.x+=2.;vec3 n;vec3 c=shade(ro,rd,h,n,true);vec3 p=ro+rd*h.x;
-  if(h.y==17.){ // 거울: 한 번 비춘다. 카메라 뒤쪽 벽은 어둑한 따뜻한 방
-    vec3 r2=reflect(rd,vec3(0,0,1)),o=p+vec3(0,0,.03);vec2 g=march(o,r2,7.,90);vec3 bg=mix(L(vec3(.62,.42,.40)),L(vec3(.34,.38,.56)),smoothstep(-.10,.20,r2.y));bg+=vec3(.5,.28,.12)*exp(-length((r2.xy-vec2(.05,.02))*vec2(7.,9.)));
-    vec2 w=(r2.xy/abs(r2.z))*4.;vec2 q=abs(w-vec2(-.19,.27))-vec2(.075,.15);if(max(q.x,q.y)<0.){bg=L(vec3(.26,.35,.62));if(abs(w.x+.19)<.007||abs(w.y-.27)<.007)bg=L(vec3(.80,.72,.64));}else if(max(q.x-.045,q.y-.03)<0.&&(q.x>0.||w.y>.42))bg=L(vec3(.50,.17,.27))*(.8+.3*sin(w.x*220.));
-    q=abs(w-vec2(.17,.10))-vec2(.075,.27);if(max(q.x,q.y)<0.)bg=mix(L(vec3(1.,.86,.60)),L(vec3(.82,.52,.36)),smoothstep(.36,-.1,w.y));else if(max(q.x-.014,q.y-.014)<0.)bg=L(vec3(.42,.27,.22));q=abs(w-vec2(.285,.10+(w.x-.285)*.25))-vec2(.026,.28);if(max(q.x,q.y)<0.)bg=L(vec3(.50,.32,.26));
-    vec3 k=bg;if(g.y>0.&&g.x<7.){vec3 m;k=shade(o,r2,g,m,false);}c=mix(k*.92+vec3(.02,.025,.045),vec3(1.,.96,.95),.0);float st=smoothstep(.05,.0,abs(fract((p.x*.8+p.y*.55)*1.15+.1)-.5)-.055)*.11+smoothstep(.02,.0,abs(fract((p.x*.8+p.y*.55)*1.15+.24)-.5)-.012)*.09;c+=st*vec3(.9,.95,1.1);}
+  if(h.y==17.){ // 거울: 가까운 물건은 그대로 비추고, 맞은편 벽은 mirror3d.js 그림
+    vec3 r2=reflect(rd,vec3(0,0,1)),o=p+vec3(0,0,.03);vec2 g=march(o,r2,1.2,60);vec3 k=tx(vec2((p.x+.70)/1.40,(2.69-p.y)/1.37),vec4(512,500,512,512))*.92;
+    if(g.y>0.&&g.x<1.2){vec3 m;k=shade(o,r2,g,m,false);}
+    float a=arch2(p.xy,.70,1.33,1.98);k*=.72+.28*smoothstep(0.,-.09,a);k+=vec3(.10,.12,.17)*smoothstep(.012,.0,abs(a+.055)); // 비스듬히 깎은 가장자리
+    float st=smoothstep(.05,.0,abs(fract((p.x*.8+p.y*.55)*.62+.52)-.5)-.055)*.055;c=k*vec3(.95,.98,1.04)+vec3(.012,.016,.03)+st*vec3(.9,.95,1.1);}
   c*=1.18;c=c*(1.+c*.12)/(1.+c*.52);c=pow(clamp(c,0.,1.),vec3(1./2.2));
   oC=vec4(c,h.y/255.);oN=vec4(n*.5+.5,clamp((h.x-2.)/8.,0.,1.));}`;
 
@@ -300,7 +291,7 @@ export function compose([C,N],W,H,SS,grp,BOX={}){
     const b=BOX[m]=BOX[m]||[x,y,x,y];b[0]=Math.min(b[0],x);b[1]=Math.min(b[1],y);b[2]=Math.max(b[2],x);b[3]=Math.max(b[3],y)}
   const s=a.slice();
   for(let y=1;y<H-1;y++)for(let x=1;x<W-1;x++){const p=y*W+x,z=nd[p*4+3];if(!id[p])continue;let k=1;
-    for(const o of[1,-1,W,-W]){const q=p+o,dz=nd[q*4+3]-z;if(!id[q])k=Math.min(k,.36);else if(grp(id[q])!==grp(id[p])&&dz>.8&&grp(id[p])!==255)k=Math.min(k,dz>7?.40:.60);else if(id[q]===id[p]&&dz>5)k=Math.min(k,.55)}
+    for(const o of[1,-1,W,-W]){const q=p+o,dz=nd[q*4+3]-z;if(!id[q])k=Math.min(k,.36);else if(grp(id[q])!==grp(id[p])&&dz>.8&&grp(id[p])!==255)k=Math.min(k,dz>7?.40:.60);else if(id[q]===id[p]&&dz>5&&grp(id[p])!==26)k=Math.min(k,.55)}
     if(k<1)for(let i=0;i<3;i++)a[p*4+i]=s[p*4+i]*k+[34,16,38][i]*(1-k)*.55}
   g.putImageData(im,0,0);c.ids=id;return c}
 export function room3d(){
@@ -309,4 +300,4 @@ export function room3d(){
   const k=kit(g);for(const[x,y,z,r,al]of[[0,.45,.4,130,.30],[1.43,1.0,.3,70,.42],[-.93,1.95,.12,46,.45],[.93,1.95,.12,46,.45],[1.03,1.5,.24,22,.4],[1.15,1.44,.24,18,.4]]){const[u,v]=project(x,y,z);k.glow('#ffb468',u,v,r,al)}
   {const[u,v]=project(-1.72,1.9,0);k.glow('#86a4ff',u,v,120,.16,130)}
   return c}
-export const finish=c=>pixelate(c,128,5);
+export const finish=c=>pixelate(c,184,5);

@@ -2,7 +2,7 @@
 'use strict';
 const $=s=>document.querySelector(s),VW=320,BH=264;
 const Q=new URLSearchParams(location.search),still=matchMedia('(prefers-reduced-motion:reduce)').matches;
-const {cv}=Sprites,view=$('#view'),ctx=Tone.brush(view.getContext('2d')),body=document.body,game=$('#game'),V='?v=62';
+const {cv}=Sprites,view=$('#view'),ctx=Tone.brush(view.getContext('2d')),body=document.body,game=$('#game'),V='?v=69';
 let dots=1,VH=240,hp=0;const HP=5;
 // cast[0] = 유저(여자, 초상화로만 나온다). cast[1] = 가운데에 서 있는 사람
 let P,D,room,bg,bag,seen,cam=0,camAt=null,camW=VW,scale=3,time=0,hover=null,sel=-1,sound=true;
@@ -58,22 +58,23 @@ function hearts(up){const el=$('#hp');el.replaceChildren(...Array.from({length:H
 function heal(){if(hp>=HP)return;hp++;hearts(true);beep(660,.08);setTimeout(()=>beep(990,.14),90)}
 
 /* ---------- 가운데에 서 있는 사람: 자리마다 반응이 다르고, 처음 누를 때마다 하트가 찬다 ---------- */
-function stand(){const s=D.stand,c=D.cast[1],el=$('#stand');for(const[k,v]of[['--h',s.h],['--x',s.x||0],['--b',s.b||0],['--ratio',s.ratio]])el.style.setProperty(k,v);el.classList.toggle('fade',!!s.fade);
+function stand(){{const im=$('#who img'),[r,h]={claudia:[905/979,108],inah:[664/1004,110],seoyun:[1024/1014,106]}[D.cast[0].id];im.src=`assets/bust-${D.cast[0].id}.webp${V}`;im.alt=D.cast[0].name;body.style.setProperty('--br',r);body.style.setProperty('--bh',h)}
+  const s=D.stand,c=D.cast[1],el=$('#stand');for(const[k,v]of[['--h',s.h],['--x',s.x||0],['--b',s.b||0],['--ratio',s.ratio]])el.style.setProperty(k,v);el.classList.toggle('fade',!!s.fade);
   const z=(i,name,[x,y,w,h],label)=>`<button type="button" tabindex="-1" data-z="${i}" data-name="${esc(name)}" aria-label="${esc(label)}" style="left:${x}%;top:${y}%;width:${w}%;height:${h}%"></button>`;
   el.innerHTML=`<img src="assets/stand-${c.id}.webp${V}" alt="${esc(c.name)}" draggable="false">`+`<i style="top:${s.b>40?56:36}%"></i>`+D.touch.map(([n,r],i)=>z(i,n,r,`${c.name}의 ${n}`)).join('');
   el.classList.remove('in');void el.offsetWidth;el.classList.add('in')}
 $('#stand').onclick=e=>{const b=e.target.closest('[data-z]');view.focus({preventScroll:true});if(line)return next();if(b)touch(+b.dataset.z)};
 $('#stand').onpointerover=e=>{const b=e.target.closest('[data-z]');hover=b&&e.pointerType==='mouse'?{z:b}:null;sel=-1};$('#stand').onpointerleave=()=>{hover=null};
-function touch(i){const[name,,[text,sub],face]=D.touch[i],c=D.cast[1],first=!seen.has('touch'+i);seen.add('touch'+i);const el=$('#stand');el.classList.remove('hit');void el.offsetWidth;el.classList.add('hit');beep(392,.06);say([{id:c.id,text,sub,look:face}],first?heal:null)}
+function touch(i){const[,,[text,sub]]=D.touch[i],c=D.cast[1],first=!seen.has('touch'+i);seen.add('touch'+i);const el=$('#stand');el.classList.remove('hit');void el.offsetWidth;el.classList.add('hit');beep(392,.06);say([{id:c.id,text,sub}],first?heal:null)}
 function tick(dt){cam+=(camTo()-cam)*Math.min(1,dt*7)}
 
 /* ---------- 살펴보기 · 이야기 ---------- */
 const spots=()=>room.props.filter(p=>D.props[p.id]);
 function examine(p){camAt=p.hit[0]+p.hit[2]/2;body.classList.add('looking'); // 물건을 볼 때는 사람이 비켜서 방이 보인다
   const[name,lines,give]=D.props[p.id],got=give&&!bag.includes(give);seen.add(p.id);
-  const q=lines.map(text=>({name,text,face:D.cast[0].id}));
+  const q=lines.map(text=>({name,text}));
   if(got)q.push({name:D.items[give][0],text:'소지품에 넣었다.',icon:give,run(){bag.push(give);slots(give);beep(523,.08);setTimeout(()=>beep(784,.14),90)}});
-  say(q,()=>{body.classList.remove('looking');camAt=null;if(p.spin)inspect(p);else if(p.id==='cake')heal()})}
+  say(q,()=>{body.classList.remove('looking');camAt=null;if(p.spin)inspect(p);})}
 
 /* ---------- 대사창 ---------- */
 let queue=null,line=null,shown=0,after=null;
@@ -84,19 +85,20 @@ function next(){
   line=queue&&queue.shift();
   if(!line){queue=null;body.classList.remove('talking','typing');rest();const f=after;after=null;if(f)f();return}
   const c=line.id&&D.cast.find(x=>x.id===line.id);
-  show(line.look||(c?c.id:line.face),c?c.name:line.name,line.icon,c&&c.id);line.run&&line.run();
+  show(c?c.name:line.name,line.icon,line.id);line.run&&line.run();
   shown=still?line.text.length:0;$('#sub').textContent=line.sub||'';$('#live').textContent=(c?c.name:line.name)+'. '+line.text;body.classList.add('talking','typing');type(0)}
 let typeT=0;
 function type(dt){if(!line)return;const n=shown;typeT+=dt;while(typeT>.035){typeT-=.035;shown=Math.min(line.text.length,shown+1)}
   if(shown!==n&&shown%2===0&&line.text[shown-1]!==' ')beep(line.id===D.cast[1].id?220:330,.03,.012);
   if(n!==shown||!dt)$('#text').innerHTML=esc(line.text.slice(0,shown))+(shown<line.text.length?`<span class="yet">${esc(line.text.slice(shown))}</span>`:'');if(shown>=line.text.length)body.classList.remove('typing')}
-function show(face,name,ic,id){const im=$('#who img');im.src=ic?iconUrl(ic):`assets/face-${face}.webp${V}`;im.style.padding=ic?'calc((100% - 32px*var(--u))/2)':'';im.classList.toggle('ic',!!ic);$('#who').dataset.id=id||'';$('#name').innerHTML=`<span>${esc(name)}</span>`;mid($('#name span'))}
+// 유저는 늘 오른쪽에 서 있고, 상대가 말할 때는 살짝 어두워진다. 물건 그림은 글 왼쪽에 둔다
+function show(name,ic,id){const im=$('#ic');im.hidden=!ic;if(ic)im.src=iconUrl(ic);$('#who').classList.toggle('dim',id===D.cast[1].id);$('#name').innerHTML=`<span>${esc(name)}</span>`;mid($('#name span'))}
 function iconUrl(k){return`assets/item-${k}.png${V}`}
 function icon(k){return Object.assign(new Image(),{src:iconUrl(k),alt:''})}
 function rest(){ // 아무 말 없을 때: 유저 + 조작법
-  line=null;held1=null;slots();const c=D.cast[0],o=D.cast[1];show(c.id,c.name,null,c.id);$('#text').textContent=`${o.name}의 머리, 얼굴, 입술을 눌러 보자.`;$('#sub').textContent=body.classList.contains('tall')?'옆으로 밀면 방을 둘러볼 수 있다. 물건도 눌러 보자.':'방 안의 물건도 눌러 볼 수 있다. 초상화를 누르면 설명이 나온다.'}
+  line=null;held1=null;slots();const c=D.cast[0],o=D.cast[1];show(c.name,null,c.id);$('#text').textContent=`${o.name}의 머리, 얼굴, 입술을 눌러 보자.`;$('#sub').textContent=body.classList.contains('tall')?'옆으로 밀면 방을 둘러볼 수 있다. 물건도 눌러 보자.':'방 안의 물건도 눌러 볼 수 있다. 초상화를 누르면 설명이 나온다.'}
 $('#next').onclick=()=>{next();view.focus()};
-$('#who').onclick=e=>{const i=D.cast.findIndex(c=>c.id===e.currentTarget.dataset.id);card(Math.max(0,i))};
+$('#who').onclick=()=>card(0);
 
 /* ---------- 소지품 ---------- */
 let held1=null;

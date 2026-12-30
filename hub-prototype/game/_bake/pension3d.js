@@ -1,6 +1,7 @@
 /* 昀 배경: 동해가 내려다보이는 겨울 펜션. room3d.js · paddock3d.js 와 같은 방법 (입체 모형 → 조명 → 도트). 꽃다발과 반지의 돌려 보기 그림도 여기서 찍는다
    단위는 미터, 통창 = z 0, 방 안 = +z, 테라스 = -z */
 import {canvas,kit,pixelate} from './paddock.js';
+import {catArt} from './cat.js';
 import {render,compose,W,H,project} from './room3d.js';
 import {LIB,SPIN,src} from './paddock3d.js';
 const rng=s=>()=>(s=(s*16807)%2147483647)/2147483647;
@@ -58,29 +59,8 @@ void flMat(int m,vec3 p,inout vec3 c,inout float gl){
 float band(vec3 q,float R0,float w,float t){vec2 u=abs(vec2(length(q.xz)-R0,q.y))-vec2(t,w)+.02;return length(max(u,0.))+min(max(u.x,u.y),0.)-.02;}
 `;
 const SCENE=`
-const vec3 SO=vec3(-1.98,0.,.98),CA=vec3(1.58,.40,1.86),TA=vec3(2.62,0.,.86),BQ=vec3(-2.16,.485,1.12);const float CS=1.22;
-vec3 toCat(vec3 p){p=(p-CA)/CS;p.xz=R(.24)*p.xz;return p;}
-vec3 hd(vec3 p){return (p-vec3(0,.36,.07))/1.20+vec3(0,.36,.07);}
+const vec3 SO=vec3(-1.98,0.,.98),CA=vec3(1.86,.76,.62),TA=vec3(2.62,0.,.86),BQ=vec3(-2.16,.485,1.12);
 vec3 toBq(vec3 p){p=(p-BQ)/1.40;p.xz=R(.25)*p.xz;p.yz=R(.22)*p.yz;p.xy=R(-.62)*p.xy;p.y+=.02;return p;}
-// 털: 끝이 뾰족한 뭉치가 비늘처럼 겹친다. 0..1
-float tuf(vec2 q){float w=n2(q*.9)*.9;q.y+=2.6*n2(vec2(q.x*1.15+3.,q.y*.35))+.5*n2(q*vec2(2.7,.6));q.x+=w;float row=floor(q.y);q.x+=mod(row,2.)*.5+h1(row)*.3;float u=abs(fract(q.x)-.5)*2.,v=1.-fract(q.y+.35*h1(floor(q.x)+row*7.));return clamp(v*(1.15-u*v),0.,1.);}
-float fur(vec3 p){float a=atan(p.x,p.z);return .62*tuf(vec2(a*3.6,p.y*15.))+.38*n2(vec2(a*20.+p.y*6.,p.y*26.));}
-vec2 cat(vec3 p){
-  vec2 r=vec2(1e3,0);vec3 m=vec3(abs(p.x),p.yz);
-  float b=ell(p-vec3(0,.135,-.045),vec3(.122,.140,.150));b=smn(b,ell(p-vec3(0,.225,.035),vec3(.080,.145,.082)),.07);b=smn(b,ell(m-vec3(.085,.085,.015),vec3(.060,.085,.105)),.04);
-  b=smn(b,cap(m,vec3(.040,.20,.085),vec3(.038,.028,.118),.027),.03);b=smn(b,ell(m-vec3(.040,.026,.150),vec3(.036,.027,.044)),.012);b=smn(b,ell(m-vec3(.098,.022,.095),vec3(.034,.022,.050)),.02);
-  b=smn(b,ell(p-vec3(0,.268,.062),vec3(.118,.082,.095)),.03);b=smn(b,ell(m-vec3(.070,.120,-.03),vec3(.098,.112,.130)),.04);
-  vec3 P=p,M=m;p=hd(p);m=vec3(abs(p.x),p.yz);
-  float h=ell(p-vec3(0,.408,.075),vec3(.098,.080,.080));h=smn(h,ell(m-vec3(.024,.384,.135),vec3(.032,.024,.026)),.03);h=smn(h,ell(m-vec3(.058,.385,.092),vec3(.047,.042,.045)),.03);
-  vec3 e=m-vec3(.060,.470,.068);e.xy=R(-.22)*e.xy;float ea=max(max(abs(e.x)-.040*(1.-(e.y+.03)/.090),abs(e.z)-.012-.10*max(0.,.03-e.y)*.3),max(-.045-e.y,e.y-.058))*.75-.005;h=smn(h,ea,.018);h=smn(h,ell(vec3(m.x-.086,m.y-.378,m.z-.070),vec3(.034,.034,.034)),.02);
-  r=A(r,ell(e-vec3(0,-.004,.012),vec3(.020,.034,.010))*1.1,33.);r=A(r,ell(m-vec3(.040,.414,.140),vec3(.0255,.0235,.0150))*1.1,31.);r=A(r,ell(p-vec3(0,.393,.160),vec3(.0085,.0060,.006))*1.1,32.);
-  p=P;m=M;b=smn(b,h*1.15,.012);
-  if(b<.06){float face=smoothstep(.10,.045,length((hd(p)-vec3(0,.405,.150))*vec3(1.,1.15,1.)));float paw=smoothstep(.085,.05,p.y)*smoothstep(.07,.11,p.z);float hea=smoothstep(.325,.36,p.y);b-=mix(.038,.015,hea)*(fur(p)-.40)*(1.-.94*face)*(1.-.7*paw);}
-  // 꼬리: 방석 아래로 늘어뜨린다
-  float t=cap(p,vec3(.07,.05,-.12),vec3(.17,.045,-.03),.040);t=smn(t,cap(p,vec3(.17,.035,-.03),vec3(.215,.03,.07),.046),.03);t=smn(t,cap(p,vec3(.215,.02,.07),vec3(.240,-.08,.125),.047),.03);t=smn(t,cap(p,vec3(.235,-.08,.125),vec3(.205,-.175,.145),.036),.03);b=smn(b,t,.03);
-  r=A(r,b*.58,30.);
-  r=A(r,(length(vec2(length((p.xz-vec2(0,.052))*vec2(1.,1.))-.101,p.y-.326+.12*(p.z-.05)))-.011)*.8,34.);r=A(r,length(p-vec3(0,.296,.160))-.017,15.);
-  return r;}
 vec2 sofa(vec3 q){
   vec2 r=vec2(1e3,0);float n=.004*n2(q.xy*70.+q.z*60.);vec3 m=vec3(abs(q.x),q.yz);
   float d=rb(q-vec3(0,.21,0),vec3(.98,.13,.44),.05);d=min(d,rb(m-vec3(.90,.34,.0),vec3(.105,.27,.44),.09));d=min(d,rb(q-vec3(0,.44,-.36),vec3(.95,.29,.11),.09));r=A(r,(d-n)*.9,9.);
@@ -107,9 +87,8 @@ vec2 map(vec3 p){
   // 소파 · 꽃다발
   q=p-SO;d=bx(q-vec3(0,.42,0),vec3(1.04,.46,.50));if(d>.2)r=A(r,d,9.);else r=U(r,sofa(q));
   d=length(p-vec3(-2.05,.80,1.10))-.56;if(d>.15)r=A(r,d,45.);else{vec2 b=bouquet(toBq(p));b.x*=1.40;r=U(r,b);}
-  // 방석 의자와 고양이
-  q=p-vec3(CA.x,0,CA.z);d=max(length(q.xz)-.36,q.y-.42);if(d>.2)r=A(r,d,16.);else{float a=atan(q.z,q.x);float po=length(max(abs(vec2(length(q.xz)-.0,q.y-.225))-vec2(.30,.175)+.09,0.))-.09;po-=.012*sqrt(abs(cos(a*9.)));po+=.02*smoothstep(.10,.0,length(q.xz))*step(.3,q.y);r=A(r,po*.75,16.);r=A(r,cy(q-vec3(0,.02,0),.26,.018)-.004,4.);}
-  q=toCat(p);d=(length(q-vec3(.03,.20,.03))-.36)*CS;if(d>.12)r=A(r,d,30.);else{vec2 c=cat(q);c.x*=CS;r=U(r,c);}
+  // 창가의 높은 의자: 푹신한 앉는 자리 + 나무 다리 넷 + 고리 (고양이는 나중에 얹는다)
+  q=p-vec3(CA.x,0,CA.z);d=max(length(q.xz)-.46,q.y-.80);if(d>.2)r=A(r,d,16.);else{float a=atan(q.z,q.x);float po=length(max(abs(vec2(length(q.xz),q.y-.675))-vec2(.345,.085)+.06,0.))-.06;po-=.007*sqrt(abs(cos(a*9.)));r=A(r,po*.75,16.);vec3 l=vec3(abs(q.x),q.y,abs(q.z));r=A(r,cap(l,vec3(.15,.60,.15),vec3(.205,.02,.205),.022),4.);r=A(r,length(vec2(length(q.xz)-.262,q.y-.24))-.012,4.);}
   // 둥근 탁자 · 반지 상자 · 머그
   q=p-TA;d=max(length(q.xz)-.36,abs(q.y-.40)-.42);if(d>.2)r=A(r,d,14.);else{r=A(r,cy(q-vec3(0,.56,0),.31,.014)-.008,14.);float l=length(q.xz);r=A(r,max(l-.022-.19*exp(-q.y*34.),max(-q.y,q.y-.55))*.6,15.);
     vec3 e=q-vec3(-.115,.582,.10);e.xz=R(-.25)*e.xz;r=A(r,max(rb(e-vec3(0,.040,0),vec3(.100,.040,.075),.012),-rb(e-vec3(0,.090,0),vec3(.082,.030,.058),.005)),17.);r=A(r,rb(e-vec3(0,.058,0),vec3(.084,.012,.060),.008),18.);
@@ -155,9 +134,6 @@ void mat(float id,vec3 p,vec3 n,out vec3 c,out float gl,out float em){
   else if(m==25){c=mix(hx(0x1f5a50),hx(0x3f8a70),n2(p.xy*24.+p.z*20.));c=mix(c,hx(0xf8fcff),smoothstep(.30,.55,n.y+.35*n2(p.xz*16.)-.05));}
   else if(m==28){c=mix(hx(0xa87850),hx(0xd0a070),wood(p.zx));}
   else if(m==48){c=hx(0xfafafa);gl=.5;}else if(m==49)c=hx(0x8a5a3c);
-  else if(m==30){q=toCat(p);float f=fur(q);c=mix(hx(0x22222c),hx(0x5c5a6c),smoothstep(.28,.80,f));gl=.12;}
-  else if(m==31){q=hd(toCat(p));vec2 e=vec2(abs(q.x)-.0390,q.y-.414);c=mix(hx(0xa8e060),hx(0x58b85c),smoothstep(.0,.02,length(e)));if(abs(e.x)<.0062&&abs(e.y)<.0165)c=hx(0x14141c);if(length(vec2(q.x-sign(q.x)*.039,e.y)-vec2(-.009,.009))<.0060)c=vec3(1.);em=.75;}
-  else if(m==32)c=hx(0xd88a90);else if(m==33)c=hx(0x8a5f6c);else if(m==34){c=hx(0xe0584e);gl=.3;}
   else if(m>=40&&m<=47)flMat(m,m==41&&p.z<0.?flP(1)+vec3(.03,0,0):toBq(p),c,gl);
 }
 vec3 env(vec3 r){vec3 c=mix(L(vec3(.70,.60,.50)),L(vec3(.92,.90,.86)),smoothstep(-.3,.6,r.y));c+=vec3(.7,.9,1.1)*smoothstep(.2,-.6,r.z)*smoothstep(-.3,.1,r.y);return c;}
@@ -170,7 +146,7 @@ vec3 lit(vec3 p,vec3 n,vec3 v,vec3 c,float gl,float id,bool full){
   vec3 kd=normalize(vec3(.35,.70,.90));vec3 s=am*mix(.35,1.,o)+vec3(.46,.42,.40)*max(dot(n,kd),0.)*mix(.5,1.,o);vec3 sp=vec3(.6)*pow(max(dot(n,normalize(kd+v)),0.),mix(8.,60.,gl))*gl*.4;
   // 창에서 들어오는 하늘빛
   if(!out_){vec3 d=vec3(clamp(p.x,-2.2,2.2),1.5,-.1)-p;float t=length(d);d/=t;float a=max(dot(n,d)*.75+.25,0.)/(1.+t*t*.55);s+=vec3(.62,.78,1.)*1.0*a*mix(.3,1.,o);sp+=vec3(.7,.85,1.)*gl*pow(max(dot(n,normalize(d+v)),0.),mix(6.,30.,gl))*.5/(1.+t*t*.4);}
-  float nl=max(dot(n,SUN),0.);if(id==8.)nl=.5;if(id==30.||id==45.)nl=max(nl,0.);if(nl>0.){float sh=id==8.?.8:full?sunS(p+n*.014):1.;vec3 sc=vec3(1.,.80,.54)*(id==8.?.9:2.1);s+=sc*nl*sh;sp+=sc*sh*gl*pow(max(dot(n,normalize(SUN+v)),0.),mix(6.,40.,gl))*.5;}
+  float nl=max(dot(n,SUN),0.);if(id==8.)nl=.5;if(nl>0.){float sh=id==8.?.8:full?sunS(p+n*.014):1.;vec3 sc=vec3(1.,.80,.54)*(id==8.?.9:2.1);s+=sc*nl*sh;sp+=sc*sh*gl*pow(max(dot(n,normalize(SUN+v)),0.),mix(6.,40.,gl))*.5;}
   s+=vec3(1.,.86,.66)*.60*pow(1.-max(dot(n,v),0.),2.6)*max(0.,.4-n.z*.4+n.y*.6)*o*(out_?.4:1.);
   Lt l[2];l[0]=Lt(vec3(-2.6,2.45,.62),vec3(1.,.74,.44)*1.0,1.0,8.);l[1]=Lt(vec3(2.7,2.45,.62),vec3(1.,.74,.44)*1.0,1.0,8.);
   if(!out_)for(int i=0;i<2;i++){vec3 d=l[i].p-p;float t=length(d);d/=t;float at=1./(1.+t*t*1.4);float a=max(dot(n,d),0.);s+=l[i].c*at*a*1.4*o;}
@@ -210,18 +186,17 @@ void mat(float id,vec3 p,vec3 n,out vec3 c,out float gl,out float em){em=0.;gl=1
 export const BOX={};
 let A0;const at=()=>A0=A0||atlas();
 export function pension3d(){
-  const grp=i=>({200:255,6:255,22:255,24:24,41:40,42:40,43:40,44:40,47:40,45:40,46:40,31:30,32:30,33:30})[i]||i;
+  const grp=i=>({200:255,6:255,22:255,24:24,41:40,42:40,43:40,44:40,47:40,45:40,46:40})[i]||i;
   const c=compose(render(src(SCENE,LIB+FL),at(),W,H,2),W,H,2,grp,BOX),g=c.getContext('2d'),k=kit(g);
   const G=(x,y,z,r,al,q)=>{const[u,v]=project(x,y,z);k.glow(q,u,v,r,al)};G(-2.7,2.6,.4,120,.22,'#ffd8a0');G(2.7,2.6,.4,120,.22,'#ffd8a0');k.glow('#fff0c8',228,116,90,.30);
-  // 고양이 수염
-  const w=(x,y,z)=>{x*=1.22;y*=1.22;z*=1.22;const a=.24,X=x*Math.cos(a)-z*Math.sin(a),Z=x*Math.sin(a)+z*Math.cos(a);return project(1.58+X,.40+y,1.86+Z)};for(const d of[-1,1])for(const[u,v]of[[.392,.402],[.383,.378]]){g.globalAlpha=.75;k.l('#e8ecf4',.8,...w(d*.045,u,.15),...w(d*.115,v,.13));g.globalAlpha=1}
-  // 바깥으로 삐죽 나온 잔털
-  {const id=c.ids,cat=(x,y)=>id[y*W+x]>=30&&id[y*W+x]<=34,r=rng(77);for(let y=196;y<345;y++)for(let x=490;x<590;x++){if(!cat(x,y))continue;const L=!cat(x-1,y),Q=!cat(x+1,y),U=!cat(x,y-1);if(!(L||Q||U)||r()>.42)continue;const d=L?-1:Q?1:(r()>.5?1:-1),n=1+(r()*2.4|0);k.l(r()>.35?'#2a2a35':'#4c4a5a',.9,x+.5,y+.5,x+.5+d*n*(U&&!L&&!Q?.35:1),y+.5+(U&&!L&&!Q?-n*.9:n*.75))}}
   k.glow('#fffbe0',228,116,26,.9);k.e('#fffef2',228,116,9.5);
-  pixelate(c,152,5);const h=c.getContext('2d'),R=(q,x,y,w,b)=>{h.fillStyle=q;h.fillRect(x,y,w,b)}; // 눈은 색이 뭉개지지 않게 마지막에 찍는다
+  pixelate(c,184,5);const h=c.getContext('2d'),R=(q,x,y,w,b)=>{h.fillStyle=q;h.fillRect(x,y,w,b)};
   for(let y=132;y<158;y++){const w=Math.round(5.6+(y-132)*.13),x=462-(w>>1);R('#e2504a',x,y,w,1);R('#b63a40',x+w-2,y,2,1)}R('#fff',458,141,8,3);R('#e2504a',459,122,6,2); // 빨간 등대도
-  EYES().forEach(([x,y])=>{x=Math.round(x)-3;y=Math.round(y)-3;R('#1b1b24',x,y,7,7);R('#8ede5c',x+1,y,5,7);R('#8ede5c',x,y+1,7,5);R('#c9f58a',x+1,y+4,5,2);R('#15151d',x+3,y,2,6);R('#fff',x+1,y+1,2,2)});return c}
-export const EYES=()=>[-1,1].map(d=>{const a=.24,x=d*.048*1.22,z=.16*1.22;return project(1.58+x*Math.cos(a)-z*Math.sin(a),.40+.425*1.22,1.86+x*Math.sin(a)+z*Math.cos(a))});
+  putCat(c);return c}
+// 고양이(cat.js)를 방석에 앉힌다
+function putCat(c){
+  const g=c.getContext('2d'),X=472,Y=157,s=catArt();
+  g.save();g.globalCompositeOperation='multiply';g.filter='blur(2px)';g.fillStyle='rgba(20,50,70,.55)';g.beginPath();g.ellipse(X+56,Y+73,34,5,0,0,7);g.fill();g.restore();g.drawImage(s,X,Y)}
 export function spinPension(kind){const S=192,N=36,out=canvas(S*N,S),g=out.getContext('2d'),s=src(SPIN(kind==='rings'?RG:BQ),LIB+FL);
   for(let i=0;i<N;i++)g.drawImage(compose(render(s,at(),S,S,3,{ANG:i/N*Math.PI*2}),S,S,3,i=>kind==='rings'?i:(i>=40&&i<=44?40:i)),i*S,0);
   return pixelate(out,kind==='rings'?56:80,4)}
