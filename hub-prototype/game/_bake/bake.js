@@ -11,15 +11,14 @@ const canvas=(w,h)=>Object.assign(document.createElement('canvas'),{width:w,heig
 /* ---------- 인물: src/cut/ 의 오려 낸 그림 (cut.swift) ---------- */
 const load=n=>new Promise((ok,no)=>{const im=new Image();im.onload=()=>ok(im);im.onerror=()=>no(Error('못 읽음 '+n));im.src='src/'+n+'.png'});
 const webp=(name,c)=>{const p=document.createElement('pre');p.dataset.name=name;p.textContent=c.toDataURL('image/webp',.92);document.body.append(p)};
-async function cutOut(name,src,x,y,w,h,W,filter){const im=await load('cut/'+src),c=canvas(W,Math.round(W*h/w)),g=c.getContext('2d');g.imageSmoothingQuality='high';if(filter)g.filter=filter;g.drawImage(im,x,y,w,h,0,0,c.width,c.height);if(src==='yundo'){if(name==='stand-yundo')g.clearRect(c.width*.89,0,c.width,c.height*.7);
-  const d=g.getImageData(0,0,c.width,c.height),a=d.data;for(let i=0;i<a.length;i+=4){const m=Math.max(a[i],a[i+2]);if(m<120&&a[i+1]>m)a[i+1]=m}g.putImageData(d,0,0)} // 원본의 초록 칠판이 머리끝에 비친 것을 뺀다
+async function cutOut(name,src,x,y,w,h,W,filter){const im=await load('cut/'+src),c=canvas(W,Math.round(W*h/w)),g=c.getContext('2d');g.imageSmoothingQuality='high';if(filter)g.filter=filter;g.drawImage(im,x,y,w,h,0,0,c.width,c.height);
   webp(name,c)}
 // 초상화: [파일, x, y, 한 변]
-const FACES={inah:['inah-3',300,0,724],lorenzo:['lorenzo-coat',120,0,440],'lorenzo-blush':['lorenzo-coat',250,618,520],claudia:['claudia-2',95,15,740],nine:['nine-face',90,0,680],seoyun:['seoyun-2',135,0,740],yundo:['yundo',160,6,262]};
+const FACES={inah:['inah-3',300,0,724],lorenzo:['lorenzo-5',378,0,450],'lorenzo-blush':['lorenzo-coat',250,618,520],claudia:['claudia-2',95,15,740],nine:['nine-2',365,0,650],seoyun:['seoyun-2',135,0,740],yundo:['yundo-2',385,0,690]};
 // 대화창 오른쪽에 서는 유저: [파일, x, y, w, h, 저장 폭]
 const BUST={claudia:['claudia-2',35,45,905,979,800],inah:['inah-3',360,20,664,1004,600],seoyun:['seoyun-2',0,10,1024,1014,820]};
 // 서 있는 모습: [파일, x, y, w, h, 저장 폭, 보정]
-const STAND={lorenzo:['lorenzo',0,0,832,1216,832,'saturate(.74) brightness(1.05)'],nine:['nine',0,0,832,1216,832],yundo:['yundo',30,0,462,460,924]};
+const STAND={lorenzo:['lorenzo-5',45,0,1020,832,1020],nine:['nine-2',5,0,1340,960,1340],yundo:['yundo-2',0,0,1152,960,1152]};
 
 // ?only=이름,이름 이면 그것만 그린다
 const only=(new URLSearchParams(location.search).get('only')||'').split(',').filter(Boolean),job=async(n,f)=>{if(!only.length||only.includes(n))await f()};

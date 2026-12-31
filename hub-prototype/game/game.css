@@ -25,9 +25,8 @@ body.embed #pairs{display:none}
 #stage{position:absolute;inset:0;overflow:hidden;background:var(--dark)}
 #view{width:100%;height:100%;outline-color:transparent;touch-action:pan-y}
 /* 가운데에 서 있는 사람. 크기는 방 도트로 재고, 그림은 도트로 뭉개지 않고 원본 그대로 */
-#stand{position:absolute;left:50%;bottom:calc(var(--b)*1px*var(--s));height:calc(var(--h)*1px*var(--s));aspect-ratio:var(--ratio);transform:translateX(calc(-50% + var(--x)*1px*var(--s)));pointer-events:none;transition:opacity .25s}
+#stand{position:absolute;left:50%;--H:calc(var(--h)*1px*var(--s));bottom:calc(50px*var(--s) - var(--sink)*var(--H));height:var(--H);aspect-ratio:var(--ratio);transform:translateX(calc(-50% + var(--x)*1px*var(--s)));pointer-events:none;transition:opacity .25s}
 #stand img{width:100%;height:100%;image-rendering:auto;transition:filter .2s}
-#stand.fade img{mask:linear-gradient(90deg,transparent,#000 7%,#000 93%,transparent)}
 #stand i{position:absolute;left:4%;right:4%;bottom:0;pointer-events:auto;touch-action:pan-y} /* 몸 뒤의 물건이 눌리지 않게 막는다 */
 #stand button{position:absolute;pointer-events:auto;touch-action:pan-y;outline-offset:-2px}
 .looking #stand{opacity:0}.looking #stand :is(button,i){pointer-events:none}
@@ -117,7 +116,7 @@ body{--bhp:calc(var(--bh)*1px*var(--s));--bw:calc(var(--bhp)*var(--br));--bxp:ca
 /* ---------- 휴대폰: 방이 옆으로 따라다니고, 배치는 넓은 화면과 같다 ---------- */
 .tall{--bhp:calc(var(--bh)*1.8px)}
 .tall #panel{left:10px;right:10px;bottom:10px;height:122px}
-.tall #stand{bottom:calc(min(var(--b),36)*1px*var(--s))}
+.tall #stand{--x:0!important;--H:min(var(--h)*1px*var(--s),(var(--vw)*1px*var(--s) - 24px)/(var(--ratio)));bottom:calc(130px - var(--sink)*var(--H))} /* 어깨가 화면 밖으로 잘리지 않게 폭에 맞춘다 */
 .tall #place{margin-top:20px} /* 소지품 줄 아래로 */
 .tall .win{--b:2;width:calc(100% - 24px);padding:16px;max-height:calc(100% - 24px);overflow:auto}
 .tall .btn{height:44px}

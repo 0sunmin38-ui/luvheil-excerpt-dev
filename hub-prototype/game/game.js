@@ -2,7 +2,7 @@
 'use strict';
 const $=s=>document.querySelector(s),VW=320,BH=264;
 const Q=new URLSearchParams(location.search),still=matchMedia('(prefers-reduced-motion:reduce)').matches;
-const {cv}=Sprites,view=$('#view'),ctx=Tone.brush(view.getContext('2d')),body=document.body,game=$('#game'),V='?v=72';
+const {cv}=Sprites,view=$('#view'),ctx=Tone.brush(view.getContext('2d')),body=document.body,game=$('#game'),V='?v=81';
 let dots=1,VH=240,hp=0;const HP=5;
 // cast[0] = 유저(여자, 초상화로만 나온다). cast[1] = 가운데에 서 있는 사람
 let P,D,room,bg,bag,seen,cam=0,camAt=null,camW=VW,scale=3,time=0,hover=null,sel=-1,sound=true;
@@ -61,9 +61,10 @@ function heal(){if(hp>=HP)return;hp++;hearts(true);beep(660,.08);setTimeout(()=>
 
 /* ---------- 가운데에 서 있는 사람: 자리마다 반응이 다르고, 처음 누를 때마다 하트가 찬다 ---------- */
 function stand(){{const im=$('#who img'),[r,h,x=0]={claudia:[905/979,108],inah:[664/1004,110,6],seoyun:[1024/1014,106]}[D.cast[0].id];im.src=`assets/bust-${D.cast[0].id}.webp${V}`;im.alt=D.cast[0].name;body.style.setProperty('--br',r);body.style.setProperty('--bh',h);body.style.setProperty('--bx',x)} // x = 왼쪽으로 옮기기
-  const s=D.stand,c=D.cast[1],el=$('#stand');for(const[k,v]of[['--h',s.h],['--x',s.x||0],['--b',s.b||0],['--ratio',s.ratio]])el.style.setProperty(k,v);el.classList.toggle('fade',!!s.fade);
+  const s=D.stand,c=D.cast[1],el=$('#stand');for(const[k,v]of[['--h',s.h],['--x',s.x||0],['--sink',s.sink||0],['--ratio',s.ratio]])el.style.setProperty(k,v);
   const z=(i,name,[x,y,w,h],label)=>`<button type="button" tabindex="-1" data-z="${i}" data-name="${esc(name)}" aria-label="${esc(label)}" style="left:${x}%;top:${y}%;width:${w}%;height:${h}%"></button>`;
-  el.innerHTML=`<img src="assets/stand-${c.id}.webp${V}" alt="${esc(c.name)}" draggable="false">`+`<i style="top:${s.b>40?56:36}%"></i>`+D.touch.map(([n,r],i)=>z(i,n,r,`${c.name}의 ${n}`)).join('');
+  const k=(D.touch.find(t=>t[0]==='어깨')[1][1]-56)/.44; // 목 아래, 어깨가 시작하는 높이부터만 넓게 막는다
+  el.innerHTML=`<img src="assets/stand-${c.id}.webp${V}" alt="${esc(c.name)}" draggable="false">`+`<i style="top:56%;clip-path:polygon(35% 0,65% 0,65% ${k}%,100% ${k}%,100% 100%,0 100%,0 ${k}%,35% ${k}%)"></i>`+D.touch.map(([n,r],i)=>z(i,n,r,`${c.name}의 ${n}`)).join('');
   el.classList.remove('in');void el.offsetWidth;el.classList.add('in')}
 $('#stand').onclick=e=>{const b=e.target.closest('[data-z]');view.focus({preventScroll:true});if(line)return next();if(b)touch(+b.dataset.z)};
 $('#stand').onpointerover=e=>{const b=e.target.closest('[data-z]');hover=b&&e.pointerType==='mouse'?{z:b}:null;sel=-1};$('#stand').onpointerleave=()=>{hover=null};

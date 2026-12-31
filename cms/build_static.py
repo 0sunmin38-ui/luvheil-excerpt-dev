@@ -79,6 +79,8 @@ def build(out):
         if pair.get("cover"):
             art.append(pair["cover"])
     files = {f.relative_to(HUB).as_posix() for f in crawl()} | media(pack)
+    # 도트 방 게임: 그림 만드는 재료(_bake)만 빼고 통째로 담는다
+    files |= {f.relative_to(HUB).as_posix() for f in (HUB / "game").rglob("*") if f.is_file() and "_bake" not in f.parts and not f.name.startswith(".")}
     missing = sorted(f for f in files if not (HUB / f).is_file())
     if missing:
         raise SystemExit("파일이 없어요: " + ", ".join(missing))
