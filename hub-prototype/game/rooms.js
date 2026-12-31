@@ -2,16 +2,18 @@
 (function(root){
 'use strict';
 const {R}=root.Sprites;
-const sheet=(name,S,n=24)=>{const im=new Image();im.src='assets/spin-'+name+'.png?v=81';return{im,S,n}};
-const SPIN={bike:sheet('bike',192,36),chalice:sheet('chalice',192,36),bouquet:sheet('bouquet',192,36),rings:sheet('rings',192,36)};
+const sheet=(name,S,n=24)=>{const im=new Image();im.src='assets/spin-'+name+'.png?v=119';return{im,S,n}};
+const SPIN={bike:sheet('bike',192,36),chalice:sheet('chalice',192,36),bouquet:sheet('bouquet',192,36),rings:sheet('rings',192,36),key:sheet('key',192,36)};
 
 // 2배로 촘촘하게 구운 그림 (assets/, _bake/paddock3d.js · room3d.js 에서 만든다)
-const art=n=>Object.assign(new Image(),{src:'assets/'+n+'.png?v=81'});
+const art=n=>Object.assign(new Image(),{src:'assets/'+n+'.png?v=119'});
 
 /* ---------- Cloud 9: 패독 뒷골목 ---------- */
 const paddock={
   bg:art('bg-cloud9'),paint(){},
   props:[
+   {id:'marker',hit:[50,85,11,16],y:99,draw(g){ // 작업대 위에 세워 둔 마커
+     R(g,'#1d1d2a',53.5,88,4,11.5);R(g,'#e4555c',54,88.5,3,3.5);R(g,'#ff9a93',54,88.5,.5,3.5);R(g,'#3a3a4e',54,92.5,3,6.5);R(g,'#74748e',54,92.5,.5,6.5);R(g,'#fff1e6',54,94,3,2.5);R(g,'#1d1d2a',55,94.5,1,1.5)}},
    {id:'tools',hit:[0,104,33,30]},
    {id:'tyres',hit:[262,126,58,48]},
    {id:'vending',hit:[227,52,51,101]},
@@ -24,15 +26,16 @@ const paddock={
 const bedroom={
   bg:art('bg-joy'),paint(){},
   props:[ // 겹치는 곳은 앞에 적은 것이 먼저 눌린다
+   {id:'key',hit:[236,108,15,15],y:122,spin:'key',draw(g){ // 협탁 위, 뚜껑을 연 상자
+     R(g,'#2a1618',238,110.5,11.5,11.5);R(g,'#8a5236',238.5,111,10.5,5);R(g,'#b87a52',238.5,111,10.5,.5);R(g,'#2b2230',239.5,112,8.5,4);
+     R(g,'#17121c',238.5,116,10.5,3);R(g,'#7a4630',238.5,119,10.5,2.5);R(g,'#a8683f',238.5,119,10.5,.5);
+     R(g,'#e8bd62',240,115.5,2.5,2.5);R(g,'#8a6430',241,116.5,.5,.5);R(g,'#fff0b8',240,115.5,1,.5);R(g,'#d9a94e',242.5,116.5,5,.5);R(g,'#d9a94e',246,117,.5,1);R(g,'#d9a94e',247,117,.5,1)}},
    {id:'table',hit:[81,139,46,38]},
    {id:'chalice',hit:[103,70,15,22],spin:'chalice'},
    {id:'clock',hit:[198,70,14,21]},
    {id:'sofa',hit:[0,101,118,65]},
    {id:'shelf',hit:[0,26,38,92]},
-   {id:'window',hit:[24,8,98,95]},
-   {id:'picture',hit:[220,20,88,51]},
-   {id:'bed',hit:[234,77,86,102]},
-   {id:'fire',hit:[95,91,132,68]}],
+   {id:'window',hit:[24,8,98,95]}],
   over(g,t){
     // 눈: 창 안쪽에만
     for(let i=0;i<54;i++){const y=23+(i*17+t*(5+i%5*1.6))%90,x=48+((i*13+Math.sin(t*.7+i)*2.4+t*1.2)%50+50)%50,s=i%4?.5:1;if((x>72&&x<76.5)||(y>44&&y<49)||(y>76.5&&y<81.5)||y>101)continue;g.fillStyle='#f4f8ff';g.fillRect(Math.round(x*2)/2,Math.round(y*2)/2,s,s)}
@@ -54,7 +57,7 @@ const pension={
    {id:'cat',hit:[242,82,48,40]},
    {id:'ring',hit:[291,111,28,18],spin:'rings'},
    {id:'pool',hit:[112,110,138,36]},
-   {id:'sea',hit:[55,26,196,84]}],
+   {id:'sea',hit:[220,54,22,32]}],
   over(g,t){
     // 바다에 부서지는 아침 햇빛
     for(let i=0;i<26;i++){const k=Math.sin(t*(1.1+i%5*.23)+i*2.4);if(k<.25)continue;const u=(i*31%26)/26,y=74+u*34,x=114+Math.sin(i*7.1)*(2+u*11);if(x<107)continue;g.fillStyle=k>.7?'#fffdf0':'#ffeebe';g.fillRect(Math.round(x*2)/2,Math.round(y*2)/2,k>.7?2:1,.5)}

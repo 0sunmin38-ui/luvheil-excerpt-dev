@@ -2,7 +2,7 @@
 'use strict';
 const $=s=>document.querySelector(s),VW=320,BH=264;
 const Q=new URLSearchParams(location.search),still=matchMedia('(prefers-reduced-motion:reduce)').matches;
-const {cv}=Sprites,view=$('#view'),ctx=Tone.brush(view.getContext('2d')),body=document.body,game=$('#game'),V='?v=81';
+const {cv}=Sprites,view=$('#view'),ctx=Tone.brush(view.getContext('2d')),body=document.body,game=$('#game'),V='?v=119';
 let dots=1,VH=240,hp=0;const HP=5;
 // cast[0] = 유저(여자, 초상화로만 나온다). cast[1] = 가운데에 서 있는 사람
 let P,D,room,bg,bag,seen,cam=0,camAt=null,camW=VW,scale=3,time=0,hover=null,sel=-1,sound=true;
@@ -15,7 +15,7 @@ $('#snd').onclick=e=>{sound=!sound;$('#snd').setAttribute('aria-pressed',sound);
 /* ---------- 방 열기 ---------- */
 function load(id){
   P=GAME[id]?id:'cloud9';D=GAME[P];room=Rooms[P];Tone.tint(D.tint);bag=[...D.bag];seen=new Set();hover=null;sel=-1;camAt=null;
-  document.title=D.name+' · 도트 방';$('#place b').textContent=D.place;$('#place span').textContent=D.when;{const b=$('#place');b.classList.remove('in');void b.offsetWidth;b.classList.add('in')}
+  document.title=D.name+' · room.exe';$('#place b').textContent=D.place;$('#place span').textContent=D.when;{const b=$('#place');b.classList.remove('in');void b.offsetWidth;b.classList.add('in')}
   bg=room.bg||cv(VW,BH);if(!room.bg){const g=Tone.brush(bg.getContext('2d'));room.paint(g);
     // 176 아래는 바닥을 이어 붙인다 (대화창 뒤로 깔리는 자리)
     if(id==='yun'){g.save();g.translate(0,352);g.scale(1,-1);g.drawImage(bg,0,88,VW,88,0,88,VW,88);g.restore()}else for(let y=176;y<BH;y+=14)g.drawImage(bg,0,162,VW,14,0,y,VW,14)}
@@ -43,15 +43,17 @@ function skin(){const t=D.theme,set=(k,x)=>body.style.setProperty(k,x);for(const
   glyph('mute',['...o.....','..oo.....','oooo.o..o','oooo..oo.','oooo..oo.','..oo.o..o','...o.....'],t.acc);
   set('--room',room.bg?`url(${room.bg.src})`:`url(${bg.toDataURL()})`)}
 function fit(){
-  const w=innerWidth,h=innerHeight,tall=w<660||h<524,r=devicePixelRatio||1;
+  const w=innerWidth,h=innerHeight,emb=body.classList.contains('embed'),tall=emb?h>w:w<660||h<524,r=devicePixelRatio||1;
   body.classList.toggle('tall',tall);VH=tall?BH:240;
   // 방 도트 1개 = 화면의 실제 픽셀 dots 개 (늘 정수). 배경이 2배 촘촘해서 짝수로 맞춘다 (아주 작은 화면만 예외)
   dots=Math.max(1,Math.floor((tall?(h-16)/VH:Math.min(w/336,h/256))*r+.001));if(dots>3)dots-=dots%2;scale=dots/r;
   camW=tall?Math.min(VW,Math.floor((w-24)/scale)):VW;
-  view.width=camW*dots;view.height=VH*dots;const v=(k,x)=>body.style.setProperty(k,x);v('--s',scale);v('--item',Math.max(1,Math.floor((tall?2:scale)*r/2+.01))*32/r+'px');v('--vh',VH);v('--vw',camW);v('--u',tall?2:scale);
-  view.style.width=camW*scale+'px';
+  // 허브 창 안에서는 창을 빈틈없이 채운다. 딱 떨어지지 않는 크기면 더 크게 그려서 줄인다
+  if(emb){scale=Math.max(h/VH,w/VW);camW=w/scale;VH=h/scale;dots=Math.max(1,Math.ceil(scale*r-.001));if(dots>3)dots+=dots%2;view.style.imageRendering=dots===scale*r?'':'auto'}
+  view.width=Math.round(camW*dots);view.height=Math.round(VH*dots);const v=(k,x)=>body.style.setProperty(k,x);v('--s',scale);v('--item',Math.max(1,Math.floor((tall?2:scale)*r/2+.01))*32/r+'px');v('--vh',VH);v('--vw',camW);v('--u',tall?2:scale);
+  view.style.width=camW*scale+'px';body.classList.toggle('slim',tall&&camW*scale<340); // 하트와 소지품이 한 줄에 안 들어가는 폭
   // 가운데 맞추다 반 픽셀에 걸리면 글자가 깎인다: 남는 자리가 홀수면 1픽셀 밀어 맞춘다
-  const odd=(a,b)=>(Math.round(a*r)-b)%2?1/r+'px':'';game.style.marginLeft=odd(w,camW*dots);game.style.marginTop=odd(h,VH*dots)}
+  const odd=(a,b)=>(Math.round(a*r)-b)%2?1/r+'px':'';if(!emb){game.style.marginLeft=odd(w,camW*dots);game.style.marginTop=odd(h,VH*dots)}}
 addEventListener('resize',()=>{fit();if(!line)rest();cam=camTo()});
 const camTo=()=>Math.max(0,Math.min(VW-camW,(camAt??VW/2)-camW/2));
 
@@ -62,22 +64,23 @@ function heal(){if(hp>=HP)return;hp++;hearts(true);beep(660,.08);setTimeout(()=>
 /* ---------- 가운데에 서 있는 사람: 자리마다 반응이 다르고, 처음 누를 때마다 하트가 찬다 ---------- */
 function stand(){{const im=$('#who img'),[r,h,x=0]={claudia:[905/979,108],inah:[664/1004,110,6],seoyun:[1024/1014,106]}[D.cast[0].id];im.src=`assets/bust-${D.cast[0].id}.webp${V}`;im.alt=D.cast[0].name;body.style.setProperty('--br',r);body.style.setProperty('--bh',h);body.style.setProperty('--bx',x)} // x = 왼쪽으로 옮기기
   const s=D.stand,c=D.cast[1],el=$('#stand');for(const[k,v]of[['--h',s.h],['--x',s.x||0],['--sink',s.sink||0],['--ratio',s.ratio]])el.style.setProperty(k,v);
-  const z=(i,name,[x,y,w,h],label)=>`<button type="button" tabindex="-1" data-z="${i}" data-name="${esc(name)}" aria-label="${esc(label)}" style="left:${x}%;top:${y}%;width:${w}%;height:${h}%"></button>`;
-  const k=(D.touch.find(t=>t[0]==='어깨')[1][1]-56)/.44; // 목 아래, 어깨가 시작하는 높이부터만 넓게 막는다
+  const z=(i,name,[x,y,w,h,lx=x+w/2,ly=y+h/2],label)=>`<button type="button" tabindex="-1" data-z="${i}" data-at="${(lx-x)/w},${(ly-y)/h}" data-name="${esc(name)}" aria-label="${esc(label)}" style="left:${x}%;top:${y}%;width:${w}%;height:${h}%"></button>`;
+  const k=(D.stand.neck-56)/.44; // 목 아래, 어깨가 시작하는 높이부터만 넓게 막는다
   el.innerHTML=`<img src="assets/stand-${c.id}.webp${V}" alt="${esc(c.name)}" draggable="false">`+`<i style="top:56%;clip-path:polygon(35% 0,65% 0,65% ${k}%,100% ${k}%,100% 100%,0 100%,0 ${k}%,35% ${k}%)"></i>`+D.touch.map(([n,r],i)=>z(i,n,r,`${c.name}의 ${n}`)).join('');
   el.classList.remove('in');void el.offsetWidth;el.classList.add('in')}
 $('#stand').onclick=e=>{const b=e.target.closest('[data-z]');view.focus({preventScroll:true});if(line)return next();if(b)touch(+b.dataset.z)};
-$('#stand').onpointerover=e=>{const b=e.target.closest('[data-z]');hover=b&&e.pointerType==='mouse'?{z:b}:null;sel=-1};$('#stand').onpointerleave=()=>{hover=null};
-function touch(i){const[,,[text,sub]]=D.touch[i],c=D.cast[1],first=!seen.has('touch'+i);seen.add('touch'+i);const el=$('#stand');el.classList.remove('hit');void el.offsetWidth;el.classList.add('hit');beep(392,.06);say([{id:c.id,text,sub}],first?heal:null)}
+$('#stand').onpointerover=e=>{const b=e.target.closest('[data-z]');hover=b&&e.pointerType==='mouse'?{z:b,at:at(e)}:null;sel=-1};$('#stand').onpointermove=e=>{if(hover&&hover.at)hover.at=at(e)};$('#stand').onpointerleave=()=>{hover=null};
+function touch(i){const[,,...says]=D.touch[i],c=D.cast[1],first=!seen.has('touch'+i);seen.add('touch'+i);const el=$('#stand');el.classList.remove('hit');void el.offsetWidth;el.classList.add('hit');beep(392,.06);say(says.map(([text,sub,her])=>({id:her?D.cast[0].id:c.id,text,sub})),first?heal:null)}
 function tick(dt){cam+=(camTo()-cam)*Math.min(1,dt*7)}
 
 /* ---------- 살펴보기 · 이야기 ---------- */
 const spots=()=>room.props.filter(p=>D.props[p.id]);
 function examine(p){camAt=p.hit[0]+p.hit[2]/2;body.classList.add('looking'); // 물건을 볼 때는 사람이 비켜서 방이 보인다
-  const[name,lines,give]=D.props[p.id],got=give&&!bag.includes(give);seen.add(p.id);
+  const[name,lines,give]=D.props[p.id],got=give&&!bag.includes(give),R=D.reply||{},re=R[p.id]||got&&R[give],first=!seen.has(p.id);seen.add(p.id);
   const q=lines.map(text=>({name,text}));
   if(got)q.push({name:D.items[give][0],text:'소지품에 넣었다.',icon:give,run(){bag.push(give);slots(give);beep(523,.08);setTimeout(()=>beep(784,.14),90)}});
-  say(q,()=>{body.classList.remove('looking');camAt=null;if(p.spin)inspect(p);})}
+  if(re)q.push(...re.map(([text,sub])=>({id:D.cast[1].id,text,sub,run(){body.classList.remove('looking');camAt=null}}))); // 비켜섰던 사람이 돌아와 말한다
+  say(q,()=>{body.classList.remove('looking');camAt=null;if(R[p.id]&&first)heal();if(p.spin)inspect(p);})}
 
 /* ---------- 대사창 ---------- */
 let queue=null,line=null,shown=0,after=null;
@@ -89,7 +92,9 @@ function next(){
   if(!line){queue=null;body.classList.remove('talking','typing');rest();const f=after;after=null;if(f)f();return}
   const c=line.id&&D.cast.find(x=>x.id===line.id);
   show(c?c.name:line.name,line.icon,line.id);line.run&&line.run();
-  shown=still?line.text.length:0;$('#sub').textContent=line.sub||'';$('#live').textContent=(c?c.name:line.name)+'. '+line.text;body.classList.add('talking','typing');type(0)}
+  shown=still?line.text.length:0;$('#sub').textContent=line.sub||'';$('#live').textContent=(c?c.name:line.name)+'. '+line.text;body.classList.add('talking','typing');type(0);grow()}
+// 글이 대화창보다 길면 (좁은 휴대폰) 넘치는 만큼 창을 위로 늘린다
+function grow(){const p=$('#panel'),t=$('#talk');p.style.height='';const n=t.scrollHeight-t.clientHeight;if(n>0)p.style.height=p.offsetHeight+n+4+'px'}
 let typeT=0;
 function type(dt){if(!line)return;const n=shown;typeT+=dt;while(typeT>.035){typeT-=.035;shown=Math.min(line.text.length,shown+1)}
   if(shown!==n&&shown%2===0&&line.text[shown-1]!==' ')beep(line.id===D.cast[1].id?220:330,.03,.012);
@@ -98,8 +103,8 @@ function type(dt){if(!line)return;const n=shown;typeT+=dt;while(typeT>.035){type
 function show(name,ic,id){const im=$('#ic');im.hidden=!ic;if(ic)im.src=iconUrl(ic);$('#who').classList.toggle('dim',id===D.cast[1].id);$('#name').innerHTML=`<span>${esc(name)}</span>`;mid($('#name span'))}
 function iconUrl(k){return`assets/item-${k}.png${V}`}
 function icon(k){return Object.assign(new Image(),{src:iconUrl(k),alt:''})}
-function rest(){ // 아무 말 없을 때: 유저 + 조작법
-  line=null;held1=null;slots();const c=D.cast[0],o=D.cast[1];show(c.name,null,c.id);$('#text').textContent=`${o.name}의 머리, 얼굴, 입술을 눌러 보자.`;$('#sub').textContent=body.classList.contains('tall')?'옆으로 밀면 방을 둘러볼 수 있다. 물건도 눌러 보자.':'방 안의 물건도 눌러 볼 수 있다. 초상화를 누르면 설명이 나온다.'}
+function rest(){ // 아무 말 없을 때: 유저 + 안내 한 줄 (깜빡이는 커서는 game.css)
+  line=null;held1=null;slots();const c=D.cast[0];show(c.name,null,c.id);$('#text').textContent='화면을 클릭해 보세요';$('#sub').textContent='';grow()}
 $('#next').onclick=()=>{next();view.focus()};
 $('#who').onclick=()=>card(0);
 
@@ -108,7 +113,7 @@ let held1=null;
 function slots(fresh){if(fresh)held1=fresh;if(!bag.includes(held1))held1=null;const el=$('#slots');el.innerHTML='';
   for(let i=0;i<5;i++){const k=bag[i];if(!k){el.append(document.createElement('span'));continue}
     const b=document.createElement('button');b.type='button';b.setAttribute('aria-label',D.items[k][0]);b.setAttribute('aria-pressed',k===held1);if(k===fresh)b.className='new';b.append(icon(k));
-    b.onclick=()=>{if(line&&queue&&queue.length)return;line=null;held1=k;beep(440);say([{name:D.items[k][0],text:D.items[k][1],icon:k}]);slots();view.focus()};el.append(b)}}
+    b.onclick=()=>{if(line&&queue&&queue.length)return;line=null;held1=k;beep(440);say(D.reply&&D.reply[k]?D.reply[k].map(([text,sub])=>({id:D.cast[1].id,text,sub})):[{name:D.items[k][0],text:D.items[k][1],icon:k}]);slots();view.focus()};el.append(b)}}
 
 
 /* ---------- 캐릭터 설명 창 ---------- */
@@ -147,9 +152,11 @@ addEventListener('keydown',e=>{
   if(k.startsWith('Arrow')){e.preventDefault();if(busy())return;sel=(sel+(k==='ArrowLeft'||k==='ArrowUp'?-1:1)+all.length)%all.length;hover=all[sel];camAt=hover.p?hover.p.hit[0]+hover.p.hit[2]/2:null;return beep(300,.03,.015)}
   const onBtn=document.activeElement&&document.activeElement.tagName==='BUTTON';
   if((k===' '||k==='Enter'||k==='z')&&!(onBtn&&k!=='z')){e.preventDefault();if(e.repeat)return;if(line)return next();const n=sel>=0&&all[sel];if(n)n.p?examine(n.p):n.z.click()}});
+// 이름표 자리: 마우스는 커서 바로 위, 화살표로 고를 때는 그 부위 가운데 (touch 자리의 다섯째·여섯째 값으로 옮길 수 있다)
+const at=e=>{const r=view.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top-6]};
 const pos=e=>{const r=view.getBoundingClientRect();return[(e.clientX-r.left)/r.width*camW+cam,(e.clientY-r.top)/r.height*VH]};
 function pick(x,y){const p=spots().find(({hit:[a,b,w,h]})=>x>=a&&x<a+w&&y>=b&&y<b+h);return p?{p}:null}
-view.onpointermove=e=>{if(e.pointerType==='mouse'){hover=pick(...pos(e));sel=-1;view.style.cursor=hover?'pointer':'default'}};view.onpointerleave=()=>{if(sel<0)hover=null};
+view.onpointermove=e=>{if(e.pointerType==='mouse'){hover=pick(...pos(e));if(hover)hover.at=at(e);sel=-1;view.style.cursor=hover?'pointer':'default'}};view.onpointerleave=()=>{if(sel<0)hover=null};
 view.onclick=e=>{const[x,y]=pos(e);view.focus({preventScroll:true});if(line)return next();const t=pick(x,y);if(t){hover=null;examine(t.p)}};
 // 휴대폰: 옆으로 밀어서 방을 둘러본다 (민 뒤의 손 떼기는 누르기로 치지 않는다)
 let pan=null,panned=false;const stage=$('#stage');
@@ -167,7 +174,7 @@ function draw(){
   // 이름표
   const t=busy()?null:hover,el=$('#tag');el.classList.toggle('on',!!t);
   if(t){const n=t.z?t.z.dataset.name:D.props[t.p.id][0];if(el.textContent!==n)el.textContent=n;
-    let x,y;if(t.z){const a=t.z.getBoundingClientRect(),b=view.getBoundingClientRect();x=a.left+a.width/2-b.left;y=a.top-b.top}else{x=(t.p.hit[0]+t.p.hit[2]/2-cam)*scale;y=t.p.hit[1]*scale}
+    let x,y;if(t.at)[x,y]=t.at;else if(t.z){const a=t.z.getBoundingClientRect(),b=view.getBoundingClientRect(),[u,v]=t.z.dataset.at.split(',');x=a.left+a.width*u-b.left;y=a.top+a.height*v-b.top+10}else{x=(t.p.hit[0]+t.p.hit[2]/2-cam)*scale;y=t.p.hit[1]*scale}
     const w=el.offsetWidth,X=Math.round(Math.max(4,Math.min(camW*scale-w-4,x-w/2))),tl=$('#tools'),top=X+w>tl.offsetLeft-4?tl.offsetTop+tl.offsetHeight+4:4;el.style.transform=`translate(${X}px,${Math.round(Math.max(top,y-22))}px)`}
   if(!$('#look').hidden&&spinning){const c=$('#look canvas'),g=c.getContext('2d'),S=spinning.S,i=((Math.round(turn)%spinning.n)+spinning.n)%spinning.n;g.clearRect(0,0,S,S);g.drawImage(spinning.im,i*S,0,S,S,0,0,S,S)}}
 let last=performance.now();

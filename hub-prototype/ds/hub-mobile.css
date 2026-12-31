@@ -205,7 +205,7 @@ body.is-home .space:before{opacity:1;background:var(--m-home-dots);-webkit-mask-
 main.pairpage{min-height:0}
 .pd-desk{position:fixed;z-index:1;inset:0;overflow:hidden;padding:var(--m-safe-t) 0 var(--m-safe-b);background:var(--p1);isolation:isolate;user-select:none;-webkit-user-select:none} /* 안쪽 여백은 스크립트가 안전 영역을 읽는 자리 */
 .pd-clip{position:absolute;inset:0}
-.pd-desk :is(.bg,.dbar,.tag,svg:not(.orb)){display:none}   /* 데스크톱 포스터에만 있는 것 */
+.pd-desk :is(.bg,.dbar,.tag,.pd-app,svg:not(.orb)){display:none}   /* 데스크톱 포스터에만 있는 것 */
 .pd-desk .tint{position:absolute;inset:0;background:radial-gradient(70% 45% at 62% 34%,color-mix(in srgb,var(--p2) 62%,transparent),transparent 75%),radial-gradient(80% 40% at 10% 100%,color-mix(in srgb,var(--p3) 22%,transparent),transparent 70%)}
 .pd-desk :is(canvas,.orb){position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .pd-desk .orb{fill:none;stroke:var(--m-orb)}
@@ -222,11 +222,18 @@ main.pairpage{min-height:0}
 /* 바탕화면 아이콘: 포토부스 · 프롬프트 · 사진 · 로그 */
 .pd-icons{position:fixed;z-index:1;right:8px;display:grid;grid-template-columns:72px 72px;gap:8px 2px;justify-items:center;align-items:end}
 .pd-icons .pd-fold{gap:5px;width:72px;font-weight:600;color:var(--m-paper)}
+.pd-icons .game{grid-column:2}.pd-icons .game svg{width:48px;height:48px}   /* 도트 방: 도트 1칸 = 2px */
 .pd-icons .pd-fold small{display:none}
 .pd-icons .pd-fold>span:last-child{padding:1px 7px;border-radius:6px;background:color-mix(in srgb,var(--p1) 72%,transparent)}
 .pd-icons .ic:before{background:color-mix(in oklab,var(--p2) 60%,var(--m-paper))}
 .pd-icons .ic:after{background:linear-gradient(180deg,var(--m-paper),color-mix(in oklab,var(--p2) 35%,var(--m-paper)))}
 .pd-icons .ph{width:44px;height:56px;border:3px solid var(--m-paper);border-radius:4px;background:var(--i) center/cover;box-shadow:var(--m-sh-photo)}
+
+/* 도트 방 (game/). 작게 두면 방 그림만 */
+.pd-game iframe{flex:1;min-height:0;width:100%;border:0}
+.pd-game.mini .pd-body{background:var(--i) 50% 0/auto 130%;image-rendering:pixelated}
+.pd-game.mini iframe{visibility:hidden}
+body:has(:is(#toolBtn,#aboutTrigger)[aria-expanded="true"]) .pd-game iframe{pointer-events:none}   /* 뜬 판이 있으면 바깥 누르기는 닫기만 */
 
 /* ==================== ⑦ 독 ==================== */
 .hub-dock{position:fixed;z-index:var(--m-z-dock);left:50%;bottom:var(--m-dock-b);translate:-50% 0;display:flex;align-items:center;gap:4px;height:var(--m-dock-h);max-width:calc(100% - 16px);padding:0 7px;border-radius:20px;

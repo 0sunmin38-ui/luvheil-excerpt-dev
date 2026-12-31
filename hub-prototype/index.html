@@ -13,12 +13,12 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=IBM+Plex+Mono:wght@400;500&family=Lexend:wght@200;300&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
-<link rel="stylesheet" href="ds/hub-page.css?v=20">  <!-- 허브 화면 CSS 하나 (안에서 공용 hub.css 를 먼저 부른다) -->
+<link rel="stylesheet" href="ds/hub-page.css?v=24">  <!-- 허브 화면 CSS 하나 (안에서 공용 hub.css 를 먼저 부른다) -->
 <link rel="stylesheet" href="ds/talk.css?v=8">  <!-- 대화(Talk) 알림·창 (ds/talk.js 와 짝) -->
 <link rel="stylesheet" href="ds/note-win.css?v=6">  <!-- 글 창: 경로 + 왼쪽 목록 -->
 <link rel="stylesheet" href="ds/post.css?v=15">  <!-- 글 본문 서식 (ds/post-format.js 와 짝) -->
 <link rel="stylesheet" href="ds/pair-extra.css?v=1">  <!-- D-day 칸 · 꽃잎 · 이어 읽기 · 복사 단추 -->
-<link rel="stylesheet" href="ds/hub-mobile.css?v=9">  <!-- 휴대폰 화면(820px 이하). 맨 마지막에 부른다 -->
+<link rel="stylesheet" href="ds/hub-mobile.css?v=11">  <!-- 휴대폰 화면(820px 이하). 맨 마지막에 부른다 -->
 </head>
 <body>
 <div class="space" aria-hidden="true"><canvas class="space-aura" id="spaceAura"></canvas></div>
@@ -47,9 +47,10 @@
 <script src="ds/pair-art.js?v=9"></script>  <!-- 페어 포스터의 점 그림 -->
 <script src="ds/pair-day.js?v=2"></script>  <!-- 기념일 · D-day 칸 -->
 <script src="ds/petals.js?v=2"></script>  <!-- 포스터에 늘 내리는 꽃잎 -->
-<script src="ds/poster-intro.js?v=9"></script>  <!-- 페어 포스터 등장 · 물결 -->
+<script src="ds/poster-intro.js?v=10"></script>  <!-- 페어 포스터 등장 · 물결 -->
 <script src="ds/read-pos.js?v=1"></script>  <!-- 로그 이어 읽기 -->
-<script src="ds/hub-mobile.js?v=9"></script>  <!-- 휴대폰 창 · 끌기 · 뒤로 가기 -->
+<script src="ds/game-icons.js?v=3"></script>  <!-- 도트 방 아이콘 (페어마다 다르다) -->
+<script src="ds/hub-mobile.js?v=12"></script>  <!-- 휴대폰 창 · 끌기 · 뒤로 가기 -->
 <script>
 /* ===================== 홈 배경: 오라 + 그레인 =====================
    오라: 크기·방향이 다른 타원 8개를 아주 크게 흐려 겹친다. 바깥 녹색 → 안쪽 연노랑 → 가운데 흰빛. 색은 토큰
@@ -210,7 +211,8 @@ const PD_FILE='<svg width="16" height="19" viewBox="0 0 16 19" aria-hidden="true
 const PD_NOTE='<svg width="16" height="19" viewBox="0 0 16 19" aria-hidden="true"><path d="M2 1.5h12v16H2z" fill="#fff" stroke="#b9b9bf"/><path d="M2 1.5h12v3.5H2z" fill="#FFD24A" stroke="#E0B12E"/><path d="M4.5 9h7M4.5 11.5h7M4.5 14h4" stroke="#d0d0d6"/></svg>';
 const PD_CROPS=[['50% 20%','cover'],['50% 0%','220%'],['30% 60%','260%'],['70% 30%','240%'],['50% 100%','180%'],['20% 30%','300%'],['80% 70%','280%'],['50% 45%','160%'],['40% 80%','240%'],['60% 10%','260%'],['10% 50%','320%'],['90% 40%','300%']];
 const PD_TONES=['#F3A6B8','#E9B9A2','#C9A6E8','#A9C7F0','#B9DDB0','#F2D58C'];
-const PD_MIN={memo:[420,300],booth:[300,320],prev:[260,0],note:[320,220],prompt:[300,260]};
+const PD_MIN={memo:[420,300],booth:[300,320],prev:[260,0],note:[320,220],prompt:[300,260],game:[560,0]};
+const pdGameSrc=id=>`game/index.html?pair=${id}&embed=1&t=${Date.now()}`; // t: 게임을 고쳤을 때 브라우저가 기억해 둔 옛 화면이 뜨지 않게
 const pd={scope:undefined,m:null,f:'',bi:0,z:10}; // f = 폴더 안 위치: '' · prompts · photos · gifts · log
 const $$=s=>[...document.querySelectorAll(s)];
 const pdPairs=()=>pd.scope?[pd.scope]:PAIRS;
@@ -243,13 +245,13 @@ function PairDesk(p){
     ${PairDay.html(p.since)}
     <dl><dt>페어</dt><dd>${esc(p.b)} × ${esc(p.a)}</dd><dt>제작자</dt><dd>@${esc(p.owner)}</dd></dl>
    </aside>
-  </div></div>
+  </div>${GameIcons[p.id]?`<button type="button" class="pd-app" data-go="game">${GameIcons[p.id]}<span>room.exe</span></button>`:''}</div>
   <div class="pd-icons">${pdIcons(p)}</div></div>`;
 }
 // 휴대폰 바탕화면 아이콘 (넓은 화면에서는 안 보인다)
 function pdIcons(p){
   const first=pdPhotosOf(p).find(x=>!x.gift);
-  return [['booth','포토부스'],['prompts','프롬프트'],['photos','사진'],['log','로그']].map(([k,t])=>`<button type="button" class="pd-fold" data-go="${k}"><span class="${k==='booth'?'ph':'ic'}"${k==='booth'&&first?` style="--i:${pdUrl(first.src)}"`:''}></span><span>${t}</span></button>`).join('')}
+  return (GameIcons[p.id]?`<button type="button" class="pd-fold game" data-go="game">${GameIcons[p.id]}<span>room.exe</span></button>`:'')+[['booth','포토부스'],['prompts','프롬프트'],['photos','사진'],['log','로그']].map(([k,t])=>`<button type="button" class="pd-fold" data-go="${k}"><span class="${k==='booth'?'ph':'ic'}"${k==='booth'&&first?` style="--i:${pdUrl(first.src)}"`:''}></span><span>${t}</span></button>`).join('')}
 function pdArt(p){ // 바탕 점묘에 쓸 그림 읽기
   const src=PairArt.src(p);pdGlyph.pair=p;
   if(!pdGlyph.img||pdGlyph.src!==src){pdGlyph.img=new Image();pdGlyph.src=src;pdGlyph.img.onload=e=>e.target.decode().catch(()=>{}).then(()=>requestAnimationFrame(pdGlyph));pdGlyph.img.src=HubData.img(src)}
@@ -418,6 +420,12 @@ function pdPreview(list,i,from,src){ // src = 이 사진 목록이 나온 폴더
   }
   w._list=list;if(src)w._src=src;pdPrevTo(w,i);pdShow(w);
 }
+/* 도트 방: 페어마다 하나인 작은 게임(game/)을 창 안에 띄운다. 게임은 따로 도는 화면이라 여기서는 여닫기만 한다 */
+function pdGame(id){
+  let w=pdFind('pd-game',id);
+  if(!w){w=pdNewWin('game','pd-game','<span class="pd-ttl">room.exe</span>',`<iframe src="${pdGameSrc(id)}" title="room.exe"></iframe>`);w.dataset.key=id}
+  pdShow(w);
+}
 function pdBoothFill(){
   const ph=pdBoothList();
   $('#pdStrip').innerHTML=ph.map((x,i)=>`<button class="pd-im" data-i="${i}" style="${pdIm(x)}" aria-label="${x.name}"></button>`).join('');
@@ -567,14 +575,14 @@ function pdScope(r){
 }
 /* 창 하나 묶기: 앞으로 · 닫기(빨강) · 크게(초록, 제목줄 두 번 누르기) · 끌기 · 크기 조절 */
 function pdWireWin(w){
-  const a=w.dataset.app,ratio=a==='prev'; // 포토부스는 자유 비율: 사진은 채우기로 맞춘다
+  const a=w.dataset.app,ratio=a==='prev'||a==='game'; // 포토부스는 자유 비율: 사진은 채우기로 맞춘다
   w.addEventListener('pointerdown',()=>pdFront(w));
   const cl=w.querySelector('.pd-dots [data-action="close"]'),zm=w.querySelector('.pd-dots [data-action="zoom"]');
   zm.disabled=innerWidth<=820;
   cl.addEventListener('click',e=>{e.stopPropagation();const focused=document.activeElement===cl;
     if(w.hasAttribute('data-dyn')){pdAim(w,false);w.classList.add('closed');w.classList.remove('front');pdSyncDock();setTimeout(()=>w.remove(),360)}else pdClose(a);
     if(focused){const [pid,poid]=(w.dataset.key||'').split('/');
-      const target=a==='note'?$(`#pdMemo .row[data-pair="${pid}"][data-post="${poid}"]`)||$('.hub-dock-item[data-open="photos"]'):$(`.hub-dock-item[data-open="${{prev:'photos',prompt:'memo'}[a]||a}"]`);
+      const target=a==='game'?$('.pd-app'):a==='note'?$(`#pdMemo .row[data-pair="${pid}"][data-post="${poid}"]`)||$('.hub-dock-item[data-open="photos"]'):$(`.hub-dock-item[data-open="${{prev:'photos',prompt:'memo'}[a]||a}"]`);
       (target||$('#pdHome')).focus()}});
   zm.addEventListener('click',e=>{e.stopPropagation();if(innerWidth<=820)return;pdFront(w);w.classList.add('zooming');setTimeout(()=>w.classList.remove('zooming'),450);
     if(w._saved){Object.assign(w.style,w._saved);if(!w._saved.height)w.classList.remove('sized');w._saved=null;return}
@@ -615,6 +623,7 @@ function pdSnapshot(){
     else if(a==='kakao')s.room=window.HubTalk?.cur()||null;
     else if(a==='note'){const k=w.dataset.key||'',fo=pdKeyFolder(k);if(fo)Object.assign(s,fo);else{const[pid,poid]=k.split('/');Object.assign(s,{pid,poid})}}
     else if(a==='prompt'){const[pid,qid]=(w.dataset.key||'').split('/');Object.assign(s,{pid,qid})}
+    else if(a==='game')s.pid=w.dataset.key;
     else if(a==='prev'){if(!w._src)return;Object.assign(s,{src:w.dataset.key,from:w._src})}
     else return;
     out.push(s)});
@@ -631,6 +640,7 @@ function pdRestore(list){
     else if(s.app==='kakao'){if(!window.HubTalk?.show)return;HubTalk.show(s.room);w=pdW('kakao')}
     else if(s.app==='note'){if(s.poid){pdNote(s.pid,s.poid);w=pdFind('pd-note',s.pid+'/'+s.poid)}else{pdFinder(s.m,s.f);w=pdFind('pd-note','f:'+(s.m||'')+'/'+(s.f||''))}}
     else if(s.app==='prompt'){pdPrompt(s.pid,s.qid);w=pdFind('pd-pnote',s.pid+'/'+s.qid)}
+    else if(s.app==='game'){if(s.pid!==pd.scope?.id)return;pdGame(s.pid);w=pdFind('pd-game',s.pid)}
     else if(s.app==='prev'&&s.from){const ph=pdList(s.from.m,s.from.f).ph||[],i=ph.findIndex(x=>x.src===s.src);if(i<0)return;pdPreview(ph,i,null,s.from);w=pdFind('pd-prev',s.src)}
     if(!w)return;
     Object.assign(w.style,s.rect||{});w.classList.toggle('sized',!!s.sized);w._saved=s.saved||null;w._auto=!!s.auto;
@@ -698,6 +708,8 @@ function pdGlyph(){
   // 독
   // «사진» = 사진 창 (이미 열려 있으면 앞으로). «폴더» 는 폴더 창
   const dockGo={photos:()=>pdFinder(pd.scope?.id,'photos')};
+  // 포스터 위의 도트 방 아이콘 (휴대폰은 hub-mobile.js 가 먼저 받는다)
+  document.addEventListener('click',e=>{if(e.target.closest('.pd-app'))pdGame(pd.scope.id)});
   $$('.hub-dock-item[data-open]').forEach(b=>b.onclick=()=>pdLaunch(b,dockGo[b.dataset.open]||(()=>pdOpen(b.dataset.open))));
   $('#pdHome').onclick=()=>{location.hash='#/'};
 })();

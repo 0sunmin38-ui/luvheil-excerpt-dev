@@ -156,6 +156,12 @@ window.HubMobile=(()=>{
     lazy(w);swipe(w,d=>to(bi+d,d));to(0);return w;
   }
 
+  function game(){ // 도트 방. 작게 두면 게임 대신 그 방 그림만 보인다
+    if(W.game)return W.game;
+    const w=W.game=make('game','room.exe',`<iframe src="${pdGameSrc(p.id)}" title="room.exe"></iframe>`,'pd-game');
+    q('.pd-body',w).style.setProperty('--i',pdUrl(`game/assets/bg-${p.id}.png`));w._mini=()=>[160,150];return w;
+  }
+
   let fp=null,fk=''; // 폴더 창이 보는 페어 · 그 안의 자리('' · prompts · log)
   const root=()=>home&&fp===p,items=()=>fk==='prompts'?fp.prompts:fp.posts;
   function folder(){
@@ -258,7 +264,7 @@ window.HubMobile=(()=>{
     if(k==='memo'){if(!W.folder||stateOf(W.folder)!=='mini')folderTo('',p);open(W.folder)} // 작게 둔 폴더는 보던 자리 그대로
     else if(k==='booth')open(booth());else if(k==='photos')open(photosTo(false));else if(k==='kakao')talk();
   }
-  function icon(k){if(k==='booth')open(booth());else if(k==='photos')open(photosTo(false));else{folderTo(k,p);open(W.folder)}}
+  function icon(k){if(k==='game')open(game());else if(k==='booth')open(booth());else if(k==='photos')open(photosTo(false));else{folderTo(k,p);open(W.folder)}}
   // 독 · 바탕화면 아이콘은 넓은 화면의 처리보다 먼저 받는다. 뜬 판(도구 · About)이 있으면 바깥 누르기는 닫기만
   document.addEventListener('click',e=>{
     if(!layer||!phone())return;const t=s=>e.target.closest(s);let b;
@@ -310,12 +316,13 @@ window.HubMobile=(()=>{
   function snapshot(){
     if(!layer)return null;
     const desc=w=>w===W.booth?{k:'booth',bi:w._bi||0}:w===W.folder?{k:'folder',fp:fp?fp.id:'',fk}:w===W.photos?{k:'photos',pair:w._of?.id||'',gift:!!w._gift}
-      :w===W.talk?{k:'talk',room:window.HubTalk?.cur()||null}:w._view?{k:'view',from:w._from||null,src:w._src}:w._note?{k:'note',pid:w._pid,id:w._note}:w._post?{k:'post',key:w._post}:null;
+      :w===W.game?{k:'game'}:w===W.talk?{k:'talk',room:window.HubTalk?.cur()||null}:w._view?{k:'view',from:w._from||null,src:w._src}:w._note?{k:'note',pid:w._pid,id:w._note}:w._post?{k:'post',key:w._post}:null;
     return{items:[...wins].filter(w=>stateOf(w)!=='off').map(w=>{const d=desc(w);if(!d)return null;const i=at(w),b=q('.pd-body',w);
       return Object.assign(d,{st:stateOf(w),pos:w._pos||null,z:+w.style.zIndex||0,si:i,prev:i>=0?stack[i].prev:null,scroll:b?b.scrollTop:0})}).filter(Boolean)};
   }
   function build(s){
     if(s.k==='booth'){const w=booth();if(s.bi)w._to(s.bi);return w}
+    if(s.k==='game')return home?null:game();
     if(s.k==='folder'){folderTo(s.fk||'',pairX(s.fp));return W.folder}
     if(s.k==='photos')return photosTo(!!s.gift,pairX(s.pair));
     if(s.k==='view'&&s.from){const l=of(pairX(s.from.pair),!!s.from.gift),i=l.findIndex(e=>e.src===s.src);return i<0?null:viewWin(l,i,s.from)}

@@ -166,6 +166,12 @@ main.pairpage{padding:0;min-height:100vh}
 .pd-desk .tag{position:absolute;font:var(--fs-xs) var(--mono,ui-monospace),monospace;color:#fff;letter-spacing:.06em;display:flex;align-items:center;gap:6px;text-transform:uppercase;pointer-events:none}
 .pd-desk .tag b{font:500 15px var(--sans,-apple-system),sans-serif;letter-spacing:0;text-transform:none}
 .pd-desk .tag i{width:7px;height:7px;border-radius:50%;background:#fff;box-shadow:0 0 0 3px rgba(255,255,255,.25)}
+/* 도트 방 아이콘: 바탕화면 아이콘처럼 오른쪽 위 구석. 도트 1칸 = 2px */
+.pd-app{position:absolute;z-index:2;right:28px;top:68px;display:flex;flex-direction:column;align-items:center;gap:6px;padding:4px;border-radius:12px;font-size:12px;font-weight:600;color:#fff}
+.pd-app span{padding:2px 8px;border-radius:6px;background:color-mix(in srgb,var(--p1) 72%,transparent)}
+.pd-desk .pd-app svg{position:static;width:48px;height:48px;transition:transform .2s var(--ease-out)}
+.pd-app:hover svg{transform:translateY(-3px)}
+@media(max-height:760px){.pd-app{right:172px}} /* 낮은 화면: 이름표(B)와 겹치지 않게 옆으로 */
 /* 페어 정보 상자 (왼쪽 아래 구석) */
 .pd-info{position:absolute;left:22px;bottom:38px;z-index:1;width:230px;padding:16px 18px;border-radius:20px;color:#fff;background:rgba(255,255,255,.16);-webkit-backdrop-filter:blur(18px) saturate(1.4);backdrop-filter:blur(18px) saturate(1.4);box-shadow:inset 0 0 0 1px rgba(255,255,255,.35)}
 .pd-info small{font-family:var(--mono,ui-monospace),monospace;font-size:var(--fs-xs);letter-spacing:.14em;opacity:.8}
@@ -307,6 +313,10 @@ main.pairpage{padding:0;min-height:100vh}
 
 /* 3. 미리보기 (여러 장 넘기기) */
 .pd-prev{width:min(420px,32vw)}
+/* 도트 방(room.exe): 게임이 창 안을 꽉 채우도록 늘 4:3. 안쪽 640×480 이면 도트 1칸이 딱 2px. 뒤에 있을 때 누르면 먼저 앞으로 나온다 */
+.pd-game{width:max(560px,min(642px,calc((100vh - 160px)*4/3)))}
+.pd-game iframe{flex:none;aspect-ratio:4/3;width:100%;border:0}
+.pd-game:is(:not(.front),.resizing) iframe,body:has(#toolBtn[aria-expanded="true"]) .pd-game iframe{pointer-events:none}
 .pd-stage{position:relative;margin:10px 10px 0;aspect-ratio:1;border-radius:10px;overflow:hidden;background:rgba(255,255,255,.5);touch-action:pan-y}
 .pd-stage .pd-im,.pd-shot .pd-im{position:absolute;inset:0} /* 넘길 때의 움직임은 index.html pdSwap */
 .pd-arrow{position:absolute;top:50%;translate:0 -50%;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-size:18px;background:rgba(255,255,255,.75);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);box-shadow:0 2px 8px rgba(28,28,30,.2);opacity:0;transition:opacity .2s}
@@ -323,7 +333,7 @@ main.pairpage{padding:0;min-height:100vh}
 .pd-rz.c{right:-2px;bottom:-2px;width:20px;height:20px;cursor:nwse-resize}
 .pd-rz.c:after{content:"";position:absolute;right:6px;bottom:6px;width:8px;height:8px;border-right:2px solid rgba(28,28,30,.22);border-bottom:2px solid rgba(28,28,30,.22);border-radius:0 0 4px 0;opacity:0;transition:opacity .2s}
 .pd-win:hover .pd-rz.c:after{opacity:1}
-.pd-prev .pd-rz.b{display:none}
+:is(.pd-prev,.pd-game) .pd-rz.b{display:none}
 /* 포토부스 높이를 바꾸면 사진 칸이 남는 자리를 다 채우고, 사진은 채우기(cover)로 맞춘다 */
 .pd-booth.low:not(.sized) .pd-shot{background:rgba(28,28,30,.08)}.pd-booth.low:not(.sized) .pd-shot .pd-im{background-size:contain;background-color:transparent}
 .pd-booth.sized .pd-shot{aspect-ratio:auto;flex:1;min-height:120px}

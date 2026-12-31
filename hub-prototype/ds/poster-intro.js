@@ -24,12 +24,12 @@ window.PosterIntro=(()=>{
     const cv=document.querySelector('.pd-desk canvas');if(!cv)return;
     const full=(fromHome||!seen.has(id))&&!calm.matches;seen.add(id);now={cv,full};sea=null;
     if(fromHome)from(all('.pd-desk'),{opacity:0},SHORT); // 홈의 밝은 바탕에서 포스터 색으로 이어지게
-    if(!full){from(all('.pd-desk :is(.big,.line,.tag,.pd-info),.pd-desk svg,.pd-icons'),{opacity:0},SHORT);return}
+    if(!full){from(all('.pd-desk :is(.big,.line,.tag,.pd-info,.pd-app),.pd-desk svg,.pd-icons'),{opacity:0},SHORT);return}
     const hold=[
       ...from(all('.pd-desk .big.t'),{opacity:0,transform:`translateY(-${RISE}px)`},650),
       ...from(all('.pd-desk .big.b'),{opacity:0,transform:`translateY(${RISE}px)`},650,100),
       ...from(all('.pd-desk :is(.line,.tag),.pd-desk svg'),{opacity:0},450,150),
-      ...from(all('.pd-desk .pd-info,.pd-icons,#pdLayer .pd-win:not(.closed)'),{opacity:0},SHORT,LATE)];
+      ...from(all('.pd-desk :is(.pd-info,.pd-app),.pd-icons,#pdLayer .pd-win:not(.closed)'),{opacity:0},SHORT,LATE)];
     // 점 그림을 찍는 동안 화면이 잠깐 멈추므로, 글자는 기다렸다가 그림과 같이 출발한다. 그림이 늦으면 글자부터
     let gone=false;hold.forEach(a=>a.pause());
     now.go=()=>{if(gone)return;gone=true;hold.forEach(a=>a.play());if(cv.isConnected)PairDay.enter(LATE)};setTimeout(now.go,WAIT);
