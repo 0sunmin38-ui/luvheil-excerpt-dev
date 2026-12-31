@@ -21,8 +21,6 @@ function tone(g,W,H,f){const im=g.getImageData(0,0,W,H),d=im.data,lum=(r,g,b)=>.
   g.putImageData(im,0,0)}
 async function cutOut(name,src,x,y,w,h,W,filter){const im=await load('cut/'+src),c=canvas(W,Math.round(W*h/w)),g=c.getContext('2d');g.imageSmoothingQuality='high';if(filter)g.filter=filter;g.drawImage(im,x,y,w,h,0,0,c.width,c.height);
   const t=TONE[name.split('-')[1]];if(t)tone(g,c.width,c.height,t);webp(name,c)}
-// 초상화: [파일, x, y, 한 변]
-const FACES={inah:['inah-4',300,0,724],lorenzo:['lorenzo-8',317,35,310],'lorenzo-blush':['lorenzo-coat',250,618,520],claudia:['claudia-2',95,15,740],nine:['nine-6',285,10,470],seoyun:['seoyun-2',135,0,740],yundo:['yundo-4',300,0,450]};
 // 대화창 오른쪽에 서는 유저: [파일, x, y, w, h, 저장 폭]
 const BUST={claudia:['claudia-2',35,45,905,979,800],inah:['inah-4',360,20,664,1004,600],seoyun:['seoyun-2',0,10,1024,1014,820]};
 // 서 있는 모습: [파일, x, y, w, h, 저장 폭, 보정]
@@ -38,6 +36,6 @@ try{
   await job('bg-joy',async()=>{art.roses=peonies();art.mary=madonna();art.mirror=mirrorView();await toned('bg-joy',JOY,()=>finish(room3d()),.42)});
   for(const k of['bike','chalice'])await job('spin-'+k,()=>put('spin-'+k,spinSheet(k)));for(const k of['rings','bouquet'])await job('spin-'+k,()=>put('spin-'+k,spinPension(k)));
   await job('spin-key',()=>put('spin-key',spinKey()));
-  for(const k in FACES){const[f,x,y,s]=FACES[k];await job('face-'+k,()=>cutOut('face-'+k,f,x,y,s,s,384))}for(const k in BUST)await job('bust-'+k,()=>cutOut('bust-'+k,...BUST[k]));for(const k in STAND)await job('stand-'+k,()=>cutOut('stand-'+k,...STAND[k]))}
+  for(const k in BUST)await job('bust-'+k,()=>cutOut('bust-'+k,...BUST[k]));for(const k in STAND)await job('stand-'+k,()=>cutOut('stand-'+k,...STAND[k]))}
 catch(e){document.body.append('ERR '+e.stack)}
 document.title='done';

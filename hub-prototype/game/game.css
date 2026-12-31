@@ -96,17 +96,7 @@ body:not(.talking) #text::after{content:'';display:inline-block;width:5px;height
 #shade{position:fixed;inset:0;background:color-mix(in srgb,var(--dark) 70%,transparent);z-index:3}
 .win{position:absolute;z-index:4;left:50%;top:50%;transform:translate(-50%,-50%);padding:calc(8px*var(--s));animation:open .16s steps(4)}
 @keyframes open{0%{transform:translate(-50%,-50%) scaleY(.1)}}
-#card{width:calc(284px*var(--s));display:grid;grid-template-columns:auto minmax(0,1fr);gap:calc(6px*var(--s)) calc(10px*var(--s))}
-#card .tabs{grid-column:1/-1;display:flex;gap:8px;align-items:center}
 .btn{height:28px;padding:0 10px;font-size:10px;position:relative}
-.btn[data-i][aria-pressed=true]{border-image-source:var(--ui-btn-on);color:var(--dark)}
-#card .pic{position:relative;width:calc(94px*var(--s));align-self:start}
-#card .pic img{image-rendering:auto;background:var(--face);width:100%;aspect-ratio:1;border:calc(1px*var(--s)) solid var(--dark)}
-#card h1{font:400 12px/18px 'Galmuri11',monospace}
-#card .role{font-size:10px;line-height:18px;color:var(--acc);margin-top:4px}
-#card .about{line-height:1.6;margin-top:12px}
-#card dl{margin-top:14px;display:grid;grid-template-columns:auto 1fr;gap:4px 16px;font-size:10px;line-height:20px}
-#card dt{color:var(--acc)}#card dd.no{opacity:.6}
 #look{width:calc(200px*var(--s));display:grid;gap:12px;justify-items:center;text-align:center}
 #look .head{width:100%;height:calc(11px*var(--u));margin-top:calc(2px*var(--u) - 8px*var(--s));display:grid;place-items:center} /* 제목은 창 한가운데, 높이는 닫기 버튼과 나란히 */
 #look .head b{font:700 12px/18px 'Galmuri11',monospace;text-indent:0;display:flex;align-items:center;gap:8px}
@@ -124,8 +114,6 @@ body:not(.talking) #text::after{content:'';display:inline-block;width:5px;height
 .slim #talk{padding-top:5px}.slim #hp{margin-top:38px}.slim #place{margin-top:4px}
 .tall .win{--b:2;width:calc(100% - 24px);padding:16px;max-height:calc(100% - 24px);overflow:auto}
 .tall .btn{height:44px}
-.tall #card,.tall #look{width:calc(100% - 24px)}
-.tall #card{gap:12px 24px}
-.tall #card .pic{width:96px}
+.tall #look{width:calc(100% - 24px)}
 .tall #look canvas{height:208px}.tall #look .head{margin-top:-12px}.tall .win .x{height:22px}.tall .win .x::after{inset:-4px -4px -18px -18px}
 @media(prefers-reduced-motion:reduce){body #text::after{animation:none!important}*{animation-duration:.01s!important}#place.in{animation:gone 0s 4s forwards!important}@keyframes gone{to{opacity:0}}}

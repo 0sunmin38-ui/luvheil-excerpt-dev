@@ -2,7 +2,7 @@
 'use strict';
 const $=s=>document.querySelector(s),VW=320,BH=264;
 const Q=new URLSearchParams(location.search),still=matchMedia('(prefers-reduced-motion:reduce)').matches;
-const {cv}=Sprites,view=$('#view'),ctx=Tone.brush(view.getContext('2d')),body=document.body,game=$('#game'),V='?v=119';
+const {cv}=Sprites,view=$('#view'),ctx=Tone.brush(view.getContext('2d')),body=document.body,game=$('#game'),V='?v=121';
 let dots=1,VH=240,hp=0;const HP=5;
 // cast[0] = 유저(여자, 초상화로만 나온다). cast[1] = 가운데에 서 있는 사람
 let P,D,room,bg,bag,seen,cam=0,camAt=null,camW=VW,scale=3,time=0,hover=null,sel=-1,sound=true;
@@ -27,8 +27,6 @@ $('#pairs').onclick=e=>{const b=e.target.closest('[data-p]');if(!b)return;Q.set(
 
 /* 창 틀: 페어 색(D.theme)으로 도트 테두리를 그려 border-image 로 쓴다. 바탕은 방 그림을 흐리게 깐 것 */
 function skin(){const t=D.theme,set=(k,x)=>body.style.setProperty(k,x);for(const k in t)set('--'+k,t[k]);
-  // 초상화 뒤: 자기 방 그림에서 [x, y, 한 변] 만큼 잘라 깐다
-  {const[X,Y,s]={cloud9:[56,118,134],joy:[58,42,135],yun:[218,60,200]}[P];set('--face',`url(assets/bg-${P}.png${V}) ${X/(640-s)*100}% ${Y/(528-s)*100}%/${64000/s}% auto`)}
   const box=(name,n,r,f)=>{const c=cv(n,n),g=c.getContext('2d'),m=n/2;for(let y=0;y<n;y++)for(let x=0;x<n;x++){const X=Math.abs(x+.5-m),Y=Math.abs(y+.5-m),a=Math.max(0,X-m+r),b=Math.max(0,Y-m+r),q=m-Math.max(X,Y),d=a&&b?r-Math.hypot(a,b):q,k=d>=0&&f(d,y,q);if(k){g.fillStyle=k;g.fillRect(x,y,1,1)}}set('--ui-'+name,`url(${c.toDataURL()})`)};
   box('box',48,9,d=>d<1?t.dark:d<2?t.line:d<3?t.dark:d>=5&&d<6?t.bg2:t.bg);
   box('tab',32,7,d=>d<1?t.dark:t.line);
@@ -106,7 +104,7 @@ function icon(k){return Object.assign(new Image(),{src:iconUrl(k),alt:''})}
 function rest(){ // 아무 말 없을 때: 유저 + 안내 한 줄 (깜빡이는 커서는 game.css)
   line=null;held1=null;slots();const c=D.cast[0];show(c.name,null,c.id);$('#text').textContent='화면을 클릭해 보세요';$('#sub').textContent='';grow()}
 $('#next').onclick=()=>{next();view.focus()};
-$('#who').onclick=()=>card(0);
+$('#who').onclick=()=>{if(line)next();view.focus({preventScroll:true})};
 
 /* ---------- 소지품 ---------- */
 let held1=null;
@@ -116,22 +114,12 @@ function slots(fresh){if(fresh)held1=fresh;if(!bag.includes(held1))held1=null;co
     b.onclick=()=>{if(line&&queue&&queue.length)return;line=null;held1=k;beep(440);say(D.reply&&D.reply[k]?D.reply[k].map(([text,sub])=>({id:D.cast[1].id,text,sub})):[{name:D.items[k][0],text:D.items[k][1],icon:k}]);slots();view.focus()};el.append(b)}}
 
 
-/* ---------- 캐릭터 설명 창 ---------- */
+/* ---------- 창 열고 닫기 ---------- */
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-let cardI=0,back=null;
+let back=null;
 function open(w){if($('#shade').hidden)back=document.activeElement;$('#shade').hidden=false;w.hidden=false;beep(520,.06,.025,780)}
-function close(){const was=!$('#shade').hidden;$('#shade').hidden=true;$('#card').hidden=$('#look').hidden=true;if(was)(back&&back.isConnected?back:view).focus()}
+function close(){const was=!$('#shade').hidden;$('#shade').hidden=true;$('#look').hidden=true;if(was)(back&&back.isConnected?back:view).focus()}
 $('#shade').onclick=close;
-function card(i){
-  cardI=i;const c=D.cast[i],w=$('#card');w.style.setProperty('--who',c.color);
-  w.innerHTML=`<div class="tabs">${D.cast.map((x,k)=>`<button type="button" class="btn" data-i="${k}" aria-pressed="${k===i}">${esc(x.name)}</button>`).join('')}<button type="button" class="btn x" data-x aria-label="닫기"></button></div>
-   <div class="pic"><img src="assets/face-${c.id}.webp${V}" alt="${esc(c.name)}"></div>
-   <div><h1 id="cName">${esc(c.name)}</h1><p class="role">${esc(c.role)}</p><p class="about">${esc(c.about)}</p>
-   <dl>${c.facts.map(([k,v])=>`<dt>${esc(k)}</dt><dd${v?'':' class="no"'}>${esc(v||'???')}</dd>`).join('')}</dl></div>`;
-  if(w.hidden)open(w);else beep(440);w.querySelector(`[data-i="${i}"]`).focus()}
-$('#card').onclick=e=>{const b=e.target.closest('button');if(!b)return;
-  if(b.dataset.i)card(+b.dataset.i);else close()};
-
 /* ---------- 돌려 보기 (ply2d 로 구운 24방향) ---------- */
 let turn=0,drag=null,spinning=null;
 // 글자마다 양옆 여백이 달라서, 실제로 찍히는 폭을 재어 가운데로 옮긴다
