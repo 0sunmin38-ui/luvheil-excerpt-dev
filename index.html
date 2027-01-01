@@ -727,7 +727,11 @@ input:focus-visible,textarea:focus-visible,select:focus-visible,
 /* 이름은 프로필 아래 가운데. 위아래로 숨 쉴 자리를 두어야 띠 안에서 답답하지 않다. */
 /* 이름은 장식 글씨 기준을 그대로 사용한다. 굵기는 렌더가 대사 굵기로 넣어 준다.
    작은 본문에 맞추던 .8em을 유지하면 12px 설정에서 이름이 9.6px로 줄어든다. */
+.hd-imessage .hd-mid{overflow:visible}
 .hd-imessage .hd-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-top:.55em;font-size:1em;line-height:1.25;letter-spacing:-.008em}
+/* g·y·p 처럼 아래로 내려가는 영문 획이 overflow:hidden 에 잘리지 않게, 보이는 자리만
+   아래로 넓히고 같은 만큼 음수 여백으로 되물린다 — 배치는 그대로다. */
+.hd-imessage .hd-name,.hd-insta-dm .hd-name{padding-bottom:.25em;margin-bottom:-.25em}
 /* 띠는 상자 자신의 색 한 겹이다. 하단은 선만 남겨 PNG에서도 경계가 일정하게 보인다. */
 .hd-imessage{background:var(--hd-band,transparent);box-shadow:none}
 /* 구분선은 독립 패딩을 되물려 헤더의 좌우 끝까지 긋는다. */
@@ -887,6 +891,8 @@ input:focus-visible,textarea:focus-visible,select:focus-visible,
    alignPaperHeaderInk가 글자 아래의 줄 상자 여백을 보정한다. */
 .cv-head.head-sized.hd-paper:has(.paper-authors){justify-content:flex-end;padding-bottom:9px}
 .hd-paper .paper-journal,.hd-paper .paper-title,.hd-paper .paper-authors{letter-spacing:.008em;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* 영문 꼬리(g·y·p)가 잘리지 않게 아래로 넓힌다. 늘어난 만큼은 alignPaperHeaderInk 가 되물린다. */
+.hd-paper .paper-journal,.hd-paper .paper-title,.hd-paper .paper-authors{padding-bottom:.25em}
 .hd-paper .paper-journal{font-size:.9em;font-weight:600;padding-left:calc(3 * var(--title-u));line-height:1.2}
 .hd-paper .paper-title{font-size:2.2em;font-weight:800;line-height:1.2}
 .hd-paper .paper-authors{font-size:.8em;font-weight:400;padding-left:calc(3 * var(--title-u));line-height:1.2;opacity:.6;overflow-wrap:anywhere}
