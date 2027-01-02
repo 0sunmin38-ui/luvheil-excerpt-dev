@@ -15,6 +15,13 @@
       "computedHash": "a7424777b7f81e3eb9b4556d29fe233553736d8255780d3e1feea190fef61fef",
       "installMode": "copy"
     },
+    "break-ui": {
+      "source": "emilkowalski/skills",
+      "commit": "f5ea3bc7340940483154e298c5c30905bad43b94",
+      "sourceType": "github",
+      "skillPath": "skills/break-ui/SKILL.md",
+      "computedHash": "0f60a4fd1394c35199ef0fd1ece499dbb452d7ab2571fb84f7dedabee07c0e4a"
+    },
     "context7-cli": {
       "source": "upstash/context7",
       "commit": "e8d84b8ebcc82866703f7ea86a61c7261dbc07d4",
@@ -47,9 +54,10 @@
     },
     "emil-design-eng": {
       "source": "emilkowalski/skills",
+      "commit": "f5ea3bc7340940483154e298c5c30905bad43b94",
       "sourceType": "github",
       "skillPath": "skills/emil-design-eng/SKILL.md",
-      "computedHash": "479c09fe9e574178112bbbcd8473c60064539b9687a3c1a6ebd36e1c2370898e"
+      "computedHash": "40809f16649b72730f6f4962ee4b0753bb43cd392e0ea8f0dbe0110d1826fea8"
     },
     "executing-plans": {
       "source": "obra/superpowers",
@@ -82,6 +90,20 @@
       "skillPath": "skills/frontend-design/SKILL.md",
       "computedHash": "83485963700bcf11d5bf78118facb301676b69d918fee2e45a95e7f1a2840f6c",
       "installMode": "copy"
+    },
+    "logo-design": {
+      "source": "kaankiziltug/logo-design-skill",
+      "commit": "9e92d677c1c4b971c13f492d62d81a3de7d27442",
+      "sourceType": "github",
+      "skillPath": "skills/logo-design/SKILL.md",
+      "computedHash": "106fbca7039d10a58c4a930d707220522a1f37ff0b3583fb7d69821930d9ead0"
+    },
+    "mobile-native": {
+      "source": "emilkowalski/skills",
+      "commit": "f5ea3bc7340940483154e298c5c30905bad43b94",
+      "sourceType": "github",
+      "skillPath": "skills/mobile-native/SKILL.md",
+      "computedHash": "3673b847c8158cc7bed39e2ea783294d0575414ed8117a88ca8f874e75b984da"
     },
     "receiving-code-review": {
       "source": "obra/superpowers",

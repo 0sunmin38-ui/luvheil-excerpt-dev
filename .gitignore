@@ -13,3 +13,6 @@ __pycache__/
 
 # 허브 작업 폴더에 남아 있는 로컬 3D 모델 (커밋하지 않음)
 hub-prototype/bike_final_package/
+
+# 글쓰기 스킬의 개인 문체 예시 (공개 저장소에 올리지 않음)
+.agents/skills/korean-writing-editor/my-voice.local.md
